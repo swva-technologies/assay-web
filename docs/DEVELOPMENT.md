@@ -183,9 +183,10 @@ SMOKE_BASE=http://127.0.0.1:4180 node scripts/smoke.mjs   # browser probe
 
 The browser probe needs Playwright: `npm install --no-save playwright-core`
 and set `SMOKE_CHANNEL=chrome` to use an installed Chrome, or use a global
-`playwright` install. It checks each page at 390 and 1280 pixels, in both
+`playwright` install. It checks each page at 320, 390 and 1280 pixels, in both
 themes and without JavaScript, for console errors, requests leaving the
-origin, sideways overflow and diagram text outside its box, then exercises
+origin, sideways overflow (with every *Precisely* layer open) and diagram
+text outside its box, then exercises
 the reading-level switch, the theme toggle and the seed-tree figure.
 
 ## 7. Continuous integration

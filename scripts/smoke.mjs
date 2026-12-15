@@ -45,6 +45,8 @@ async function visit({ width, height, scheme, js }) {
     await page.goto(`${BASE}/${path}`, { waitUntil: 'networkidle' });
     const report = await page.evaluate(() => {
       const out = [];
+      // Measure with every precise layer open: the widest content lives there.
+      for (const d of document.querySelectorAll('details')) d.open = true;
       if (document.documentElement.scrollWidth > innerWidth + 1) {
         const culprits = [...document.querySelectorAll('body *')]
           .filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('.figure-scroll, .table-wrap, .site-nav'))
@@ -67,7 +69,7 @@ async function visit({ width, height, scheme, js }) {
   await context.close();
 }
 
-for (const width of [390, 1280]) for (const scheme of ['light', 'dark']) await visit({ width, height: 900, scheme, js: true });
+for (const width of [320, 390, 1280]) for (const scheme of ['light', 'dark']) await visit({ width, height: 900, scheme, js: true });
 await visit({ width: 390, height: 900, scheme: 'light', js: false });
 
 // Behaviour, on the LESS page.
@@ -118,4 +120,4 @@ if (failures.length) {
   console.error(`\n${failures.length} smoke failure(s)`);
   process.exit(1);
 }
-console.log(`smoke: ${PAGES.length} pages, 5 configurations, behaviour checks passed`);
+console.log(`smoke: ${PAGES.length} pages, 7 configurations, behaviour checks passed`);

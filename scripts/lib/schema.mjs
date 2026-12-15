@@ -109,6 +109,7 @@ export function checkManifest(m, library) {
     else checkText(b.plain, `${at}.plain`, errors);
     if (b.precise !== undefined) checkText(b.precise, `${at}.precise`, errors);
     if (b.status === 'written' && !Array.isArray(b.precise)) errors.push(`${at}: a written block has a precise layer`);
+    if (b.status === 'written' && !isText(b.specRef)) errors.push(`${at}: a written block names the specification sections it follows (specRef)`);
     if (b.figure) errors.push(...checkFigure(b.figure, `${at}.figure`));
     if (b.interactive !== undefined && !(b.interactive in INTERACTIVE)) errors.push(`${at}: interactive must be one of ${Object.keys(INTERACTIVE).join(', ')}`);
     if (b.specRef !== undefined && !isText(b.specRef)) errors.push(`${at}: specRef must be text`);

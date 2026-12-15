@@ -48,7 +48,7 @@ makes it safe to publish manifests written outside this repository.
 }
 ```
 
-- `status`: `written` (needs `precise`) or `outline`.
+- `status`: `written` (needs `precise` and `specRef`) or `outline`.
 - `plain` is required; `precise` is shown behind *Precisely* and opened by the
   page-wide switch.
 - `claims`: a string cites a result from `content/assay.json`; an object cites

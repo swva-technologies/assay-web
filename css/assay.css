@@ -335,7 +335,7 @@ th { font-weight: 600; background: var(--surface-2); }
 /* Labels drawn over lines and lanes get a halo in the figure's background. */
 .diagram .dg-edge-label, .diagram .dg-lane-label { paint-order: stroke; stroke: var(--dg-fill); stroke-width: 4px; stroke-linejoin: round; }
 .diagram .dg-lane-label { font-weight: 600; }
-.math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", Cambria, Georgia, serif; font-style: italic; white-space: nowrap; }
+.math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", Cambria, Georgia, serif; font-style: italic; overflow-wrap: anywhere; }
 .status-definition { color: var(--ink-muted); }
 .provenance { font-size: var(--step--1); color: var(--ink-muted); }
 .provenance dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-1) var(--space-3); margin: 0; }

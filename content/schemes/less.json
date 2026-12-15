@@ -566,6 +566,7 @@
       "id": "hardness",
       "title": "What security rests on",
       "status": "written",
+      "specRef": "§2 (the Linear Equivalence Problem), §5, Appendix B",
       "plain": [
         "Every bound above says: a forger can be turned into a program that recovers a scramble from the public codes. So LESS is as hard to forge as that recovery is hard, for codes drawn the way LESS draws them. Nobody knows a fast way to do it at these sizes; Assay assumes nothing about it and states exactly which problem the bounds rest on."
       ],
