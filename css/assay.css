@@ -1,0 +1,342 @@
+/* Assay explainer: the one stylesheet.
+   Layers, in order: tokens → base → layout → components → diagrams →
+   interactive figures → states (reduced motion, forced colours, print).
+   Every colour is a token, so a diagram drawn with the dg-* classes follows
+   the theme with no per-figure code. Mobile first: base rules are the phone
+   layout, and min-width queries widen it. */
+
+/* ---------- Tokens ---------- */
+:root {
+  color-scheme: light;
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --surface-2: #f1efe9;
+  --ink: #1b1d22;
+  --ink-muted: #4c515c;
+  --line: #d8d4ca;
+  --accent: #2c5d8f;
+  --accent-ink: #1f4a75;
+  --on-accent: #ffffff;
+  --focus: #b4500e;
+  /* Status colours carry a word too: colour is never the only signal. */
+  --st-proved: #1d6b3a;
+  --st-assume: #7a5400;
+  --st-statement: #8a2433;
+  --st-tested: #2c5d8f;
+  --st-interface: #5b4a8c;
+  --st-planned: #5c6270;
+  /* Diagram roles. */
+  --dg-secret: #b23a48;
+  --dg-public: #2c5d8f;
+  --dg-hash: #7a5400;
+  --dg-proof: #1d6b3a;
+  --dg-fill: #ffffff;
+  --dg-fill-2: #eef2f7;
+
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.9rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.075rem);
+  --step-1: clamp(1.2rem, 1.1rem + 0.5vw, 1.4rem);
+  --step-2: clamp(1.45rem, 1.25rem + 1vw, 1.95rem);
+  --step-3: clamp(1.8rem, 1.45rem + 1.8vw, 2.7rem);
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.25rem;
+  --space-7: 3.5rem;
+  --radius: 0.5rem;
+  --measure: 68ch;
+  --container: 72rem;
+}
+
+/* Dark: the system preference when the visitor has not chosen, else their choice. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #111318;
+    --surface: #181b22;
+    --surface-2: #20242d;
+    --ink: #e9e7e2;
+    --ink-muted: #b2b6bf;
+    --line: #353a45;
+    --accent: #8db8e6;
+    --accent-ink: #a9cbef;
+    --on-accent: #0d1420;
+    --focus: #f0a35e;
+    --st-proved: #7fd19b;
+    --st-assume: #e3c071;
+    --st-statement: #f0919c;
+    --st-tested: #8db8e6;
+    --st-interface: #bba9ec;
+    --st-planned: #aab0bb;
+    --dg-secret: #f0919c;
+    --dg-public: #8db8e6;
+    --dg-hash: #e3c071;
+    --dg-proof: #7fd19b;
+    --dg-fill: #181b22;
+    --dg-fill-2: #222a36;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111318;
+  --surface: #181b22;
+  --surface-2: #20242d;
+  --ink: #e9e7e2;
+  --ink-muted: #b2b6bf;
+  --line: #353a45;
+  --accent: #8db8e6;
+  --accent-ink: #a9cbef;
+  --on-accent: #0d1420;
+  --focus: #f0a35e;
+  --st-proved: #7fd19b;
+  --st-assume: #e3c071;
+  --st-statement: #f0919c;
+  --st-tested: #8db8e6;
+  --st-interface: #bba9ec;
+  --st-planned: #aab0bb;
+  --dg-secret: #f0919c;
+  --dg-public: #8db8e6;
+  --dg-hash: #e3c071;
+  --dg-proof: #7fd19b;
+  --dg-fill: #181b22;
+  --dg-fill-2: #222a36;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 var(--step-0)/1.6 var(--font);
+  overflow-wrap: break-word;
+}
+h1, h2, h3, h4 { line-height: 1.2; margin: 0 0 var(--space-3); text-wrap: balance; }
+h1 { font-size: var(--step-3); letter-spacing: -0.01em; }
+h2 { font-size: var(--step-2); margin-top: var(--space-6); }
+h3 { font-size: var(--step-1); margin-top: var(--space-5); }
+p, ul, ol, dl, table, figure, pre { margin: 0 0 var(--space-4); }
+p, li, dd { max-width: var(--measure); }
+a { color: var(--accent-ink); text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+code, kbd, samp, pre { font-family: var(--mono); font-size: 0.9em; }
+code { background: var(--surface-2); padding: 0.05em 0.3em; border-radius: 0.25rem; }
+pre { background: var(--surface-2); padding: var(--space-4); border-radius: var(--radius); overflow-x: auto; }
+pre code { background: none; padding: 0; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+.skip-link { position: absolute; left: var(--space-3); top: -4rem; z-index: 10;
+  background: var(--accent); color: var(--on-accent); padding: var(--space-2) var(--space-4); border-radius: var(--radius); }
+.skip-link:focus { top: var(--space-3); }
+
+/* ---------- Layout ---------- */
+.container { width: 100%; max-width: var(--container); margin: 0 auto; padding: 0 var(--space-4); }
+@media (min-width: 48rem) { .container { padding: 0 var(--space-5); } }
+
+.site-header { border-bottom: 1px solid var(--line); background: var(--surface); position: sticky; top: 0; z-index: 5; }
+.site-header .container { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding-block: var(--space-2); }
+.brand { font-weight: 700; font-size: var(--step-1); color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: var(--space-2); }
+.brand svg { width: 1.5rem; height: 1.5rem; }
+.header-tools { margin-left: auto; display: flex; gap: var(--space-2); align-items: center; }
+/* The nav takes its own row on a phone and scrolls sideways rather than wrapping. */
+.site-nav { order: 3; flex-basis: 100%; overflow-x: auto; scrollbar-width: thin; }
+.site-nav ul { list-style: none; display: flex; gap: var(--space-1); margin: 0; padding: 0; }
+.site-nav a { display: block; padding: var(--space-2) var(--space-3); border-radius: var(--radius); color: var(--ink); text-decoration: none; white-space: nowrap; min-height: 2.75rem; line-height: 1.75rem; }
+.site-nav a:hover { background: var(--surface-2); }
+.site-nav a[aria-current="page"] { background: var(--surface-2); box-shadow: inset 0 -3px 0 var(--accent); font-weight: 600; }
+@media (min-width: 60rem) {
+  .site-nav { order: 0; flex-basis: auto; }
+  .header-tools { margin-left: auto; }
+}
+
+main { display: block; padding-bottom: var(--space-7); }
+.page-head { padding: var(--space-6) 0 var(--space-4); }
+.page-head .lede { font-size: var(--step-1); color: var(--ink-muted); max-width: 60ch; }
+.eyebrow { text-transform: uppercase; letter-spacing: 0.08em; font-size: var(--step--1); color: var(--ink-muted); font-weight: 600; margin-bottom: var(--space-2); }
+.breadcrumb { font-size: var(--step--1); margin-bottom: var(--space-3); }
+.breadcrumb ol { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0; margin: 0; }
+.breadcrumb li + li::before { content: "/"; margin-right: var(--space-2); color: var(--ink-muted); }
+
+.grid { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 40rem) { .grid-2, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 64rem) { .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Page with an on-page table of contents beside the article from 64rem. */
+.with-toc { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.toc { font-size: var(--step--1); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-3) var(--space-4); background: var(--surface); }
+.toc ol { margin: 0; padding-left: 1.2rem; }
+.toc li { margin: var(--space-1) 0; }
+@media (min-width: 64rem) {
+  .with-toc { grid-template-columns: 15rem minmax(0, 1fr); }
+  .toc { position: sticky; top: 5rem; align-self: start; max-height: calc(100vh - 6rem); overflow-y: auto; }
+}
+
+.site-footer { border-top: 1px solid var(--line); padding: var(--space-5) 0; color: var(--ink-muted); font-size: var(--step--1); }
+.site-footer p { max-width: none; }
+
+/* ---------- Components ---------- */
+.btn, .toggle {
+  font: inherit; font-size: var(--step--1); cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  border-radius: var(--radius); padding: var(--space-2) var(--space-3); min-height: 2.75rem; min-width: 2.75rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); text-decoration: none;
+}
+.btn:hover, .toggle:hover { background: var(--surface-2); }
+.btn-primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.btn-primary:hover { background: var(--accent-ink); }
+.toggle[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.segmented { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.segmented .toggle { border: 0; border-radius: 0; }
+.segmented .toggle + .toggle { border-left: 1px solid var(--line); }
+[hidden] { display: none !important; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-4) var(--space-5); }
+.card > :last-child { margin-bottom: 0; }
+.card h3 { margin-top: 0; }
+.card-link { display: block; color: inherit; text-decoration: none; height: 100%; }
+.card-link:hover .card, .card-link:focus-visible .card { border-color: var(--accent); }
+.card-link:focus-visible { outline-offset: 4px; border-radius: var(--radius); }
+
+.callout { border-left: 4px solid var(--accent); background: var(--surface-2); padding: var(--space-3) var(--space-4); border-radius: 0 var(--radius) var(--radius) 0; }
+.callout > :last-child { margin-bottom: 0; }
+.callout-warn { border-left-color: var(--st-assume); }
+
+/* Status chips: the vocabulary of Assay's docs/API_SURFACE.md, plus "Planned"
+   for page content not yet written. The word is the signal; colour repeats it. */
+.status { display: inline-flex; align-items: center; gap: 0.35em; font-size: var(--step--1); font-weight: 600;
+  border: 1px solid currentColor; border-radius: 999px; padding: 0 0.6em; line-height: 1.6; white-space: nowrap; }
+.status::before { content: ""; width: 0.55em; height: 0.55em; border-radius: 50%; background: currentColor; }
+.status-proved { color: var(--st-proved); }
+.status-assumption { color: var(--st-assume); }
+.status-statement { color: var(--st-statement); }
+.status-tested { color: var(--st-tested); }
+.status-interface { color: var(--st-interface); }
+.status-planned { color: var(--st-planned); border-style: dashed; }
+
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: var(--step--1); }
+th, td { text-align: left; vertical-align: top; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); }
+th { font-weight: 600; background: var(--surface-2); }
+
+/* A building block: one figure, a plain explanation, a precise one, and what
+   Assay checks about it. The precise layer is a <details>, so the page works
+   with no script; the reading-level switch opens or closes them all. */
+.block { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: var(--space-4) var(--space-4) var(--space-3); margin: 0 0 var(--space-5); scroll-margin-top: 6rem; }
+@media (min-width: 48rem) { .block { padding: var(--space-5) var(--space-5) var(--space-4); } }
+.block > h3 { margin-top: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); }
+.block-number { font-family: var(--mono); color: var(--ink-muted); font-size: var(--step-0); }
+.block .plain { font-size: var(--step-0); }
+.block details { border-top: 1px solid var(--line); padding-top: var(--space-2); margin-top: var(--space-3); }
+.block summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; gap: var(--space-2); }
+.block summary::marker { color: var(--accent); }
+.block details > :not(summary) { margin-top: var(--space-2); }
+.in-assay { border-top: 1px solid var(--line); margin-top: var(--space-3); padding-top: var(--space-3); }
+.in-assay h4 { font-size: var(--step-0); margin-bottom: var(--space-2); }
+.claims { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+.claims li { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-1); max-width: none; }
+@media (min-width: 40rem) { .claims li { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); align-items: baseline; } }
+.claims .decl { font-family: var(--mono); font-size: var(--step--1); overflow-wrap: anywhere; }
+.claims li > div { min-width: 0; }
+.decl-module code { overflow-wrap: anywhere; }
+.stub { border-style: dashed; }
+.stub .plain { color: var(--ink-muted); }
+
+/* ---------- Diagrams (hand-authored inline SVG) ----------
+   A diagram is drawn at its own coordinates (viewBox) and scales to the
+   column. On a phone a wide diagram keeps a legible minimum width and
+   scrolls sideways inside .figure-scroll instead of shrinking its labels. */
+.figure { margin: var(--space-4) 0 var(--space-5); }
+.figure-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--dg-fill); }
+.figure svg.diagram { display: block; width: 100%; height: auto; min-width: var(--dg-min, 36rem); font-family: var(--font); }
+.figure figcaption { font-size: var(--step--1); color: var(--ink-muted); margin-top: var(--space-2); max-width: var(--measure); }
+.diagram text { fill: var(--ink); font-size: 14px; }
+.diagram .dg-small { font-size: 12px; fill: var(--ink-muted); }
+.diagram .dg-title { font-weight: 700; }
+.diagram .dg-mono { font-family: var(--mono); font-size: 12px; }
+.diagram .dg-box { fill: var(--dg-fill); stroke: var(--line); stroke-width: 1.5; }
+.diagram .dg-box-2 { fill: var(--dg-fill-2); stroke: var(--line); stroke-width: 1.5; }
+.diagram .dg-lane { fill: var(--surface-2); stroke: none; }
+.diagram .dg-secret { stroke: var(--dg-secret); }
+.diagram .dg-public { stroke: var(--dg-public); }
+.diagram .dg-hash { stroke: var(--dg-hash); }
+.diagram .dg-proof { stroke: var(--dg-proof); }
+.diagram .dg-secret-text { fill: var(--dg-secret); }
+.diagram .dg-public-text { fill: var(--dg-public); }
+.diagram .dg-hash-text { fill: var(--dg-hash); }
+.diagram .dg-proof-text { fill: var(--dg-proof); }
+.diagram .dg-thick { stroke-width: 2.5; }
+.diagram .dg-arrow { fill: none; stroke: var(--ink-muted); stroke-width: 1.6; }
+.diagram .dg-arrow-head { fill: var(--ink-muted); }
+.diagram .dg-dashed { stroke-dasharray: 5 4; }
+/* Legend of diagram roles, written once per page under its first diagram. */
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); list-style: none; padding: 0; font-size: var(--step--1); }
+.legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
+.swatch { width: 1.4rem; height: 0; border-top: 3px solid; display: inline-block; }
+.swatch-secret { border-color: var(--dg-secret); }
+.swatch-public { border-color: var(--dg-public); }
+.swatch-hash { border-color: var(--dg-hash); }
+.swatch-proof { border-color: var(--dg-proof); }
+
+/* ---------- Interactive figures ----------
+   <figure class="interactive" data-figure="name"> holds a static fallback that
+   the figure's module replaces; without script the fallback stays. */
+.interactive { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: var(--space-4); }
+.interactive .controls { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-bottom: var(--space-3); }
+.interactive .controls label { font-size: var(--step--1); display: inline-flex; gap: var(--space-2); align-items: center; }
+.interactive select, .interactive input[type="number"] { font: inherit; font-size: var(--step--1); min-height: 2.75rem; padding: 0 var(--space-2);
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); }
+.interactive .readout { font-size: var(--step--1); color: var(--ink-muted); margin: var(--space-3) 0 0; }
+.interactive .readout strong { color: var(--ink); }
+.interactive svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+.seed-node { fill: var(--dg-fill); stroke: var(--line); stroke-width: 1.5; }
+.seed-node.is-published { fill: var(--dg-proof); stroke: var(--dg-proof); }
+.seed-node.is-derivable { fill: var(--dg-fill-2); stroke: var(--dg-proof); stroke-dasharray: 4 3; }
+.seed-edge { stroke: var(--line); stroke-width: 1.5; }
+.seed-leaf { cursor: pointer; }
+.seed-leaf rect { fill: var(--dg-fill); stroke: var(--ink-muted); stroke-width: 1.5; }
+.seed-leaf.is-revealed rect { fill: var(--dg-fill-2); stroke: var(--dg-proof); stroke-width: 2.5; }
+.seed-leaf.is-opened rect { stroke: var(--dg-secret); stroke-width: 2.5; }
+.seed-leaf text { fill: var(--ink); font-size: 12px; pointer-events: none; }
+.seed-leaf:focus-visible { outline: none; }
+.seed-leaf:focus-visible rect { stroke: var(--focus); stroke-width: 3.5; }
+
+/* ---------- States ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .seed-node, .seed-leaf rect { transition: fill 120ms ease, stroke 120ms ease; }
+}
+@media (forced-colors: active) {
+  .status, .toggle[aria-pressed="true"], .site-nav a[aria-current="page"] { forced-color-adjust: none; border: 2px solid CanvasText; color: CanvasText; background: Canvas; }
+  .toggle[aria-pressed="true"], .site-nav a[aria-current="page"] { border-color: Highlight; }
+  .diagram text, .seed-leaf text { fill: CanvasText; }
+  .diagram .dg-box, .diagram .dg-box-2, .seed-node, .seed-leaf rect { fill: Canvas; stroke: CanvasText; }
+  .seed-node.is-published, .seed-leaf.is-revealed rect { fill: Highlight; stroke: Highlight; }
+  .diagram .dg-arrow { stroke: CanvasText; }
+  .diagram .dg-arrow-head { fill: CanvasText; }
+}
+@media print {
+  .site-header, .header-tools, .toc, .skip-link, .interactive .controls { display: none !important; }
+  body { background: #fff; color: #000; }
+  a { color: #000 !important; }
+  .block details { display: block; }
+  .block, .card { break-inside: avoid; }
+}
+
+/* Labels drawn over lines and lanes get a halo in the figure's background. */
+.diagram .dg-edge-label, .diagram .dg-lane-label { paint-order: stroke; stroke: var(--dg-fill); stroke-width: 4px; stroke-linejoin: round; }
+.diagram .dg-lane-label { font-weight: 600; }
+.math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", Cambria, Georgia, serif; font-style: italic; white-space: nowrap; }
+.status-definition { color: var(--ink-muted); }
+.provenance { font-size: var(--step--1); color: var(--ink-muted); }
+.provenance dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-1) var(--space-3); margin: 0; }
+.provenance dt { font-weight: 600; color: var(--ink); }
+.provenance dd { margin: 0; }
+.figure.dg-wide svg.diagram { min-width: 44rem; }

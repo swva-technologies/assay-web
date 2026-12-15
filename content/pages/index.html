@@ -1,0 +1,63 @@
+<!-- title: Assay, explained -->
+<!-- description: What post-quantum signature schemes do, block by block, and what the Assay framework checks about each block. -->
+<!-- nav: overview -->
+<div class="container">
+      <header class="page-head">
+        <p class="eyebrow">Cryptographic specifications, checked by machine and drawn for people</p>
+        <h1>What a signature scheme does, block by block, and what has been checked about each block</h1>
+        <p class="lede">Assay writes a scheme’s reference as executable Lean, checks it byte for byte against the official known-answer tests, and proves theorems about the same definitions. This site draws each scheme it models, explains every building block twice (once in plain words, once precisely), and says exactly what Assay checks about each one.</p>
+        <p><a class="btn btn-primary" href="how-it-works.html">How Assay works</a> <a class="btn" href="schemes/index.html">Browse the schemes</a></p>
+      </header>
+
+      <section aria-labelledby="pipeline-heading">
+        <h2 id="pipeline-heading">One definition, three kinds of evidence</h2>
+        <p>A specification arrives as a document, a reference implementation in C and files of known answers. Assay turns it into one executable Lean model, and everything else is checked against that model.</p>
+        <!-- figure:pipeline In Assay’s design each scheme is modelled in its own repository that pins a commit of Assay, which supplies the harness, the gates and the generic theorems the models share. On a narrow screen the figure scrolls sideways rather than shrinking its labels. -->
+      </section>
+
+      <section aria-labelledby="levels-heading">
+        <h2 id="levels-heading">Two ways to read every page</h2>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>Plain</h3>
+            <p>What a block is for and why it is there, in words, with a picture. No notation you have not been shown.</p>
+          </div>
+          <div class="card">
+            <h3>Precise</h3>
+            <p>The same block as the specification and the Lean model state it: sets, groups, maps, sizes and bounds. Switch every page to it with <em>Precise</em> at the top, or open one block at a time.</p>
+          </div>
+        </div>
+        <h3>What a status means</h3>
+        <p>Each Assay result quoted here carries the status that Assay’s own API table gives it. The word is the signal; the colour only repeats it.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Status</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><span class="status status-proved">Proved</span></td><td>A Lean theorem with no hypotheses beyond its stated arguments, checked by Lean’s kernel, depending on no axiom beyond <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.</td></tr>
+              <tr><td><span class="status status-assumption">Proved under assumption</span></td><td>A theorem that carries a named hypothesis, such as a hardness assumption. It is never quoted without naming the assumption.</td></tr>
+              <tr><td><span class="status status-tested">Tested</span></td><td>Executable code checked by tests, not by a theorem.</td></tr>
+              <tr><td><span class="status status-interface">Interface</span></td><td>A structure that scheme models fill in.</td></tr>
+              <tr><td><span class="status status-statement">Statement only</span></td><td>A precise statement with no proof yet. Never presented as a result.</td></tr>
+              <tr><td><span class="status status-planned">Planned</span></td><td>Content of this site that is not written yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="schemes-heading">
+        <h2 id="schemes-heading">The schemes</h2>
+        <p>Assay’s shared library covers two families of post-quantum signatures: signatures on group actions, the shape of LESS, and multi-round signatures proved “in the head”, the shape of SDitH and FAEST.</p>
+        <!-- schemes:cards -->
+      </section>
+
+      <section aria-labelledby="limits-heading">
+        <h2 id="limits-heading">What this site does not claim</h2>
+        <div class="callout callout-warn">
+          <ul>
+            <li>A security theorem in Assay bounds a forger by a named algorithm for a named problem. Reading it as “the scheme is secure” is the assumption that the problem is hard on the scheme’s key distribution. Assay assumes no problem is hard.</li>
+            <li>Worst-case reductions, such as graph isomorphism to code equivalence, are not evidence that a scheme’s average-case problem is hard.</li>
+            <li>Every page cites only published specifications and Assay’s public library. A result about a scheme appears here once the code that proves it is public.</li>
+          </ul>
+        </div>
+      </section>
+    </div>

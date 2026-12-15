@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>LESS, explained — Assay</title>
+  <meta name="description" content="The secret is a hidden reshuffle-and-rescale (a monomial map) that carries one linear code to another. Signing proves knowledge of it, round by round, without revealing it.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/assay.css">
+  <script src="../js/theme.js"></script>
+  <script type="module" src="../js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 9v14l-12 7-12-7V9z" fill="currentColor"/><path d="m10 16.5 4 4 8-9" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Assay, explained</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../index.html">Overview</a></li>
+          <li><a href="../how-it-works.html">How Assay works</a></li>
+          <li><a href="../schemes/index.html" aria-current="page">Schemes</a></li>
+        </ul>
+      </nav>
+      <div class="header-tools">
+        <div id="reading-level" class="segmented" role="group" aria-label="Reading level" hidden>
+          <button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button>
+          <button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button>
+        </div>
+        <button id="theme-toggle" class="toggle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span class="visually-hidden">Dark theme</span></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Schemes</a></li><li aria-current="page">LESS</li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">Code-based signature on a group action</p>
+        <h1>LESS</h1>
+        <p class="lede">The secret is a hidden reshuffle-and-rescale (a <em>monomial map</em>) that carries one linear code to another. Signing proves knowledge of it, round by round, without revealing it.</p>
+        <p><span class="status status-planned">Worked example, partly written</span> <span class="provenance">Second-round candidate in NIST’s additional signatures process; not advanced to the third round (May 2026). This page follows the round-2 specification.</span></p>
+      </header>
+      <div class="with-toc">
+        <nav class="toc" aria-label="On this page">
+          <ol>
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#parameters">Parameter sets</a></li>
+            <li><a href="#blocks">Building blocks</a><ol><li><a href="#codes">Linear codes and generator matrices</a></li><li><a href="#monomial">Monomial maps: the secret</a></li><li><a href="#canonical">Canonical forms: publishing a code, not a matrix</a></li><li><a href="#round">One round: proving you know the scramble</a></li><li><a href="#keys">Several public keys</a></li><li><a href="#challenge">Many rounds, a fixed number opened</a></li><li><a href="#fiat-shamir">Fiat–Shamir: the hash plays the verifier</a></li><li><a href="#seed-tree">The seed tree: revealing many seeds cheaply</a></li><li><a href="#hardness">What security rests on</a></li></ol></li>
+            <li><a href="#limits">What this page does not claim</a></li>
+            <li><a href="#provenance">Where this page comes from</a></li>
+          </ol>
+        </nav>
+        <div>
+        <section aria-labelledby="overview">
+          <h2 id="overview">Overview</h2>
+          <p>A <em>linear code</em> is a set of allowed words, described by a matrix. LESS publishes a few codes that are secretly related: each is a scrambled copy of a base code, scrambled by shuffling its positions and multiplying each position by a nonzero number. The signer knows the scrambles; finding one from the codes alone is the hard problem.</p>
+<p>To sign, the signer scrambles the base code again at random in each of <span class="math">t</span> rounds and commits to the results. A hash of the commitments and the message picks <span class="math">w</span> rounds to <em>open</em>: for each, the signer shows how a public code reaches that round’s commitment. The other rounds just reveal their random seeds, which a seed tree makes compact.</p>
+          <figure class="figure dg-wide" id="overview-figure">
+            <div class="figure-scroll">
+<svg class="diagram" viewBox="0 0 880 450" role="img" aria-labelledby="overview-figure-title overview-figure-desc">
+<title id="overview-figure-title">LESS: key generation, signing, verification</title><desc id="overview-figure-desc">Key generation derives secret monomial maps from a secret seed and publishes the reduced row echelon forms of the base code transformed by each. Signing derives t ephemeral maps from a seed tree, commits to the canonical form of each round&#39;s code, hashes the commitments with a salt and the message to choose w rounds and keys, and outputs the digest, the salt, the seed-tree nodes for the unopened rounds and w responses. Verification recomputes every round&#39;s canonical form and accepts if the hash matches the digest.</desc>
+<defs><marker id="overview-figure-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="dg-lane" x="5" y="5" width="870" height="135" rx="8"/>
+<text class="dg-small dg-lane-label" x="15" y="23">Key generation</text>
+<rect class="dg-lane" x="5" y="150" width="870" height="155" rx="8"/>
+<text class="dg-small dg-lane-label" x="15" y="168">Signing</text>
+<rect class="dg-lane" x="5" y="315" width="870" height="130" rx="8"/>
+<text class="dg-small dg-lane-label" x="15" y="333">Verification</text>
+<path class="dg-arrow dg-secret" d="M220 80C275 80 275 80 326 80" marker-end="url(#overview-figure-arrow)"/>
+<text class="dg-small dg-edge-label" x="275" y="74" text-anchor="middle">Qᵢ</text>
+<path class="dg-arrow" d="M520 80C580 80 580 80 636 80" marker-end="url(#overview-figure-arrow)"/>
+<text class="dg-small dg-edge-label" x="580" y="74" text-anchor="middle">RREF</text>
+<path class="dg-arrow" d="M200 235C220 235 220 235 236 235" marker-end="url(#overview-figure-arrow)"/>
+<path class="dg-arrow" d="M420 235C440 235 440 235 456 235" marker-end="url(#overview-figure-arrow)"/>
+<path class="dg-arrow" d="M650 235C670 235 670 235 686 235" marker-end="url(#overview-figure-arrow)"/>
+<path class="dg-arrow dg-dashed" d="M775 285C775 315 755 315 755 341" marker-end="url(#overview-figure-arrow)"/>
+<path class="dg-arrow" d="M650 385C595 385 595 385 544 385" marker-end="url(#overview-figure-arrow)"/>
+<g class="dg-node" data-node="sk">
+<rect class="dg-box dg-secret dg-thick" x="20" y="40" width="200" height="80" rx="8"/>
+<text class="dg-title dg-secret-text" x="120" y="66" text-anchor="middle">Secret seed</text>
+<text class="dg-small" x="120" y="86" text-anchor="middle">expands to s − 1 secret</text>
+<text class="dg-small" x="120" y="104" text-anchor="middle">monomial maps Q₁ … Qₛ₋₁</text>
+</g>
+<g class="dg-node" data-node="g0">
+<rect class="dg-box dg-public dg-thick" x="330" y="40" width="190" height="80" rx="8"/>
+<text class="dg-title dg-public-text" x="425" y="66" text-anchor="middle">Base code G₀</text>
+<text class="dg-small" x="425" y="86" text-anchor="middle">expanded from a</text>
+<text class="dg-small" x="425" y="104" text-anchor="middle">public seed</text>
+</g>
+<g class="dg-node" data-node="pk">
+<rect class="dg-box dg-public dg-thick" x="640" y="30" width="220" height="100" rx="8"/>
+<text class="dg-title dg-public-text" x="750" y="57" text-anchor="middle">Public key</text>
+<text class="dg-small" x="750" y="77" text-anchor="middle">the seed of G₀, and</text>
+<text class="dg-small" x="750" y="95" text-anchor="middle">Gᵢ = RREF(G₀ Qᵢ)</text>
+<text class="dg-small" x="750" y="113" text-anchor="middle">for i = 1 … s − 1</text>
+</g>
+<g class="dg-node" data-node="eph">
+<rect class="dg-box dg-secret dg-thick" x="20" y="185" width="180" height="100" rx="8"/>
+<text class="dg-title dg-secret-text" x="110" y="221" text-anchor="middle">t ephemeral maps</text>
+<text class="dg-small" x="110" y="241" text-anchor="middle">from the leaves of</text>
+<text class="dg-small" x="110" y="259" text-anchor="middle">a GGM seed tree</text>
+</g>
+<g class="dg-node" data-node="cmt">
+<rect class="dg-box dg-hash dg-thick" x="240" y="185" width="180" height="100" rx="8"/>
+<text class="dg-title dg-hash-text" x="330" y="221" text-anchor="middle">Commitments</text>
+<text class="dg-small" x="330" y="241" text-anchor="middle">canonical form of</text>
+<text class="dg-small" x="330" y="259" text-anchor="middle">each round’s code</text>
+</g>
+<g class="dg-node" data-node="chal">
+<rect class="dg-box dg-hash dg-thick" x="460" y="185" width="190" height="100" rx="8"/>
+<text class="dg-title dg-hash-text" x="555" y="212" text-anchor="middle">Hash with message</text>
+<text class="dg-small" x="555" y="232" text-anchor="middle">and salt: picks w of</text>
+<text class="dg-small" x="555" y="250" text-anchor="middle">the t rounds and, for</text>
+<text class="dg-small" x="555" y="268" text-anchor="middle">each, a public key</text>
+</g>
+<g class="dg-node" data-node="sig">
+<rect class="dg-box dg-public dg-thick" x="690" y="185" width="170" height="100" rx="8"/>
+<text class="dg-title dg-public-text" x="775" y="212" text-anchor="middle">Signature</text>
+<text class="dg-small" x="775" y="232" text-anchor="middle">digest, salt, seeds</text>
+<text class="dg-small" x="775" y="250" text-anchor="middle">of unopened rounds,</text>
+<text class="dg-small" x="775" y="268" text-anchor="middle">w responses</text>
+</g>
+<g class="dg-node" data-node="rec">
+<rect class="dg-box dg-proof dg-thick" x="650" y="345" width="210" height="80" rx="8"/>
+<text class="dg-title dg-proof-text" x="755" y="371" text-anchor="middle">Recompute</text>
+<text class="dg-small" x="755" y="391" text-anchor="middle">every round’s</text>
+<text class="dg-small" x="755" y="409" text-anchor="middle">canonical form</text>
+</g>
+<g class="dg-node" data-node="acc">
+<rect class="dg-box dg-proof dg-thick" x="330" y="345" width="210" height="80" rx="8"/>
+<text class="dg-title dg-proof-text" x="435" y="371" text-anchor="middle">Accept</text>
+<text class="dg-small" x="435" y="391" text-anchor="middle">if the hash of them</text>
+<text class="dg-small" x="435" y="409" text-anchor="middle">equals the digest</text>
+</g>
+</svg>
+            </div>
+            <figcaption>Colours mark what is secret, what is public, what is hashed or random, and what is checked. On a narrow screen the figure scrolls sideways.</figcaption>
+          </figure>
+          <ul class="legend" aria-label="Colours in the diagrams">
+            <li><span class="swatch swatch-secret"></span>secret</li>
+            <li><span class="swatch swatch-public"></span>public</li>
+            <li><span class="swatch swatch-hash"></span>hashing and randomness</li>
+            <li><span class="swatch swatch-proof"></span>checks</li>
+          </ul>
+        </section>
+        <section aria-labelledby="parameters">
+          <h2 id="parameters">Parameter sets</h2>
+          <div class="table-wrap"><table>
+            <caption class="visually-hidden">From Table 4 of the round-2 specification; q = 127 for every set. The last column is computed here: the base-2 logarithm of the number of challenges, C(t, w) · (s − 1)^w, which is one term of the security bound, not the security level.</caption>
+            <thead><tr><th scope="col">Parameter set</th><th scope="col">NIST category</th><th scope="col">n</th><th scope="col">k</th><th scope="col">s</th><th scope="col">t</th><th scope="col">w</th><th scope="col">log₂ C(t, w)(s − 1)^w</th></tr></thead>
+            <tbody>
+<tr><th scope="row">LESS-252-192</th><td>1</td><td>252</td><td>126</td><td>2</td><td>192</td><td>36</td><td>129.91</td></tr>
+<tr><th scope="row">LESS-252-68</th><td>1</td><td>252</td><td>126</td><td>4</td><td>68</td><td>42</td><td>128.49</td></tr>
+<tr><th scope="row">LESS-252-45</th><td>1</td><td>252</td><td>126</td><td>8</td><td>45</td><td>34</td><td>128.69</td></tr>
+<tr><th scope="row">LESS-400-220</th><td>3</td><td>400</td><td>200</td><td>2</td><td>220</td><td>68</td><td>192.16</td></tr>
+<tr><th scope="row">LESS-400-102</th><td>3</td><td>400</td><td>200</td><td>4</td><td>102</td><td>61</td><td>192.20</td></tr>
+<tr><th scope="row">LESS-548-345</th><td>5</td><td>548</td><td>274</td><td>2</td><td>345</td><td>75</td><td>256.34</td></tr>
+<tr><th scope="row">LESS-548-137</th><td>5</td><td>548</td><td>274</td><td>4</td><td>137</td><td>79</td><td>256.02</td></tr>
+            </tbody>
+          </table></div>
+          <p class="provenance">From Table 4 of the round-2 specification; q = 127 for every set. The last column is computed here: the base-2 logarithm of the number of challenges, C(t, w) · (s − 1)^w, which is one term of the security bound, not the security level.</p>
+        </section>
+        <section aria-labelledby="blocks">
+          <h2 id="blocks">Building blocks</h2>
+          <p>Each block says what it is for in plain words. Open <em>Precisely</em> for the exact statement, or switch the whole page with <em>Precise</em> at the top.</p>
+          <article class="block" id="codes" aria-labelledby="codes-title">
+          <h3 id="codes-title"><span class="block-number">01</span> Linear codes and generator matrices</h3>
+          
+          
+          <div class="plain"><p>A <em>code</em> is a set of allowed words of a fixed length, closed under adding words and scaling them. It is described by a <em>generator matrix</em>: every allowed word is a combination of its rows. Many matrices describe the same code, because combining rows does not change which words are allowed. LESS cares about codes, not about the matrices that happen to describe them.</p></div>
+          <details class="precise" id="codes-precise">
+            <summary>Precisely</summary>
+            <p>A linear code of length <span class="math">n</span> and dimension <span class="math">k</span> over <span class="math">F_q</span> is a <span class="math">k</span>-dimensional subspace <span class="math">C ⊆ F_q^n</span>. A generator matrix <span class="math">G ∈ F_q^{k×n}</span> has rank <span class="math">k</span> and row space <span class="math">C</span>. For every <span class="math">S ∈ GL_k(F_q)</span>, <span class="math">SG</span> generates the same code, so a code is an orbit of <span class="math">GL_k(F_q)</span> acting on generator matrices from the left.</p>
+<p>LESS fixes <span class="math">q = 127</span>, a prime, so every field element fits in one byte, and uses <span class="math">k = n/2</span> with <span class="math">n ∈ {252, 400, 548}</span>.</p>
+            <p class="provenance">Specification: §3.1</p>
+          </details>
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:linear-codes"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Hardness/LinearCode.lean#L82" rel="noopener noreferrer">Assay.ArePermEquivalentLinear</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Hardness/LinearCode.lean#L209" rel="noopener noreferrer">Assay.AreMonomialEquivalentLinear</a></span> <span class="decl-module">(<code>Assay/Hardness/LinearCode.lean</code>)</span><br>Linear codes as subspaces, with permutation and monomial equivalence and their basic laws.</div></li></ul>
+          </div>
+        </article>
+<article class="block" id="monomial" aria-labelledby="monomial-title">
+          <h3 id="monomial-title"><span class="block-number">02</span> Monomial maps: the secret</h3>
+          
+          
+          <div class="plain"><p>The secret is a way to scramble a code: shuffle the positions of every word, then multiply each position by its own nonzero number. Scrambling keeps the code’s structure (in particular how many nonzero entries each word has), so the scrambled code looks just as natural as the original. Given only the two codes, finding the scramble is believed to be hard.</p></div>
+          <details class="precise" id="monomial-precise">
+            <summary>Precisely</summary>
+            <p>A monomial map is <span class="math">x ↦ x Q</span> with <span class="math">Q = P D</span>, for <span class="math">P</span> an <span class="math">n×n</span> permutation matrix and <span class="math">D</span> an invertible diagonal matrix. They form a group of order <span class="math">n! (q − 1)^n</span>, and over a finite field they are exactly the linear maps of <span class="math">F_q^n</span> that preserve Hamming weight.</p>
+<p>Two codes are <em>monomially equivalent</em> when a monomial map carries one onto the other. Finding such a map for two given codes is the linear (or monomial) code equivalence problem, LEP. Key generation draws <span class="math">Q_1, …, Q_{s−1}</span> from a secret seed; the public codes are those generated by <span class="math">G_0 Q_i</span>.</p>
+            <p class="provenance">Specification: §2 and §3.1</p>
+          </details>
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:mce-problem"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/CodeEquivalence.lean#L101" rel="noopener noreferrer">Assay.mceGenerable</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/CodeEquivalence.lean#L91" rel="noopener noreferrer">Assay.exists_mceRel_iff</a></span> <span class="decl-module">(<code>Assay/Problem/CodeEquivalence.lean</code>)</span><br>Monomial code equivalence as a search problem on a key distribution; an instance has a solution exactly when its codes are monomially equivalent. The problem is a definition: no hardness is assumed.</div></li><li data-claim="assay:gi-to-mce"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Hardness/GraphCode.lean#L795" rel="noopener noreferrer">Assay.GraphCode.graphCode_reducesToMonomialCE</a></span> <span class="decl-module">(<code>Assay/Hardness/GraphCode.lean</code>)</span><br>Graph isomorphism reduces to monomial equivalence of linear codes over every field, by a uniform projection. A worst-case reduction: not evidence of average-case hardness.</div></li></ul>
+          </div>
+        </article>
+<article class="block" id="canonical" aria-labelledby="canonical-title">
+          <h3 id="canonical-title"><span class="block-number">03</span> Canonical forms: publishing a code, not a matrix</h3>
+          
+          
+          <div class="plain"><p>Publishing the scrambled matrix itself would give the secret away: its columns are just the original columns, shuffled and rescaled, and they can be matched one by one. So LESS publishes each code in a standard form that depends only on the code, not on which matrix produced it. Two matrices of the same code always give the same standard form.</p>
+<p>Commitments use a stronger standard form still, one that also forgets some reshuffling. That lets a response reveal less than a whole scramble.</p></div>
+          <details class="precise" id="canonical-precise">
+            <summary>Precisely</summary>
+            <p>A canonical form for an action of a group <span class="math">H</span> on <span class="math">X</span> is a map <span class="math">canon</span> with <span class="math">canon(x) ∈ H·x</span> and <span class="math">canon(x) = canon(y) ⇔ H·x = H·y</span>. Public keys are <span class="math">G_i = RREF(G_0 Q_i)</span>: the reduced row echelon form is canonical for <span class="math">GL_k</span> acting on rows, so it fixes the code and nothing else (the encoding also records the pivot columns).</p>
+<p>For commitments the specification writes the systematic form as <span class="math">(I_k | A)</span> and computes <span class="math">CF(A)</span>, a canonical form of <span class="math">A</span> under monomial maps of its rows and of its columns: <span class="math">CF(A) = CF(Q_r A Q_c)</span>. <span class="math">CF</span> may fail on some matrices, and the signer then resamples. A response for an opened round is a coset representative, encoded by an information set of <span class="math">k</span> columns.</p>
+<p>Assay’s generic results take any canonical form for a second action <span class="math">H</span> that commutes with the scheme’s group. Since the actions commute, the scheme’s group permutes the <span class="math">H</span>-orbits, which is what the four protocol properties need. How the specification’s <span class="math">CF</span> and its coset-representative responses instantiate that is not something this page cites.</p>
+            <p class="provenance">Specification: §3.1, §4.1 (Algorithm 9)</p>
+          </details>
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:canonical-form"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/GroupAction/Canonical.lean#L59" rel="noopener noreferrer">Assay.CanonicalForm</a></span> <span class="decl-module">(<code>Assay/GroupAction/Canonical.lean</code>)</span><br>A canonical form picks one point per orbit: two points get the same form exactly when they lie in one orbit.</div></li><li data-claim="assay:point-reveals-secret"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/Leakage.lean#L146" rel="noopener noreferrer">Assay.monoRows_injective</a></span> <span class="decl-module">(<code>Assay/Problem/Leakage.lean</code>)</span><br>When the columns of a matrix are nonzero and pairwise non-proportional, its image under a monomial map determines the map. Information-theoretic: no algorithm is stated.</div></li></ul>
+          </div>
+        </article>
+<article class="block" id="round" aria-labelledby="round-title">
+          <h3 id="round-title"><span class="block-number">04</span> One round: proving you know the scramble</h3>
+          <figure class="figure dg-wide" id="round-figure">
+            <div class="figure-scroll">
+<svg class="diagram" viewBox="0 0 760 430" role="img" aria-labelledby="round-figure-title round-figure-desc">
+<title id="round-figure-title">One identification round</title><desc id="round-figure-desc">The prover, who knows g with g·x₀ = x₁, picks a random h and sends the canonical form of h·x₀. The verifier sends a challenge bit c. The prover answers r = h when c is 0 and r = h·g⁻¹ when c is 1. The verifier accepts if the canonical form of r·x₀ (when c is 0) or r·x₁ (when c is 1) equals the commitment.</desc>
+<defs><marker id="round-figure-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="dg-lane" x="5" y="5" width="330" height="420" rx="8"/>
+<text class="dg-small dg-lane-label" x="15" y="23">Prover</text>
+<rect class="dg-lane" x="425" y="5" width="330" height="420" rx="8"/>
+<text class="dg-small dg-lane-label" x="435" y="23">Verifier</text>
+<path class="dg-arrow" d="M315 145C380 145 380 225 441 225" marker-end="url(#round-figure-arrow)"/>
+<text class="dg-small dg-edge-label" x="380" y="179" text-anchor="middle">commitment</text>
+<path class="dg-arrow" d="M445 225C380 225 380 300 319 300" marker-end="url(#round-figure-arrow)"/>
+<text class="dg-small dg-edge-label" x="380" y="256.5" text-anchor="middle">challenge</text>
+<path class="dg-arrow" d="M315 300C380 300 380 380 441 380" marker-end="url(#round-figure-arrow)"/>
+<text class="dg-small dg-edge-label" x="380" y="334" text-anchor="middle">response</text>
+<g class="dg-node" data-node="know">
+<rect class="dg-box dg-secret dg-thick" x="25" y="35" width="290" height="60" rx="8"/>
+<text class="dg-title dg-secret-text" x="170" y="60" text-anchor="middle">Knows g</text>
+<text class="dg-small" x="170" y="80" text-anchor="middle">with g·x₀ = x₁</text>
+</g>
+<g class="dg-node" data-node="commit">
+<rect class="dg-box dg-hash dg-thick" x="25" y="115" width="290" height="60" rx="8"/>
+<text class="dg-title dg-hash-text" x="170" y="140" text-anchor="middle">Commit</text>
+<text class="dg-small" x="170" y="160" text-anchor="middle">random h; send canon(h·x₀)</text>
+</g>
+<g class="dg-node" data-node="challenge">
+<rect class="dg-box dg-hash dg-thick" x="445" y="195" width="290" height="60" rx="8"/>
+<text class="dg-title dg-hash-text" x="590" y="220" text-anchor="middle">Challenge</text>
+<text class="dg-small" x="590" y="240" text-anchor="middle">send c = 0 or c = 1</text>
+</g>
+<g class="dg-node" data-node="respond">
+<rect class="dg-box dg-secret dg-thick" x="25" y="265" width="290" height="70" rx="8"/>
+<text class="dg-title dg-secret-text" x="170" y="295" text-anchor="middle">Respond</text>
+<text class="dg-small" x="170" y="315" text-anchor="middle">r = h if c = 0, else h·g⁻¹</text>
+</g>
+<g class="dg-node" data-node="check">
+<rect class="dg-box dg-proof dg-thick" x="445" y="345" width="290" height="70" rx="8"/>
+<text class="dg-title dg-proof-text" x="590" y="366" text-anchor="middle">Check</text>
+<text class="dg-small" x="590" y="386" text-anchor="middle">canon(r·x₀ or r·x₁)</text>
+<text class="dg-small" x="590" y="404" text-anchor="middle">equals the commitment</text>
+</g>
+</svg>
+            </div>
+            
+          </figure>
+          
+          <div class="plain"><p>The signer convinces a verifier it knows the scramble <span class="math">g</span> linking two public codes, without showing it. It scrambles the first code with a fresh random scramble <span class="math">h</span> and shows the result. The verifier flips a coin. On heads the signer reveals <span class="math">h</span>; on tails it reveals <span class="math">h</span> followed by undoing <span class="math">g</span>, which carries the second code to the same place. Either answer on its own is just a random scramble, so it reveals nothing about <span class="math">g</span>.</p>
+<p>Someone who does not know <span class="math">g</span> can prepare an answer for one side of the coin, never both, so each round catches a cheater half the time. And anyone who could answer both sides for one commitment could compute <span class="math">g</span> from the two answers.</p></div>
+          <details class="precise" id="round-precise">
+            <summary>Precisely</summary>
+            <p>Let a finite group <span class="math">G</span> act on <span class="math">X</span>, with relation <span class="math">(x_0, x_1) ↦ {g : g·x_0 = x_1}</span>. Commit <span class="math">a = h·x_0</span> for uniform <span class="math">h ∈ G</span>; challenge <span class="math">c ∈ {0, 1}</span>; respond <span class="math">r = h</span> or <span class="math">r = h g^{−1}</span>; accept iff <span class="math">r·x_c = a</span>. With canonical forms, <span class="math">a = canon(h·x_0)</span> and the check is <span class="math">canon(r·x_c) = a</span>.</p>
+<ul><li><em>Completeness</em>: <span class="math">(h g^{−1})·(g·x_0) = h·x_0</span>.</li><li><em>Special soundness</em>: accepting <span class="math">(a, 0, r_0)</span> and <span class="math">(a, 1, r_1)</span> give <span class="math">r_0·x_0 = r_1·x_1</span>, so <span class="math">r_1^{−1} r_0</span> carries <span class="math">x_0</span> to <span class="math">x_1</span>.</li><li><em>Perfect honest-verifier zero knowledge</em>: draw <span class="math">c</span> and a uniform <span class="math">r</span>, output <span class="math">(r·x_c, c, r)</span>; this is distributed exactly as an honest transcript, since <span class="math">r</span> is uniform in both branches.</li><li><em>Commitment predictability</em>: a commitment takes any given value with probability at most <span class="math">k / |G|</span>, for <span class="math">k</span> a bound on the stabilisers.</li></ul>
+            <p class="provenance">Specification: §3.1</p>
+          </details>
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:ga-sigma"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/Basic.lean#L80" rel="noopener noreferrer">Assay.gaSigma_perfectlyComplete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/Basic.lean#L96" rel="noopener noreferrer">Assay.gaSigma_speciallySound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/Basic.lean#L132" rel="noopener noreferrer">Assay.gaSigma_perfectHVZK</a></span> <span class="decl-module">(<code>Assay/Sigma/Basic.lean</code>)</span><br>The one-bit group-action identification round is complete, specially sound and perfectly honest-verifier zero-knowledge.</div></li><li data-claim="assay:canon-sigma"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/Canonical.lean#L106" rel="noopener noreferrer">Assay.canonSigma_perfectlyComplete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/Canonical.lean#L117" rel="noopener noreferrer">Assay.canonSigma_speciallySound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/Canonical.lean#L158" rel="noopener noreferrer">Assay.canonSigma_perfectHVZK</a></span> <span class="decl-module">(<code>Assay/Sigma/Canonical.lean</code>)</span><br>The same three properties when commitments are canonical forms under a second, commuting action.</div></li></ul>
+          </div>
+        </article>
+<article class="block" id="keys" aria-labelledby="keys-title">
+          <h3 id="keys-title"><span class="block-number">05</span> Several public keys</h3>
+          
+          
+          <div class="plain"><p>LESS can publish more than one scrambled code, all linked to the same base code. A challenge then names <em>which</em> public code to link to the commitment, so a cheater guessing in advance has more to guess. The price is a larger public key: the parameter sets trade key size for signature size through <span class="math">s</span>, the number of codes.</p></div>
+          <details class="precise" id="keys-precise">
+            <summary>Precisely</summary>
+            <p>Keys <span class="math">x_i = g_i·x_0</span> for <span class="math">i &lt; s</span>, with <span class="math">g_0 = 1</span>. A challenge is <span class="math">c ∈ {0, …, s−1}</span> and the response <span class="math">h g_c^{−1}</span>. Special soundness now extracts only an element carrying one public key into the orbit of another, <span class="math">g·x_i ∈ H·x_j</span> with <span class="math">i ≠ j</span>: the <em>multi-target</em> problem. A random self-reduction shows it is at most twice as easy as the problem with one key, so the bound below rests on the one-key problem.</p>
+            <p class="provenance">Specification: §3.1, §3.2 (Algorithm 1)</p>
+          </details>
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:mk-canon-sigma"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/CanonicalMultiKey.lean#L109" rel="noopener noreferrer">Assay.mkCanonSigma_perfectlyComplete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/CanonicalMultiKey.lean#L120" rel="noopener noreferrer">Assay.mkCanonSigma_speciallySound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/CanonicalMultiKey.lean#L140" rel="noopener noreferrer">Assay.mkCanonSigma_specialHVZK</a></span> <span class="decl-module">(<code>Assay/Sigma/CanonicalMultiKey.lean</code>)</span><br>With several public keys given as canonical forms: completeness, special HVZK on honest keys, and special soundness into the multi-target relation (an element carrying one public key into another’s orbit).</div></li><li data-claim="assay:less-shape-two-key"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/GroupAction.lean#L224" rel="noopener noreferrer">Assay.mkCanonSelfReduction_bound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/GroupAction.lean#L309" rel="noopener noreferrer">Assay.mkCanonSignatureSparse_euf_cma_twoKey_bound</a></span> <span class="decl-module">(<code>Assay/Problem/GroupAction.lean</code>)</span><br>The multi-target problem is at most twice as easy as the one-key problem, so the LESS-shaped bound holds on the one-key problem; security is under the assumption that the one-key problem is hard for the key distribution.</div></li></ul>
+          </div>
+        </article>
+<article class="block" id="challenge" aria-labelledby="challenge-title">
+          <h3 id="challenge-title"><span class="block-number">06</span> Many rounds, a fixed number opened</h3>
+          
+          
+          <div class="plain"><p>One round catches a cheater only some of the time, so a signature runs <span class="math">t</span> rounds side by side. Exactly <span class="math">w</span> of them are opened, each against one of the public codes; the rest only reveal their random seed. A forger has to guess the whole pattern in advance: which <span class="math">w</span> rounds, and which code for each. The table above counts the patterns for each parameter set.</p></div>
+          <details class="precise" id="challenge-precise">
+            <summary>Precisely</summary>
+            <p>The challenge is a vector in <span class="math">{0, …, s−1}^t</span> with exactly <span class="math">w</span> nonzero entries. There are <span class="math">C(t, w) · (s−1)^w</span> of them, and the parameter sets make this at least <span class="math">2^λ</span> for their category. This is the <em>challenge term</em> of the forgery bound; the security level also depends on the hardness of the code problem and on the hash.</p>
+            <p class="provenance">Specification: §3.1; Algorithm 2 (SampleChallenge)</p>
+          </details>
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:sparse-challenge"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/FixedWeight.lean#L103" rel="noopener noreferrer">Assay.SparseChallenge.card</a></span> <span class="decl-module">(<code>Assay/Sigma/FixedWeight.lean</code>)</span><br>There are C(t, w) · n^w challenges that open w of t rounds, each against one of n keys.</div></li></ul>
+          </div>
+        </article>
+<article class="block" id="fiat-shamir" aria-labelledby="fiat-shamir-title">
+          <h3 id="fiat-shamir-title"><span class="block-number">07</span> Fiat–Shamir: the hash plays the verifier</h3>
+          
+          
+          <div class="plain"><p>A signature has no verifier to flip coins, so the coins come from a hash of the commitments, a random salt and the message. Change the message, or any commitment, and the rounds that get opened change unpredictably; that is what stops a forger choosing commitments after seeing the challenge.</p></div>
+          <details class="precise" id="fiat-shamir-precise">
+            <summary>Precisely</summary>
+            <p><span class="math">digest = Hash(CF_1 ‖ … ‖ CF_t ‖ salt ‖ msg)</span> with SHA-3 at a <span class="math">2λ</span>-bit digest, and the challenge vector is expanded from the digest by an XOF (SHAKE-128 in category 1, SHAKE-256 otherwise). In the random-oracle model, a chosen-message forger against this shape succeeds with probability at most the success of a named algorithm for the multi-target problem, plus the challenge term <span class="math">1 / (C(t, w) · n^w)</span> for <span class="math">n = s − 1</span>, plus terms for simulating signatures.</p>
+            <p class="provenance">Specification: §3.2 (Algorithm 2), §4.1</p>
+          </details>
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:less-shape-bound"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Signature.lean#L621" rel="noopener noreferrer">Assay.mkCanonSignatureSparse_euf_cma_bound</a></span> <span class="decl-module">(<code>Assay/Signature.lean</code>)</span><br>EUF-CMA bound in the random-oracle model for the LESS shape, with challenge term 1 / (C(t, w) · n^w). It bounds forgery by the multi-target problem modulo the second action; security is under the assumption that this problem is hard for the key distribution.</div></li></ul>
+          </div>
+        </article>
+<article class="block" id="seed-tree" aria-labelledby="seed-tree-title">
+          <h3 id="seed-tree-title"><span class="block-number">08</span> The seed tree: revealing many seeds cheaply</h3>
+          
+          <figure class="interactive" data-figure="seed-tree">
+            <p class="readout">Interactive figure: GGM seed tree: which seeds a signer publishes. It needs JavaScript; the text below explains the same thing.</p>
+          </figure>
+          <div class="plain"><p>Every round’s random scramble comes from a short seed. The <span class="math">t − w</span> rounds that are not opened must reveal their seeds so the verifier can redo them, but sending each seed separately is long. Instead the seeds are leaves of a tree: each seed is computed from its parent. The signer publishes the highest nodes whose leaves are all to be revealed; the verifier recomputes everything below them, and the seeds of the opened rounds stay hidden.</p>
+<p>Try it in the figure: draw a challenge, or click rounds to switch them, and watch which nodes the signer has to publish.</p></div>
+          <details class="precise" id="seed-tree-precise">
+            <summary>Precisely</summary>
+            <p>A GGM tree: each node’s seed expands into its two children’s seeds with a PRNG fed the parent seed, the salt and the node’s index. To reveal a set <span class="math">S</span> of leaves, publish the seeds of the maximal subtrees whose leaves all lie in <span class="math">S</span> (the <em>cover</em>). Re-expanding a published node gives every leaf below it, and no published node lies above a hidden leaf. When <span class="math">t</span> is not a power of two the specification merges full subtrees, one per bit set in <span class="math">t</span>, into a truncated tree.</p>
+            <p class="provenance">Specification: §3.1, §4.1 (Algorithms 12–14)</p>
+          </details>
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:seed-tree"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean#L106" rel="noopener noreferrer">Assay.SeedTree.seedAt_eq_descend_of_cover</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean#L167" rel="noopener noreferrer">Assay.SeedTree.exists_inCover_prefix</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean#L152" rel="noopener noreferrer">Assay.SeedTree.mem_of_inCover_prefix</a></span> <span class="decl-module">(<code>Assay/SeedTree.lean</code>)</span><br>Rebuilding from the published cover recovers the seed of every revealed leaf and of no other leaf, for any prefix-free leaf set (complete or truncated trees).</div></li></ul>
+          </div>
+        </article>
+<article class="block" id="hardness" aria-labelledby="hardness-title">
+          <h3 id="hardness-title"><span class="block-number">09</span> What security rests on</h3>
+          
+          
+          <div class="plain"><p>Every bound above says: a forger can be turned into a program that recovers a scramble from the public codes. So LESS is as hard to forge as that recovery is hard, for codes drawn the way LESS draws them. Nobody knows a fast way to do it at these sizes; Assay assumes nothing about it and states exactly which problem the bounds rest on.</p></div>
+          <details class="precise" id="hardness-precise">
+            <summary>Precisely</summary>
+            <p>Key recovery is monomial code equivalence on LESS’s key distribution: given <span class="math">G_0</span> and <span class="math">RREF(G_0 Q)</span>, find a monomial <span class="math">Q&#39;</span> with <span class="math">RREF(G_0 Q&#39;) = RREF(G_0 Q)</span>. Graph isomorphism reduces to monomial code equivalence, which shows the problem is at least as hard as graph isomorphism <em>in the worst case</em>; it says nothing about random instances, which is the case a scheme needs.</p>
+            
+          </details>
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:mce-problem"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/CodeEquivalence.lean#L101" rel="noopener noreferrer">Assay.mceGenerable</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/CodeEquivalence.lean#L91" rel="noopener noreferrer">Assay.exists_mceRel_iff</a></span> <span class="decl-module">(<code>Assay/Problem/CodeEquivalence.lean</code>)</span><br>Monomial code equivalence as a search problem on a key distribution; an instance has a solution exactly when its codes are monomially equivalent. The problem is a definition: no hardness is assumed.</div></li></ul>
+          </div>
+        </article>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn"><p>The Assay results cited here are generic: they are about the LESS <em>shape</em> (a group action with canonical forms, several keys and fixed-weight challenges), not about the reference code, the byte encodings or the parameter sets.</p>
+<p>Every security statement is a bound by a named problem. Reading it as security is the assumption that monomial code equivalence is hard on LESS’s key distribution.</p>
+<p>The challenge count in the parameter table is one term of the bound, not a security level.</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">Where this page comes from</h2>
+          <dl>
+            <dt>Specification</dt><dd><a href="https://less-project.com/LESS-2025-02-07.pdf" rel="noopener noreferrer">LESS: Linear Equivalence Signature Scheme</a>, version 2.0, 2025-02-07</dd>
+            <dt>Written by</dt><dd>Assay web app maintainers (first draft, for review)</dd>
+            <dt>Reviewed</dt><dd>Not yet reviewed</dd>
+            
+            <dt>Manifest</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/schemes/less.json" rel="noopener noreferrer"><code>content/schemes/less.json</code></a></dd>
+          </dl>
+        </section>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>An explainer for <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer"><code>c717797</code></a>, from published sources only.</p>
+      <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,248 @@
+/* Page rendering, at build time: the page shell every page shares, and the
+   scheme pages and schemes index made from manifests. Output is static HTML;
+   the browser runs no template code. All text arrives through markup.mjs and
+   all diagrams through figure.mjs. */
+
+import { escapeHtml as esc, inline, blocks } from './markup.mjs';
+import { renderFigure } from './figure.mjs';
+import { STATUSES, CONTENT_STATUSES, INTERACTIVE } from './schema.mjs';
+
+export const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests";
+
+const NAV = [
+  { key: 'overview', href: 'index.html', label: 'Overview' },
+  { key: 'how', href: 'how-it-works.html', label: 'How Assay works' },
+  { key: 'schemes', href: 'schemes/index.html', label: 'Schemes' },
+];
+
+const githubTree = (repo, commit) => `https://github.com/${repo}/tree/${commit}`;
+const githubBlob = (repo, commit, path, line) => `https://github.com/${repo}/blob/${commit}/${path}${line ? `#L${line}` : ''}`;
+
+/** The shell around every page. `root` is the relative path to the site root. */
+export function page({ root, title, description, current, body, library }) {
+  const nav = NAV.map((n) => `          <li><a href="${root}${n.href}"${n.key === current ? ' aria-current="page"' : ''}>${n.label}</a></li>`).join('\n');
+  const { repository, commit } = library.assay;
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="${CSP}">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(description)}">
+  <link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="${root}css/assay.css">
+  <script src="${root}js/theme.js"></script>
+  <script type="module" src="${root}js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="${root}index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 9v14l-12 7-12-7V9z" fill="currentColor"/><path d="m10 16.5 4 4 8-9" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Assay, explained</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+${nav}
+        </ul>
+      </nav>
+      <div class="header-tools">
+        <div id="reading-level" class="segmented" role="group" aria-label="Reading level" hidden>
+          <button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button>
+          <button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button>
+        </div>
+        <button id="theme-toggle" class="toggle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span class="visually-hidden">Dark theme</span></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+${body.trimEnd()}
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>An explainer for <a href="https://github.com/${repository}" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="${githubTree(repository, commit)}" rel="noopener noreferrer"><code>${commit.slice(0, 7)}</code></a>, from published sources only.</p>
+      <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>
+`;
+}
+
+export function statusChip(status) {
+  return `<span class="status status-${status}">${STATUSES[status]}</span>`;
+}
+
+/** One claim as a list item. `source` is { repository, commit }. */
+export function claimItem(key, claim, source) {
+  const decls = claim.declarations.map((d) => {
+    const line = claim.lines?.[d];
+    return `<a class="decl" href="${esc(githubBlob(source.repository, source.commit, claim.module, line))}" rel="noopener noreferrer">${esc(d)}</a>`;
+  }).join(', ');
+  return `<li data-claim="${esc(key)}">${statusChip(claim.status)}<div><span class="decl-list">${decls}</span> <span class="decl-module">(<code>${esc(claim.module)}</code>)</span><br>${inline(claim.statement)}</div></li>`;
+}
+
+/** Fill every <li data-claim="id"></li> of a hand-written page from the library. */
+export function stampClaims(html, library) {
+  const source = library.assay;
+  return html.replace(/<li data-claim="([\w-]+)">[\s\S]*?<\/li>/g, (whole, id) => {
+    const claim = library.claims[id];
+    if (!claim) throw new Error(`unknown claim ${id}`);
+    return claimItem(id, claim, source);
+  });
+}
+
+function legend() {
+  return `<ul class="legend" aria-label="Colours in the diagrams">
+            <li><span class="swatch swatch-secret"></span>secret</li>
+            <li><span class="swatch swatch-public"></span>public</li>
+            <li><span class="swatch swatch-hash"></span>hashing and randomness</li>
+            <li><span class="swatch swatch-proof"></span>checks</li>
+          </ul>`;
+}
+
+export function figureHtml(spec, id, caption) {
+  const minClass = spec.width > 700 ? ' dg-wide' : '';
+  return `<figure class="figure${minClass}" id="${id}">
+            <div class="figure-scroll">
+${renderFigure(spec, id)}
+            </div>
+            ${caption ? `<figcaption>${inline(caption)}</figcaption>` : ''}
+          </figure>`;
+}
+
+function interactiveHtml(name) {
+  return `<figure class="interactive" data-figure="${esc(name)}">
+            <p class="readout">Interactive figure: ${esc(INTERACTIVE[name])}. It needs JavaScript; the text below explains the same thing.</p>
+          </figure>`;
+}
+
+function blockHtml(m, b, index, library) {
+  const sources = { assay: library.assay, ...(m.sources ?? {}) };
+  const claims = (b.claims ?? []).map((c, j) => (typeof c === 'string'
+    ? claimItem(`assay:${c}`, library.claims[c], library.assay)
+    : claimItem(`${m.id}:${b.id}:${j}`, c, sources[c.source])));
+  const precise = b.precise
+    ? `<details class="precise" id="${b.id}-precise">
+            <summary>Precisely</summary>
+            ${blocks(b.precise)}
+            ${b.specRef ? `<p class="provenance">Specification: ${inline(b.specRef)}</p>` : ''}
+          </details>`
+    : '';
+  return `<article class="block${b.status === 'outline' ? ' stub' : ''}" id="${b.id}" aria-labelledby="${b.id}-title">
+          <h3 id="${b.id}-title"><span class="block-number">${String(index + 1).padStart(2, '0')}</span> ${inline(b.title)}${b.status === 'outline' ? ' <span class="status status-planned">Outline</span>' : ''}</h3>
+          ${b.figure ? figureHtml(b.figure, `${b.id}-figure`, b.figureCaption) : ''}
+          ${b.interactive ? interactiveHtml(b.interactive) : ''}
+          <div class="plain">${blocks(b.plain)}</div>
+          ${precise}
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            ${claims.length ? `<ul class="claims">${claims.join('')}</ul>` : '<p class="provenance">No Assay result is cited for this block yet.</p>'}
+          </div>
+        </article>`;
+}
+
+function parametersHtml(t) {
+  const head = t.columns.map((c) => `<th scope="col">${esc(c.label)}</th>`).join('');
+  const rows = t.rows.map((r) => `<tr>${t.columns.map((c, i) => (i === 0 ? `<th scope="row">${esc(r[c.key])}</th>` : `<td>${esc(r[c.key])}</td>`)).join('')}</tr>`).join('\n');
+  return `<section aria-labelledby="parameters">
+          <h2 id="parameters">Parameter sets</h2>
+          <div class="table-wrap"><table>
+            <caption class="visually-hidden">${inline(t.caption)}</caption>
+            <thead><tr>${head}</tr></thead>
+            <tbody>
+${rows}
+            </tbody>
+          </table></div>
+          <p class="provenance">${inline(t.caption)}</p>
+        </section>`;
+}
+
+function provenanceHtml(m) {
+  const sources = Object.entries(m.sources ?? {}).map(([k, s]) => `<dd><code>${esc(k)}</code>: <a href="${esc(githubTree(s.repository, s.commit))}" rel="noopener noreferrer">${esc(s.repository)} at <code>${s.commit.slice(0, 7)}</code></a></dd>`).join('');
+  const reviewed = m.provenance.reviewed
+    ? `<dd>${esc(m.provenance.reviewed.by)}, ${esc(m.provenance.reviewed.date)}</dd>`
+    : '<dd>Not yet reviewed</dd>';
+  return `<section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">Where this page comes from</h2>
+          <dl>
+            <dt>Specification</dt><dd><a href="${esc(m.specification.url)}" rel="noopener noreferrer">${esc(m.specification.title)}</a>, version ${esc(m.specification.version)}, ${esc(m.specification.date)}</dd>
+            <dt>Written by</dt><dd>${esc(m.provenance.author)}</dd>
+            <dt>Reviewed</dt>${reviewed}
+            ${sources ? `<dt>Other sources</dt>${sources}` : ''}
+            <dt>Manifest</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/schemes/${esc(m.id)}.json" rel="noopener noreferrer"><code>content/schemes/${esc(m.id)}.json</code></a></dd>
+          </dl>
+        </section>`;
+}
+
+export function schemePage(m, library) {
+  const toc = [
+    ['overview', 'Overview'],
+    ...(m.parameters ? [['parameters', 'Parameter sets']] : []),
+    ['blocks', 'Building blocks'],
+    ...(m.limits ? [['limits', 'What this page does not claim']] : []),
+    ['provenance', 'Where this page comes from'],
+  ];
+  const blockToc = m.blocks.map((b) => `<li><a href="#${b.id}">${inline(b.title)}</a></li>`).join('');
+  const body = `    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Schemes</a></li><li aria-current="page">${esc(m.name)}</li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">${inline(m.family)}</p>
+        <h1>${esc(m.name)}</h1>
+        <p class="lede">${inline(m.summary)}</p>
+        <p><span class="status status-planned">${CONTENT_STATUSES[m.contentStatus]}</span> <span class="provenance">${inline(m.standardisation)}</span></p>
+      </header>
+      <div class="with-toc">
+        <nav class="toc" aria-label="On this page">
+          <ol>
+            ${toc.map(([id, label]) => `<li><a href="#${id}">${label}</a>${id === 'blocks' ? `<ol>${blockToc}</ol>` : ''}</li>`).join('\n            ')}
+          </ol>
+        </nav>
+        <div>
+        <section aria-labelledby="overview">
+          <h2 id="overview">Overview</h2>
+          ${blocks(m.overview.text)}
+          ${m.overview.figure ? figureHtml(m.overview.figure, 'overview-figure', m.overview.figureCaption) : ''}
+          ${m.overview.figure ? legend() : ''}
+        </section>
+        ${m.parameters ? parametersHtml(m.parameters) : ''}
+        <section aria-labelledby="blocks">
+          <h2 id="blocks">Building blocks</h2>
+          <p>Each block says what it is for in plain words. Open <em>Precisely</em> for the exact statement, or switch the whole page with <em>Precise</em> at the top.</p>
+          ${m.blocks.map((b, i) => blockHtml(m, b, i, library)).join('\n')}
+        </section>
+        ${m.limits ? `<section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn">${blocks(m.limits)}</div></section>` : ''}
+        ${provenanceHtml(m)}
+        </div>
+      </div>
+    </div>`;
+  return body;
+}
+
+export function schemeCards(manifests, prefix) {
+  return `<div class="grid grid-3">
+${manifests.map((m) => `          <a class="card-link" href="${prefix}${m.id}.html"><div class="card"><h3>${esc(m.name)}</h3><p>${inline(m.summary)}</p><p><span class="status status-planned">${CONTENT_STATUSES[m.contentStatus]}</span></p></div></a>`).join('\n')}
+        </div>`;
+}
+
+export function schemesIndex(manifests) {
+  const rows = manifests.map((m) => `<tr><th scope="row"><a href="${m.id}.html">${esc(m.name)}</a></th><td>${inline(m.family)}</td><td>${inline(m.standardisation)}</td><td>${m.blocks.length} (${m.blocks.filter((b) => b.status === 'written').length} written)</td></tr>`).join('\n');
+  return `    <div class="container">
+      <header class="page-head">
+        <h1>Schemes</h1>
+        <p class="lede">Each scheme page draws the whole scheme, then explains each building block in plain words and precisely, with what Assay proves or checks about it. Every page is made from a manifest in this repository, so scheme authors can submit their own.</p>
+      </header>
+      ${schemeCards(manifests, '')}
+      <h2>At a glance</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Scheme</th><th scope="col">Family</th><th scope="col">Standardisation</th><th scope="col">Building blocks</th></tr></thead>
+        <tbody>
+${rows}
+        </tbody>
+      </table></div>
+      <h2>Submitting a scheme</h2>
+      <p>A scheme page is a JSON manifest under <code>content/schemes/</code>, checked by the build and reviewed before it is published. Its text is plain text with a few marks, its diagrams are boxes and arrows the site draws itself, and every result it cites names a declaration in a public repository at a fixed commit, which the build checks. See <a href="https://github.com/swva-technologies/assay-web/blob/main/docs/SCHEME_MANIFEST.md" rel="noopener noreferrer">the manifest format</a>.</p>
+    </div>`;
+}
