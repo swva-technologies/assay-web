@@ -41,3 +41,11 @@ test('text blocks', () => {
   blocks([{ html: '<b>x</b>' }], errors);
   assert.equal(errors.length, 1, 'unknown block kinds are refused');
 });
+
+test('bidirectional overrides and invisible characters are refused', () => {
+  for (const c of ['\u202E', '\u2066', '\u200B', '\uFEFF']) {
+    const errors = [];
+    inline(`abc${c}def`, errors);
+    assert.equal(errors.length, 1, JSON.stringify(c));
+  }
+});

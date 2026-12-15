@@ -46,6 +46,9 @@ export function inline(source, errors = [], insideLink = false) {
     errors.push('text must be a string');
     return '';
   }
+  // Bidirectional overrides and invisible format characters can make the
+  // rendered text differ from what a reviewer reads in a diff.
+  if (/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/.test(source)) errors.push('text contains a bidirectional override or invisible format character');
   let out = '';
   let i = 0;
   const n = source.length;

@@ -1,0 +1,218 @@
+# Development
+
+How to run the site locally, how it is put together, and how to change it.
+
+## 1. Run it locally
+
+You need:
+
+- **Node.js 22 or later** for the build, tests and grounding (standard library
+  only; there is nothing to `npm install` for the site);
+- **Python 3**, or any static file server, to serve the files;
+- **git**, and network access to GitHub, for `scripts/ground.mjs`;
+- optionally **Playwright** for the browser probe (section 6).
+
+```bash
+git clone https://github.com/swva-technologies/assay-web
+cd assay-web
+./scripts/check.sh                                # everything that needs no network
+python3 -m http.server 4180 --bind 127.0.0.1      # serve the repository root
+```
+
+Open <http://127.0.0.1:4180/>. Serve over HTTP rather than opening the files
+directly: ES modules do not load from `file://` URLs.
+
+The site is plain files. The built pages are committed, so serving the
+repository root is all a host needs (GitHub Pages serves it as it is; section 8).
+
+## 2. How it is put together
+
+```
+content/  ──scripts/build.mjs──▶  index.html, how-it-works.html, schemes/*.html
+                                  (static HTML, committed)
+css/assay.css, js/            ──▶ loaded by every page at run time
+```
+
+**Build time** (Node, `scripts/`): the build reads `content/`, checks it, and
+writes static HTML. Everything that turns content into markup lives here:
+
+| File | Role |
+| --- | --- |
+| `scripts/build.mjs` | The build. `--check` fails when a committed page is stale. |
+| `scripts/lib/render.mjs` | The page shell (head, header, footer) and the scheme pages. |
+| `scripts/lib/markup.mjs` | The inline text markup: the only way content text becomes HTML. Escapes everything else. |
+| `scripts/lib/figure.mjs` | Declarative diagrams: boxes and arrows in JSON, drawn as SVG. |
+| `scripts/lib/schema.mjs` | The scheme manifest format and its checks. |
+| `scripts/lib/lean.mjs` | Finds a declaration in Lean source (comments stripped, namespaces tracked). |
+| `scripts/ground.mjs` | Checks every cited declaration exists at its pinned commit. |
+| `scripts/check.sh` | Unit tests, build drift, syntax: run before every commit. |
+| `scripts/smoke.mjs` | Headless-browser probe of every page. |
+
+**Run time** (browser, `js/`): progressive enhancement only. A page is
+complete without script.
+
+| File | Role |
+| --- | --- |
+| `js/theme.js` | Classic script in `<head>`: applies the theme before first paint; the toggle. |
+| `js/app.js` | Module: the Plain/Precise switch, opening a linked precise layer, mounting interactive figures from a fixed table. |
+| `js/lib/svg.js` | Builds DOM and SVG node by node; refuses `on*` and `style` attributes. |
+| `js/lib/seed-tree.js` | Pure logic of the seed-tree figure (unit-tested). |
+| `js/figures/seed-tree.js` | The seed-tree figure's drawing and input. |
+
+`package.json` exists only to mark `.js` files as ES modules for Node; the site
+has no dependencies.
+
+## 3. Common changes
+
+### Edit a hand-written page
+
+Edit `content/pages/<name>.html`. The first lines are front matter:
+
+```html
+<!-- title: How Assay works — Assay, explained -->
+<!-- description: One sentence for search results. -->
+<!-- nav: how -->            (overview | how | schemes: the nav item to mark)
+```
+
+The rest is the page body, inside `<main>`. Three placeholders are filled by
+the build:
+
+- `<li data-claim="id"></li>` inside `<ul class="claims">`: an Assay result
+  from `content/assay.json`, with its status chip and links;
+- `<!-- schemes:cards -->`: a card per scheme manifest;
+- `<!-- figure:NAME caption text -->`: the diagram `content/figures/NAME.json`.
+
+Then `node scripts/build.mjs` and commit the source and the output together.
+
+### Edit or add a scheme page
+
+Edit `content/schemes/<id>.json`, or add one; the format is in
+[`SCHEME_MANIFEST.md`](SCHEME_MANIFEST.md). The build rejects a manifest that
+does not pass its checks and says why. Build, check, commit.
+
+### Cite an Assay result
+
+1. Add an entry to `content/assay.json` under `claims`: `status` (from Assay's
+   `docs/API_SURFACE.md`, never stronger), `module`, the fully qualified
+   `declarations`, and a one-sentence `statement` that names any assumption.
+2. `ASSAY_DIR=../assay node scripts/ground.mjs --write` (or without
+   `ASSAY_DIR` to clone at the pinned commit) checks the declarations exist
+   and records their lines, so links land on them.
+3. Cite it from a page (`<li data-claim="id"></li>`) or a manifest block
+   (`"claims": ["id"]`), then build.
+
+### Move the Assay pin
+
+Change `assay.commit` in `content/assay.json`, run `scripts/ground.mjs --write`
+against the new commit, then re-read every cited statement against Assay's
+`docs/API_SURFACE.md` at that commit: a status or a statement may have changed
+even when the name still resolves. Build and commit.
+
+### Add a diagram
+
+Prefer a declarative figure (`content/figures/*.json` for pages, `figure` in a
+manifest block): the renderer gives it a text alternative, theme colours and
+a sideways-scrolling frame on phones, and the checks catch text too wide for
+its box. Roles colour the boxes: `secret`, `public`, `hash`, `proof`,
+`neutral`. Coordinates are in the figure's own `width × height` space.
+
+### Add an interactive figure
+
+1. Put the logic in `js/lib/<name>.js` with no DOM, and test it in
+   `scripts/test/`.
+2. Draw it in `js/figures/<name>.js`, exporting `mount(figureElement)`. Build
+   nodes with `js/lib/svg.js`; give controls labels and keyboard support; keep
+   a live text readout so the figure has a text equivalent.
+3. Register it in `FIGURES` in `js/app.js` and in `INTERACTIVE` in
+   `scripts/lib/schema.mjs`. Manifests can only name figures in that table.
+4. Add its behaviour to `scripts/smoke.mjs`.
+
+## 4. Rules the checks enforce
+
+- **No HTML from content.** Text goes through `markup.mjs`; nothing is copied
+  into a page unescaped. Links are `https:` or same-site pages and anchors.
+- **No HTML sinks at run time.** No `innerHTML`, `insertAdjacentHTML`,
+  `document.write`, `eval` or `new Function`; the CSP's Trusted Types setting
+  would make them throw anyway. No `fetch`: `connect-src` is `'none'`.
+- **No inline script, style or event handler**, and no `style` attribute: the
+  CSP forbids them. Set a size from script through `element.style` (CSSOM),
+  which the CSP allows.
+- **Same-origin subresources only.** No CDN, font host or analytics.
+- **External links** carry `rel="noopener noreferrer"`. GitHub links go only to
+  Assay, this repository, or a source a manifest declares.
+- **Nothing about private repositories.** A page never names, links or
+  describes a scheme model kept in a private repository. The test refuses any
+  `assay-<name>` other than `assay-web` and `assay-gates`.
+- **Status is Assay's.** A claim's status is the one Assay's API table gives,
+  and a security statement names its assumption.
+- **Contrast.** Text tokens reach 4.5:1 on every surface in both themes.
+
+## 5. CSS conventions
+
+- Mobile first: base rules are the phone layout; `min-width` queries widen it.
+- Every colour is a token at the top of `css/assay.css`. The dark theme is
+  written twice (system preference without a choice, and the explicit choice);
+  the contrast test fails if the two blocks differ.
+- Grids use `minmax(0, 1fr)`; a `1fr` track never shrinks below its widest
+  word and pushes the page sideways.
+- A responsive override needs at least the specificity of the rule it
+  overrides; media queries add none.
+- A new state indicator needs a `forced-colors: active` rule.
+- Diagrams are drawn at their own size and scroll sideways on narrow screens;
+  they never shrink below a legible width.
+
+## 6. Tests
+
+```bash
+./scripts/check.sh            # unit tests, build --check, node --check (no network)
+node scripts/ground.mjs       # cited declarations exist at their pinned commits (network)
+python3 -m http.server 4180 --bind 127.0.0.1 &
+SMOKE_BASE=http://127.0.0.1:4180 node scripts/smoke.mjs   # browser probe
+```
+
+`scripts/test/` holds the unit tests (Node's built-in runner):
+
+| Test | Holds |
+| --- | --- |
+| `markup.test.mjs` | Escaping; the markup constructs; refused link schemes. |
+| `figure.test.mjs` | Diagram checks (text fits, boxes in bounds, roles) and escaping. |
+| `lean.test.mjs` | Namespace-aware declaration lookup. |
+| `seed-tree.test.mjs` | The seed-tree cover, against Assay's three facts, on every leaf set up to 16 leaves. |
+| `site.test.mjs` | Every built page: the CSP, no inline code, links and anchors resolve, unique ids, no private repository names, claim statuses, no stale output, runtime scripts free of sinks. |
+| `contrast.test.mjs` | Token contrast in both themes. |
+
+The browser probe needs Playwright: `npm install --no-save playwright-core`
+and set `SMOKE_CHANNEL=chrome` to use an installed Chrome, or use a global
+`playwright` install. It checks each page at 390 and 1280 pixels, in both
+themes and without JavaScript, for console errors, requests leaving the
+origin, sideways overflow and diagram text outside its box, then exercises
+the reading-level switch, the theme toggle and the seed-tree figure.
+
+## 7. Continuous integration
+
+`.github/workflows/ci.yml` runs `check.sh`, `ground.mjs` and the browser probe
+on every push and pull request. Actions are pinned by commit, the checkout
+keeps no token, and Playwright is downloaded at test time, not committed.
+
+## 8. Deployment
+
+The repository root is the site. For GitHub Pages: Settings → Pages → Deploy
+from a branch → `main`, folder `/`. `.nojekyll` turns Jekyll off so files are
+served as they are. All links are relative, so the site works at a domain root
+or under a path (`https://<owner>.github.io/assay-web/`).
+
+GitHub Pages cannot send response headers, so the CSP is a `<meta>` tag;
+`frame-ancestors` cannot be set that way (the site changes no state, so
+framing has nothing to hijack).
+
+## 9. Troubleshooting
+
+- **A page shows unstyled or the figure does not appear**: the files were
+  opened from disk. Serve them over HTTP.
+- **`build.mjs --check` fails**: a source changed without rebuilding. Run
+  `node scripts/build.mjs` and commit the output.
+- **`ground.mjs` fails with "not declared"**: the declaration was renamed or
+  moved at the pinned commit, or the name is not fully qualified. Check the
+  module at that commit.
+- **The smoke probe cannot find Playwright**: install `playwright-core` without
+  saving it (`npm install --no-save playwright-core`).

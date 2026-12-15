@@ -1,2 +1,57 @@
 # assay-web
-A website for the Assay project
+
+A static website that explains post-quantum signature schemes visually, block
+by block, and shows what [Assay](https://github.com/swva-technologies/assay)
+(machine-checked cryptographic reference specifications in Lean 4) proves or
+checks about each block.
+
+- **No runtime dependencies.** HTML, CSS and ES modules served as files. No
+  framework, bundler, CDN, web font or third-party request.
+- **Strict by default.** Every page carries a CSP with `default-src 'none'`,
+  Trusted Types required with no policy, and no inline script or style.
+- **Mobile first and accessible.** Works without JavaScript; figures have text
+  alternatives; light and dark themes; reduced motion and forced colours.
+- **Content is data.** Each scheme page is built from a JSON manifest
+  (`content/schemes/<id>.json`) through an escaping text markup and a
+  declarative diagram renderer, so scheme authors can submit pages safely.
+- **Every cited result is grounded.** A citation names a Lean declaration at a
+  pinned commit of a public repository; `scripts/ground.mjs` checks it exists.
+
+## Quick start
+
+Requires Node.js 22 or later and Python 3 (for a static file server).
+
+```bash
+./scripts/check.sh                       # tests, content checks, build drift
+node scripts/build.mjs                   # content/ → HTML (commit the output)
+python3 -m http.server 4180 --bind 127.0.0.1
+# open http://127.0.0.1:4180/
+```
+
+See [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) for the full workflow, and
+[`docs/SCHEME_MANIFEST.md`](docs/SCHEME_MANIFEST.md) to write or submit a
+scheme page.
+
+## Layout
+
+```
+index.html, how-it-works.html, schemes/   built pages (generated; committed)
+content/pages/        hand-written page bodies
+content/schemes/      one manifest per scheme
+content/figures/      diagrams for hand-written pages
+content/assay.json    the Assay commit pinned and the results cited from it
+css/assay.css         the one stylesheet (tokens, layout, components, diagrams)
+js/                   runtime: theme, reading level, interactive figures
+scripts/              build, grounding, checks, browser probe (Node, no deps)
+docs/                 development guide, manifest format, plan
+```
+
+## Status
+
+Boilerplate and first content: the LESS page is a worked example, SDitH and
+FAEST are outlines. The plan for the full app is
+[`docs/planning/PLAN_2026-12_ASSAY_WEB.md`](docs/planning/PLAN_2026-12_ASSAY_WEB.md).
+
+## License
+
+GNU GPL v3; see [`LICENSE`](LICENSE).
