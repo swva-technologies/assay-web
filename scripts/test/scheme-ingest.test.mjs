@@ -210,3 +210,16 @@ test('the parsers on their own', () => {
   ]);
   assert.deepEqual(parseParamSets('def other := 1'), { sets: [], unread: 0, found: false });
 });
+
+test('report cells keep their table: pipes and backslashes from the repository are escaped', () => {
+  const d = derive(fixture);
+  d.surface = [{ name: 'Example.card_le', listedAs: 'card_le', status: 'Proved under assumption (a\\|b)', category: 'assumption', found: { module: 'Example/A.lean', name: 'Example.card_le', line: 1 }, statement: '', hypotheses: [{ name: 'h', type: 's \\ t ⊆ |G|' }, { name: 'h2', type: 'x \\|y' }], frozen: true }];
+  const r = feedbackReport(d);
+  const row = r.split('\n').find((l) => l.startsWith('| `Example.card_le`'));
+  // Every pipe inside the row's content is escaped, so the row has its four cells.
+  const unescaped = [...row.matchAll(/(?<!\\)(?:\\\\)*\|/g)].length;
+  assert.equal(unescaped, 5, row);
+  assert.match(row, /\| Proved under assumption \(a\\\\\\\|b\) \|/);
+  assert.match(row, /`h : s \\ t ⊆ \\\|G\\\|`/);
+  assert.match(row, /`h2 : x \\\\\\\|y`/);
+});

@@ -18,14 +18,22 @@ const STATUS_WORDS = {
 };
 
 /* Text from the repository goes into a Markdown table cell or a code span:
-   pipes and newlines would break the table, and backticks the span. Nothing
-   here is HTML; GitHub renders the summary as Markdown. */
-const cell = (s) => String(s ?? '').replace(/\r?\n/g, ' ').replace(/\|/g, '\\|');
+   pipes and newlines would break the table, and backticks the span. In a
+   cell, backslashes are escaped first, so a backslash in the text cannot
+   cancel the escape of the pipe after it. Nothing here is HTML; GitHub
+   renders the summary as Markdown. */
+const cell = (s) => String(s ?? '').replace(/\r?\n/g, ' ').replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
 const code = (s) => {
   const t = String(s ?? '').replace(/\r?\n/g, ' ');
   const ticks = '`'.repeat(Math.max(1, ...[...t.matchAll(/`+/g)].map((m) => m[0].length + 1)));
   return ticks.length > 1 ? `${ticks} ${t} ${ticks}` : `\`${t}\``;
 };
+/* A code span inside a table cell: GitHub's tables split on a pipe even
+   inside a code span unless it is written \|, which the span then shows as
+   a pipe. A backslash right before a pipe is escaped too, or it would
+   cancel that escape (Lean writes set difference as \). Elsewhere a
+   backslash in a span is literal and is left alone. */
+const codeCell = (s) => code(s).replace(/\\(?=\|)|\|/g, (m) => `\\${m}`);
 const short = (c) => String(c ?? '').slice(0, 7);
 const plural = (n, word, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
 
@@ -82,9 +90,9 @@ export function feedbackReport(d, { assayToolchain = null, toolchain = null, ci 
     line('| Declaration | Status (docs/API_SURFACE.md) | Named hypotheses | In the headline freeze |');
     line('|---|---|---|---|');
     for (const s of d.surface) {
-      const hyp = s.category === 'assumption' ? (s.hypotheses.length ? s.hypotheses.map((h) => code(`${h.name} : ${h.type}`)).join('<br>') : 'none found in the statement') : '';
+      const hyp = s.category === 'assumption' ? (s.hypotheses.length ? s.hypotheses.map((h) => codeCell(`${h.name} : ${h.type}`)).join('<br>') : 'none found in the statement') : '';
       const frozen = ['proved', 'assumption'].includes(s.category) ? (s.frozen ? 'yes' : 'no') : '';
-      line(`| ${code(s.name)} | ${cell(s.status)} | ${hyp} | ${frozen} |`);
+      line(`| ${codeCell(s.name)} | ${cell(s.status)} | ${hyp} | ${frozen} |`);
     }
     line();
     line('Named hypotheses are the explicit binders of the statement whose names start with `h`, read from the source text; a hypothesis inside a definition is not seen. A security statement reads as security only under its hypotheses.');
