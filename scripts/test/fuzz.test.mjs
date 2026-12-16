@@ -57,7 +57,8 @@ function assertSafe(html, allowedTags, where) {
     // Attribute names, with their quoted values taken out.
     assert.doesNotMatch(tag.replace(/"[^"]*"/g, '""'), /\s(on[a-z]+|style|x-fuzz|srcdoc|formaction)\s*=/i, `${where}: attribute in ${tag}`);
     for (const [, href] of tag.matchAll(/\s(?:href|src|xlink:href)="([^"]*)"/g)) {
-      const raw = href.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+      // One pass, so an escaped entity (&amp;quot;) is not unescaped twice.
+      const raw = href.replace(/&(amp|quot|#39|lt|gt);/g, (_, e) => ({ amp: '&', quot: '"', '#39': "'", lt: '<', gt: '>' })[e]);
       assert.equal(checkHref(raw), null, `${where}: link ${raw}`);
     }
   }

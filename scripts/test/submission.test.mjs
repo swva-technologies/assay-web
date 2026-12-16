@@ -165,7 +165,8 @@ test('the join: a finished draft joins its repository’s snapshot, and the page
   assert.ok(html.includes(`<dt>Reference</dt><dd><a href="https://github.com/${REPO}/tree/${C1}"`));
   assert.ok(html.includes(`>${REPO} at <code>1111111</code></a>.</p></details>`), 'what a block is made of says where it was read');
   assert.ok(html.includes('</code></a>: Security bounds <span class="decl-kind">'), 'the title, as text');
-  assert.ok(!html.includes('https://example.org/x'), 'and no link');
+  const links = [...html.matchAll(/\shref="(https:[^"]*)"/g)].map(([, h]) => new URL(h).href);
+  assert.ok(links.length > 0 && !links.some((h) => h === new URL('https://example.org/x').href), 'and no link to where the title pointed');
 });
 
 test('the join refuses a scheme snapshot that is not its submission’s', () => {
