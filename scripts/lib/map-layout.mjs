@@ -16,7 +16,10 @@ export const LAYOUTS = {
   narrow: { width: 284, node: 132, gap: 8, pad: 6 },
 };
 
-const LANE_HEAD = 26; // the lane's title, above its rows
+const LANE_HEAD = 30; // the lane's title, above its rows, and a line under it for edges
+// How far right of the title's start an edge stays: the build's estimate of
+// the title's width, plus a margin for fonts that run wider.
+const TITLE_CLEAR = 12;
 const ROW_GAP = 30; // room for edges between rows
 const LANE_GAP = 14;
 const LINE = { title: 17, small: 14 };
@@ -146,11 +149,14 @@ export function layoutMap(model, name) {
       y += r.h + ROW_GAP;
     }
     y -= ROW_GAP;
-    lanes.push({ id: lane.id, title: lane.title, y: top, height: y - top + 6 });
+    lanes.push({ id: lane.id, title: lane.title, y: top, height: y - top + 6, first, titleRight: L.pad + 4 + textWidth(visible(lane.title), 'small') + TITLE_CLEAR });
     y += LANE_GAP + ROW_GAP;
   }
   const height = y - LANE_GAP - ROW_GAP + L.pad;
   const rows = rowsOf(boxes);
+  // A lane's title sits above its first row: an edge into that row must not
+  // run through it.
+  for (const l of lanes) rows[l.first].title = { left: L.pad, right: l.titleRight, below: l.y + LANE_HEAD - 4 };
   const edges = model.edges.map((e, i) => {
     const a = boxes.get(e.from);
     const b = boxes.get(e.to);
@@ -186,7 +192,7 @@ function rowsOf(boxes) {
 /** The x nearest `want` at which a vertical line misses every box of the
     given rows, keeping `clear` pixels from each box. */
 function freeColumn(rows, width, want, clear = 4) {
-  const blocked = rows.flatMap((r) => r.spans).map(([a, b]) => [a - clear, b + clear]).sort((p, q) => p[0] - q[0]);
+  const blocked = rows.flatMap((r) => [...r.spans, ...(r.title ? [[r.title.left, r.title.right]] : [])]).map(([a, b]) => [a - clear, b + clear]).sort((p, q) => p[0] - q[0]);
   const free = [];
   let at = 3;
   for (const [a, b] of blocked) {
@@ -217,19 +223,32 @@ function edgePath(a, b, rows, width, shift) {
   const [ux, lx] = down ? [ax, bx] : [bx, ax];
   const y1 = upper.y + upper.h;
   const y2 = lower.y;
+  // Under a lane's title, an edge comes in from the side, on the line under
+  // the title and above the row's channel.
+  const title = rows[lower.row].title;
+  const underTitle = title && lx >= title.left - 2 && lx <= title.right;
+  const entry = (x, y) => (underTitle
+    ? [[x, y], [title.right, y], [title.right, title.below], [lx, title.below], [lx, y2]]
+    : [[x, y], [lx, y], [lx, y2]]);
   let points;
   if (Math.abs(b.row - a.row) === 1) {
-    const bend = (y2 - y1) / 2;
-    const d = `M${ux} ${y1} C${ux} ${y1 + bend} ${lx} ${y2 - bend} ${lx} ${y2}`;
-    return down ? d : reverseCurve(ux, y1, lx, y2, bend);
+    if (!underTitle) {
+      const bend = (y2 - y1) / 2;
+      const d = `M${ux} ${y1} C${ux} ${y1 + bend} ${lx} ${y2 - bend} ${lx} ${y2}`;
+      return down ? d : reverseCurve(ux, y1, lx, y2, bend);
+    }
+    // The gap between the lanes, above the title.
+    const gap = y1 + (y2 - y1) / 4;
+    points = [[ux, y1], ...entry(ux, gap)];
+  } else {
+    const between = rows.slice(upper.row + 1, lower.row).filter(Boolean);
+    const gapBelow = y1 + (between[0].top - y1) / 2 + shift / 2;
+    const gapAbove = y2 - (y2 - between[between.length - 1].bottom) / 2 + shift / 2;
+    const x = freeColumn(between, width, (ux + lx) / 2 + shift);
+    points = [[ux, y1], [ux, gapBelow], [x, gapBelow], ...entry(x, gapAbove)];
   }
-  const between = rows.slice(upper.row + 1, lower.row).filter(Boolean);
-  const gapBelow = y1 + (between[0].top - y1) / 2 + shift / 2;
-  const gapAbove = y2 - (y2 - between[between.length - 1].bottom) / 2 + shift / 2;
-  const x = freeColumn(between, width, (ux + lx) / 2 + shift);
-  points = [[ux, y1], [ux, gapBelow], [x, gapBelow], [x, gapAbove], [lx, gapAbove], [lx, y2]];
   if (!down) points.reverse();
-  return rounded(points);
+  return rounded(points.filter((p, i) => i === 0 || p[0] !== points[i - 1][0] || p[1] !== points[i - 1][1]));
 }
 
 function reverseCurve(ux, y1, lx, y2, bend) {

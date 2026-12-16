@@ -119,3 +119,30 @@ test('focus: neighbourhoods and arrow keys', () => {
   assert.equal(moveFrom(boxes, 'a', 'ArrowUp'), null);
   assert.equal(moveFrom(boxes, 'a', 'Enter'), null);
 });
+
+test('no edge runs through a lane title, on either map, at any width', async () => {
+  const derived = { ...await read('content/derived/assay.json'), id: 'assay' };
+  const assay = joinMap(await read('content/maps/assay.json'), { library, concepts: CONCEPTS, derived });
+  assert.deepEqual(assay.errors, []);
+  for (const m of [model, assay.model]) {
+    for (const name of Object.keys(LAYOUTS)) {
+      const L = layoutMap(m, name);
+      const LP = LAYOUTS[name].pad;
+      // The title's box as the build estimates it, generously: 12px text on
+      // a baseline 17px into the lane, from 6px above to 4px below it.
+      const boxes = L.lanes.map((l) => ({ x0: LP + 2, x1: LP + 4 + textWidth(l.title, 'small') + 6, y0: l.y + 6, y1: l.y + 22 }));
+      for (const e of L.edges) {
+        const ps = points(e.d);
+        for (let i = 1; i < ps.length; i += 1) {
+          const [[ax, ay], [bx, by]] = [ps[i - 1], ps[i]];
+          for (const b of boxes) {
+            // A segment's bounding box meeting the title's: edges here are
+            // horizontal, vertical or short corners, so this is exact enough.
+            const hit = Math.max(ax, bx) >= b.x0 && Math.min(ax, bx) <= b.x1 && Math.max(ay, by) >= b.y0 && Math.min(ay, by) <= b.y1;
+            assert.ok(!hit, `${m.id} ${name}: ${e.from} → ${e.to} crosses a lane title near (${ax}, ${ay})`);
+          }
+        }
+      }
+    }
+  }
+});
