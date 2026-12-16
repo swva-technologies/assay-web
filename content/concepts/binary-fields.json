@@ -36,7 +36,7 @@
         "To multiply two bytes, multiply their polynomials: shift the first left once for each set bit of the second and XOR the copies together (a carry-less product). The result can reach $x^{14}$, too big for a byte, so it is reduced: AES fixes $x^8 = x^4 + x^3 + x + 1$, and the part from $x^8$ up is folded back down until what is left fits in eight bits. The figure does both, step by step, the way Assay's executable arithmetic does."
       ],
       "precise": [
-        "$F_{2^8} = F_2[x] / (m)$ with $m = x^8 + x^4 + x^3 + x + 1$. The product $a · b$ is $(a b) \\bmod m$: the carry-less product, then the remainder modulo $m$. Writing a value as $h · x^8 + l$ with $l$ below $x^8$, it is congruent to $l + h · (x^4 + x^3 + x + 1)$; repeating while the value has terms at $x^8$ or above leaves the remainder. FIPS 197's example: $\\{57\\} · \\{83\\} = \\{c1\\}$.",
+        "$F_{2^8} = F_2[x] / (m)$ with $m = x^8 + x^4 + x^3 + x + 1$. The product $a · b$ is $(a b) mod m$: the carry-less product, then the remainder modulo $m$. Writing a value as $h · x^8 + l$ with $l$ below $x^8$, it is congruent to $l + h · (x^4 + x^3 + x + 1)$; repeating while the value has terms at $x^8$ or above leaves the remainder. FIPS 197's example: $\\{57\\} · \\{83\\} = \\{c1\\}$.",
         "Assay's arithmetic is written on natural numbers for speed (`Assay.clmul`, `Assay.BinaryField.reduce`, `mul`) and proved equal to the algebra: the carry-less product is the product in $F_2[x]$, reduction is the remainder modulo the modulus, and the result is multiplication in the quotient ring."
       ],
       "specRef": "[fips197] §4.2",

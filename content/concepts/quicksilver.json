@@ -1,0 +1,54 @@
+{
+  "schema": "assay-web/concept@1",
+  "id": "quicksilver",
+  "order": 6,
+  "title": "QuickSilver",
+  "summary": "The verifier checks a polynomial constraint on values it cannot see. A true constraint always passes; a false one passes for at most as many keys as its degree.",
+  "references": {
+    "quicksilver": {
+      "label": "Yang, Sarkar, Weng and Wang, 2021",
+      "title": "QuickSilver: Efficient and Affordable Zero-Knowledge Proofs for Circuits and Polynomials over Any Field (ACM CCS 2021; Cryptology ePrint Archive 2021/076)",
+      "date": "2021",
+      "url": "https://eprint.iacr.org/2021/076"
+    }
+  },
+  "intro": "After [VOLE from seeds](vole-from-seeds.html), the prover holds values $w_i$ with tags $V_i$, and the verifier holds keys $Q_i = V_i + w_i Δ$ and the global key $Δ$. QuickSilver is how the verifier checks that the hidden values satisfy a polynomial constraint, such as one gate of a circuit.",
+  "sections": [
+    {
+      "id": "check",
+      "title": "Checking a product it cannot see",
+      "status": "written",
+      "plain": [
+        "Take one multiplication: the prover claims $w_1 · w_2 = w_3$. The verifier computes $Q_1 Q_2 − Q_3 Δ$ from its keys. Substituting $Q_i = V_i + w_i Δ$, this is a polynomial in $Δ$: $V_1 V_2 + (V_1 w_2 + V_2 w_1 − V_3) Δ + (w_1 w_2 − w_3) Δ^2$.",
+        "The prover knows its values and tags, so it can compute the two lower coefficients, $A_0 = V_1 V_2$ and $A_1 = V_1 w_2 + V_2 w_1 − V_3$, and send them. The verifier checks that its value equals $A_0 + A_1 Δ$. If the multiplication is right, the coefficient of $Δ^2$ is zero and the check passes, whatever $Δ$ is. The prover never learns $Δ$, and the verifier never sees $w$: $A_0$ and $A_1$ are masked by the tags."
+      ],
+      "precise": [
+        "For a constraint $f$ of total degree at most $d$ in the values, with homogeneous parts $f_k$, the verifier computes $Σ_{k ≤ d} f_k(Q) · Δ^{d − k}$. On keys $Q_i = V_i + w_i Δ$ this is $P(Δ)$ for a polynomial $P$ of degree at most $d$ that the prover can compute from $w$ and $V$, and the coefficient of $Δ^d$ in $P$ is $f(w)$.",
+        "*Completeness*: if $f(w) = 0$, the prover sends the $d$ lower coefficients of $P$, and the verifier's value equals them evaluated at $Δ$, for every $Δ$."
+      ],
+      "specRef": "[quicksilver] §5, Figure 5 (the verifier's sum, step 5)",
+      "claims": ["quicksilver"]
+    },
+    {
+      "id": "soundness",
+      "title": "Why a false constraint is caught",
+      "status": "written",
+      "plain": [
+        "If the constraint is false, the coefficient of $Δ^d$ is not zero. Whatever $d$ coefficients the prover sends, the difference between the verifier's value and the prover's polynomial is then a nonzero polynomial of degree at most $d$, which has at most $d$ roots. The check passes only when $Δ$ is one of them.",
+        "In the multiplication above, a wrong product passes for at most 2 of the field's values of $Δ$. With $Δ$ uniform in a field of $2^{128}$ elements and hidden from the prover, that is a chance of at most $2^{−127}$."
+      ],
+      "precise": [
+        "*Soundness*: if $f(w) ≠ 0$, then for any $c_0, …, c_{d−1}$, at most $d$ values of $Δ$ satisfy $Σ_{k ≤ d} f_k(Q) · Δ^{d − k} = Σ_{j < d} c_j Δ^j$ with $Q_i = V_i + w_i Δ$. With $Δ$ uniform over $F$ and independent of the prover's messages, a false constraint passes with probability at most $d / |F|$.",
+        "The reference checks $t$ constraints at once, combined with random coefficients, and states the soundness error $(d + t) / p^r$ for the field of $p^r$ elements: $d$ from the degree, as here, and $t$ from the combination."
+      ],
+      "specRef": "[quicksilver] §5, Figure 5 and Theorem 3",
+      "claims": ["quicksilver", "vole-protocol"]
+    }
+  ],
+  "limits": [
+    "Assay proves the counting: a false constraint of degree at most $d$ passes for at most $d$ values of $Δ$. Reading that as a probability needs $Δ$ uniform and hidden from the prover, which the ideal-VOLE model gives and Assay's whole-protocol results assume; how a scheme keeps $Δ$ hidden is the subject of [VOLE from seeds](vole-from-seeds.html)."
+  ],
+  "provenance": {
+    "author": "Assay web app maintainers (first draft, for review)"
+  }
+}

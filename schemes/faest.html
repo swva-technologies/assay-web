@@ -22,7 +22,7 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=311ee919b910">
+  <link rel="stylesheet" href="../css/assay.css?v=5d0bb6c4e241">
   <script src="../js/theme.js?v=5893b624b35c"></script>
   <script type="module" src="../js/app.js?v=bf740e0cfe69"></script>
 </head>
@@ -69,7 +69,7 @@
         <div>
         <section aria-labelledby="overview">
           <h2 id="overview">Overview</h2>
-          <p>FAEST needs no new hardness assumption: the secret key is a key <span class="math">k</span> of AES (or of Rijndael, in the FAEST-EM variants), and the public key is an input <span class="math">x</span> with its encryption <span class="math">y = E_k(x)</span>. Forging means, in effect, recovering <span class="math">k</span> from <span class="math">(x, y)</span>.</p>
+          <p>FAEST needs no new hardness assumption: the secret key is a key <span class="math">k</span> of AES (or of Rijndael, in the FAEST-EM variants), and the public key is an input <span class="math">x</span> with its encryption <span class="math">y = E<sub>k</sub>(x)</span>. Forging means, in effect, recovering <span class="math">k</span> from <span class="math">(x, y)</span>.</p>
 <p>To sign, the signer proves it knows a key that encrypts <span class="math">x</span> to <span class="math">y</span> by committing to every intermediate value of the encryption through VOLE in the head, then showing that the S-box equations hold at a point it cannot predict.</p>
           <figure class="figure" id="overview-figure">
             <div class="figure-scroll">
@@ -129,7 +129,7 @@
           
           
           
-          <div class="plain"><p>A good block cipher hides its key: given an input and its encryption, finding the key should take about <span class="math">2^λ</span> work. FAEST uses that as its only assumption. FAEST-128 encrypts one AES block; FAEST-192 and FAEST-256 encrypt two blocks, <span class="math">x</span> and <span class="math">x ⊕ 1</span>, so that the output is at least as long as the key. FAEST-EM uses Rijndael in an Even–Mansour form, <span class="math">E_k(x) = Rijndael_x(k) ⊕ k</span>, where the public input plays the key’s role.</p></div>
+          <div class="plain"><p>A good block cipher hides its key: given an input and its encryption, finding the key should take about <span class="math">2<sup>λ</sup></span> work. FAEST uses that as its only assumption. FAEST-128 encrypts one AES block; FAEST-192 and FAEST-256 encrypt two blocks, <span class="math">x</span> and <span class="math">x ⊕ 1</span>, so that the output is at least as long as the key. FAEST-EM uses Rijndael in an Even–Mansour form, <span class="math">E<sub>k</sub>(x) = Rijndael<sub>x</sub>(k) ⊕ k</span>, where the public input plays the key’s role.</p></div>
           
           <div class="in-assay">
             <h4>What Assay proves or checks about it</h4>
@@ -142,7 +142,7 @@
           
           
           
-          <div class="plain"><p>AES’s only non-linear step, the S-box, is inversion in the field with 256 elements, <span class="math">F_{2^8}</span>, followed by a linear map. Inversion is a polynomial equation, so the whole encryption becomes a set of polynomial constraints over the key and the intermediate states.</p></div>
+          <div class="plain"><p>AES’s only non-linear step, the S-box, is inversion in the field with 256 elements, <span class="math">F<sub>2<sup>8</sup></sub></span>, followed by a linear map. Inversion is a polynomial equation, so the whole encryption becomes a set of polynomial constraints over the key and the intermediate states.</p></div>
           
           <div class="in-assay">
             <h4>What Assay proves or checks about it</h4>

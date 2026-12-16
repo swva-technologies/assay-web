@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { joinMap } from '../../scripts/lib/map.mjs';
 import { layoutMap, LAYOUTS, wrap } from '../../scripts/lib/map-layout.mjs';
 import { mapSvg, mapPage, sourceColours } from '../../scripts/lib/map-render.mjs';
@@ -9,7 +9,7 @@ import { neighbourhood, moveFrom } from '../../js/lib/map.js';
 
 const read = async (p) => JSON.parse(await readFile(new URL(`../../${p}`, import.meta.url), 'utf8'));
 const library = await read('content/assay.json');
-const CONCEPTS = ['group-actions', 'fiat-shamir', 'seed-trees', 'binary-fields'];
+const CONCEPTS = (await readdir(new URL('../../content/concepts/', import.meta.url))).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
 const { errors, model } = joinMap(await read('content/maps/less.json'), { library, concepts: CONCEPTS });
 
 test('the LESS map joins with its evidence', () => {

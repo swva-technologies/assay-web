@@ -5,7 +5,8 @@
      `code`            <code>
      **strong**        <strong>
      *emphasis*        <em>
-     $x^2 + 1$         <span class="math"> (text, shown as written)
+     $x^2 + 1$         <span class="math"> (text as written; ^ and _ raise
+                       and lower the next {group}, digits or character)
      [text](https://…) <a rel="noopener noreferrer"> — https only
      [text](#anchor) or [text](page.html) — same-site, checked by the build
 
@@ -40,10 +41,44 @@ function linkHtml(text, href, errors) {
   return `<a href="${escapeHtml(href)}"${external ? ' rel="noopener noreferrer"' : ''}>${scan(text, errors, true, HTML_EMIT)}</a>`;
 }
 
+/* Math is shown as written, with one exception: `^` and `_` raise or lower
+   what follows them, a `{…}` group (which may hold more of the same), a run
+   of digits, or one character. `2^{128}`, `x^8`, `Q_i`, `F_{2^κ}`. Every
+   character is escaped; only <sup> and <sub> are added. */
+export function mathHtml(s) {
+  let out = '';
+  let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if ((c === '^' || c === '_') && i + 1 < s.length) {
+      const tag = c === '^' ? 'sup' : 'sub';
+      let body;
+      let next;
+      if (s[i + 1] === '{') {
+        let depth = 0;
+        let j = i + 1;
+        for (; j < s.length; j += 1) {
+          if (s[j] === '{') depth += 1;
+          else if (s[j] === '}' && (depth -= 1) === 0) break;
+        }
+        if (j < s.length) { body = mathHtml(s.slice(i + 2, j)); next = j + 1; }
+      } else {
+        const digits = /^[0-9]+/.exec(s.slice(i + 1));
+        const one = digits ? digits[0] : String.fromCodePoint(s.codePointAt(i + 1));
+        if (one.trim()) { body = escapeHtml(one); next = i + 1 + one.length; }
+      }
+      if (body !== undefined) { out += `<${tag}>${body}</${tag}>`; i = next; continue; }
+    }
+    out += escapeHtml(c);
+    i += 1;
+  }
+  return out;
+}
+
 const HTML_EMIT = {
   text: (s) => escapeHtml(s),
   code: (s) => `<code>${escapeHtml(s)}</code>`,
-  math: (s) => `<span class="math">${escapeHtml(s)}</span>`,
+  math: (s) => `<span class="math">${mathHtml(s)}</span>`,
   strong: (s) => `<strong>${escapeHtml(s)}</strong>`,
   em: (s) => `<em>${escapeHtml(s)}</em>`,
   link: (text, href, errors) => linkHtml(text, href, errors),

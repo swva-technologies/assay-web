@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>Syndrome decoding — Assay, explained</title>
+  <meta name="description" content="Find a vector with few nonzero entries from a matrix and the product of the two. Its regular variant puts exactly one nonzero entry in each block, and is no easier, up to a counted factor.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Assay, explained">
+  <meta property="og:title" content="Syndrome decoding — Assay, explained">
+  <meta property="og:description" content="Find a vector with few nonzero entries from a matrix and the product of the two. Its regular variant puts exactly one nonzero entry in each block, and is no easier, up to a counted factor.">
+  <meta property="og:url" content="https://swva-technologies.github.io/assay-web/concepts/syndrome-decoding.html">
+  <meta property="og:image" content="https://swva-technologies.github.io/assay-web/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, explained: post-quantum signature schemes drawn block by block, with what has been checked by machine about each block.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../css/assay.css?v=5d0bb6c4e241">
+  <script src="../js/theme.js?v=5893b624b35c"></script>
+  <script type="module" src="../js/app.js?v=bf740e0cfe69"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../images/logo-light.png?v=c5f990b01b82" alt="Assay, explained: overview" width="77" height="120"><img class="brand-logo on-dark" src="../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, explained: overview" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../index.html">Overview</a></li>
+          <li><a href="../how-it-works.html">How Assay works</a></li>
+          <li><a href="../schemes/index.html">Schemes</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">Concepts</a></li>
+        </ul>
+      </nav>
+      <div class="header-tools">
+        <div id="reading-level" class="segmented" role="group" aria-label="Reading level" hidden>
+          <button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button>
+          <button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button>
+        </div>
+        <button id="theme-toggle" class="toggle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span class="visually-hidden">Dark theme</span></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Concepts</a></li><li aria-current="page">Syndrome decoding</li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">Concept</p>
+        <h1>Syndrome decoding</h1>
+        <p class="lede">Find a vector with few nonzero entries from a matrix and the product of the two. Its regular variant puts exactly one nonzero entry in each block, and is no easier, up to a counted factor.</p>
+      </header>
+      <div class="with-toc">
+        <nav class="toc" aria-label="On this page">
+          <ol>
+            <li><a href="#problem">The problem</a></li>
+            <li><a href="#regular">One nonzero entry per block</a></li>
+            <li><a href="#limits">What this page does not claim</a></li>
+            <li><a href="#provenance">Where this page comes from</a></li>
+          </ol>
+        </nav>
+        <div>
+        
+        <article class="block" id="problem" aria-labelledby="problem-title">
+          <h3 id="problem-title"><span class="block-number">01</span> The problem</h3>
+          
+          
+          
+          <p class="provenance review">Not yet reviewed.</p>
+          <div class="plain"><p>A parity-check matrix <span class="math">H</span> with <span class="math">c</span> rows and <span class="math">n</span> columns over a finite field maps a vector <span class="math">x</span> of length <span class="math">n</span> to its <em>syndrome</em> <span class="math">y = H x</span>, a vector of length <span class="math">c</span>. Going forwards is a matrix product. Going backwards is the problem: given <span class="math">H</span> and <span class="math">y</span>, find an <span class="math">x</span> with <span class="math">H x = y</span> that has exactly <span class="math">w</span> nonzero entries (Hamming weight <span class="math">w</span>).</p>
+<p>Without the weight condition, linear algebra solves it at once. With it, the best known algorithms for random instances take exponential time, and a signature scheme can use <span class="math">(H, y)</span> as its public key and <span class="math">x</span> as its secret.</p></div>
+          <details class="precise" id="problem-precise">
+            <summary>Precisely</summary>
+            <p>An instance is a matrix <span class="math">H ∈ F<sup>c × n</sup></span> and a syndrome <span class="math">y ∈ F<sup>c</sup></span>; a solution is <span class="math">x ∈ F<sup>n</sup></span> with <span class="math">H x = y</span> and Hamming weight <span class="math">w</span>. In the problem a scheme relies on, <span class="math">H</span> is drawn from a distribution and <span class="math">x</span> is uniform among the vectors of weight <span class="math">w</span>, and the instance is <span class="math">(H, H x)</span>.</p>
+<p>The decision version for binary codes is NP-complete. That is a statement about the worst case; that random instances are hard is an assumption, not a consequence of it.</p>
+            <p class="provenance">Source: <a href="https://doi.org/10.1109/TIT.1978.1055873" rel="noopener noreferrer">Berlekamp, McEliece and van Tilborg, 1978</a> for the NP-completeness of the decision problem</p>
+          </details>
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <p class="provenance">No Assay result is cited for this block yet.</p>
+          </div>
+        </article>
+<article class="block" id="regular" aria-labelledby="regular-title">
+          <h3 id="regular-title"><span class="block-number">02</span> One nonzero entry per block</h3>
+          
+          
+          
+          <p class="provenance review">Not yet reviewed.</p>
+          <div class="plain"><p>In the <em>regular</em> variant, the <span class="math">n = w m</span> positions are cut into <span class="math">w</span> blocks of <span class="math">m</span> consecutive positions, and <span class="math">x</span> must have exactly one nonzero entry in each block. A regular vector has weight <span class="math">w</span>, so a regular solution is also a solution of the ordinary problem.</p>
+<p>The other way round takes a shuffle. Given an ordinary instance, permute the columns of <span class="math">H</span> at random and hand it to a solver for the regular problem; the secret is permuted along with them. Of the <span class="math">C(w m, w)</span> ways (the binomial coefficient) to place <span class="math">w</span> nonzero entries, <span class="math">m<sup>w</sup></span> are regular, so the shuffled secret is regular with probability <span class="math">m<sup>w</sup> / C(w m, w)</span>. With <span class="math">w = 3</span> and <span class="math">m = 4</span>, that is <span class="math">64 / 220</span>, a little under 30%. When it is regular, the solver&#39;s answer, permuted back, solves the original instance.</p></div>
+          <details class="precise" id="regular-precise">
+            <summary>Precisely</summary>
+            <p>A support of size <span class="math">w</span> in <span class="math">w m</span> positions is regular when it meets each block once; there are <span class="math">m<sup>w</sup></span> of them. For a column-permutation-invariant distribution of <span class="math">H</span> (a uniform <span class="math">H</span>, for instance), the reduction that permutes the columns at random, runs a regular-SD solver and permutes its answer back solves SD with probability at least <span class="math">m<sup>w</sup> / C(w m, w)</span> times the solver&#39;s success on regular SD. So regular SD is no easier than SD, up to the factor <span class="math">C(w m, w) / m<sup>w</sup></span>, with the same number of parity checks on both sides.</p>
+<p>Regular syndrome decoding is stated, with its NP-completeness for binary codes, in the reference that introduced it.</p>
+            <p class="provenance">Source: <a href="https://doi.org/10.1007/11554868_6" rel="noopener noreferrer">Augot, Finiasz and Sendrier, 2005</a> §2.2 (Definition 1, regular words), §3.1 and Appendix A (the problem and its NP-completeness)</p>
+          </details>
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:sd-to-rsd"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/SyndromeDecoding.lean#L191" rel="noopener noreferrer">Assay.sdReduction_bound</a></span> <span class="decl-module">(<code>Assay/Problem/SyndromeDecoding.lean</code>)</span><br>For a column-permutation-invariant matrix distribution, SD reduces to regular SD, losing a factor C(w m, w) / m^w.</div></li><li data-claim="assay:sd-systematic"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/Systematic.lean#L353" rel="noopener noreferrer">Assay.sdReduction_systematic_bound</a></span> <span class="decl-module">(<code>Assay/Problem/Systematic.lean</code>)</span><br>SD with a uniform matrix reduces to regular SD with a systematic matrix, losing also 1 / p for p the probability that a uniform square matrix is invertible.</div></li><li data-claim="assay:sd-truncation"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/Truncation.lean#L338" rel="noopener noreferrer">Assay.truncReduction_bound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/Truncation.lean#L113" rel="noopener noreferrer">Assay.truncReduction_planted_bound</a></span> <span class="decl-module">(<code>Assay/Problem/Truncation.lean</code>)</span><br>The SDitH specification’s Theorem 5.1 reduction, which drops parity checks, with an additive collision term in place of its heuristic factor; vacuous when the RSD success is below that term.<br><span class="table-status">Assay’s table: Proved; vacuous when the RSD success is below the collision term</span></div></li></ul>
+          </div>
+        </article>
+        
+        <section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn"><p>Assay assumes no problem hard. Its reductions bound the success of a solver for one problem by the success of a solver for another, so a security statement built on them still assumes syndrome decoding hard for the scheme&#39;s distribution. NP-completeness is a worst-case result and is never evidence that random instances are hard.</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">Where this page comes from</h2>
+          <dl>
+            <dt>Sources</dt><dd><ul class="plain-list"><li><a href="https://doi.org/10.1109/TIT.1978.1055873" rel="noopener noreferrer">On the Inherent Intractability of Certain Coding Problems (IEEE Transactions on Information Theory 24(3), 384–386)</a>, 1978</li><li><a href="https://doi.org/10.1007/11554868_6" rel="noopener noreferrer">A Family of Fast Syndrome Based Cryptographic Hash Functions (Mycrypt 2005)</a>, 2005</li></ul></dd>
+            <dt>Written by</dt><dd>Assay web app maintainers (first draft, for review)</dd>
+            <dt>Reviewed</dt><dd>0 of 2 written sections</dd>
+            <dt>Content</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/syndrome-decoding.json" rel="noopener noreferrer"><code>content/concepts/syndrome-decoding.json</code></a></dd>
+          </dl>
+        </section>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>An explainer for <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer"><code>c717797</code></a>, from published sources only.</p>
+      <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

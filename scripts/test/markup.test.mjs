@@ -13,6 +13,13 @@ test('the few constructs render, with their contents escaped', () => {
   assert.equal(inline('*x*'), '<em>x</em>');
   assert.equal(inline('**x**'), '<strong>x</strong>');
   assert.equal(inline('$x < y$'), '<span class="math">x &lt; y</span>');
+  // ^ and _ raise and lower a {group}, a run of digits or one character.
+  assert.equal(inline('$2^{128} + x^8 + Q_i$'), '<span class="math">2<sup>128</sup> + x<sup>8</sup> + Q<sub>i</sub></span>');
+  assert.equal(inline('$F_{2^κ}$'), '<span class="math">F<sub>2<sup>κ</sup></sub></span>');
+  assert.equal(inline('$2^{−127}$, $x^1 0$'), '<span class="math">2<sup>−127</sup></span>, <span class="math">x<sup>1</sup> 0</span>');
+  assert.equal(inline('$x^{<b>}$'), '<span class="math">x<sup>&lt;b&gt;</sup></span>');
+  // An unclosed group, a trailing mark or one before a space stays as written.
+  assert.equal(inline('$x^{1 + y_ $ and $a^$'), '<span class="math">x^{1 + y_ </span> and <span class="math">a^</span>');
   assert.equal(inline('\\*not em\\*'), '*not em*');
   assert.equal(inline('a * b'), 'a * b', 'an unmatched marker is text');
 });

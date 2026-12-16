@@ -22,7 +22,7 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=311ee919b910">
+  <link rel="stylesheet" href="../css/assay.css?v=5d0bb6c4e241">
   <script src="../js/theme.js?v=5893b624b35c"></script>
   <script type="module" src="../js/app.js?v=bf740e0cfe69"></script>
 </head>
@@ -194,7 +194,7 @@
           
           
           
-          <div class="plain"><p>All constraints are batched into one polynomial with random weights. Because of the correlation, the verifier can evaluate the signer’s claim at its secret point <span class="math">Δ</span>; a false claim of degree <span class="math">d</span> survives for at most <span class="math">d</span> values of <span class="math">Δ</span> out of <span class="math">2^λ</span>. The specification presents this step as a polynomial IOP; Assay’s generic version of the argument is QuickSilver’s degree check.</p></div>
+          <div class="plain"><p>All constraints are batched into one polynomial with random weights. Because of the correlation, the verifier can evaluate the signer’s claim at its secret point <span class="math">Δ</span>; a false claim of degree <span class="math">d</span> survives for at most <span class="math">d</span> values of <span class="math">Δ</span> out of <span class="math">2<sup>λ</sup></span>. The specification presents this step as a polynomial IOP; Assay’s generic version of the argument is QuickSilver’s degree check.</p></div>
           
           <div class="in-assay">
             <h4>What Assay proves or checks about it</h4>
@@ -220,7 +220,7 @@
           
           
           
-          <div class="plain"><p>The secret’s bits live in <span class="math">F_2</span>; the checks run in the field <span class="math">F_{2^λ}</span> with <span class="math">λ = 128, 192</span> or <span class="math">256</span>, where a random point is unpredictable enough. Its arithmetic is polynomial arithmetic on bit strings.</p></div>
+          <div class="plain"><p>The secret’s bits live in <span class="math">F<sub>2</sub></span>; the checks run in the field <span class="math">F<sub>2<sup>λ</sup></sub></span> with <span class="math">λ = 128, 192</span> or <span class="math">256</span>, where a random point is unpredictable enough. Its arithmetic is polynomial arithmetic on bit strings.</p></div>
           
           <div class="in-assay">
             <h4>What Assay proves or checks about it</h4>
