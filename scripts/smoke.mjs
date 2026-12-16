@@ -62,6 +62,24 @@ async function visit({ width, height, scheme, js }) {
           .slice(0, 3).map((e) => `${e.tagName}.${e.className}`);
         out.push(`page overflows sideways (${culprits.join(', ')})`);
       }
+      // Every diagram's text: inside the drawing, and no two labels on top of
+      // each other (the build's width estimate is only the first check).
+      for (const svg of document.querySelectorAll('svg.diagram')) {
+        const frame = svg.getBoundingClientRect();
+        const texts = [...svg.querySelectorAll('text')].map((t) => [t, t.getBoundingClientRect()]);
+        for (const [t, r] of texts) {
+          if (r.left < frame.left - 0.5 || r.right > frame.right + 0.5 || r.top < frame.top - 0.5 || r.bottom > frame.bottom + 0.5) out.push(`diagram text "${t.textContent}" leaves the drawing`);
+        }
+        for (let i = 0; i < texts.length; i += 1) {
+          for (let j = i + 1; j < texts.length; j += 1) {
+            const [a, ra] = texts[i];
+            const [b, rb] = texts[j];
+            const ox = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
+            const oy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+            if (ox > 1 && oy > 2) out.push(`diagram text "${a.textContent}" overlaps "${b.textContent}"`);
+          }
+        }
+      }
       for (const node of document.querySelectorAll('.dg-node')) {
         const box = node.querySelector('rect').getBoundingClientRect();
         for (const t of node.querySelectorAll('text')) {

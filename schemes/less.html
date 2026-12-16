@@ -20,7 +20,7 @@
   <meta property="og:image:alt" content="Assay, explained: post-quantum signature schemes drawn block by block, with what has been checked by machine about each block.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg?v=016219ec4ab1" type="image/svg+xml">
-  <link rel="stylesheet" href="../css/assay.css?v=0ad13f4274f3">
+  <link rel="stylesheet" href="../css/assay.css?v=0cb34faeef68">
   <script src="../js/theme.js?v=5893b624b35c"></script>
   <script type="module" src="../js/app.js?v=7d03fdb81550"></script>
 </head>
@@ -69,9 +69,9 @@
           <h2 id="overview">Overview</h2>
           <p>A <em>linear code</em> is a set of allowed words, described by a matrix. LESS publishes a few codes that are secretly related: each is a scrambled copy of a base code, scrambled by shuffling its positions and multiplying each position by a nonzero number. The signer knows the scrambles; finding one from the codes alone is the hard problem.</p>
 <p>To sign, the signer scrambles the base code again at random in each of <span class="math">t</span> rounds and commits to the results. A hash of the commitments and the message picks <span class="math">w</span> rounds to <em>open</em>: for each, the signer shows how a public code reaches that round’s commitment. The other rounds just reveal their random seeds, which a seed tree makes compact.</p>
-          <figure class="figure dg-wide" id="overview-figure">
+          <figure class="figure" id="overview-figure">
             <div class="figure-scroll">
-<svg class="diagram" viewBox="0 0 880 450" role="img" aria-labelledby="overview-figure-title overview-figure-desc">
+<svg class="diagram dg-flow" width="880" height="450" viewBox="0 0 880 450" role="img" aria-labelledby="overview-figure-title overview-figure-desc">
 <title id="overview-figure-title">LESS: key generation, signing, verification</title><desc id="overview-figure-desc">Key generation derives secret monomial maps from a secret seed and publishes the reduced row echelon forms of the base code transformed by each. Signing derives t ephemeral maps from a seed tree, commits to the canonical form of each round&#39;s code, hashes the commitments with a salt and the message to choose w rounds and keys, and outputs the digest, the salt, the seed-tree nodes for the unopened rounds and w responses. Verification recomputes every round&#39;s canonical form and accepts if the hash matches the digest.</desc>
 <defs><marker id="overview-figure-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
 <rect class="dg-lane" x="5" y="5" width="870" height="135" rx="8"/>
@@ -148,14 +148,9 @@
 </g>
 </svg>
             </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-hash"></span>hashing and randomness</li><li><span class="swatch swatch-proof"></span>checks</li></ul>
             <figcaption>Colours mark what is secret, what is public, what is hashed or random, and what is checked. On a narrow screen the figure scrolls sideways.</figcaption>
           </figure>
-          <ul class="legend" aria-label="Colours in the diagrams">
-            <li><span class="swatch swatch-secret"></span>secret</li>
-            <li><span class="swatch swatch-public"></span>public</li>
-            <li><span class="swatch swatch-hash"></span>hashing and randomness</li>
-            <li><span class="swatch swatch-proof"></span>checks</li>
-          </ul>
         </section>
         <section aria-labelledby="parameters">
           <h2 id="parameters">Parameter sets</h2>
@@ -229,9 +224,9 @@
         </article>
 <article class="block" id="round" aria-labelledby="round-title">
           <h3 id="round-title"><span class="block-number">04</span> One round: proving you know the scramble</h3>
-          <figure class="figure dg-wide" id="round-figure">
+          <figure class="figure" id="round-figure">
             <div class="figure-scroll">
-<svg class="diagram" viewBox="0 0 760 430" role="img" aria-labelledby="round-figure-title round-figure-desc">
+<svg class="diagram dg-flow" width="760" height="430" viewBox="0 0 760 430" role="img" aria-labelledby="round-figure-title round-figure-desc">
 <title id="round-figure-title">One identification round</title><desc id="round-figure-desc">The prover, who knows g with g·x₀ = x₁, picks a random h and sends the canonical form of h·x₀. The verifier sends a challenge bit c. The prover answers r = h when c is 0 and r = h·g⁻¹ when c is 1. The verifier accepts if the canonical form of r·x₀ (when c is 0) or r·x₁ (when c is 1) equals the commitment.</desc>
 <defs><marker id="round-figure-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
 <rect class="dg-lane" x="5" y="5" width="330" height="420" rx="8"/>
@@ -272,6 +267,7 @@
 </g>
 </svg>
             </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-hash"></span>hashing and randomness</li><li><span class="swatch swatch-proof"></span>checks</li></ul>
             
           </figure>
           

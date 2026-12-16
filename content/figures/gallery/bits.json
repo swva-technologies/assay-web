@@ -1,0 +1,13 @@
+{
+  "type": "bits",
+  "title": "A regular vector",
+  "description": "A vector of 32 bits cut into four blocks of eight bits. Each block holds exactly one 1, so the vector has weight four with one nonzero entry per block.",
+  "unit": "bit",
+  "scale": 10,
+  "fields": [
+    { "label": "block 1", "length": 8, "value": "00100000", "role": "secret" },
+    { "label": "block 2", "length": 8, "value": "00000001", "role": "secret" },
+    { "label": "block 3", "length": 8, "value": "10000000", "role": "secret" },
+    { "label": "block 4", "length": 8, "value": "00010000", "role": "secret" }
+  ]
+}

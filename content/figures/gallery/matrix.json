@@ -1,0 +1,20 @@
+{
+  "type": "matrix",
+  "title": "A generator matrix in systematic form",
+  "description": "A 3 by 6 generator matrix G whose first three columns form the 3 by 3 identity matrix and whose last three columns form a 3 by 3 matrix M of entries m with row and column indices. G is written as the identity next to M.",
+  "rows": [
+    ["1", "0", "0", "m₁₁", "m₁₂", "m₁₃"],
+    ["0", "1", "0", "m₂₁", "m₂₂", "m₂₃"],
+    ["0", "0", "1", "m₃₁", "m₃₂", "m₃₃"]
+  ],
+  "colLabels": ["1", "2", "3", "4", "5", "6"],
+  "regions": [
+    { "rows": [0, 2], "cols": [0, 2], "role": "public" },
+    { "rows": [0, 2], "cols": [3, 5] }
+  ],
+  "brackets": [
+    { "cols": [0, 2], "label": "identity I₃" },
+    { "cols": [3, 5], "label": "M, 3 × 3" },
+    { "rows": [0, 2], "label": "k = 3 rows" }
+  ]
+}

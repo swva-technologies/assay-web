@@ -41,7 +41,7 @@ index.html, how-it-works.html, 404.html,
 schemes/, sitemap.xml, robots.txt       built files (generated; committed)
 content/pages/        hand-written page bodies
 content/schemes/      one manifest per scheme
-content/figures/      diagrams for hand-written pages
+content/figures/      diagrams for hand-written pages, and the gallery examples
 content/assay.json    the Assay commit pinned and the results cited from it
 content/site.json     the published address and the social preview
 css/assay.css         the one stylesheet (tokens, layout, components, diagrams)

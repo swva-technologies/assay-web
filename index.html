@@ -20,7 +20,7 @@
   <meta property="og:image:alt" content="Assay, explained: post-quantum signature schemes drawn block by block, with what has been checked by machine about each block.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg?v=016219ec4ab1" type="image/svg+xml">
-  <link rel="stylesheet" href="css/assay.css?v=0ad13f4274f3">
+  <link rel="stylesheet" href="css/assay.css?v=0cb34faeef68">
   <script src="js/theme.js?v=5893b624b35c"></script>
   <script type="module" src="js/app.js?v=7d03fdb81550"></script>
 </head>
@@ -57,9 +57,9 @@
       <section aria-labelledby="pipeline-heading">
         <h2 id="pipeline-heading">One definition, three kinds of evidence</h2>
         <p>A specification arrives as a document, a reference implementation in C and files of known answers. Assay turns it into one executable Lean model, and everything else is checked against that model.</p>
-        <figure class="figure dg-wide" id="figure-pipeline">
+        <figure class="figure" id="figure-pipeline">
             <div class="figure-scroll">
-<svg class="diagram" viewBox="0 0 880 330" role="img" aria-labelledby="figure-pipeline-title figure-pipeline-desc">
+<svg class="diagram dg-flow" width="880" height="330" viewBox="0 0 880 330" role="img" aria-labelledby="figure-pipeline-title figure-pipeline-desc">
 <title id="figure-pipeline-title">The Assay pipeline</title><desc id="figure-pipeline-desc">The specification document, the C reference implementation and the known-answer files feed one executable Lean model. The model is checked three ways: against the known-answer files byte for byte, against the C reference on fresh and modified inputs, and by theorems stated on the same definitions. All three run in continuous integration behind shared gates.</desc>
 <defs><marker id="figure-pipeline-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
 <rect class="dg-lane" x="5" y="5" width="200" height="320" rx="8"/>
@@ -125,6 +125,7 @@
 </g>
 </svg>
             </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-proof"></span>checks</li></ul>
             <figcaption>In Assay’s design each scheme is modelled in its own repository that pins a commit of Assay, which supplies the harness, the gates and the generic theorems the models share. On a narrow screen the figure scrolls sideways rather than shrinking its labels.</figcaption>
           </figure>
       </section>

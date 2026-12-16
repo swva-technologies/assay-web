@@ -32,3 +32,110 @@ test('figure text is escaped', () => {
   const svg = renderFigure({ ...ok, title: '</title><script>x</script>', nodes: [{ ...ok.nodes[0], title: '<b>' }, ok.nodes[1]] }, 'f');
   assert.doesNotMatch(svg, /<script>|<b>/);
 });
+
+/* The computed types: each gallery example passes, each type refuses what it
+   cannot draw honestly, and every string an author writes is escaped. */
+import { readFile } from 'node:fs/promises';
+import { FIGURE_TYPES, figureSize, legendHtml, rolesUsed } from '../lib/figure.mjs';
+import { exists } from '../lib/figures/tree.mjs';
+
+const gallery = Object.fromEntries(await Promise.all(['sequence', 'matrix', 'bits', 'tree', 'stack'].map(async (n) => [n,
+  JSON.parse(await readFile(new URL(`../../content/figures/gallery/${n}.json`, import.meta.url), 'utf8'))])));
+
+test('every figure type has a gallery example that passes and draws inside its size', () => {
+  for (const type of Object.keys(FIGURE_TYPES).filter((t) => t !== 'flow')) {
+    const spec = gallery[type];
+    assert.equal(spec.type, type);
+    assert.deepEqual(checkFigure(spec, type), [], type);
+    const { width, height } = figureSize(spec);
+    const svg = renderFigure(spec, `g-${type}`);
+    assert.match(svg, new RegExp(`^<svg class="diagram dg-${type}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"`));
+    for (const [, x] of svg.matchAll(/\sx="(-?[\d.]+)"/g)) assert.ok(Number(x) >= 0 && Number(x) <= width, `${type}: x=${x} inside 0..${width}`);
+    for (const [, y] of svg.matchAll(/\sy="(-?[\d.]+)"/g)) assert.ok(Number(y) >= 0 && Number(y) <= height, `${type}: y=${y} inside 0..${height}`);
+  }
+});
+
+test('sequence: parties, steps and fit', () => {
+  const s = gallery.sequence;
+  const bad = (patch) => checkFigure({ ...s, ...patch });
+  assert.ok(bad({ parties: [s.parties[0]] }).length, 'two parties at least');
+  assert.ok(bad({ steps: [{ from: 'prover', to: 'prover', label: 'x' }] }).length, 'a message goes between two parties');
+  assert.ok(bad({ steps: [{ at: 'nobody', label: 'x' }] }).length);
+  assert.ok(bad({ steps: [{ at: 'prover', from: 'prover', label: 'x' }] }).length, 'a step is local or a message, not both');
+  const wide = { ...s, steps: [{ from: 'prover', to: 'verifier', label: 'a label long enough to need a wider column than the minimum' }] };
+  assert.deepEqual(checkFigure(wide), []);
+  assert.ok(figureSize(wide).width > figureSize({ ...s, steps: [{ from: 'prover', to: 'verifier', label: 'x' }] }).width, 'columns widen to fit messages');
+});
+
+test('matrix: ranges, entry length, brackets', () => {
+  const m = gallery.matrix;
+  const bad = (patch) => checkFigure({ ...m, ...patch });
+  assert.ok(bad({ rows: [['1', '0'], ['1']] }).length, 'rows of equal length');
+  assert.ok(bad({ rows: [['123456789']] }).length, 'entries are short');
+  assert.ok(bad({ regions: [{ rows: [0, 3], cols: [0, 0] }] }).length, 'a region stays inside');
+  assert.ok(bad({ regions: [{ rows: [2, 1], cols: [0, 0] }] }).length, 'a range is [first, last]');
+  assert.ok(bad({ brackets: [{ cols: [0, 0], label: 'a label far wider than one column' }] }).length, 'a bracket label stays within its columns');
+  assert.ok(bad({ brackets: [{ rows: [0, 1], label: 'a' }, { rows: [1, 2], label: 'b' }] }).length, 'row brackets do not overlap');
+  assert.ok(bad({ brackets: [{ cols: [0, 1], rows: [0, 1], label: 'a' }] }).length);
+  const two = figureSize({ ...m, brackets: [{ cols: [0, 2], label: 'a' }, { cols: [1, 3], label: 'b' }] }).height;
+  const one = figureSize({ ...m, brackets: [{ cols: [0, 2], label: 'a' }, { cols: [3, 5], label: 'b' }] }).height;
+  assert.ok(two > one, 'overlapping column brackets take separate bands; disjoint ones share');
+});
+
+test('bits: to scale, and a label that does not fit is refused', () => {
+  const b = gallery.bits;
+  assert.ok(checkFigure({ ...b, scale: 2 }).some((e) => /raise the scale/.test(e)));
+  assert.ok(checkFigure({ ...b, unit: 'word' }).length);
+  assert.ok(checkFigure({ ...b, fields: [{ ...b.fields[0], length: 0 }] }).length);
+  const svg = renderFigure(b, 'b');
+  const widths = [...svg.matchAll(/<rect class="dg-box[^"]*" x="[\d.]+" y="[\d.]+" width="([\d.]+)"/g)].map((m) => Number(m[1]));
+  assert.deepEqual(widths, b.fields.map((f) => f.length * b.scale), 'each field is its length times the scale');
+  assert.match(svg, />32</, 'the end offset is marked');
+});
+
+test('tree: heap order, truncation', () => {
+  const t = gallery.tree;
+  // Depth 3, six leaves (nodes 8 … 13): node 7 (above leaves 6 and 7) and
+  // nodes 14, 15 do not exist; node 3 does (above leaves 4 and 5).
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 13, 14].map((n) => exists(t, n)), [true, true, true, true, true, true, false, true, false]);
+  const svg = renderFigure(t, 't');
+  assert.equal([...svg.matchAll(/data-node="/g)].length, 1 + 2 + 3 + 6);
+  assert.ok(checkFigure({ ...t, roles: { 7: 'proof' } }).length, 'a role on a node the truncation removed');
+  assert.ok(checkFigure({ ...t, roles: { 16: 'proof' } }).length);
+  assert.ok(checkFigure({ ...t, depth: 7 }).length);
+  assert.ok(checkFigure({ ...t, labels: { 1: 'toolong' } }).length);
+});
+
+test('stack: imports go down, and skipping imports use the gutter', () => {
+  const s = gallery.stack;
+  assert.ok(checkFigure({ ...s, imports: [{ from: 'arithmetic', to: 'protocols' }] }).length, 'no upward import');
+  assert.ok(checkFigure({ ...s, imports: [{ from: 'protocols', to: 'nowhere' }] }).length);
+  assert.ok(checkFigure({ ...s, layers: [[{ id: 'a', label: 'A label too wide for a narrow stack' }]], width: 320, imports: [] }).length);
+  const svg = renderFigure(s, 's');
+  assert.equal([...svg.matchAll(/class="dg-arrow" d="M[\d.]+ [\d.]+V/g)].length, 1, 'the one layer-skipping import runs down the gutter');
+});
+
+test('legends name exactly the roles a figure uses', () => {
+  assert.deepEqual(rolesUsed(gallery.tree), ['secret', 'proof']);
+  const legend = legendHtml(gallery.tree);
+  assert.match(legend, /swatch-secret/);
+  assert.match(legend, /swatch-proof/);
+  assert.doesNotMatch(legend, /swatch-public|swatch-hash/);
+  assert.equal(legendHtml({ ...gallery.stack, layers: [[{ id: 'a', label: 'A' }]], imports: [] }), '');
+});
+
+test('every string in every type is escaped', () => {
+  const evil = '<img src=x onerror=alert(1)>&';
+  const specs = [
+    { ...gallery.sequence, parties: [{ id: 'p', label: evil }, { id: 'q', label: 'Q' }], steps: [{ from: 'p', to: 'q', label: evil, lines: [evil] }, { at: 'q', label: evil }] },
+    { ...gallery.matrix, rows: [['<b>', '&']], colLabels: ['<i>', '&'], rowLabels: [evil.slice(0, 16)], regions: [], brackets: [{ rows: [0, 0], label: evil }] },
+    { ...gallery.bits, scale: 64, fields: [{ label: '<b>x', length: 8, value: '<i>', size: '&lt;' }] },
+    { ...gallery.tree, labels: { 1: '<b>' } },
+    { ...gallery.stack, width: 1200, layers: [[{ id: 'a', label: '<b>', lines: [evil] }]], imports: [] },
+  ];
+  for (const spec of specs) {
+    const svg = renderFigure({ ...spec, title: evil, description: evil }, 'e');
+    assert.doesNotMatch(svg, /<(img|b|i)[\s>]/, spec.type);
+    assert.doesNotMatch(svg, /&(?!amp;|lt;|gt;|quot;|#39;)/, `${spec.type}: every & is escaped`);
+  }
+});
