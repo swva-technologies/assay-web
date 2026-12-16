@@ -191,7 +191,7 @@ function blockHtml(m, b, index, library) {
           <h3 id="${b.id}-title"><span class="block-number">${String(index + 1).padStart(2, '0')}</span> ${inline(b.title)}${b.status === 'outline' ? ' <span class="status status-planned">Outline</span>' : ''}</h3>
           ${b.figure ? figureHtml(b.figure, `${b.id}-figure`, b.figureCaption) : ''}
           ${b.interactive ? interactiveHtml(b.interactive) : ''}
-          ${b.status === 'written' ? reviewLine(b.reviewed) : ''}
+          ${b.status === 'written' ? reviewLine(b.reviewed ?? m.provenance.reviewed) : ''}
           <div class="plain">${blocks(b.plain)}</div>
           ${precise}
           <div class="in-assay">

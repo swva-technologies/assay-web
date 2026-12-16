@@ -32,3 +32,21 @@ test('a page review covers the whole manifest', () => {
   assert.deepEqual(checkManifestReviews('content/schemes/m.json', page(block), library, history(files)).problems, []);
   assert.equal(checkManifestReviews('content/schemes/m.json', page(block, { summary: 'new' }), library, history(files)).problems.length, 1);
 });
+
+test('moving the pin a cited claim resolves at is a change to the reviewed text', () => {
+  const pinned = { ...library, assay: { repository: 'swva-technologies/assay', commit: 'c'.repeat(40) } };
+  const f = { ...files, [`${C1}:content/assay.json`]: JSON.stringify(pinned) };
+  assert.deepEqual(checkManifestReviews('content/schemes/m.json', manifest(reviewed), pinned, history(f)).problems, []);
+  const moved = { ...pinned, assay: { ...pinned.assay, commit: 'd'.repeat(40) } };
+  assert.equal(checkManifestReviews('content/schemes/m.json', manifest(reviewed), moved, history(f)).problems.length, 1);
+});
+
+test('a whole-page review labels every written block as reviewed', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { schemePage } = await import('../lib/render.mjs');
+  const less = JSON.parse(await readFile(new URL('../../content/schemes/less.json', import.meta.url), 'utf8'));
+  const lib = JSON.parse(await readFile(new URL('../../content/assay.json', import.meta.url), 'utf8'));
+  const html = schemePage({ ...less, provenance: { ...less.provenance, reviewed: { by: 'R', date: '2026-12-16', commit: C1 } } }, lib);
+  assert.doesNotMatch(html, /Not yet reviewed/);
+  assert.equal([...html.matchAll(/Reviewed by R on 2026-12-16/g)].length, less.blocks.filter((b) => b.status === 'written').length);
+});

@@ -113,6 +113,7 @@ export function categoryIn(row, declaration) {
 export function crossCheck(claim, rows) {
   const problems = [];
   const surface = {};
+  let evidence = 0; // declarations the table gives exactly the chip's status
   for (const d of claim.declarations) {
     const found = rowsFor(rows, d, claim.module);
     const supporting = (claim.supporting ?? []).includes(d);
@@ -130,8 +131,13 @@ export function crossCheck(claim, rows) {
     } else if (listedAsDefinition) problems.push(`${d} is listed under "definitions", but Assay's table says "${found.map((r) => r.status).join('" and "')}"`);
     else if (!categories.includes(claim.status)) {
       problems.push(`${d}: the chip says ${claim.status}, Assay's table says "${found.map((r) => r.status).join('" and "')}"`);
-    }
+    } else evidence += 1;
     surface[d] = found.map((r) => (categoryIn(r, d) === 'definition' && r.category !== 'definition' ? 'Definition' : r.status)).join('; ');
+  }
+  // Definitions and supporting names are exempt from the match, so the chip
+  // must rest on at least one name the table gives that very status.
+  if (evidence === 0 && problems.length === 0) {
+    problems.push(`${claim.declarations.join(', ')}: no cited name has the status "${claim.status}" in Assay's table; the chip needs one that does (a claim of definitions alone is a "definition")`);
   }
   return { problems, surface };
 }

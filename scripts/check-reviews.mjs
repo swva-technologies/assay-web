@@ -34,10 +34,14 @@ export function canonical(value, drop = []) {
 
 const DROP = ['reviewed', 'errata', 'lines', 'surface'];
 
-/** A block's reviewed text: the block, with the library claims it cites by id
-    written out. */
-export function blockText(block, library) {
-  const claims = (block.claims ?? []).map((c) => (typeof c === 'string' ? library.claims[c] ?? { missing: c } : c));
+/** A block's reviewed text: the block, with each claim it cites written out
+    together with the repository and commit its declarations resolve at, so
+    moving a pin (which can change a theorem under an unchanged sentence) is
+    a change to what was reviewed. */
+export function blockText(block, library, sources = {}) {
+  const claims = (block.claims ?? []).map((c) => (typeof c === 'string'
+    ? { ...(library.claims[c] ?? { missing: c }), at: library.assay ?? null }
+    : { ...c, at: (c.source === 'assay' ? library.assay : sources[c.source]) ?? null }));
   return canonical({ ...block, claims }, DROP);
 }
 
@@ -55,8 +59,8 @@ export function checkManifestReviews(path, m, library, at) {
     const [mThen, libThen] = [JSON.parse(then), JSON.parse(lib)];
     if (block) {
       const b = mThen.blocks?.find((x) => x.id === block.id);
-      if (!b || blockText(b, libThen) !== blockText(block, library)) problems.push(`${path}: ${what} has changed since it was reviewed at ${r.commit.slice(0, 7)}; re-review it, then record the new commit`);
-    } else if (canonical({ ...mThen, blocks: mThen.blocks.map((b) => JSON.parse(blockText(b, libThen))) }, DROP) !== canonical({ ...m, blocks: m.blocks.map((b) => JSON.parse(blockText(b, library))) }, DROP)) {
+      if (!b || blockText(b, libThen, mThen.sources) !== blockText(block, library, m.sources)) problems.push(`${path}: ${what} has changed since it was reviewed at ${r.commit.slice(0, 7)}; re-review it, then record the new commit`);
+    } else if (canonical({ ...mThen, blocks: mThen.blocks.map((b) => JSON.parse(blockText(b, libThen, mThen.sources))) }, DROP) !== canonical({ ...m, blocks: m.blocks.map((b) => JSON.parse(blockText(b, library, m.sources))) }, DROP)) {
       problems.push(`${path}: the page has changed since it was reviewed at ${r.commit.slice(0, 7)}; re-review it, then record the new commit`);
     }
   }

@@ -75,7 +75,7 @@ test('an overstated chip fails', () => {
 test('a declaration missing from the table fails unless it is supporting', () => {
   const c = claim('proved', 'Assay/Vole/Consistency.lean', 'Assay.Vole.hashTags');
   assert.match(crossCheck(c, rows).problems[0], /not in Assay's API table/);
-  assert.deepEqual(crossCheck({ ...c, supporting: ['Assay.Vole.hashTags'] }, rows).problems, []);
+  assert.deepEqual(crossCheck({ ...c, declarations: ['Assay.Vole.hashBits', 'Assay.Vole.hashTags'], supporting: ['Assay.Vole.hashTags'] }, rows).problems, []);
   assert.match(crossCheck(claim('proved', 'Assay/Hardness/CodeEquivalence.lean', 'Assay.Other.ArePermEquivalent_x'), rows).problems[0], /not in/, 'names match on whole components');
   assert.match(crossCheck({ ...claim('proved', 'Assay/Vole/Consistency.lean', 'Assay.Vole.hashBits'), supporting: ['Assay.Vole.hashBits'] }, rows).problems[0], /it is not "supporting"/);
   assert.match(crossCheck(claim('proved', 'Assay/Hardness/GraphCode.lean', 'Assay.ArePermEquivalent'), rows).problems[0], /not in/, 'the module must match too');
@@ -92,4 +92,12 @@ test('a definition cited beside its theorem must be listed as one', () => {
   assert.match(crossCheck(c, rows).problems[0], /calls it a definition; list it under "definitions"/);
   assert.deepEqual(crossCheck({ ...c, definitions: ['Assay.mceGenerable'] }, rows).problems, []);
   assert.match(crossCheck({ ...c, definitions: ['Assay.mceGenerable', 'Assay.exists_mceRel_iff'] }, rows).problems[0], /listed under "definitions"/);
+});
+
+test('a chip must rest on a name the table gives that status', () => {
+  const onlyDef = { ...claim('proved', 'Assay/Problem/CodeEquivalence.lean', 'Assay.mceGenerable'), definitions: ['Assay.mceGenerable'] };
+  assert.match(crossCheck(onlyDef, rows).problems[0], /no cited name has the status "proved"/);
+  const onlySupporting = { ...claim('proved', 'Assay/Vole/Consistency.lean', 'Assay.Vole.hashTags'), supporting: ['Assay.Vole.hashTags'] };
+  assert.match(crossCheck(onlySupporting, rows).problems[0], /no cited name/);
+  assert.deepEqual(crossCheck(claim('definition', 'Assay/Vole/Protocol.lean', 'Assay.Vole.Accepts'), rows).problems, [], 'a definition chip on a definition');
 });
