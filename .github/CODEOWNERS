@@ -1,0 +1,8 @@
+# A maintainer reviews every change to what the site says (content/), how it
+# turns content into pages (scripts/lib/, scripts/build.mjs), what runs in a
+# reader's browser (js/, css/) and what runs in CI or deploys (.github/).
+/content/          @hatter6822
+/scripts/          @hatter6822
+/js/               @hatter6822
+/css/              @hatter6822
+/.github/          @hatter6822

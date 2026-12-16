@@ -8,7 +8,6 @@ You need:
 
 - **Node.js 22 or later** for the build, tests and grounding (standard library
   only; there is nothing to `npm install` for the site);
-- **Python 3**, or any static file server, to serve the files;
 - **git**, and network access to GitHub, for `scripts/ground.mjs`;
 - optionally **Playwright** for the browser probe (section 6).
 
@@ -16,21 +15,27 @@ You need:
 git clone https://github.com/swva-technologies/assay-web
 cd assay-web
 ./scripts/check.sh                                # everything that needs no network
-python3 -m http.server 4180 --bind 127.0.0.1      # serve the repository root
+node scripts/serve.mjs                            # the site, as it is published
 ```
 
-Open <http://127.0.0.1:4180/>. Serve over HTTP rather than opening the files
-directly: ES modules do not load from `file://` URLs.
+Open <http://127.0.0.1:4180/assay-web/>. `scripts/serve.mjs` serves only the
+files a deploy publishes, under the same path as the published site, and
+answers a missing page with `404.html` and status 404, as GitHub Pages does
+(`PORT=8000` picks another port; restart it after a build). Serve over HTTP
+rather than opening the files directly: ES modules do not load from `file://`
+URLs.
 
-The site is plain files. The built pages are committed, so serving the
-repository root is all a host needs (GitHub Pages serves it as it is; section 8).
+The site is plain files. The built pages are committed; the deploy copies
+the published ones as they are (section 8).
 
 ## 2. How it is put together
 
 ```
-content/  ──scripts/build.mjs──▶  index.html, how-it-works.html, schemes/*.html
-                                  (static HTML, committed)
-css/assay.css, js/            ──▶ loaded by every page at run time
+content/  ──scripts/build.mjs──▶  index.html, how-it-works.html, 404.html,
+                                  schemes/*.html, sitemap.xml, robots.txt
+                                  (static files, committed)
+css/assay.css, js/            ──▶ loaded by every page at run time, by URLs
+                                  that carry their version (?v=<hash>)
 ```
 
 **Build time** (Node, `scripts/`): the build reads `content/`, checks it, and
@@ -38,7 +43,9 @@ writes static HTML. Everything that turns content into markup lives here:
 
 | File | Role |
 | --- | --- |
-| `scripts/build.mjs` | The build. `--check` fails when a committed page is stale. |
+| `scripts/build.mjs` | The build. `--check` fails when a committed file is stale. |
+| `scripts/lib/assets.mjs` | Asset versions: a hash of each file and, for a module, of everything it imports; stamped into the pages and into the modules' own import specifiers. |
+| `scripts/lib/publish.mjs` | The list of published files. |
 | `scripts/lib/render.mjs` | The page shell (head, header, footer) and the scheme pages. |
 | `scripts/lib/markup.mjs` | The inline text markup: the only way content text becomes HTML. Escapes everything else. |
 | `scripts/lib/figure.mjs` | Declarative diagrams: boxes and arrows in JSON, drawn as SVG. |
@@ -46,7 +53,10 @@ writes static HTML. Everything that turns content into markup lives here:
 | `scripts/lib/lean.mjs` | Finds a declaration in Lean source (comments stripped, namespaces tracked). |
 | `scripts/ground.mjs` | Checks every cited declaration exists at its pinned commit. |
 | `scripts/check.sh` | Unit tests, build drift, syntax: run before every commit. |
+| `scripts/serve.mjs` | Local server that behaves like the published site. |
+| `scripts/stage.mjs` | Copies the published files into a folder for the deploy. |
 | `scripts/smoke.mjs` | Headless-browser probe of every page. |
+| `scripts/social-image.mjs` | Draws the social preview `social.png` (run by hand). |
 
 **Run time** (browser, `js/`): progressive enhancement only. A page is
 complete without script.
@@ -83,6 +93,21 @@ the build:
 - `<!-- figure:NAME caption text -->`: the diagram `content/figures/NAME.json`.
 
 Then `node scripts/build.mjs` and commit the source and the output together.
+
+Links in a page body are relative (`schemes/index.html`), so the site works
+under any path. `content/pages/404.html` is the exception the build handles:
+GitHub Pages serves it in place of a missing page at any depth, so the build
+writes its links from the site's absolute path (`/assay-web/…`, from
+`content/site.json`) and marks it `noindex`. Every other page gets Open Graph
+metadata and is listed in `sitemap.xml`.
+
+### Change a script or the stylesheet
+
+Edit the file, then run `node scripts/build.mjs`: it recomputes the versions
+and rewrites the `?v=` stamps in every page and in the import specifiers of
+every module that reaches the changed file (`import … from '../lib/svg.js?v=…'`).
+Commit the stamps with the change; `build.mjs --check` fails on a stale one.
+Write a new relative import without a stamp and let the build add it.
 
 ### Edit or add a scheme page
 
@@ -166,8 +191,8 @@ its box. Roles colour the boxes: `secret`, `public`, `hash`, `proof`,
 ```bash
 ./scripts/check.sh            # unit tests, build --check, node --check (no network)
 node scripts/ground.mjs       # cited declarations exist at their pinned commits (network)
-python3 -m http.server 4180 --bind 127.0.0.1 &
-SMOKE_BASE=http://127.0.0.1:4180 node scripts/smoke.mjs   # browser probe
+node scripts/serve.mjs &
+node scripts/smoke.mjs        # browser probe, against the local server
 ```
 
 `scripts/test/` holds the unit tests (Node's built-in runner):
@@ -178,7 +203,9 @@ SMOKE_BASE=http://127.0.0.1:4180 node scripts/smoke.mjs   # browser probe
 | `figure.test.mjs` | Diagram checks (text fits, boxes in bounds, roles) and escaping. |
 | `lean.test.mjs` | Namespace-aware declaration lookup. |
 | `seed-tree.test.mjs` | The seed-tree cover, against Assay's three facts, on every leaf set up to 16 leaves. |
-| `site.test.mjs` | Every built page: the CSP, no inline code, links and anchors resolve, unique ids, no private repository names, claim statuses, no stale output, runtime scripts free of sinks. |
+| `site.test.mjs` | Every built page: the CSP, no inline code, links and anchors resolve (the 404 page's from the site root, every other page's relative), unique ids, no private repository names, claim statuses, no stale output, runtime scripts free of sinks, every asset URL carrying its current version, the sitemap, social metadata, the published file list. |
+| `assets.test.mjs` | Version stamps on every specifier form; versions following the import graph; cycles refused. |
+| `workflows.test.mjs` | Actions pinned by commit, no stored token, no `pull_request_target`, timeouts; the deploy's guards. |
 | `contrast.test.mjs` | Token contrast in both themes. |
 
 The browser probe needs Playwright: `npm install --no-save playwright-core`
@@ -186,7 +213,9 @@ and set `SMOKE_CHANNEL=chrome` to use an installed Chrome, or use a global
 `playwright` install. It checks each page at 320, 390 and 1280 pixels, in both
 themes and without JavaScript, for console errors, requests leaving the
 origin, sideways overflow (with every *Precisely* layer open) and diagram
-text outside its box, then exercises
+text outside its box, any asset requested without its version or answered
+with an error, then loads two missing pages (one nested) to check the 404 page
+is styled and links back into the site, and exercises
 the reading-level switch, the theme toggle and the seed-tree figure.
 
 ## 7. Continuous integration
@@ -194,17 +223,31 @@ the reading-level switch, the theme toggle and the seed-tree figure.
 `.github/workflows/ci.yml` runs `check.sh`, `ground.mjs` and the browser probe
 on every push and pull request. Actions are pinned by commit, the checkout
 keeps no token, and Playwright is downloaded at test time, not committed.
+`.github/CODEOWNERS` asks a maintainer to review changes to `content/`,
+`scripts/`, `js/`, `css/` and `.github/`.
 
 ## 8. Deployment
 
-The repository root is the site. For GitHub Pages: Settings → Pages → Deploy
-from a branch → `main`, folder `/`. `.nojekyll` turns Jekyll off so files are
-served as they are. All links are relative, so the site works at a domain root
-or under a path (`https://<owner>.github.io/assay-web/`).
+The site is published at <https://swva-technologies.github.io/assay-web/>
+(`url` in `content/site.json`; change it there, and add a `CNAME` file, to
+move to a custom domain).
 
+`.github/workflows/pages.yml` deploys. It runs when CI completes, and only for
+a successful CI run of a push to this repository's `main`; it checks out the
+exact commit CI checked, copies the published files into `_site`
+(`scripts/stage.mjs`, from the list in `scripts/lib/publish.mjs`) and deploys
+them with GitHub's Pages actions. Sources, docs and scripts are not published.
+The repository setting it needs: Settings → Pages → Source: **GitHub Actions**.
+
+Every asset URL carries its version, so a reader never gets new HTML with an
+old stylesheet or module from a cache (GitHub Pages caches for ten minutes).
 GitHub Pages cannot send response headers, so the CSP is a `<meta>` tag;
 `frame-ancestors` cannot be set that way (the site changes no state, so
 framing has nothing to hijack).
+
+The social preview `social.png` is drawn by `node scripts/social-image.mjs`
+(needs Playwright) and committed; the test checks its size against
+`content/site.json`. Redraw it when the design changes.
 
 ## 9. Troubleshooting
 
@@ -215,5 +258,8 @@ framing has nothing to hijack).
 - **`ground.mjs` fails with "not declared"**: the declaration was renamed or
   moved at the pinned commit, or the name is not fully qualified. Check the
   module at that commit.
+- **A page loads without its stylesheet or scripts locally**: the server was
+  started before a build, or the page is served from another path. Restart
+  `node scripts/serve.mjs` and open `/assay-web/`.
 - **The smoke probe cannot find Playwright**: install `playwright-core` without
   saving it (`npm install --no-save playwright-core`).

@@ -5,12 +5,16 @@ import assert from 'node:assert/strict';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { join, dirname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildSite } from '../build.mjs';
+import { buildSite, buildOutputs } from '../build.mjs';
+import { assetVersions, importsOf } from '../lib/assets.mjs';
 import { CSP } from '../lib/render.mjs';
 import { STATUSES } from '../lib/schema.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const pages = await buildSite();
+const outputs = await buildOutputs();
+const site = JSON.parse(await readFile(join(ROOT, 'content/site.json'), 'utf8'));
+const BASE = new URL(site.url).pathname;
 const library = JSON.parse(await readFile(join(ROOT, 'content/assay.json'), 'utf8'));
 const manifests = await Promise.all((await readdir(join(ROOT, 'content/schemes'))).filter((n) => n.endsWith('.json'))
   .map(async (n) => JSON.parse(await readFile(join(ROOT, 'content/schemes', n), 'utf8'))));
@@ -20,9 +24,9 @@ const manifests = await Promise.all((await readdir(join(ROOT, 'content/schemes')
 const PUBLIC_REPOS = new Set(['swva-technologies/assay', 'swva-technologies/assay-web',
   ...manifests.flatMap((m) => Object.values(m.sources ?? {}).map((s) => s.repository))]);
 
-test('the committed pages are exactly what the build makes', async () => {
-  for (const [path, html] of pages) {
-    assert.equal(await readFile(join(ROOT, path), 'utf8'), html, `${path} is stale: run node scripts/build.mjs`);
+test('the committed files are exactly what the build makes', async () => {
+  for (const [path, text] of outputs) {
+    assert.equal(await readFile(join(ROOT, path), 'utf8'), text, `${path} is stale: run node scripts/build.mjs`);
   }
 });
 
@@ -54,7 +58,10 @@ for (const [path, html] of pages) {
       }
       assert.doesNotMatch(href, /^[a-z]+:/i, `${href}: only https leaves the site`);
       const [file, anchor] = href.split('#');
-      const target = file ? normalize(join(dirname(path), file)) : path;
+      // The 404 page is served at any depth, so its links start at the site root.
+      if (path === '404.html' && file) assert.ok(file.startsWith(BASE), `404.html: ${href} must start at ${BASE}`);
+      else assert.ok(!file.startsWith('/'), `${path}: ${href} must be relative, so the site works under any path`);
+      const target = !file ? path : file.startsWith('/') ? file.slice(BASE.length) : normalize(join(dirname(path), file));
       const built = pages.find(([p]) => p === target);
       assert.ok(built || (await stat(join(ROOT, target)).catch(() => null)), `${path}: ${href} names no page`);
       if (anchor) assert.match(built[1], new RegExp(`\\sid="${anchor}"`), `${path}: ${href} names no anchor`);
@@ -105,5 +112,57 @@ test('LESS: the challenge-space column is recomputed, not typed', () => {
     assert.equal(r.challengeBits, bits.toFixed(2), r.set);
     assert.ok(bits >= { 1: 128, 3: 192, 5: 256 }[r.category], `${r.set} reaches its category`);
     assert.equal(r.k * 2, r.n, `${r.set}: k = n/2`);
+  }
+});
+
+test('every asset URL carries the version of what it names', async () => {
+  const { versions } = await assetVersions(ROOT);
+  for (const [path, html] of pages) {
+    for (const [, url] of html.matchAll(/<(?:script|link)[^>]+(?:src|href)="([^"]+)"/g)) {
+      const m = /^(?:\.\.\/|\/assay-web\/)*([^?]+)\?v=([0-9a-f]{12})$/.exec(url.replace(BASE, ''));
+      assert.ok(m, `${path}: ${url} carries no version`);
+      if (versions[m[1]]) assert.equal(m[2], versions[m[1]], `${path}: ${url} is stamped with a stale version`);
+      else assert.ok(await stat(join(ROOT, m[1])).catch(() => null), `${path}: ${url} names no file`);
+    }
+  }
+  for (const [path, text] of outputs.filter(([p]) => p.endsWith('.js'))) {
+    const specifiers = [...text.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)['"](\.{1,2}\/[^'"]+)['"]/g)].map((m) => m[1]);
+    assert.equal(specifiers.length, importsOf(text, path).length);
+    for (const spec of specifiers) assert.match(spec, /\?v=[0-9a-f]{12}$/, `${path}: ${spec} carries no version`);
+  }
+});
+
+test('the sitemap lists every page but the 404 page, at its published address', async () => {
+  const sitemap = outputs.find(([p]) => p === 'sitemap.xml')[1];
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  const expected = pages.map(([p]) => p).filter((p) => p !== '404.html')
+    .map((p) => new URL(p.replace(/(^|\/)index\.html$/, '$1'), site.url).href);
+  assert.deepEqual([...locs].sort(), [...expected].sort());
+  assert.match(outputs.find(([p]) => p === 'robots.txt')[1], new RegExp(`^Sitemap: ${site.url}sitemap\\.xml$`, 'm'));
+});
+
+test('every page but the 404 page has a social preview, and the image is the size it says', async () => {
+  const png = await readFile(join(ROOT, site.image.path));
+  assert.equal(png.subarray(1, 4).toString('latin1'), 'PNG');
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [site.image.width, site.image.height]);
+  assert.ok(png.length < 200 * 1024, 'the preview stays small');
+  for (const [path, html] of pages) {
+    if (path === '404.html') {
+      assert.match(html, /<meta name="robots" content="noindex">/);
+      assert.doesNotMatch(html, /property="og:/);
+      continue;
+    }
+    for (const p of ['og:title', 'og:description', 'og:url', 'og:image', 'og:image:alt']) assert.match(html, new RegExp(`<meta property="${p}" content="[^"]+">`), `${path}: ${p}`);
+    assert.match(html, new RegExp(`<meta property="og:image" content="${site.url}${site.image.path}">`));
+  }
+});
+
+test('the published files are the pages and their assets, nothing from the sources', async () => {
+  const { publishedFiles } = await import('../lib/publish.mjs');
+  const files = await publishedFiles(ROOT, pages.map(([p]) => p));
+  for (const [p] of outputs) assert.ok(files.includes(p), `${p} is built but not published`);
+  for (const f of files) {
+    assert.doesNotMatch(f, /^(content|scripts|docs|\.github)\/|^\.|\.(md|json|mjs)$/, `${f} must not be published`);
+    assert.ok(await stat(join(ROOT, f)).catch(() => null), `${f} does not exist`);
   }
 });

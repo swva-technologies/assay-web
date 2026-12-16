@@ -11,6 +11,11 @@
                             from content/assay.json
      schemes/<id>.html      each scheme manifest content/schemes/<id>.json
      schemes/index.html     the list of schemes
+     404.html               content/pages/404.html with links from the site
+                            root, so it works at any depth
+     sitemap.xml, robots.txt  from the pages and content/site.json
+     js/ modules            import specifiers stamped with versions
+                            (scripts/lib/assets.mjs)
 
    Nothing is fetched and nothing is installed: Node's standard library only. */
 
@@ -18,8 +23,9 @@ import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkManifest, checkClaim } from './lib/schema.mjs';
-import { page, stampClaims, schemePage, schemesIndex, schemeCards, figureHtml } from './lib/render.mjs';
+import { page, pageUrl, stampClaims, schemePage, schemesIndex, schemeCards, figureHtml } from './lib/render.mjs';
 import { checkFigure } from './lib/figure.mjs';
+import { assetVersions, fileVersion } from './lib/assets.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK = process.argv.includes('--check');
@@ -42,8 +48,30 @@ function frontMatter(source, path) {
   };
 }
 
+/** A page served at any depth (the 404 page) cannot use relative links:
+    prefix each one with the site's absolute path. */
+function fromSiteRoot(html, base) {
+  return html.replace(/(\shref=")(?![a-z][a-z0-9+.-]*:|\/|#)/gi, `$1${base}`);
+}
+
 /** Every page this build produces, as [path, html]. */
 export async function buildSite() {
+  return (await build()).pages;
+}
+
+/** Everything the build writes, as [path, text]: the pages, the sitemap and
+    robots.txt, and the version-stamped modules. */
+export async function buildOutputs() {
+  const { pages, files } = await build();
+  return [...pages, ...files];
+}
+
+async function build() {
+  const site = await readJson('content/site.json');
+  if (!/^https:\/\/[^/]+\/(.+\/)?$/.test(site.url)) throw new Error('content/site.json: url must be https and end with /');
+  const base = new URL(site.url).pathname;
+  const assets = await assetVersions(ROOT);
+  const versions = { ...assets.versions, 'favicon.svg': await fileVersion(ROOT, 'favicon.svg') };
   const library = await readJson('content/assay.json');
   const errors = [];
   for (const [id, claim] of Object.entries(library.claims)) checkClaim(claim, `content/assay.json claims.${id}`, null, errors);
@@ -70,33 +98,51 @@ export async function buildSite() {
       if (problems.length) throw new Error(problems.join('\n'));
       body = body.replace(mark, figureHtml(spec, `figure-${figName}`, caption));
     }
-    out.push([name, page({ root: '', title: fm.title, description: fm.description, current: fm.nav, body, library })]);
+    const anywhere = name === '404.html';
+    out.push([name, page({
+      root: anywhere ? base : '', path: name, title: fm.title, description: fm.description, current: fm.nav,
+      body: anywhere ? fromSiteRoot(body, base) : body, library, site, versions, noindex: anywhere,
+    })]);
   }
   for (const m of manifests) {
     out.push([`schemes/${m.id}.html`, page({
       root: '../',
+      path: `schemes/${m.id}.html`,
       title: `${m.name}, explained — Assay`,
       description: m.summary.replace(/[`*$[\]]/g, '').replace(/\(https?:[^)]*\)/g, ''),
       current: 'schemes',
       body: schemePage(m, library),
-      library,
+      library, site, versions,
     })]);
   }
   out.push(['schemes/index.html', page({
     root: '../',
+    path: 'schemes/index.html',
     title: 'Schemes — Assay, explained',
     description: 'The signature schemes explained on this site, each drawn whole and block by block.',
     current: 'schemes',
     body: schemesIndex(manifests),
-    library,
+    library, site, versions,
   })]);
-  return out;
+  out.sort(([a], [b]) => a.localeCompare(b));
+
+  const listed = out.map(([p]) => p).filter((p) => p !== '404.html');
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${listed.map((p) => pageUrl(site, p)).sort().map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}
+</urlset>
+`;
+  const robots = `User-agent: *
+Allow: /
+Sitemap: ${new URL('sitemap.xml', site.url).href}
+`;
+  return { pages: out, files: [['sitemap.xml', sitemap], ['robots.txt', robots], ...assets.files] };
 }
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (isMain) {
   try {
-    const pages = await buildSite();
+    const pages = await buildOutputs();
     const stale = [];
     for (const [path, html] of pages) {
       const target = join(ROOT, path);
@@ -111,10 +157,10 @@ if (isMain) {
       }
     }
     if (stale.length) {
-      console.error(`These pages are out of date; run node scripts/build.mjs and commit:\n  ${stale.join('\n  ')}`);
+      console.error(`These files are out of date; run node scripts/build.mjs and commit:\n  ${stale.join('\n  ')}`);
       process.exit(1);
     }
-    if (CHECK) console.log(`${pages.length} pages up to date`);
+    if (CHECK) console.log(`${pages.length} files up to date`);
   } catch (error) {
     console.error(error.message);
     process.exit(1);

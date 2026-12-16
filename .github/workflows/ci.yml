@@ -41,6 +41,6 @@ jobs:
       - name: Browser smoke probe (headless Chrome)
         run: |
           set -euo pipefail
-          python3 -m http.server 4180 --bind 127.0.0.1 >/dev/null 2>&1 &
-          for i in $(seq 1 50); do curl -sf http://127.0.0.1:4180/index.html >/dev/null && break; sleep 0.2; done
-          SMOKE_BASE=http://127.0.0.1:4180 SMOKE_CHANNEL=chrome node scripts/smoke.mjs
+          node scripts/serve.mjs >/dev/null 2>&1 &
+          for i in $(seq 1 50); do curl -sf http://127.0.0.1:4180/assay-web/ >/dev/null && break; sleep 0.2; done
+          SMOKE_CHANNEL=chrome node scripts/smoke.mjs

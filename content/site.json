@@ -1,0 +1,6 @@
+{
+  "//": "Where the site is published. url is the address of the site root, with its trailing slash; every absolute URL the build writes (the sitemap, social previews, the 404 page's links) is made from it.",
+  "url": "https://swva-technologies.github.io/assay-web/",
+  "name": "Assay, explained",
+  "image": { "path": "social.png", "width": 1200, "height": 630, "alt": "Assay, explained: post-quantum signature schemes drawn block by block, with what has been checked by machine about each block." }
+}
