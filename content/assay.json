@@ -527,6 +527,49 @@
         "Assay.Vole.card_hashBits_eq_le": "Proved",
         "Assay.Vole.card_identityHash_eq_zero_le": "Proved"
       }
+    },
+    "ga-signature": {
+      "status": "proved",
+      "module": "Assay/Signature.lean",
+      "declarations": [
+        "Assay.gaSignature_euf_cma_bound",
+        "Assay.gaSignatureFixedWeight_euf_cma_bound"
+      ],
+      "statement": "EUF-CMA bounds in the random-oracle model for Fiat–Shamir signatures on the group-action round, with challenge term $2^{−t}$ for $t$ rounds and $1 / C(t, w)$ for fixed-weight challenges. They are forking-lemma bounds by the success of an explicit algorithm that recovers the secret map; security is under the assumption that this is hard for the key distribution.",
+      "surface": {
+        "Assay.gaSignature_euf_cma_bound": "Proved (a bound; see above)",
+        "Assay.gaSignatureFixedWeight_euf_cma_bound": "Proved (a bound; see above)"
+      },
+      "lines": {
+        "Assay.gaSignature_euf_cma_bound": 119,
+        "Assay.gaSignatureFixedWeight_euf_cma_bound": 176
+      }
+    },
+    "binary-field-arith": {
+      "status": "proved",
+      "module": "Assay/BinaryField/Algebra.lean",
+      "declarations": [
+        "Assay.toPoly_clmul",
+        "Assay.BinaryField.toPoly_reduce",
+        "Assay.BinaryField.toPoly_mul",
+        "Assay.BinaryField.elem_mul",
+        "Assay.BinaryField.nonempty_algEquiv_galoisField"
+      ],
+      "statement": "Assay’s executable binary-field arithmetic is the algebra: the carry-less product is the product of polynomials over $F_2$, reduction is the remainder modulo the modulus, multiplication is multiplication in $F_2[x]$ modulo the modulus, and with an irreducible modulus that ring is the Galois field with $2^{bits}$ elements.",
+      "surface": {
+        "Assay.toPoly_clmul": "Proved",
+        "Assay.BinaryField.toPoly_reduce": "Proved",
+        "Assay.BinaryField.toPoly_mul": "Proved",
+        "Assay.BinaryField.elem_mul": "Proved",
+        "Assay.BinaryField.nonempty_algEquiv_galoisField": "Proved"
+      },
+      "lines": {
+        "Assay.toPoly_clmul": 179,
+        "Assay.BinaryField.toPoly_reduce": 318,
+        "Assay.BinaryField.toPoly_mul": 328,
+        "Assay.BinaryField.elem_mul": 411,
+        "Assay.BinaryField.nonempty_algEquiv_galoisField": 605
+      }
     }
   }
 }

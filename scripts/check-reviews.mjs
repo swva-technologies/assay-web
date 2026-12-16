@@ -6,6 +6,9 @@
    "reviewed" over words nobody reviewed. To re-review, read the changed text
    and record the new commit.
 
+   Concept pages (content/concepts/) are checked the same way, section by
+   section.
+
      node scripts/check-reviews.mjs     needs the repository's history
                                         (CI checks out with fetch-depth 0)
 
@@ -62,9 +65,16 @@ function pageText(m, library) {
   });
 }
 
-/** Problems with the review records of one manifest, given a way to read a
-    file at a commit (null when it does not exist there). */
-export function checkManifestReviews(path, m, library, at) {
+/** A concept page read as a manifest: its sections are its blocks, and
+    the references its sections follow stand where a scheme's specification
+    does, so a new reference version is a change to every reviewed section. */
+export const conceptAsManifest = ({ sections, references, ...rest }) => ({ ...rest, blocks: sections ?? [], specification: references ?? null });
+
+/** Problems with the review records of one manifest (or, with `adapt`, of a
+    page read as one), given a way to read a file at a commit (null when it
+    does not exist there). */
+export function checkManifestReviews(path, m0, library, at, adapt = (x) => x) {
+  const m = adapt(m0);
   const problems = [];
   const records = [];
   if (m.provenance?.reviewed) records.push(['the page', m.provenance.reviewed, null]);
@@ -73,7 +83,7 @@ export function checkManifestReviews(path, m, library, at) {
     const then = at(r.commit, path);
     const lib = at(r.commit, 'content/assay.json');
     if (then === null || lib === null) { problems.push(`${path}: ${what} was reviewed at ${r.commit}, where the file does not exist (or the commit is not in this history)`); continue; }
-    const [mThen, libThen] = [JSON.parse(then), JSON.parse(lib)];
+    const [mThen, libThen] = [adapt(JSON.parse(then)), JSON.parse(lib)];
     if (block) {
       const b = mThen.blocks?.find((x) => x.id === block.id);
       if (!b || blockText(b, libThen, mThen) !== blockText(block, library, m)) problems.push(`${path}: ${what} has changed since it was reviewed at ${r.commit.slice(0, 7)}; re-review it, then record the new commit`);
@@ -95,6 +105,12 @@ if (isMain) {
   for (const name of (await readdir(join(ROOT, 'content/schemes'))).filter((n) => n.endsWith('.json')).sort()) {
     const path = `content/schemes/${name}`;
     const r = checkManifestReviews(path, JSON.parse(await readFile(join(ROOT, path), 'utf8')), library, at);
+    problems.push(...r.problems);
+    records += r.records;
+  }
+  for (const name of (await readdir(join(ROOT, 'content/concepts'))).filter((n) => n.endsWith('.json')).sort()) {
+    const path = `content/concepts/${name}`;
+    const r = checkManifestReviews(path, JSON.parse(await readFile(join(ROOT, path), 'utf8')), library, at, conceptAsManifest);
     problems.push(...r.problems);
     records += r.records;
   }

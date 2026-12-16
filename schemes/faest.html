@@ -20,9 +20,9 @@
   <meta property="og:image:alt" content="Assay, explained: post-quantum signature schemes drawn block by block, with what has been checked by machine about each block.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg?v=016219ec4ab1" type="image/svg+xml">
-  <link rel="stylesheet" href="../css/assay.css?v=5ccb3331db5a">
+  <link rel="stylesheet" href="../css/assay.css?v=3edf8797356a">
   <script src="../js/theme.js?v=5893b624b35c"></script>
-  <script type="module" src="../js/app.js?v=7d03fdb81550"></script>
+  <script type="module" src="../js/app.js?v=7a3a8ea66d4a"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -34,6 +34,7 @@
           <li><a href="../index.html">Overview</a></li>
           <li><a href="../how-it-works.html">How Assay works</a></li>
           <li><a href="../schemes/index.html" aria-current="page">Schemes</a></li>
+          <li><a href="../concepts/index.html">Concepts</a></li>
         </ul>
       </nav>
       <div class="header-tools">
@@ -125,6 +126,7 @@
           
           
           
+          
           <div class="plain"><p>A good block cipher hides its key: given an input and its encryption, finding the key should take about <span class="math">2^λ</span> work. FAEST uses that as its only assumption. FAEST-128 encrypts one AES block; FAEST-192 and FAEST-256 encrypt two blocks, <span class="math">x</span> and <span class="math">x ⊕ 1</span>, so that the output is at least as long as the key. FAEST-EM uses Rijndael in an Even–Mansour form, <span class="math">E_k(x) = Rijndael_x(k) ⊕ k</span>, where the public input plays the key’s role.</p></div>
           
           <div class="in-assay">
@@ -134,6 +136,7 @@
         </article>
 <article class="block stub" id="aes-field" aria-labelledby="aes-field-title">
           <h3 id="aes-field-title"><span class="block-number">02</span> AES’s field and the S-box <span class="status status-planned">Outline</span></h3>
+          <p class="builds-on">Builds on <a href="../concepts/binary-fields.html">Binary fields</a>, explained on its own page.</p>
           
           
           
@@ -149,6 +152,7 @@
           
           
           
+          
           <div class="plain"><p>As in SDitH, the signer expands one GGM tree, splits its leaves into <span class="math">τ</span> vectors, and commits to the witness through the VOLE they define. It later opens all but one leaf per vector, chosen by the challenge; the signer retries until the opening is short enough, and the challenge must end in a fixed number of zero bits (grinding), which lets the parameters use smaller trees.</p></div>
           
           <div class="in-assay">
@@ -158,6 +162,7 @@
         </article>
 <article class="block stub" id="consistency" aria-labelledby="consistency-title">
           <h3 id="consistency-title"><span class="block-number">04</span> VOLE consistency check <span class="status status-planned">Outline</span></h3>
+          
           
           
           
@@ -173,6 +178,7 @@
           
           
           
+          
           <div class="plain"><p>The AES constraints are batched with random weights and checked with QuickSilver: the signer sends a few coefficients, the verifier evaluates at its secret <span class="math">Δ</span>. A false constraint of degree <span class="math">d</span> passes for at most <span class="math">d</span> values of <span class="math">Δ</span>. Version 3.0 uses constraints of degree up to 7 to shrink the witness.</p></div>
           
           <div class="in-assay">
@@ -182,6 +188,7 @@
         </article>
 <article class="block stub" id="fiat-shamir" aria-labelledby="fiat-shamir-title">
           <h3 id="fiat-shamir-title"><span class="block-number">06</span> Fiat–Shamir over several rounds <span class="status status-planned">Outline</span></h3>
+          <p class="builds-on">Builds on <a href="../concepts/fiat-shamir.html">Fiat–Shamir and fixed-weight challenges</a>, explained on its own page.</p>
           
           
           

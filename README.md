@@ -38,9 +38,11 @@ scheme page.
 
 ```
 index.html, how-it-works.html, 404.html,
-schemes/, sitemap.xml, robots.txt       built files (generated; committed)
+schemes/, concepts/, sitemap.xml,
+robots.txt                              built files (generated; committed)
 content/pages/        hand-written page bodies
 content/schemes/      one manifest per scheme
+content/concepts/     one page per idea several schemes share
 content/figures/      diagrams for hand-written pages, and the gallery examples
 content/assay.json    the Assay commit pinned and the results cited from it
 content/site.json     the published address and the social preview
@@ -52,8 +54,9 @@ docs/                 development guide, manifest format, plan
 
 ## Status
 
-Boilerplate and first content: the LESS page is a worked example, SDitH and
-FAEST are outlines. The plan for the full app is
+The LESS page is a worked example, SDitH and FAEST are outlines, and four
+shared concepts (group actions, Fiat–Shamir, seed trees, binary fields) have
+pages with interactive figures. The plan for the full app is
 [`docs/planning/PLAN_2026-12_ASSAY_WEB.md`](docs/planning/PLAN_2026-12_ASSAY_WEB.md).
 
 ## License

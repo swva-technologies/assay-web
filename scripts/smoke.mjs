@@ -174,7 +174,44 @@ await visit({ width: 390, height: 900, scheme: 'light', js: false });
     if (await page.locator('[data-figure="seed-tree"] [data-leaf="0"]').getAttribute('aria-pressed') !== pressed) fail('seed tree: Enter toggles back');
     await page.selectOption('#seed-tree-rounds', '32');
     if (await page.locator('[data-figure="seed-tree"] [data-leaf]').count() !== 32) fail('seed tree: 32 rounds draw 32 leaves');
+    await page.selectOption('#seed-tree-rounds', '11');
+    if (await page.locator('[data-figure="seed-tree"] [data-leaf]').count() !== 11) fail('seed tree: a truncated tree of 11 rounds draws 11 leaves');
   }
+  const leafOnConcept = async () => {
+    await page.goto(`${BASE}/concepts/seed-trees.html`, { waitUntil: 'networkidle' });
+    if (await page.locator('[data-figure="seed-tree"] [data-leaf]').count() !== 16) fail('concepts: the seed tree mounts on its concept page');
+  };
+  await leafOnConcept();
+
+  // The identification round: an honest prover always passes; a cheater
+  // passes about half of 1,000 rounds.
+  await page.goto(`${BASE}/concepts/group-actions.html`, { waitUntil: 'networkidle' });
+  const round = page.locator('[data-figure="identification-round"]');
+  if (await round.locator('.verdict').count() !== 1) fail('identification round: a first round is shown');
+  else {
+    if ((await round.locator('.verdict').textContent()) !== 'Accepted') fail('identification round: the honest prover is accepted');
+    await round.getByRole('button', { name: 'Run 1,000 rounds' }).click();
+    if (!/1000 of 1,000|1,000 of 1,000/.test(await round.locator('.readout').last().textContent())) fail('identification round: the honest prover passes all 1,000 rounds');
+    await page.selectOption('#round-prover', 'cheat-0');
+    await round.getByRole('button', { name: 'Run 1,000 rounds' }).click();
+    const passed = Number((/(\d+) of 1,000/.exec(await round.locator('.readout').last().textContent()) ?? [])[1]);
+    if (!(passed > 400 && passed < 600)) fail(`identification round: a cheater passes about half the rounds (got ${passed})`);
+  }
+
+  // Fiat–Shamir: one flipped bit changes the digest; the LESS preset's count
+  // is the manifest's column.
+  await page.goto(`${BASE}/concepts/fiat-shamir.html`, { waitUntil: 'networkidle' });
+  const fs = page.locator('[data-figure="fiat-shamir"]');
+  if (await fs.locator('.digest').count() !== 2) fail('fiat-shamir: two digests are shown');
+  else if (await fs.locator('.digest mark').count() < 40) fail('fiat-shamir: a flipped bit changes most of the digest');
+  if (!/2\^128\.69/.test(await fs.locator('.readout').last().textContent())) fail('fiat-shamir: LESS-252-45 counts 2^128.69 challenges');
+
+  // Binary fields: FIPS 197's example.
+  await page.goto(`${BASE}/concepts/binary-fields.html`, { waitUntil: 'networkidle' });
+  const bf = page.locator('[data-figure="binary-field"]');
+  if (!/0x57 · 0x83 = 0xc1/.test(await bf.locator('.readout').last().textContent())) fail('binary field: 57 · 83 = c1');
+  await page.fill('#bf-b', '13');
+  if (!/= 0xfe/.test(await bf.locator('.readout').last().textContent())) fail('binary field: 57 · 13 = fe');
   await context.close();
 }
 

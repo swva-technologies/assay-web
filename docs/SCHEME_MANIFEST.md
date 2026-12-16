@@ -1,7 +1,7 @@
 # Scheme manifests
 
 A scheme page on this site is one JSON file, `content/schemes/<id>.json`,
-in the format `assay-web/scheme@1`. The build checks it
+in the format `assay-web/scheme@1.1`. The build checks it
 (`scripts/lib/schema.mjs`) and renders it (`scripts/lib/render.mjs`); this
 document and the checker must agree. `content/schemes/less.json` is a complete
 example.
@@ -15,7 +15,7 @@ makes it safe to publish manifests written outside this repository.
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `schema` | yes | `"assay-web/scheme@1"` |
+| `schema` | yes | `"assay-web/scheme@1.1"` (`"assay-web/scheme@1"` is still read, without `concept`) |
 | `id` | yes | `[a-z][a-z0-9-]*`, equal to the file name; the page is `schemes/<id>.html` |
 | `order` | no | Position in lists (smaller first) |
 | `name` | yes | The scheme's name, as its authors write it |
@@ -68,7 +68,13 @@ makes it safe to publish manifests written outside this repository.
   commit of this repository whose text they read. CI fails when the block,
   or a library claim it cites, has changed since that commit; the page shows
   the review, or *Not yet reviewed*.
-- `interactive`: one of the site's figures (`seed-tree` today).
+- `interactive`: one of the site's figures: `seed-tree`, `identification-round`,
+  `fiat-shamir` or `binary-field` (the list is `INTERACTIVE` in
+  `scripts/lib/schema.mjs`).
+- `concept` (format 1.1): the id of a concept page under `content/concepts/`
+  that the block builds on, such as `seed-trees`. The block links to it, and
+  the concept page lists the block. Explain what is particular to the scheme
+  in the block and leave the shared idea to the concept page.
 
 ## Text markup
 

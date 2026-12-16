@@ -1,7 +1,7 @@
 /* Review records hold to the text that was reviewed. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { checkManifestReviews } from '../check-reviews.mjs';
+import { checkManifestReviews, conceptAsManifest } from '../check-reviews.mjs';
 
 const C1 = 'a'.repeat(40);
 const library = { claims: { k: { status: 'proved', statement: 'S', lines: { x: 1 } } } };
@@ -61,4 +61,16 @@ test('a new specification version, or new diagram text, is a change to the revie
   assert.equal(checkManifestReviews('content/schemes/m.json', manifest(r, { specification: { ...spec, version: '3.0' } }), library, history(f)).problems.length, 1);
   const edited = { ...r, figure: { ...fig, nodes: [{ ...fig.nodes[0], lines: ['new text'] }] } };
   assert.equal(checkManifestReviews('content/schemes/m.json', manifest(edited, { specification: spec }), library, history(f)).problems.length, 1);
+});
+
+test('a concept section is held to its text and to the references it follows', () => {
+  const concept = (section, references = { r: { label: 'R', title: 'T', date: '2001', url: 'https://example.org/' } }) => ({ id: 'c', provenance: { author: 'A' }, references, sections: [section] });
+  const section = { id: 's', status: 'written', plain: ['p'], precise: ['q'], specRef: '[r] §1', claims: ['k'] };
+  const store = { [`${C1}:content/concepts/c.json`]: JSON.stringify(concept(section)), [`${C1}:content/assay.json`]: JSON.stringify(library) };
+  const done = { ...section, reviewed: { by: 'R', date: '2026-12-16', commit: C1 } };
+  const check = (c) => checkManifestReviews('content/concepts/c.json', c, library, history(store), conceptAsManifest);
+  assert.deepEqual(check(concept(done)).problems, []);
+  assert.equal(check(concept(done)).records, 1);
+  assert.equal(check(concept({ ...done, plain: ['changed'] })).problems.length, 1);
+  assert.equal(check(concept(done, { r: { label: 'R', title: 'T', date: '2023', url: 'https://example.org/' } })).problems.length, 1, 'a new edition of a reference');
 });

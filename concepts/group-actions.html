@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>Group actions and the identification round — Assay, explained</title>
+  <meta name="description" content="How a signer proves it knows a secret map between two public objects, one coin flip at a time, without showing the map: the round LESS repeats, run here on a toy code.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Assay, explained">
+  <meta property="og:title" content="Group actions and the identification round — Assay, explained">
+  <meta property="og:description" content="How a signer proves it knows a secret map between two public objects, one coin flip at a time, without showing the map: the round LESS repeats, run here on a toy code.">
+  <meta property="og:url" content="https://swva-technologies.github.io/assay-web/concepts/group-actions.html">
+  <meta property="og:image" content="https://swva-technologies.github.io/assay-web/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, explained: post-quantum signature schemes drawn block by block, with what has been checked by machine about each block.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg?v=016219ec4ab1" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/assay.css?v=3edf8797356a">
+  <script src="../js/theme.js?v=5893b624b35c"></script>
+  <script type="module" src="../js/app.js?v=7a3a8ea66d4a"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 9v14l-12 7-12-7V9z" fill="currentColor"/><path d="m10 16.5 4 4 8-9" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Assay, explained</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../index.html">Overview</a></li>
+          <li><a href="../how-it-works.html">How Assay works</a></li>
+          <li><a href="../schemes/index.html">Schemes</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">Concepts</a></li>
+        </ul>
+      </nav>
+      <div class="header-tools">
+        <div id="reading-level" class="segmented" role="group" aria-label="Reading level" hidden>
+          <button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button>
+          <button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button>
+        </div>
+        <button id="theme-toggle" class="toggle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span class="visually-hidden">Dark theme</span></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Concepts</a></li><li aria-current="page">Group actions and the identification round</li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">Concept</p>
+        <h1>Group actions and the identification round</h1>
+        <p class="lede">How a signer proves it knows a secret map between two public objects, one coin flip at a time, without showing the map: the round LESS repeats, run here on a toy code.</p>
+      </header>
+      <div class="with-toc">
+        <nav class="toc" aria-label="On this page">
+          <ol>
+            <li><a href="#actions">Moves on objects</a></li>
+            <li><a href="#round">One round: answering a coin flip</a></li>
+            <li><a href="#toy">The toy in the figure</a></li>
+            <li><a href="#used-by">Where the schemes use it</a></li>
+            <li><a href="#limits">What this page does not claim</a></li>
+            <li><a href="#provenance">Where this page comes from</a></li>
+          </ol>
+        </nav>
+        <div>
+        
+        <article class="block" id="actions" aria-labelledby="actions-title">
+          <h3 id="actions-title"><span class="block-number">01</span> Moves on objects</h3>
+          
+          
+          
+          <p class="provenance review">Not yet reviewed.</p>
+          <div class="plain"><p>A <em>group action</em> is a set of moves that act on objects. Doing one move and then another is again a move, doing nothing is a move, and every move can be undone. In LESS the objects are linear codes and the moves shuffle and rescale the positions of every word.</p>
+<p>Two objects are <em>equivalent</em> when some move carries one to the other. Given two equivalent objects, it can be easy to check a proposed move and hard to find one. That gap is what a signature built on a group action rests on: the secret key is a move, and the public key is an object together with where the move takes it.</p></div>
+          <details class="precise" id="actions-precise">
+            <summary>Precisely</summary>
+            <p>A group <span class="math">G</span> acts on a set <span class="math">X</span> by <span class="math">(g, x) ↦ g·x</span> with <span class="math">1·x = x</span> and <span class="math">(g h)·x = g·(h·x)</span>. The orbit of <span class="math">x</span> is <span class="math">G·x = {g·x : g ∈ G}</span>; two points are equivalent when they lie in one orbit. The relation behind the signatures is <span class="math">R = {((x_0, x_1), g) : g·x_0 = x_1}</span>, and finding a witness <span class="math">g</span> for a given pair is the search problem the key distribution makes hard, or not.</p>
+<p>In LESS, <span class="math">G</span> is the group of <span class="math">n × n</span> monomial matrices over <span class="math">F_q</span> (a permutation times an invertible diagonal matrix), acting on <span class="math">k</span>-dimensional codes <span class="math">C ⊆ F_q^n</span> by <span class="math">C ↦ C Q</span>. A code is written by a generator matrix, and its reduced row echelon form is a canonical form for row operations, so <span class="math">RREF(G Q)</span> names the code <span class="math">C Q</span> whatever generator matrix <span class="math">G</span> of <span class="math">C</span> was used.</p>
+            <p class="provenance">Source: <a href="https://less-project.com/LESS-2025-02-07.pdf" rel="noopener noreferrer">LESS 2.0</a> §2 and §3.1</p>
+          </details>
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:linear-codes"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Hardness/LinearCode.lean#L82" rel="noopener noreferrer">Assay.ArePermEquivalentLinear</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Hardness/LinearCode.lean#L209" rel="noopener noreferrer">Assay.AreMonomialEquivalentLinear</a></span> <span class="decl-module">(<code>Assay/Hardness/LinearCode.lean</code>)</span><br>Linear codes as subspaces, with permutation and monomial equivalence and their basic laws.</div></li><li data-claim="assay:mce-problem"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/CodeEquivalence.lean#L101" rel="noopener noreferrer">Assay.mceGenerable</a> <span class="decl-kind">(definition)</span>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/CodeEquivalence.lean#L91" rel="noopener noreferrer">Assay.exists_mceRel_iff</a></span> <span class="decl-module">(<code>Assay/Problem/CodeEquivalence.lean</code>)</span><br>Monomial code equivalence as a search problem on a key distribution; an instance has a solution exactly when its codes are monomially equivalent. The problem is a definition: no hardness is assumed.<br><span class="table-status">Assay’s table: Proved; <code>mceGenerable</code> is a definition</span></div></li><li data-claim="assay:canonical-form"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/GroupAction/Canonical.lean#L59" rel="noopener noreferrer">Assay.CanonicalForm</a></span> <span class="decl-module">(<code>Assay/GroupAction/Canonical.lean</code>)</span><br>A canonical form picks one point per orbit: two points get the same form exactly when they lie in one orbit.</div></li><li data-claim="assay:gi-to-mce"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Hardness/GraphCode.lean#L795" rel="noopener noreferrer">Assay.GraphCode.graphCode_reducesToMonomialCE</a></span> <span class="decl-module">(<code>Assay/Hardness/GraphCode.lean</code>)</span><br>Graph isomorphism reduces to monomial equivalence of linear codes over every field, by a uniform projection. A worst-case reduction: not evidence of average-case hardness.<br><span class="table-status">Assay’s table: Proved by <code>GraphCode.graphCode_reducesToMonomialCE</code></span></div></li></ul>
+          </div>
+        </article>
+<article class="block" id="round" aria-labelledby="round-title">
+          <h3 id="round-title"><span class="block-number">02</span> One round: answering a coin flip</h3>
+          
+          
+          <figure class="interactive" data-figure="identification-round">
+            <p class="readout">Interactive figure: one identification round on a toy code over F_7, honest or cheating. It needs JavaScript; the text below explains the same thing.</p>
+          </figure>
+          <p class="provenance review">Not yet reviewed.</p>
+          <div class="plain"><p>The prover knows a move <span class="math">Q</span> that carries the public code <span class="math">G_0</span> to the public code <span class="math">G_1</span>. It picks a fresh random move <span class="math">Q̃</span> and sends where <span class="math">Q̃</span> takes <span class="math">G_0</span>: the commitment. The verifier flips a coin. On 0 the prover sends <span class="math">Q̃</span>, which takes <span class="math">G_0</span> to the commitment. On 1 it sends <span class="math">Q^{−1} Q̃</span>: first undo the secret, then apply <span class="math">Q̃</span>, which takes <span class="math">G_1</span> to the commitment. The verifier checks the move it got.</p>
+<p>Either answer alone is a uniformly random move, so it says nothing about <span class="math">Q</span>. A prover without <span class="math">Q</span> can prepare for one side of the coin, never both: answering both for one commitment would mean holding two moves whose combination carries <span class="math">G_0</span> to <span class="math">G_1</span>, which is a secret key. So a cheater is caught half the time. Try it: switch the prover to a cheating one and run a thousand rounds.</p></div>
+          <details class="precise" id="round-precise">
+            <summary>Precisely</summary>
+            <p>With the action written on the left as in Assay: commit <span class="math">a = h·x_0</span> for uniform <span class="math">h ∈ G</span>; challenge <span class="math">c ∈ {0, 1}</span>; respond <span class="math">r = h</span> for <span class="math">c = 0</span> and <span class="math">r = h g^{−1}</span> for <span class="math">c = 1</span>; accept iff <span class="math">r·x_c = a</span>. The figure writes the same round with matrices on the right: <span class="math">A = RREF(G_0 Q̃)</span>, <span class="math">r = Q̃</span> or <span class="math">Q^{−1} Q̃</span>, and the check <span class="math">RREF(G_c r) = A</span>.</p>
+<ul><li><em>Completeness</em>: <span class="math">(h g^{−1})·(g·x_0) = h·x_0</span>.</li><li><em>Special soundness</em>: accepting <span class="math">(a, 0, r_0)</span> and <span class="math">(a, 1, r_1)</span> give <span class="math">r_0·x_0 = r_1·x_1</span>, so <span class="math">r_1^{−1} r_0</span> carries <span class="math">x_0</span> to <span class="math">x_1</span>.</li><li><em>Perfect honest-verifier zero knowledge</em>: draw <span class="math">c</span> and a uniform <span class="math">r</span> and output <span class="math">(r·x_c, c, r)</span>; this is distributed exactly as an honest transcript, because <span class="math">h ↦ h g^{−1}</span> is a bijection of <span class="math">G</span>.</li></ul>
+<p>LESS commits to a canonical form of the code under a second, commuting action rather than to the code itself, which lets a response reveal less than a whole move; Assay proves the same three properties for that variant.</p>
+            <p class="provenance">Source: <a href="https://less-project.com/LESS-2025-02-07.pdf" rel="noopener noreferrer">LESS 2.0</a> §3.1</p>
+          </details>
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:ga-sigma"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/Basic.lean#L80" rel="noopener noreferrer">Assay.gaSigma_perfectlyComplete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/Basic.lean#L96" rel="noopener noreferrer">Assay.gaSigma_speciallySound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/Basic.lean#L132" rel="noopener noreferrer">Assay.gaSigma_perfectHVZK</a></span> <span class="decl-module">(<code>Assay/Sigma/Basic.lean</code>)</span><br>The one-bit group-action identification round is complete, specially sound and perfectly honest-verifier zero-knowledge.</div></li><li data-claim="assay:canon-sigma"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/Canonical.lean#L106" rel="noopener noreferrer">Assay.canonSigma_perfectlyComplete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/Canonical.lean#L117" rel="noopener noreferrer">Assay.canonSigma_speciallySound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/Canonical.lean#L158" rel="noopener noreferrer">Assay.canonSigma_perfectHVZK</a></span> <span class="decl-module">(<code>Assay/Sigma/Canonical.lean</code>)</span><br>The same three properties when commitments are canonical forms under a second, commuting action.</div></li></ul>
+          </div>
+        </article>
+<article class="block" id="toy" aria-labelledby="toy-title">
+          <h3 id="toy-title"><span class="block-number">03</span> The toy in the figure</h3>
+          
+          
+          
+          <p class="provenance review">Not yet reviewed.</p>
+          <div class="plain"><p>The figure uses codes of length 4 and dimension 2 over the field with 7 elements, written as <span class="math">2 × 4</span> matrices in reduced row echelon form. There are <span class="math">4! · 6^4 = 31{,}104</span> moves. The public code <span class="math">G_0</span> is fixed; 48 moves leave it where it is (among them the six that multiply every position by one nonzero number, which do not change a code), so its orbit holds <span class="math">31{,}104 / 48 = 648</span> codes, and every commitment is one of them.</p>
+<p>A toy this small is no secret: all 31,104 moves can be tried in a moment. It shows the protocol, not the hardness.</p></div>
+          <details class="precise" id="toy-precise">
+            <summary>Precisely</summary>
+            <p>The toy&#39;s code (<code>js/lib/monomial.js</code>) is checked exhaustively by the site&#39;s unit tests: completeness for every secret and every nonce on codes of length 3, special soundness for every pair of accepted answers to one commitment under a sample of secrets, the response to each challenge uniform over the group, and the orbit and stabiliser sizes above. Those are tests of the toy, not the theorems Assay proves for every group action.</p>
+            <p class="provenance">Source: <a href="https://less-project.com/LESS-2025-02-07.pdf" rel="noopener noreferrer">LESS 2.0</a> §3.1, for the round the toy follows</p>
+          </details>
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <p class="provenance">No Assay result is cited for this block yet.</p>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">Where the schemes use it</h2>
+          <ul>
+            <li><a href="../schemes/less.html#round">LESS: One round: proving you know the scramble</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn"><p>The theorems cited here are about the round on any group action. None says that any particular group action is hard to invert: monomial code equivalence is believed hard at LESS&#39;s sizes, and that belief is an assumption, not a result of Assay&#39;s. The reduction from graph isomorphism to code equivalence that Assay proves is a worst-case statement and is not evidence of hardness for random keys.</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">Where this page comes from</h2>
+          <dl>
+            <dt>Sources</dt><dd><ul class="plain-list"><li><a href="https://less-project.com/LESS-2025-02-07.pdf" rel="noopener noreferrer">LESS: Linear Equivalence Signature Scheme</a>, version 2.0, 2025-02-07</li></ul></dd>
+            <dt>Written by</dt><dd>Assay web app maintainers (first draft, for review)</dd>
+            <dt>Reviewed</dt><dd>0 of 3 written sections</dd>
+            <dt>Content</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/group-actions.json" rel="noopener noreferrer"><code>content/concepts/group-actions.json</code></a></dd>
+          </dl>
+        </section>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>An explainer for <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer"><code>c717797</code></a>, from published sources only.</p>
+      <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

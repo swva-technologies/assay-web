@@ -9,7 +9,10 @@ const LEVELS = ['plain', 'precise'];
 /* Interactive figures, by the name in data-figure. A fixed table, so no
    module path is ever built from page content. */
 const FIGURES = {
-  'seed-tree': () => import('./figures/seed-tree.js?v=86a6868f5702'),
+  'seed-tree': () => import('./figures/seed-tree.js?v=07a0334f8fae'),
+  'identification-round': () => import('./figures/identification-round.js?v=4cb6b9a10e1f'),
+  'fiat-shamir': () => import('./figures/fiat-shamir.js?v=ae743001cc47'),
+  'binary-field': () => import('./figures/binary-field.js?v=4fe764389e4c'),
 };
 
 function storedLevel() {

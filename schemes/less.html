@@ -20,9 +20,9 @@
   <meta property="og:image:alt" content="Assay, explained: post-quantum signature schemes drawn block by block, with what has been checked by machine about each block.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg?v=016219ec4ab1" type="image/svg+xml">
-  <link rel="stylesheet" href="../css/assay.css?v=5ccb3331db5a">
+  <link rel="stylesheet" href="../css/assay.css?v=3edf8797356a">
   <script src="../js/theme.js?v=5893b624b35c"></script>
-  <script type="module" src="../js/app.js?v=7d03fdb81550"></script>
+  <script type="module" src="../js/app.js?v=7a3a8ea66d4a"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -34,6 +34,7 @@
           <li><a href="../index.html">Overview</a></li>
           <li><a href="../how-it-works.html">How Assay works</a></li>
           <li><a href="../schemes/index.html" aria-current="page">Schemes</a></li>
+          <li><a href="../concepts/index.html">Concepts</a></li>
         </ul>
       </nav>
       <div class="header-tools">
@@ -176,6 +177,7 @@
           <h3 id="codes-title"><span class="block-number">01</span> Linear codes and generator matrices</h3>
           
           
+          
           <p class="provenance review">Not yet reviewed.</p>
           <div class="plain"><p>A <em>code</em> is a set of allowed words of a fixed length, closed under adding words and scaling them. It is described by a <em>generator matrix</em>: every allowed word is a combination of its rows. Many matrices describe the same code, because combining rows does not change which words are allowed. LESS cares about codes, not about the matrices that happen to describe them.</p></div>
           <details class="precise" id="codes-precise">
@@ -191,6 +193,7 @@
         </article>
 <article class="block" id="monomial" aria-labelledby="monomial-title">
           <h3 id="monomial-title"><span class="block-number">02</span> Monomial maps: the secret</h3>
+          
           
           
           <p class="provenance review">Not yet reviewed.</p>
@@ -210,6 +213,7 @@
           <h3 id="canonical-title"><span class="block-number">03</span> Canonical forms: publishing a code, not a matrix</h3>
           
           
+          
           <p class="provenance review">Not yet reviewed.</p>
           <div class="plain"><p>Publishing the scrambled matrix itself would give the secret away: its columns are just the original columns, shuffled and rescaled, and they can be matched one by one. So LESS publishes each code in a standard form that depends only on the code, not on which matrix produced it. Two matrices of the same code always give the same standard form.</p>
 <p>Commitments use a stronger standard form still, one that also forgets some reshuffling. That lets a response reveal less than a whole scramble.</p></div>
@@ -227,6 +231,7 @@
         </article>
 <article class="block" id="round" aria-labelledby="round-title">
           <h3 id="round-title"><span class="block-number">04</span> One round: proving you know the scramble</h3>
+          <p class="builds-on">Builds on <a href="../concepts/group-actions.html">Group actions and the identification round</a>, explained on its own page.</p>
           <figure class="figure" id="round-figure">
             <div class="figure-scroll">
 <svg class="diagram dg-flow" width="760" height="430" viewBox="0 0 760 430" role="img" aria-labelledby="round-figure-title round-figure-desc">
@@ -292,6 +297,7 @@
           <h3 id="keys-title"><span class="block-number">05</span> Several public keys</h3>
           
           
+          
           <p class="provenance review">Not yet reviewed.</p>
           <div class="plain"><p>LESS can publish more than one scrambled code, all linked to the same base code. A challenge then names <em>which</em> public code to link to the commitment, so a cheater guessing in advance has more to guess. The price is a larger public key: the parameter sets trade key size for signature size through <span class="math">s</span>, the number of codes.</p></div>
           <details class="precise" id="keys-precise">
@@ -306,6 +312,7 @@
         </article>
 <article class="block" id="challenge" aria-labelledby="challenge-title">
           <h3 id="challenge-title"><span class="block-number">06</span> Many rounds, a fixed number opened</h3>
+          <p class="builds-on">Builds on <a href="../concepts/fiat-shamir.html">Fiat–Shamir and fixed-weight challenges</a>, explained on its own page.</p>
           
           
           <p class="provenance review">Not yet reviewed.</p>
@@ -322,6 +329,7 @@
         </article>
 <article class="block" id="fiat-shamir" aria-labelledby="fiat-shamir-title">
           <h3 id="fiat-shamir-title"><span class="block-number">07</span> Fiat–Shamir: the hash plays the verifier</h3>
+          <p class="builds-on">Builds on <a href="../concepts/fiat-shamir.html">Fiat–Shamir and fixed-weight challenges</a>, explained on its own page.</p>
           
           
           <p class="provenance review">Not yet reviewed.</p>
@@ -338,6 +346,7 @@
         </article>
 <article class="block" id="seed-tree" aria-labelledby="seed-tree-title">
           <h3 id="seed-tree-title"><span class="block-number">08</span> The seed tree: revealing many seeds cheaply</h3>
+          <p class="builds-on">Builds on <a href="../concepts/seed-trees.html">Seed trees</a>, explained on its own page.</p>
           
           <figure class="interactive" data-figure="seed-tree">
             <p class="readout">Interactive figure: GGM seed tree: which seeds a signer publishes. It needs JavaScript; the text below explains the same thing.</p>
@@ -357,6 +366,7 @@
         </article>
 <article class="block" id="hardness" aria-labelledby="hardness-title">
           <h3 id="hardness-title"><span class="block-number">09</span> What security rests on</h3>
+          
           
           
           <p class="provenance review">Not yet reviewed.</p>

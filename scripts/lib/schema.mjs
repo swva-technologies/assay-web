@@ -1,6 +1,7 @@
-/* The scheme manifest, version 1: what a scheme page is made of, and the
-   checks a manifest must pass before anything is rendered. The format is
-   documented in docs/SCHEME_MANIFEST.md; keep the two in step.
+/* The scheme manifest (version 1.1) and the concept page: what each page
+   is made of, and the checks it must pass before anything is rendered. The
+   formats are documented in docs/SCHEME_MANIFEST.md and
+   docs/DEVELOPMENT.md; keep them in step.
 
    Submitted manifests are untrusted input. They are data only: text goes
    through the inline markup (scripts/lib/markup.mjs), diagrams through the
@@ -11,7 +12,11 @@
 import { inline, blocks, checkHref } from './markup.mjs';
 import { checkFigure } from './figure.mjs';
 
-export const SCHEMA_ID = 'assay-web/scheme@1';
+export const SCHEMA_ID = 'assay-web/scheme@1.1';
+/* Earlier versions a manifest may still declare. 1.1 added a block's
+   `concept`; a 1.0 manifest is read the same way and may not use it. */
+export const SCHEMA_IDS = ['assay-web/scheme@1', SCHEMA_ID];
+export const CONCEPT_SCHEMA_ID = 'assay-web/concept@1';
 export const STATUSES = {
   proved: 'Proved',
   assumption: 'Proved under assumption',
@@ -23,7 +28,12 @@ export const STATUSES = {
 export const CONTENT_STATUSES = { outline: 'Outline', partial: 'Worked example, partly written', complete: 'Complete' };
 export const BLOCK_STATUSES = ['written', 'outline'];
 /* Interactive figures a manifest may name; their code is this app's. */
-export const INTERACTIVE = { 'seed-tree': 'GGM seed tree: which seeds a signer publishes' };
+export const INTERACTIVE = {
+  'seed-tree': 'GGM seed tree: which seeds a signer publishes',
+  'identification-round': 'one identification round on a toy code over F_7, honest or cheating',
+  'fiat-shamir': 'a message hashed to a fixed-weight challenge, and the challenges counted',
+  'binary-field': 'one multiplication in F_2^8, the AES field, step by step',
+};
 
 const ID = /^[a-z][a-z0-9-]{0,39}$/;
 const COMMIT = /^[0-9a-f]{40}$/;
@@ -31,6 +41,7 @@ const REPO = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
 const MODULE = /^[A-Za-z0-9_]+(\/[A-Za-z0-9_]+)*\.lean$/;
 const DECL = /^[A-Za-z_][\w']*(\.[A-Za-z_][\w']*)*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const DATE_OR_YEAR = /^\d{4}(-\d{2}-\d{2})?$/;
 
 const isText = (v) => typeof v === 'string' && v.trim().length > 0;
 
@@ -73,11 +84,12 @@ export function checkClaim(claim, at, sources, errors) {
 }
 
 /** Problems with a manifest; empty when it can be published. `library` is
-    content/assay.json, whose claims a manifest may cite by id. */
-export function checkManifest(m, library) {
+    content/assay.json, whose claims a manifest may cite by id; `concepts`
+    the ids of the concept pages a block may build on. */
+export function checkManifest(m, library, concepts = []) {
   const errors = [];
   if (!m || typeof m !== 'object') return ['manifest must be an object'];
-  if (m.schema !== SCHEMA_ID) errors.push(`schema must be "${SCHEMA_ID}"`);
+  if (!SCHEMA_IDS.includes(m.schema)) errors.push(`schema must be "${SCHEMA_ID}"`);
   if (typeof m.id !== 'string' || !ID.test(m.id)) errors.push('id must match [a-z][a-z0-9-]{0,39}');
   for (const k of ['name', 'family', 'summary', 'standardisation']) if (!isText(m[k])) errors.push(`${k} is required`);
   for (const k of ['summary', 'standardisation']) if (isText(m[k])) checkText(m[k], k, errors);
@@ -141,6 +153,10 @@ export function checkManifest(m, library) {
     if (b.figure) errors.push(...checkFigure(b.figure, `${at}.figure`));
     if (b.interactive !== undefined && !(b.interactive in INTERACTIVE)) errors.push(`${at}: interactive must be one of ${Object.keys(INTERACTIVE).join(', ')}`);
     if (b.specRef !== undefined && !isText(b.specRef)) errors.push(`${at}: specRef must be text`);
+    if (b.concept !== undefined) {
+      if (m.schema !== SCHEMA_ID) errors.push(`${at}: concept needs schema "${SCHEMA_ID}"`);
+      else if (!concepts.includes(b.concept)) errors.push(`${at}: concept ${JSON.stringify(b.concept)} is not a concept page (content/concepts/)`);
+    }
     if (b.reviewed !== undefined) {
       checkReview(b.reviewed, `${at}.reviewed`, errors);
       if (b.status !== 'written') errors.push(`${at}: only a written block is reviewed`);
@@ -152,5 +168,64 @@ export function checkManifest(m, library) {
     }
   }
   if (m.limits !== undefined) checkText(m.limits, 'limits', errors);
+  return errors;
+}
+
+/** Problems with a concept page (content/concepts/<id>.json); empty when it
+    can be published. A concept is written by this site's maintainers, not
+    submitted: it cites only the claims of content/assay.json, by id, and its
+    sections follow the references it lists. */
+export function checkConcept(c, library) {
+  const errors = [];
+  if (!c || typeof c !== 'object') return ['concept must be an object'];
+  if (c.schema !== CONCEPT_SCHEMA_ID) errors.push(`schema must be "${CONCEPT_SCHEMA_ID}"`);
+  if (typeof c.id !== 'string' || !ID.test(c.id)) errors.push('id must match [a-z][a-z0-9-]{0,39}');
+  for (const k of ['title', 'summary']) if (!isText(c[k])) errors.push(`${k} is required`);
+  if (isText(c.summary)) checkText(c.summary, 'summary', errors);
+  if (!Number.isInteger(c.order)) errors.push('order is an integer');
+  const refs = c.references ?? {};
+  if (!Object.keys(refs).length) errors.push('references: at least one source the precise layers follow');
+  for (const [key, r] of Object.entries(refs)) {
+    if (!ID.test(key)) errors.push(`references.${key}: key must match [a-z][a-z0-9-]*`);
+    if (!r || !isText(r.label) || !isText(r.title) || !DATE_OR_YEAR.test(String(r.date ?? '')) || checkHref(r.url) || !String(r.url).startsWith('https://')) errors.push(`references.${key}: label, title, date (YYYY or YYYY-MM-DD) and an https url are required`);
+    if (r?.version !== undefined && !isText(r.version)) errors.push(`references.${key}: version must be text`);
+  }
+  const p = c.provenance;
+  if (!p || !isText(p.author)) errors.push('provenance.author is required');
+  if (p && p.reviewed !== undefined) checkReview(p.reviewed, 'provenance.reviewed', errors);
+  if (c.intro !== undefined) checkText(c.intro, 'intro', errors);
+  const ids = new Set();
+  if (!Array.isArray(c.sections) || c.sections.length === 0) errors.push('sections: at least one is required');
+  for (const [i, s] of (c.sections ?? []).entries()) {
+    const at = `sections[${i}]`;
+    if (!ID.test(s.id ?? '')) errors.push(`${at}: id must match [a-z][a-z0-9-]*`);
+    else if (ids.has(s.id)) errors.push(`${at}: duplicate id ${s.id}`);
+    ids.add(s.id);
+    if (!isText(s.title)) errors.push(`${at}: title is required`);
+    if (!BLOCK_STATUSES.includes(s.status)) errors.push(`${at}: status must be written or outline`);
+    if (!Array.isArray(s.plain) || s.plain.length === 0) errors.push(`${at}: plain is required`);
+    else checkText(s.plain, `${at}.plain`, errors);
+    if (s.precise !== undefined) checkText(s.precise, `${at}.precise`, errors);
+    if (s.status === 'written' && !Array.isArray(s.precise)) errors.push(`${at}: a written section has a precise layer`);
+    if (s.status === 'written' && !isText(s.specRef)) errors.push(`${at}: a written section names the reference sections it follows (specRef)`);
+    if (s.specRef !== undefined) {
+      if (!isText(s.specRef)) errors.push(`${at}: specRef must be text`);
+      else {
+        checkText(s.specRef, `${at}.specRef`, errors);
+        // Each [key] in a specRef names one of the page's references.
+        for (const [, key] of s.specRef.matchAll(/\[([a-z][a-z0-9-]*)\]/g)) if (!(key in refs)) errors.push(`${at}: specRef cites [${key}], which is not in references`);
+      }
+    }
+    if (s.figure) errors.push(...checkFigure(s.figure, `${at}.figure`));
+    if (s.interactive !== undefined && !(s.interactive in INTERACTIVE)) errors.push(`${at}: interactive must be one of ${Object.keys(INTERACTIVE).join(', ')}`);
+    if (s.reviewed !== undefined) {
+      checkReview(s.reviewed, `${at}.reviewed`, errors);
+      if (s.status !== 'written') errors.push(`${at}: only a written section is reviewed`);
+    }
+    for (const [j, id] of (s.claims ?? []).entries()) {
+      if (typeof id !== 'string' || !library?.claims?.[id]) errors.push(`${at}.claims[${j}]: no Assay library claim ${JSON.stringify(id)}`);
+    }
+  }
+  if (c.limits !== undefined) checkText(c.limits, 'limits', errors);
   return errors;
 }

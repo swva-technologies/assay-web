@@ -1,5 +1,5 @@
 {
-  "schema": "assay-web/scheme@1",
+  "schema": "assay-web/scheme@1.1",
   "id": "less",
   "order": 1,
   "name": "LESS",
@@ -375,6 +375,7 @@
       "id": "round",
       "title": "One round: proving you know the scramble",
       "status": "written",
+      "concept": "group-actions",
       "figure": {
         "type": "flow",
         "title": "One identification round",
@@ -519,6 +520,7 @@
       "id": "challenge",
       "title": "Many rounds, a fixed number opened",
       "status": "written",
+      "concept": "fiat-shamir",
       "plain": [
         "One round catches a cheater only some of the time, so a signature runs $t$ rounds side by side. Exactly $w$ of them are opened, each against one of the public codes; the rest only reveal their random seed. A forger has to guess the whole pattern in advance: which $w$ rounds, and which code for each. The table above counts the patterns for each parameter set."
       ],
@@ -534,6 +536,7 @@
       "id": "fiat-shamir",
       "title": "Fiat–Shamir: the hash plays the verifier",
       "status": "written",
+      "concept": "fiat-shamir",
       "plain": [
         "A signature has no verifier to flip coins, so the coins come from a hash of the commitments, a random salt and the message. Change the message, or any commitment, and the rounds that get opened change unpredictably; that is what stops a forger choosing commitments after seeing the challenge."
       ],
@@ -549,6 +552,7 @@
       "id": "seed-tree",
       "title": "The seed tree: revealing many seeds cheaply",
       "status": "written",
+      "concept": "seed-trees",
       "interactive": "seed-tree",
       "plain": [
         "Every round’s random scramble comes from a short seed. The $t − w$ rounds that are not opened must reveal their seeds so the verifier can redo them, but sending each seed separately is long. Instead the seeds are leaves of a tree: each seed is computed from its parent. The signer publishes the highest nodes whose leaves are all to be revealed; the verifier recomputes everything below them, and the seeds of the opened rounds stay hidden.",

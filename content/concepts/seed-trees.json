@@ -1,0 +1,68 @@
+{
+  "schema": "assay-web/concept@1",
+  "id": "seed-trees",
+  "order": 3,
+  "title": "Seed trees",
+  "summary": "One short secret seed grows into a tree whose leaves are the seeds of every round. To reveal many leaves, a signer publishes a few inner nodes instead.",
+  "references": {
+    "ggm": {
+      "label": "Goldreich, Goldwasser and Micali, 1986",
+      "title": "How to Construct Random Functions (Journal of the ACM 33(4))",
+      "date": "1986",
+      "url": "https://doi.org/10.1145/6490.6503"
+    },
+    "less": {
+      "label": "LESS 2.0",
+      "title": "LESS: Linear Equivalence Signature Scheme",
+      "version": "2.0",
+      "date": "2025-02-07",
+      "url": "https://less-project.com/LESS-2025-02-07.pdf"
+    }
+  },
+  "sections": [
+    {
+      "id": "tree",
+      "title": "One seed, many seeds",
+      "status": "written",
+      "plain": [
+        "Each round of a signature needs its own random values, and they all come from short seeds. Rather than drawing each seed independently, the signer grows them: a root seed is expanded into two child seeds, each child into two more, and so on, until the leaves are the rounds' seeds. Anyone holding a node's seed can recompute everything below it, and, if the expansion is a good pseudorandom generator, nothing above it or beside it."
+      ],
+      "precise": [
+        "A node is its path from the root, a string of left and right steps. With an expansion $expand(s, b)$ giving a seed's left ($b = 0$) and right ($b = 1$) child, the seed at path $b_1 b_2 … b_ℓ$ is $expand(…expand(expand(root, b_1), b_2)…, b_ℓ)$. Because this is a function of the path, the seed below a node $v$ along $q$ is the expansion of $v$'s seed along $q$: holding $v$'s seed is enough to recompute every leaf below $v$.",
+        "LESS expands with SHAKE on the parent seed, the salt and the node's index, so that the trees of different signatures and the nodes of one tree are expanded independently."
+      ],
+      "specRef": "[ggm] for the construction; [less] §4.1 (Algorithms 12–14) for LESS's tree",
+      "claims": ["seed-tree"]
+    },
+    {
+      "id": "cover",
+      "title": "Revealing some leaves, hiding others",
+      "status": "written",
+      "interactive": "seed-tree",
+      "plain": [
+        "After the challenge, the rounds that were not opened must show their seeds, and the opened ones must keep theirs hidden. The signer publishes the highest nodes all of whose leaves are to be revealed; the verifier recomputes everything below them. A published node never lies above a hidden leaf, so the hidden seeds stay hidden.",
+        "Try it in the figure: draw a challenge, or select rounds to switch them, and watch which nodes the signer has to publish. With 16 rounds and 5 opened, the signer publishes at most 8 seeds, and 6.6 on average, in place of 11.",
+        "When the number of rounds is not a power of two, the tree is truncated: its leaves sit at different depths. The figure draws one way to do it, a complete subtree for each power of two in the number of rounds, hung off a spine. Schemes fix their own layout."
+      ],
+      "precise": [
+        "The leaves are any prefix-free set $L$ of paths: no leaf lies below another. For a set $P ⊆ L$ of revealed leaves, a node $v$ is *full* when every leaf below $v$ is in $P$. The signer publishes the cover: every node of the tree that is full and whose parent is not (or the root, if it is full).",
+        {
+          "list": [
+            "*Every revealed leaf is recovered*: in a prefix-free leaf set, every leaf of $P$ lies below a published node (its shortest full prefix).",
+            "*Only revealed leaves are*: every leaf below a published node is in $P$.",
+            "*The seeds are right*: re-expanding a published node's seed along the rest of a leaf's path gives that leaf's seed."
+          ]
+        },
+        "These hold for complete and truncated trees alike, since only prefix-freeness is used."
+      ],
+      "specRef": "[less] §4.1 (Algorithms 12–14)",
+      "claims": ["seed-tree"]
+    }
+  ],
+  "limits": [
+    "What Assay proves here is that the cover recovers exactly the revealed leaves, with the right seeds; it uses only that the expansion is a function. That published seeds reveal nothing about the hidden leaves is a property of the expansion as a pseudorandom generator, which these results do not prove. The figure's truncated layout is an illustration, not any scheme's."
+  ],
+  "provenance": {
+    "author": "Assay web app maintainers (first draft, for review)"
+  }
+}

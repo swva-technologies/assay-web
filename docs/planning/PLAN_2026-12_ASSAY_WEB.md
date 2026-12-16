@@ -191,6 +191,16 @@ layer, cited Assay results, and an interactive figure whose logic is in
 Schema change: a block may name a `concept` it builds on (manifest format
 `@1.1`, backward compatible).
 
+Status (2026-12-16): the first W3 pull request builds the concept pages
+(`content/concepts/`, format `assay-web/concept@1`, documented in
+`docs/DEVELOPMENT.md`), manifest format 1.1 with `concept`, and four concepts:
+group actions (toy round over `F_7`, checked exhaustively), Fiat–Shamir and
+fixed-weight challenges (SHA-3 in the browser, tested against Node's; exact
+counts), seed trees (now with truncated trees, Assay's three facts on every
+leaf set up to 12 rounds) and binary fields (FIPS 197's examples and the whole
+table). VOLE from seeds, QuickSilver and syndrome decoding follow in a second
+pull request.
+
 ### W4. Assay explainer
 
 Complete `how-it-works.html`, and add a reductions page:

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>Seed trees — Assay, explained</title>
+  <meta name="description" content="One short secret seed grows into a tree whose leaves are the seeds of every round. To reveal many leaves, a signer publishes a few inner nodes instead.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Assay, explained">
+  <meta property="og:title" content="Seed trees — Assay, explained">
+  <meta property="og:description" content="One short secret seed grows into a tree whose leaves are the seeds of every round. To reveal many leaves, a signer publishes a few inner nodes instead.">
+  <meta property="og:url" content="https://swva-technologies.github.io/assay-web/concepts/seed-trees.html">
+  <meta property="og:image" content="https://swva-technologies.github.io/assay-web/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, explained: post-quantum signature schemes drawn block by block, with what has been checked by machine about each block.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg?v=016219ec4ab1" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/assay.css?v=3edf8797356a">
+  <script src="../js/theme.js?v=5893b624b35c"></script>
+  <script type="module" src="../js/app.js?v=7a3a8ea66d4a"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 9v14l-12 7-12-7V9z" fill="currentColor"/><path d="m10 16.5 4 4 8-9" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Assay, explained</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../index.html">Overview</a></li>
+          <li><a href="../how-it-works.html">How Assay works</a></li>
+          <li><a href="../schemes/index.html">Schemes</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">Concepts</a></li>
+        </ul>
+      </nav>
+      <div class="header-tools">
+        <div id="reading-level" class="segmented" role="group" aria-label="Reading level" hidden>
+          <button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button>
+          <button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button>
+        </div>
+        <button id="theme-toggle" class="toggle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span class="visually-hidden">Dark theme</span></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Concepts</a></li><li aria-current="page">Seed trees</li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">Concept</p>
+        <h1>Seed trees</h1>
+        <p class="lede">One short secret seed grows into a tree whose leaves are the seeds of every round. To reveal many leaves, a signer publishes a few inner nodes instead.</p>
+      </header>
+      <div class="with-toc">
+        <nav class="toc" aria-label="On this page">
+          <ol>
+            <li><a href="#tree">One seed, many seeds</a></li>
+            <li><a href="#cover">Revealing some leaves, hiding others</a></li>
+            <li><a href="#used-by">Where the schemes use it</a></li>
+            <li><a href="#limits">What this page does not claim</a></li>
+            <li><a href="#provenance">Where this page comes from</a></li>
+          </ol>
+        </nav>
+        <div>
+        
+        <article class="block" id="tree" aria-labelledby="tree-title">
+          <h3 id="tree-title"><span class="block-number">01</span> One seed, many seeds</h3>
+          
+          
+          
+          <p class="provenance review">Not yet reviewed.</p>
+          <div class="plain"><p>Each round of a signature needs its own random values, and they all come from short seeds. Rather than drawing each seed independently, the signer grows them: a root seed is expanded into two child seeds, each child into two more, and so on, until the leaves are the rounds&#39; seeds. Anyone holding a node&#39;s seed can recompute everything below it, and, if the expansion is a good pseudorandom generator, nothing above it or beside it.</p></div>
+          <details class="precise" id="tree-precise">
+            <summary>Precisely</summary>
+            <p>A node is its path from the root, a string of left and right steps. With an expansion <span class="math">expand(s, b)</span> giving a seed&#39;s left (<span class="math">b = 0</span>) and right (<span class="math">b = 1</span>) child, the seed at path <span class="math">b_1 b_2 … b_ℓ</span> is <span class="math">expand(…expand(expand(root, b_1), b_2)…, b_ℓ)</span>. Because this is a function of the path, the seed below a node <span class="math">v</span> along <span class="math">q</span> is the expansion of <span class="math">v</span>&#39;s seed along <span class="math">q</span>: holding <span class="math">v</span>&#39;s seed is enough to recompute every leaf below <span class="math">v</span>.</p>
+<p>LESS expands with SHAKE on the parent seed, the salt and the node&#39;s index, so that the trees of different signatures and the nodes of one tree are expanded independently.</p>
+            <p class="provenance">Source: <a href="https://doi.org/10.1145/6490.6503" rel="noopener noreferrer">Goldreich, Goldwasser and Micali, 1986</a> for the construction; <a href="https://less-project.com/LESS-2025-02-07.pdf" rel="noopener noreferrer">LESS 2.0</a> §4.1 (Algorithms 12–14) for LESS&#39;s tree</p>
+          </details>
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:seed-tree"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean#L106" rel="noopener noreferrer">Assay.SeedTree.seedAt_eq_descend_of_cover</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean#L167" rel="noopener noreferrer">Assay.SeedTree.exists_inCover_prefix</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean#L152" rel="noopener noreferrer">Assay.SeedTree.mem_of_inCover_prefix</a></span> <span class="decl-module">(<code>Assay/SeedTree.lean</code>)</span><br>Rebuilding from the published cover recovers the seed of every revealed leaf and of no other leaf, for any prefix-free leaf set (complete or truncated trees).</div></li></ul>
+          </div>
+        </article>
+<article class="block" id="cover" aria-labelledby="cover-title">
+          <h3 id="cover-title"><span class="block-number">02</span> Revealing some leaves, hiding others</h3>
+          
+          
+          <figure class="interactive" data-figure="seed-tree">
+            <p class="readout">Interactive figure: GGM seed tree: which seeds a signer publishes. It needs JavaScript; the text below explains the same thing.</p>
+          </figure>
+          <p class="provenance review">Not yet reviewed.</p>
+          <div class="plain"><p>After the challenge, the rounds that were not opened must show their seeds, and the opened ones must keep theirs hidden. The signer publishes the highest nodes all of whose leaves are to be revealed; the verifier recomputes everything below them. A published node never lies above a hidden leaf, so the hidden seeds stay hidden.</p>
+<p>Try it in the figure: draw a challenge, or select rounds to switch them, and watch which nodes the signer has to publish. With 16 rounds and 5 opened, the signer publishes at most 8 seeds, and 6.6 on average, in place of 11.</p>
+<p>When the number of rounds is not a power of two, the tree is truncated: its leaves sit at different depths. The figure draws one way to do it, a complete subtree for each power of two in the number of rounds, hung off a spine. Schemes fix their own layout.</p></div>
+          <details class="precise" id="cover-precise">
+            <summary>Precisely</summary>
+            <p>The leaves are any prefix-free set <span class="math">L</span> of paths: no leaf lies below another. For a set <span class="math">P ⊆ L</span> of revealed leaves, a node <span class="math">v</span> is <em>full</em> when every leaf below <span class="math">v</span> is in <span class="math">P</span>. The signer publishes the cover: every node of the tree that is full and whose parent is not (or the root, if it is full).</p>
+<ul><li><em>Every revealed leaf is recovered</em>: in a prefix-free leaf set, every leaf of <span class="math">P</span> lies below a published node (its shortest full prefix).</li><li><em>Only revealed leaves are</em>: every leaf below a published node is in <span class="math">P</span>.</li><li><em>The seeds are right</em>: re-expanding a published node&#39;s seed along the rest of a leaf&#39;s path gives that leaf&#39;s seed.</li></ul>
+<p>These hold for complete and truncated trees alike, since only prefix-freeness is used.</p>
+            <p class="provenance">Source: <a href="https://less-project.com/LESS-2025-02-07.pdf" rel="noopener noreferrer">LESS 2.0</a> §4.1 (Algorithms 12–14)</p>
+          </details>
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:seed-tree"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean#L106" rel="noopener noreferrer">Assay.SeedTree.seedAt_eq_descend_of_cover</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean#L167" rel="noopener noreferrer">Assay.SeedTree.exists_inCover_prefix</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean#L152" rel="noopener noreferrer">Assay.SeedTree.mem_of_inCover_prefix</a></span> <span class="decl-module">(<code>Assay/SeedTree.lean</code>)</span><br>Rebuilding from the published cover recovers the seed of every revealed leaf and of no other leaf, for any prefix-free leaf set (complete or truncated trees).</div></li></ul>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">Where the schemes use it</h2>
+          <ul>
+            <li><a href="../schemes/less.html#seed-tree">LESS: The seed tree: revealing many seeds cheaply</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn"><p>What Assay proves here is that the cover recovers exactly the revealed leaves, with the right seeds; it uses only that the expansion is a function. That published seeds reveal nothing about the hidden leaves is a property of the expansion as a pseudorandom generator, which these results do not prove. The figure&#39;s truncated layout is an illustration, not any scheme&#39;s.</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">Where this page comes from</h2>
+          <dl>
+            <dt>Sources</dt><dd><ul class="plain-list"><li><a href="https://doi.org/10.1145/6490.6503" rel="noopener noreferrer">How to Construct Random Functions (Journal of the ACM 33(4))</a>, 1986</li><li><a href="https://less-project.com/LESS-2025-02-07.pdf" rel="noopener noreferrer">LESS: Linear Equivalence Signature Scheme</a>, version 2.0, 2025-02-07</li></ul></dd>
+            <dt>Written by</dt><dd>Assay web app maintainers (first draft, for review)</dd>
+            <dt>Reviewed</dt><dd>0 of 2 written sections</dd>
+            <dt>Content</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/seed-trees.json" rel="noopener noreferrer"><code>content/concepts/seed-trees.json</code></a></dd>
+          </dl>
+        </section>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>An explainer for <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer"><code>c717797</code></a>, from published sources only.</p>
+      <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>
