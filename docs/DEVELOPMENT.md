@@ -52,6 +52,9 @@ writes static HTML. Everything that turns content into markup lives here:
 | `scripts/lib/figure.mjs` | Declarative diagrams: checks a figure and draws it as SVG, with its legend. |
 | `scripts/lib/figures/` | One module per figure type (`flow`, `sequence`, `matrix`, `bits`, `tree`, `stack`) and their shared helpers. |
 | `scripts/lib/schema.mjs` | The scheme manifest and concept page formats and their checks. |
+| `scripts/lib/map.mjs` | The map format (`assay-web/map@1`, [`MAP_FORMAT.md`](MAP_FORMAT.md)): its checks, and the join with the evidence that refuses contradictions. |
+| `scripts/lib/verdict.mjs` | The verdict model: from a goal's evidence to what it establishes, in Assay's vocabulary. |
+| `scripts/lib/checks.mjs` | Recomputed checks over a map's parameters, compared exactly. |
 | `scripts/lib/lean.mjs` | Finds a declaration in Lean source (comments stripped, namespaces tracked). |
 | `scripts/ground.mjs` | Checks every cited declaration exists at its pinned commit, and every Assay status against Assay's API table there. |
 | `scripts/lib/api-surface.mjs` | Reads Assay's `docs/API_SURFACE.md` and cross-checks a claim's status against it. |
@@ -120,6 +123,15 @@ Write a new relative import without a stamp and let the build add it.
 Edit `content/schemes/<id>.json`, or add one; the format is in
 [`SCHEME_MANIFEST.md`](SCHEME_MANIFEST.md). The build rejects a manifest that
 does not pass its checks and says why. Build, check, commit.
+
+### Edit or add a map
+
+Edit `content/maps/<id>.json`, or add one. The format is in
+[`MAP_FORMAT.md`](MAP_FORMAT.md). The build joins the map with its evidence
+and refuses it if a goal or edge cites a claim that does not exist or is not
+grounded, or if the map states more than the evidence supports. Each verdict
+comes from the evidence; never write one in the text. Maps are checked but
+not rendered until the renderer lands.
 
 ### Edit or add a concept page
 
@@ -250,6 +262,9 @@ classes with a `forced-colors` rule, and the type to `SCHEME_MANIFEST.md`.
   `assay-<name>` other than `assay-web` and `assay-gates`.
 - **Status is Assay's.** A claim's status is the one Assay's API table gives,
   and a security statement names its assumption.
+- **Verdicts come from evidence.** A map's text never states a status. A goal
+  fails only on a published refutation, a failing recomputed check or a
+  failing cited test, never because a proof is missing.
 - **Contrast.** Text tokens reach 4.5:1 on every surface in both themes.
 
 ## 5. CSS conventions

@@ -55,8 +55,9 @@ makes it safe to publish manifests written outside this repository.
   page-wide switch.
 - `claims`: a string cites a result from `content/assay.json`; an object cites
   a declaration in one of the manifest's `sources`. `status` is one of
-  `proved`, `assumption`, `tested`, `interface`, `definition`, `statement`,
-  and must be the status the source repository itself gives. A statement of a
+  `proved`, `assumption`, `tested`, `interface`, `definition`, `statement`, `data`,
+  and must be the status the source repository itself gives. A claim with
+  status `assumption` names that assumption in `assumption`. A statement of a
   security bound names the problem it bounds by and the assumption under which
   it reads as security. For a claim cited from Assay, `ground.mjs` checks the
   status against Assay's API table at the pinned commit and records the

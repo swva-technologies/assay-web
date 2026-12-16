@@ -1,0 +1,309 @@
+/* The map format, assay-web/map@1 (docs/MAP_FORMAT.md): a scheme, or Assay
+   itself, as a graph of building blocks, each with the goals it is meant to
+   reach. The overlay is written by people; the evidence it cites is read from
+   content/assay.json (grounded claims at a pinned commit) and computed by the
+   recomputed checks. joinMap() puts the two together and refuses every
+   contradiction between them, so a person can never state more than the
+   evidence supports. The verdicts come from scripts/lib/verdict.mjs.
+
+   Maps are untrusted input like manifests: text goes through the inline
+   markup, figures through the declarative renderer, interactive figures and
+   checks are named from this app's own registries. */
+
+import { inline, checkHref } from './markup.mjs';
+import { checkFigure } from './figure.mjs';
+import { ID, DATE, REPO, COMMIT, isText, checkText, checkReview, BLOCK_STATUSES, INTERACTIVE } from './schema.mjs';
+import { CHECKS, runCheck } from './checks.mjs';
+import { goalVerdict, blockSummary, summaryText, CONTEXT_STATUSES } from './verdict.mjs';
+
+export const MAP_SCHEMA_ID = 'assay-web/map@1';
+
+export const BLOCK_KINDS = {
+  data: 'Data',
+  algorithm: 'Algorithm',
+  primitive: 'Primitive',
+  construction: 'Construction',
+  problem: 'Problem',
+  property: 'Property',
+};
+
+/* Edge types (plan §1.1). `target` is the kind the edge must end on, when it
+   has one; `basis` says whether the edge must cite a claim or be marked as
+   the author's reading. */
+export const EDGE_TYPES = {
+  uses: { label: 'uses', target: null, basis: false },
+  instantiates: { label: 'instantiates', target: 'construction', basis: true },
+  'reduces-to': { label: 'reduces to', target: 'problem', basis: true },
+  assumes: { label: 'assumes', target: 'problem', basis: true },
+};
+
+/* The starting state's budgets (plan §1.0), in characters of source text.
+   The browser probe measures the rendered lines; these keep the source
+   honest before anything is drawn. */
+export const BUDGETS = {
+  summary: 160, // the one line above the map
+  laneTitle: 28,
+  blockTitle: 32, // a node's label
+  purpose: 140, // a focused block's first view: at most two lines
+  goal: 200,
+};
+
+/* Status words are the verdict's to give. A goal or a purpose that says
+   "proved" or "verified" would state a status no evidence decided. */
+const STATUS_WORDS = /\b(proved|proven|verified|machine[- ]checked|tested|formally\s+checked)\b/i;
+
+const has = (registry, key) => typeof key === 'string' && Object.hasOwn(registry, key);
+
+function plainLength(text) {
+  return String(text).replace(/\$([^$]*)\$/g, '$1').replace(/[*`_]/g, '').trim().length;
+}
+
+function checkLine(value, at, budget, errors) {
+  if (!isText(value)) { errors.push(`${at} is required`); return; }
+  checkText(value, at, errors);
+  const n = plainLength(value);
+  if (n > budget) errors.push(`${at} is ${n} characters; the starting state allows ${budget}`);
+}
+
+/** Problems with the shape of a map; empty when it is well formed. The
+    join (joinMap) checks it against the evidence. */
+export function checkMap(m, { concepts = [] } = {}) {
+  const errors = [];
+  if (!m || typeof m !== 'object') return ['map must be an object'];
+  if (m.schema !== MAP_SCHEMA_ID) errors.push(`schema must be "${MAP_SCHEMA_ID}"`);
+  if (typeof m.id !== 'string' || !ID.test(m.id)) errors.push('id must match [a-z][a-z0-9-]{0,39}');
+  if (!isText(m.title)) errors.push('title is required');
+  checkLine(m.summary, 'summary', BUDGETS.summary, errors);
+  if (!['scheme', 'assay'].includes(m.subject)) errors.push('subject must be "scheme" or "assay"');
+
+  if (m.subject === 'scheme') {
+    const spec = m.specification;
+    if (!spec || !isText(spec.title) || !isText(spec.version) || !DATE.test(spec.date ?? '') || checkHref(spec.url) || !String(spec.url).startsWith('https://')) {
+      errors.push('specification needs title, version, date (YYYY-MM-DD) and an https url');
+    }
+  }
+  for (const [key, s] of Object.entries(m.sources ?? {})) {
+    if (!ID.test(key)) errors.push(`sources.${key}: key must match [a-z][a-z0-9-]*`);
+    if (!s || !REPO.test(s.repository ?? '') || !COMMIT.test(s.commit ?? '')) errors.push(`sources.${key}: repository (owner/name) and a 40-hex commit are required`);
+  }
+  const p = m.provenance;
+  if (!p || !isText(p.author)) errors.push('provenance.author is required');
+  if (p && p.reviewed !== undefined) checkReview(p.reviewed, 'provenance.reviewed', errors);
+
+  if (m.parameters !== undefined) {
+    const t = m.parameters;
+    if (!isText(t?.caption) || !Array.isArray(t.columns) || !Array.isArray(t.rows)) errors.push('parameters needs caption, columns and rows');
+    else {
+      checkText(t.caption, 'parameters.caption', errors);
+      const keys = t.columns.map((c) => c.key);
+      for (const c of t.columns) if (!/^[a-z][A-Za-z0-9]*$/.test(c.key ?? '') || !isText(c.label)) errors.push('parameters.columns: each needs key and label');
+      for (const [i, row] of t.rows.entries()) {
+        for (const k of Object.keys(row)) if (!keys.includes(k)) errors.push(`parameters.rows[${i}]: unknown column ${k}`);
+        for (const k of keys) if (!['string', 'number'].includes(typeof row[k])) errors.push(`parameters.rows[${i}].${k}: a string or number is required`);
+      }
+    }
+  }
+
+  const lanes = new Set();
+  if (!Array.isArray(m.lanes) || m.lanes.length === 0) errors.push('lanes: at least one is required');
+  for (const [i, l] of (Array.isArray(m.lanes) ? m.lanes : []).entries()) {
+    if (!ID.test(l?.id ?? '')) errors.push(`lanes[${i}]: id must match [a-z][a-z0-9-]*`);
+    else if (lanes.has(l.id)) errors.push(`lanes[${i}]: duplicate id ${l.id}`);
+    lanes.add(l?.id);
+    checkLine(l?.title, `lanes[${i}].title`, BUDGETS.laneTitle, errors);
+  }
+
+  const ids = new Set();
+  if (!Array.isArray(m.blocks) || m.blocks.length === 0) errors.push('blocks: at least one is required');
+  for (const [i, b] of (Array.isArray(m.blocks) ? m.blocks : []).entries()) {
+    const at = `blocks[${i}]`;
+    if (!b || typeof b !== 'object') { errors.push(`${at}: a block is an object`); continue; }
+    if (!ID.test(b.id ?? '')) errors.push(`${at}: id must match [a-z][a-z0-9-]*`);
+    else if (ids.has(b.id)) errors.push(`${at}: duplicate id ${b.id}`);
+    ids.add(b.id);
+    checkLine(b.title, `${at}.title`, BUDGETS.blockTitle, errors);
+    if (!has(BLOCK_KINDS, b.kind)) errors.push(`${at}: kind must be one of ${Object.keys(BLOCK_KINDS).join(', ')}`);
+    if (!lanes.has(b.lane)) errors.push(`${at}: lane ${JSON.stringify(b.lane)} is not one of the map's lanes`);
+    if (b.order !== undefined && !Number.isInteger(b.order)) errors.push(`${at}: order is an integer`);
+    checkLine(b.purpose, `${at}.purpose`, BUDGETS.purpose, errors);
+    if (isText(b.purpose) && STATUS_WORDS.test(b.purpose)) errors.push(`${at}.purpose says "${STATUS_WORDS.exec(b.purpose)[0]}"; a status is the verdict's to give, from the evidence`);
+    // How: the same layers as a manifest's block.
+    if (!BLOCK_STATUSES.includes(b.status)) errors.push(`${at}: status must be written or outline`);
+    if (b.plain !== undefined) checkText(b.plain, `${at}.plain`, errors);
+    if (b.precise !== undefined) checkText(b.precise, `${at}.precise`, errors);
+    if (b.status === 'written' && (!Array.isArray(b.plain) || !Array.isArray(b.precise))) errors.push(`${at}: a written block has plain and precise layers`);
+    if (b.status === 'written' && !isText(b.specRef)) errors.push(`${at}: a written block names the specification sections it follows (specRef)`);
+    if (b.specRef !== undefined && !isText(b.specRef)) errors.push(`${at}: specRef must be text`);
+    if (b.figure) errors.push(...checkFigure(b.figure, `${at}.figure`));
+    if (b.interactive !== undefined && !has(INTERACTIVE, b.interactive)) errors.push(`${at}: interactive must be one of ${Object.keys(INTERACTIVE).join(', ')}`);
+    if (b.concept !== undefined && !concepts.includes(b.concept)) errors.push(`${at}: concept ${JSON.stringify(b.concept)} is not a concept page (content/concepts/)`);
+    if (b.reviewed !== undefined) {
+      checkReview(b.reviewed, `${at}.reviewed`, errors);
+      if (b.status !== 'written') errors.push(`${at}: only a written block is reviewed`);
+    }
+    if (b.context !== undefined && (!Array.isArray(b.context) || !b.context.every((c) => typeof c === 'string'))) errors.push(`${at}.context lists claim ids`);
+    const goalIds = new Set();
+    if (b.goals !== undefined && !Array.isArray(b.goals)) errors.push(`${at}.goals is a list`);
+    for (const [j, g] of (Array.isArray(b.goals) ? b.goals : []).entries()) {
+      const gat = `${at}.goals[${j}]`;
+      if (!g || typeof g !== 'object') { errors.push(`${gat}: a goal is an object`); continue; }
+      if (!ID.test(g.id ?? '')) errors.push(`${gat}: id must match [a-z][a-z0-9-]*`);
+      else if (goalIds.has(g.id)) errors.push(`${gat}: duplicate id ${g.id}`);
+      goalIds.add(g.id);
+      checkLine(g.text, `${gat}.text`, BUDGETS.goal, errors);
+      if (isText(g.text) && STATUS_WORDS.test(g.text)) errors.push(`${gat}.text says "${STATUS_WORDS.exec(g.text)[0]}"; state the property, and let the evidence give its status`);
+      if (g.establishedBy !== undefined && (!Array.isArray(g.establishedBy) || !g.establishedBy.every((c) => typeof c === 'string'))) errors.push(`${gat}.establishedBy lists claim ids`);
+      if (g.check !== undefined && !has(CHECKS, g.check)) errors.push(`${gat}: check must be one of ${Object.keys(CHECKS).join(', ') || '(none)'}`);
+      if (g.refutedBy !== undefined) {
+        if (!Array.isArray(g.refutedBy)) errors.push(`${gat}.refutedBy is a list`);
+        for (const [k, r] of (Array.isArray(g.refutedBy) ? g.refutedBy : []).entries()) {
+          if (!isText(r?.text) || !DATE.test(r?.date ?? '') || checkHref(r?.url) || !String(r?.url).startsWith('https://')) errors.push(`${gat}.refutedBy[${k}] needs text, date (YYYY-MM-DD) and the https url of the publication`);
+          else checkText(r.text, `${gat}.refutedBy[${k}].text`, errors);
+        }
+      }
+    }
+  }
+
+  const types = Object.keys(EDGE_TYPES);
+  const seen = new Set();
+  if (m.edges !== undefined && !Array.isArray(m.edges)) errors.push('edges is a list');
+  for (const [i, e] of (Array.isArray(m.edges) ? m.edges : []).entries()) {
+    const at = `edges[${i}]`;
+    if (!ids.has(e?.from)) errors.push(`${at}: from ${JSON.stringify(e?.from)} is not a block`);
+    if (!ids.has(e?.to)) errors.push(`${at}: to ${JSON.stringify(e?.to)} is not a block`);
+    if (e?.from === e?.to) errors.push(`${at}: an edge joins two different blocks`);
+    if (!has(EDGE_TYPES, e?.type)) errors.push(`${at}: type must be one of ${types.join(', ')}`);
+    const key = `${e?.from} ${e?.type} ${e?.to}`;
+    if (seen.has(key)) errors.push(`${at}: duplicate edge ${key}`);
+    seen.add(key);
+    if (e?.basis !== undefined && typeof e.basis !== 'string') errors.push(`${at}: basis is a claim id`);
+    if (e?.reading !== undefined && e.reading !== true) errors.push(`${at}: reading is true when present`);
+    if (e?.basis !== undefined && e?.reading) errors.push(`${at}: an edge rests on a claim or is the author's reading, not both`);
+    if (e?.note !== undefined) checkText(e.note, `${at}.note`, errors);
+  }
+  if (m.limits !== undefined) checkText(m.limits, 'limits', errors);
+  return errors;
+}
+
+/** The evidence item a cited claim gives (verdict.mjs). */
+function theoremEvidence(id, claim, assay) {
+  return {
+    kind: 'theorem',
+    ref: id,
+    status: claim.status,
+    // The table's words for the names the claim cites as results: the
+    // definitions a theorem is about carry the table's "Definition", which
+    // qualifies nothing.
+    surface: Object.fromEntries(Object.entries(claim.surface ?? {}).filter(([d]) => !(claim.definitions ?? []).includes(d))),
+    declarations: claim.declarations,
+    module: claim.module,
+    repository: assay.repository,
+    commit: assay.commit,
+    ...(claim.assumption ? { assumption: claim.assumption } : {}),
+  };
+}
+
+/** Problems with a claim used as evidence: it must be grounded, which
+    scripts/ground.mjs records as the table's words for every declaration
+    the table lists. */
+function groundingProblems(id, claim) {
+  const listed = claim.declarations.filter((d) => !(claim.supporting ?? []).includes(d));
+  const missing = listed.filter((d) => typeof claim.surface?.[d] !== 'string');
+  return missing.length ? [`claim ${id} is not grounded for ${missing.join(', ')}; run node scripts/ground.mjs --write`] : [];
+}
+
+/** Join a map with its evidence: { errors, model }. `library` is
+    content/assay.json. The model carries, per block, each goal's evidence
+    and verdict and the block's summary; per edge, its basis. The join fails
+    (errors is not empty) on any contradiction between the overlay and the
+    evidence. */
+export function joinMap(m, { library, concepts = [] }) {
+  const errors = checkMap(m, { concepts });
+  if (errors.length) return { errors, model: null };
+  const claims = library?.claims ?? {};
+  const assay = library?.assay ?? {};
+  const blocksById = new Map(m.blocks.map((b) => [b.id, b]));
+  const checkResults = new Map();
+  const cite = (id, at) => {
+    const claim = has(claims, id) ? claims[id] : null;
+    if (!claim) { errors.push(`${at}: no Assay library claim ${id}`); return null; }
+    errors.push(...groundingProblems(id, claim).map((e) => `${at}: ${e}`));
+    return claim;
+  };
+
+  const blocks = m.blocks.map((b, i) => {
+    const at = `blocks[${i}]`;
+    for (const [j, id] of (b.context ?? []).entries()) cite(id, `${at}.context[${j}]`);
+    const goals = (b.goals ?? []).map((g, j) => {
+      const gat = `${at}.goals[${j}]`;
+      const evidence = [];
+      for (const [k, id] of (g.establishedBy ?? []).entries()) {
+        const claim = cite(id, `${gat}.establishedBy[${k}]`);
+        if (!claim) continue;
+        // A definition, an interface or data says what a thing is; it cannot
+        // establish a goal. It belongs in the block's context.
+        if (CONTEXT_STATUSES.has(claim.status)) {
+          errors.push(`${gat}.establishedBy[${k}]: claim ${id} is a ${claim.status}, which establishes nothing; list it in the block's context`);
+          continue;
+        }
+        evidence.push(theoremEvidence(id, claim, assay));
+      }
+      if (g.check) {
+        try {
+          if (!checkResults.has(g.check)) checkResults.set(g.check, runCheck(g.check, m.parameters));
+          evidence.push({ kind: 'check', ref: g.check, ...checkResults.get(g.check), formula: CHECKS[g.check].formula });
+        } catch (e) {
+          errors.push(`${gat}: check ${g.check}: ${e.message}`);
+        }
+      }
+      for (const r of g.refutedBy ?? []) evidence.push({ kind: 'refutation', ref: r.url, text: r.text, url: r.url, date: r.date });
+      let verdict;
+      try {
+        verdict = goalVerdict(evidence);
+      } catch (e) {
+        errors.push(`${gat}: ${e.message}`);
+        verdict = null;
+      }
+      return { ...g, evidence, verdict };
+    });
+    const verdicts = goals.map((g) => g.verdict).filter(Boolean);
+    const summary = blockSummary(verdicts);
+    return { ...b, goals, summary, summaryText: summaryText(summary) };
+  });
+
+  const edges = (m.edges ?? []).map((e, i) => {
+    const at = `edges[${i}]`;
+    const spec = EDGE_TYPES[e.type];
+    const to = blocksById.get(e.to);
+    if (spec.target && to.kind !== spec.target) errors.push(`${at}: a ${e.type} edge ends on a ${spec.target} block; ${e.to} is a ${to.kind}`);
+    if (spec.basis && e.basis === undefined && !e.reading) errors.push(`${at}: a ${e.type} edge cites the claim it rests on (basis), or is marked as the author's reading (reading: true)`);
+    let basis = null;
+    if (e.basis !== undefined) {
+      const claim = cite(e.basis, `${at}.basis`);
+      if (claim) {
+        if (CONTEXT_STATUSES.has(claim.status) && spec.basis) errors.push(`${at}.basis: claim ${e.basis} is a ${claim.status}; a ${e.type} edge rests on a result`);
+        basis = theoremEvidence(e.basis, claim, assay);
+      }
+    }
+    return { ...e, label: spec.label, basis };
+  });
+
+  return errors.length ? { errors, model: null } : { errors, model: { ...m, blocks, edges, checks: Object.fromEntries(checkResults) } };
+}
+
+/** The text alternative of a map (plan §1.1): one sentence per lane
+    listing its blocks, then one per edge. Each line is safe HTML (titles go
+    through the inline markup), ready for a list item. */
+export function mapOutline(model) {
+  const strip = inline;
+  const lines = [];
+  for (const lane of model.lanes) {
+    const blocks = model.blocks.filter((b) => b.lane === lane.id);
+    if (!blocks.length) continue;
+    lines.push(`${strip(lane.title)}: ${blocks.map((b) => `${strip(b.title)} (${BLOCK_KINDS[b.kind].toLowerCase()}; ${b.summaryText})`).join('; ')}.`);
+  }
+  const title = (id) => strip(model.blocks.find((b) => b.id === id).title);
+  for (const e of model.edges) lines.push(`${title(e.from)} ${e.label} ${title(e.to)}${e.reading ? ' (the author’s reading)' : ''}.`);
+  return lines;
+}
+

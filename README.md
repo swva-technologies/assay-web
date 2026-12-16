@@ -49,14 +49,16 @@ content/site.json     the published address and the social preview
 css/assay.css         the one stylesheet (tokens, layout, components, diagrams)
 js/                   runtime: theme, reading level, interactive figures
 scripts/              build, grounding, checks, local server, browser probe (Node, no deps)
-docs/                 development guide, manifest format, plan
+docs/                 development guide, manifest and map formats, plan
 ```
 
 ## Status
 
 The LESS page is a worked example, SDitH and FAEST are outlines, and four
 shared concepts (group actions, Fiat–Shamir, seed trees, binary fields) have
-pages with interactive figures. The plan for the full app is
+pages with interactive figures. The map format, the verdict engine and the
+recomputed checks are in place; the map pages that draw them come next. The
+plan for the full app is
 [`docs/planning/PLAN_2026-12_ASSAY_WEB.md`](docs/planning/PLAN_2026-12_ASSAY_WEB.md).
 
 ## License
