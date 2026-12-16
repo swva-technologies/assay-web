@@ -22,7 +22,7 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=311ee919b910">
+  <link rel="stylesheet" href="../css/assay.css?v=5d0bb6c4e241">
   <script src="../js/theme.js?v=5893b624b35c"></script>
   <script type="module" src="../js/app.js?v=bf740e0cfe69"></script>
 </head>
@@ -77,7 +77,7 @@
           <div class="plain"><p>Each round of a signature needs its own random values, and they all come from short seeds. Rather than drawing each seed independently, the signer grows them: a root seed is expanded into two child seeds, each child into two more, and so on, until the leaves are the rounds&#39; seeds. Anyone holding a node&#39;s seed can recompute everything below it, and, if the expansion is a good pseudorandom generator, nothing above it or beside it.</p></div>
           <details class="precise" id="tree-precise">
             <summary>Precisely</summary>
-            <p>A node is its path from the root, a string of left and right steps. With an expansion <span class="math">expand(s, b)</span> giving a seed&#39;s left (<span class="math">b = 0</span>) and right (<span class="math">b = 1</span>) child, the seed at path <span class="math">b_1 b_2 … b_ℓ</span> is <span class="math">expand(…expand(expand(root, b_1), b_2)…, b_ℓ)</span>. Because this is a function of the path, the seed below a node <span class="math">v</span> along <span class="math">q</span> is the expansion of <span class="math">v</span>&#39;s seed along <span class="math">q</span>: holding <span class="math">v</span>&#39;s seed is enough to recompute every leaf below <span class="math">v</span>.</p>
+            <p>A node is its path from the root, a string of left and right steps. With an expansion <span class="math">expand(s, b)</span> giving a seed&#39;s left (<span class="math">b = 0</span>) and right (<span class="math">b = 1</span>) child, the seed at path <span class="math">b<sub>1</sub> b<sub>2</sub> … b<sub>ℓ</sub></span> is <span class="math">expand(…expand(expand(root, b<sub>1</sub>), b<sub>2</sub>)…, b<sub>ℓ</sub>)</span>. Because this is a function of the path, the seed below a node <span class="math">v</span> along <span class="math">q</span> is the expansion of <span class="math">v</span>&#39;s seed along <span class="math">q</span>: holding <span class="math">v</span>&#39;s seed is enough to recompute every leaf below <span class="math">v</span>.</p>
 <p>LESS expands with SHAKE on the parent seed, the salt and the node&#39;s index, so that the trees of different signatures and the nodes of one tree are expanded independently.</p>
             <p class="provenance">Source: <a href="https://doi.org/10.1145/6490.6503" rel="noopener noreferrer">Goldreich, Goldwasser and Micali, 1986</a> for the construction; <a href="https://less-project.com/LESS-2025-02-07.pdf" rel="noopener noreferrer">LESS 2.0</a> §4.1 (Algorithms 12–14) for LESS&#39;s tree</p>
           </details>

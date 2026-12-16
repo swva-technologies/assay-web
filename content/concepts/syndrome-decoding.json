@@ -1,0 +1,63 @@
+{
+  "schema": "assay-web/concept@1",
+  "id": "syndrome-decoding",
+  "order": 7,
+  "title": "Syndrome decoding",
+  "summary": "Find a vector with few nonzero entries from a matrix and the product of the two. Its regular variant puts exactly one nonzero entry in each block, and is no easier, up to a counted factor.",
+  "references": {
+    "bmvt": {
+      "label": "Berlekamp, McEliece and van Tilborg, 1978",
+      "title": "On the Inherent Intractability of Certain Coding Problems (IEEE Transactions on Information Theory 24(3), 384–386)",
+      "date": "1978",
+      "url": "https://doi.org/10.1109/TIT.1978.1055873"
+    },
+    "afs": {
+      "label": "Augot, Finiasz and Sendrier, 2005",
+      "title": "A Family of Fast Syndrome Based Cryptographic Hash Functions (Mycrypt 2005)",
+      "date": "2005",
+      "url": "https://doi.org/10.1007/11554868_6"
+    }
+  },
+  "intro": "SDitH's secret key is the solution of a syndrome decoding instance. This page explains the problem, its regular variant, and what Assay proves about how the two relate.",
+  "sections": [
+    {
+      "id": "problem",
+      "title": "The problem",
+      "status": "written",
+      "plain": [
+        "A parity-check matrix $H$ with $c$ rows and $n$ columns over a finite field maps a vector $x$ of length $n$ to its *syndrome* $y = H x$, a vector of length $c$. Going forwards is a matrix product. Going backwards is the problem: given $H$ and $y$, find an $x$ with $H x = y$ that has exactly $w$ nonzero entries (Hamming weight $w$).",
+        "Without the weight condition, linear algebra solves it at once. With it, the best known algorithms for random instances take exponential time, and a signature scheme can use $(H, y)$ as its public key and $x$ as its secret."
+      ],
+      "precise": [
+        "An instance is a matrix $H ∈ F^{c × n}$ and a syndrome $y ∈ F^c$; a solution is $x ∈ F^n$ with $H x = y$ and Hamming weight $w$. In the problem a scheme relies on, $H$ is drawn from a distribution and $x$ is uniform among the vectors of weight $w$, and the instance is $(H, H x)$.",
+        "The decision version for binary codes is NP-complete. That is a statement about the worst case; that random instances are hard is an assumption, not a consequence of it."
+      ],
+      "specRef": "[bmvt] for the NP-completeness of the decision problem"
+    },
+    {
+      "id": "regular",
+      "title": "One nonzero entry per block",
+      "status": "written",
+      "plain": [
+        "In the *regular* variant, the $n = w m$ positions are cut into $w$ blocks of $m$ consecutive positions, and $x$ must have exactly one nonzero entry in each block. A regular vector has weight $w$, so a regular solution is also a solution of the ordinary problem.",
+        "The other way round takes a shuffle. Given an ordinary instance, permute the columns of $H$ at random and hand it to a solver for the regular problem; the secret is permuted along with them. Of the $C(w m, w)$ ways (the binomial coefficient) to place $w$ nonzero entries, $m^w$ are regular, so the shuffled secret is regular with probability $m^w / C(w m, w)$. With $w = 3$ and $m = 4$, that is $64 / 220$, a little under 30%. When it is regular, the solver's answer, permuted back, solves the original instance."
+      ],
+      "precise": [
+        "A support of size $w$ in $w m$ positions is regular when it meets each block once; there are $m^w$ of them. For a column-permutation-invariant distribution of $H$ (a uniform $H$, for instance), the reduction that permutes the columns at random, runs a regular-SD solver and permutes its answer back solves SD with probability at least $m^w / C(w m, w)$ times the solver's success on regular SD. So regular SD is no easier than SD, up to the factor $C(w m, w) / m^w$, with the same number of parity checks on both sides.",
+        "Regular syndrome decoding is stated, with its NP-completeness for binary codes, in the reference that introduced it."
+      ],
+      "specRef": "[afs] §2.2 (Definition 1, regular words), §3.1 and Appendix A (the problem and its NP-completeness)",
+      "claims": [
+        "sd-to-rsd",
+        "sd-systematic",
+        "sd-truncation"
+      ]
+    }
+  ],
+  "limits": [
+    "Assay assumes no problem hard. Its reductions bound the success of a solver for one problem by the success of a solver for another, so a security statement built on them still assumes syndrome decoding hard for the scheme's distribution. NP-completeness is a worst-case result and is never evidence that random instances are hard."
+  ],
+  "provenance": {
+    "author": "Assay web app maintainers (first draft, for review)"
+  }
+}

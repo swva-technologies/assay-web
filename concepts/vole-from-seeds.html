@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>VOLE from seeds — Assay, explained</title>
+  <meta name="description" content="A VOLE-in-the-head signer commits to its secret with leaf seeds of a tree. Opening every seed but one gives the verifier keys that tie the prover&#39;s values to a key the prover could not know when it committed.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Assay, explained">
+  <meta property="og:title" content="VOLE from seeds — Assay, explained">
+  <meta property="og:description" content="A VOLE-in-the-head signer commits to its secret with leaf seeds of a tree. Opening every seed but one gives the verifier keys that tie the prover&#39;s values to a key the prover could not know when it committed.">
+  <meta property="og:url" content="https://swva-technologies.github.io/assay-web/concepts/vole-from-seeds.html">
+  <meta property="og:image" content="https://swva-technologies.github.io/assay-web/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, explained: post-quantum signature schemes drawn block by block, with what has been checked by machine about each block.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../css/assay.css?v=5d0bb6c4e241">
+  <script src="../js/theme.js?v=5893b624b35c"></script>
+  <script type="module" src="../js/app.js?v=bf740e0cfe69"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../images/logo-light.png?v=c5f990b01b82" alt="Assay, explained: overview" width="77" height="120"><img class="brand-logo on-dark" src="../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, explained: overview" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../index.html">Overview</a></li>
+          <li><a href="../how-it-works.html">How Assay works</a></li>
+          <li><a href="../schemes/index.html">Schemes</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">Concepts</a></li>
+        </ul>
+      </nav>
+      <div class="header-tools">
+        <div id="reading-level" class="segmented" role="group" aria-label="Reading level" hidden>
+          <button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button>
+          <button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button>
+        </div>
+        <button id="theme-toggle" class="toggle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span class="visually-hidden">Dark theme</span></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Concepts</a></li><li aria-current="page">VOLE from seeds</li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">Concept</p>
+        <h1>VOLE from seeds</h1>
+        <p class="lede">A VOLE-in-the-head signer commits to its secret with leaf seeds of a tree. Opening every seed but one gives the verifier keys that tie the prover&#39;s values to a key the prover could not know when it committed.</p>
+      </header>
+      <div class="with-toc">
+        <nav class="toc" aria-label="On this page">
+          <ol>
+            <li><a href="#rows">Every seed but one</a></li>
+            <li><a href="#correlation">A key the prover cannot know</a></li>
+            <li><a href="#limits">What this page does not claim</a></li>
+            <li><a href="#provenance">Where this page comes from</a></li>
+          </ol>
+        </nav>
+        <div>
+        
+        <article class="block" id="rows" aria-labelledby="rows-title">
+          <h3 id="rows-title"><span class="block-number">01</span> Every seed but one</h3>
+          
+          
+          
+          <p class="provenance review">Not yet reviewed.</p>
+          <div class="plain"><p>The prover grows <span class="math">N</span> leaf seeds from a <a href="seed-trees.html">seed tree</a> and expands each leaf <span class="math">x</span> into a random string <span class="math">r<sub>x</sub></span>. Each leaf carries a distinct label of <span class="math">κ</span> bits (with <span class="math">N = 2<sup>κ</sup></span> leaves, every label is used once). Strings are added bit by bit, with exclusive or: <span class="math">u</span> is the sum of every string, and row <span class="math">v<sub>j</sub></span> is the sum of the strings whose leaf label has bit <span class="math">j</span> set.</p>
+<p>After the prover has committed, the Fiat–Shamir challenge picks one leaf <span class="math">δ</span> to keep hidden, and the prover opens every other seed. The verifier, holding every string but <span class="math">r<sub>δ</sub></span>, adds up the strings whose label differs from <span class="math">δ</span>&#39;s in bit <span class="math">j</span> and calls it <span class="math">q<sub>j</sub></span>. It never needs <span class="math">r<sub>δ</sub></span>, because <span class="math">δ</span>&#39;s label does not differ from itself. And yet <span class="math">q<sub>j</sub></span> is either <span class="math">v<sub>j</sub></span> (where bit <span class="math">j</span> of <span class="math">δ</span>&#39;s label is 0) or <span class="math">v<sub>j</sub> + u</span> (where it is 1): the verifier ends up holding the prover&#39;s rows, shifted by <span class="math">u</span> exactly where <span class="math">δ</span>&#39;s label has a 1.</p></div>
+          <details class="precise" id="rows-precise">
+            <summary>Precisely</summary>
+            <p>Write <span class="math">b<sub>j</sub>(x)</span> for bit <span class="math">j</span> of leaf <span class="math">x</span>&#39;s label, as the integer 0 or 1. For strings in any additive group and any labelling of the leaves, put <span class="math">u = Σ<sub>x</sub> r<sub>x</sub></span>, <span class="math">v<sub>j</sub> = Σ<sub>x</sub> b<sub>j</sub>(x) · r<sub>x</sub></span> and <span class="math">q<sub>j</sub> = Σ<sub>x</sub> (b<sub>j</sub>(x) − b<sub>j</sub>(δ)) · r<sub>x</sub></span>. Then <span class="math">q<sub>j</sub> = v<sub>j</sub> − b<sub>j</sub>(δ) · u</span>, and <span class="math">q<sub>j</sub></span> is the same for any two families of strings that agree away from <span class="math">δ</span>, since the weight of <span class="math">r<sub>δ</sub></span> is zero. Over strings of bits, where <span class="math">−1 = 1</span>, <span class="math">q<sub>j</sub></span> is the sum of the strings at the leaves whose label differs from <span class="math">δ</span>&#39;s in bit <span class="math">j</span>.</p>
+<p>The reference states it over a field: leaves are field elements <span class="math">x</span>, <span class="math">u = Σ<sub>x</sub> t<sub>x</sub></span>, <span class="math">v = −Σ<sub>x</sub> x · t<sub>x</sub></span>, and the verifier&#39;s value is <span class="math">q = Σ<sub>x ≠ Δ</sub> (Δ − x) · t<sub>x</sub> = u Δ + v</span>. Reading the <span class="math">κ</span> bit rows as one element of <span class="math">F<sub>2<sup>κ</sup></sub></span>, as the next section does, turns the row identity into this one: the signs differ, and in characteristic two they agree.</p>
+            <p class="provenance">Source: <a href="https://eprint.iacr.org/2023/996" rel="noopener noreferrer">Baum et al., VOLE-in-the-head</a> §3.1 for the tree of seeds; §5.1, Figure 3 and equation (2), for the identity</p>
+          </details>
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:vole-from-seeds"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/Convert.lean#L73" rel="noopener noreferrer">Assay.Vole.voleQ_eq</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/Convert.lean#L81" rel="noopener noreferrer">Assay.Vole.voleQ_congr</a></span> <span class="decl-module">(<code>Assay/Vole/Convert.lean</code>)</span><br>The verifier’s row from every leaf but the hidden one is v − [bit of δ] · u, and does not depend on the hidden leaf.</div></li></ul>
+          </div>
+        </article>
+<article class="block" id="correlation" aria-labelledby="correlation-title">
+          <h3 id="correlation-title"><span class="block-number">02</span> A key the prover cannot know</h3>
+          
+          
+          
+          <p class="provenance review">Not yet reviewed.</p>
+          <div class="plain"><p>Read the <span class="math">κ</span> rows column by column. At position <span class="math">i</span>, the <span class="math">κ</span> bits of the rows form one element of the field <span class="math">F<sub>2<sup>κ</sup></sub></span>: the prover&#39;s <em>tag</em> <span class="math">V<sub>i</sub></span>, and on the verifier&#39;s side the <em>key</em> <span class="math">Q<sub>i</sub></span>. The hidden leaf&#39;s label, read the same way, is the <em>global key</em> <span class="math">Δ</span>. The row identity becomes the VOLE correlation <span class="math">Q<sub>i</sub> = V<sub>i</sub> + u<sub>i</sub> · Δ</span> (in a field of characteristic two, <span class="math">+</span> and <span class="math">−</span> are the same).</p>
+<p>This makes <span class="math">V<sub>i</sub></span> a message authentication code on the prover&#39;s bit <span class="math">u<sub>i</sub></span> under the key <span class="math">Δ</span>. To claim a different bit <span class="math">u&#39;<sub>i</sub></span>, the prover would need a tag <span class="math">V&#39;<sub>i</sub></span> with <span class="math">V&#39;<sub>i</sub> − V<sub>i</sub> = (u&#39;<sub>i</sub> − u<sub>i</sub>) · Δ</span>, that is, it would need to know <span class="math">Δ</span> when it commits. It does not: <span class="math">Δ</span> is the hidden leaf&#39;s label, which the Fiat–Shamir challenge picks from the prover&#39;s commitments. The prover learns <span class="math">Δ</span> when it opens the other seeds, but by then what it committed to is fixed. The verifier, holding <span class="math">Q</span> and <span class="math">Δ</span>, checks constraints on <span class="math">u</span> with <a href="quicksilver.html">QuickSilver</a>.</p></div>
+          <details class="precise" id="correlation-precise">
+            <summary>Precisely</summary>
+            <p>With a family <span class="math">β<sub>1</sub>, …, β<sub>κ</sub></span> of elements of <span class="math">F</span> (a basis of <span class="math">F<sub>2<sup>κ</sup></sub></span> over <span class="math">F<sub>2</sub></span> in the schemes), let <span class="math">V<sub>i</sub> = Σ<sub>j</sub> v<sub>j</sub>[i] · β<sub>j</sub></span>, <span class="math">Q<sub>i</sub> = Σ<sub>j</sub> q<sub>j</sub>[i] · β<sub>j</sub></span> and <span class="math">Δ = Σ<sub>j</sub> b<sub>j</sub>(δ) · β<sub>j</sub></span>. Then <span class="math">Q<sub>i</sub> = V<sub>i</sub> − u<sub>i</sub> · Δ</span> at every position <span class="math">i</span>, and the keys <span class="math">Q<sub>i</sub></span> do not depend on the string at the hidden leaf. In characteristic two this is the reference&#39;s <span class="math">Q = V + u Δ</span>, with <span class="math">u</span> in the subfield <span class="math">F<sub>2</sub></span>.</p>
+            <p class="provenance">Source: <a href="https://eprint.iacr.org/2023/996" rel="noopener noreferrer">Baum et al., VOLE-in-the-head</a> §5.1, Figure 3 and equation (2)</p>
+          </details>
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:vole-correlation"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/Correlation.lean#L67" rel="noopener noreferrer">Assay.Vole.key_eq</a></span> <span class="decl-module">(<code>Assay/Vole/Correlation.lean</code>)</span><br>Read through a basis of the field, the rows satisfy the VOLE correlation Q = V − u · Δ.</div></li><li data-claim="assay:vole-hash"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/Consistency.lean#L84" rel="noopener noreferrer">Assay.Vole.hashTags_key</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/Consistency.lean#L147" rel="noopener noreferrer">Assay.Vole.card_hashBits_eq_le</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/Consistency.lean#L173" rel="noopener noreferrer">Assay.Vole.card_identityHash_eq_zero_le</a></span> <span class="decl-module">(<code>Assay/Vole/Consistency.lean</code>)</span><br>A linear map applied to correlated values keeps the correlation (the check is complete), and a random matrix with m rows, or a random systematic matrix [I | M], sends a nonzero vector to a given value (to zero) with probability at most |K|^-m.</div></li></ul>
+          </div>
+        </article>
+        
+        <section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn"><p>Assay proves the identities: the verifier&#39;s keys follow from the opened seeds, satisfy the VOLE correlation and do not depend on the hidden leaf&#39;s string. Two further properties come from elsewhere. That the hidden leaf&#39;s seed stays secret, so the opened values reveal nothing about <span class="math">r<sub>δ</sub></span>, is a property of the seed expansion and the commitments. That the prover cannot adapt to <span class="math">Δ</span> comes from the order of the protocol: its messages are fixed by the hash before the challenge picks <span class="math">δ</span>. Assay&#39;s bounds for the whole proof are stated in the ideal-VOLE model, where the correlation is given rather than built from seeds.</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">Where this page comes from</h2>
+          <dl>
+            <dt>Sources</dt><dd><ul class="plain-list"><li><a href="https://eprint.iacr.org/2023/996" rel="noopener noreferrer">Publicly Verifiable Zero-Knowledge and Post-Quantum Signatures From VOLE-in-the-Head (Cryptology ePrint Archive 2023/996, revision of the CRYPTO 2023 paper)</a>, 2023</li></ul></dd>
+            <dt>Written by</dt><dd>Assay web app maintainers (first draft, for review)</dd>
+            <dt>Reviewed</dt><dd>0 of 2 written sections</dd>
+            <dt>Content</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/vole-from-seeds.json" rel="noopener noreferrer"><code>content/concepts/vole-from-seeds.json</code></a></dd>
+          </dl>
+        </section>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>An explainer for <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer"><code>c717797</code></a>, from published sources only.</p>
+      <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

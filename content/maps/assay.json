@@ -329,6 +329,7 @@
         "Assay.Vole",
         "Assay.Vole.*"
       ],
+      "concept": "vole-from-seeds",
       "status": "written",
       "specRef": "Assay `docs/DEVELOPMENT.md` §5",
       "plain": [

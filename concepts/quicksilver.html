@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>QuickSilver — Assay, explained</title>
+  <meta name="description" content="The verifier checks a polynomial constraint on values it cannot see. A true constraint always passes; a false one passes for at most as many keys as its degree.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Assay, explained">
+  <meta property="og:title" content="QuickSilver — Assay, explained">
+  <meta property="og:description" content="The verifier checks a polynomial constraint on values it cannot see. A true constraint always passes; a false one passes for at most as many keys as its degree.">
+  <meta property="og:url" content="https://swva-technologies.github.io/assay-web/concepts/quicksilver.html">
+  <meta property="og:image" content="https://swva-technologies.github.io/assay-web/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, explained: post-quantum signature schemes drawn block by block, with what has been checked by machine about each block.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../css/assay.css?v=5d0bb6c4e241">
+  <script src="../js/theme.js?v=5893b624b35c"></script>
+  <script type="module" src="../js/app.js?v=bf740e0cfe69"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../images/logo-light.png?v=c5f990b01b82" alt="Assay, explained: overview" width="77" height="120"><img class="brand-logo on-dark" src="../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, explained: overview" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../index.html">Overview</a></li>
+          <li><a href="../how-it-works.html">How Assay works</a></li>
+          <li><a href="../schemes/index.html">Schemes</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">Concepts</a></li>
+        </ul>
+      </nav>
+      <div class="header-tools">
+        <div id="reading-level" class="segmented" role="group" aria-label="Reading level" hidden>
+          <button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button>
+          <button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button>
+        </div>
+        <button id="theme-toggle" class="toggle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span class="visually-hidden">Dark theme</span></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Concepts</a></li><li aria-current="page">QuickSilver</li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">Concept</p>
+        <h1>QuickSilver</h1>
+        <p class="lede">The verifier checks a polynomial constraint on values it cannot see. A true constraint always passes; a false one passes for at most as many keys as its degree.</p>
+      </header>
+      <div class="with-toc">
+        <nav class="toc" aria-label="On this page">
+          <ol>
+            <li><a href="#check">Checking a product it cannot see</a></li>
+            <li><a href="#soundness">Why a false constraint is caught</a></li>
+            <li><a href="#limits">What this page does not claim</a></li>
+            <li><a href="#provenance">Where this page comes from</a></li>
+          </ol>
+        </nav>
+        <div>
+        
+        <article class="block" id="check" aria-labelledby="check-title">
+          <h3 id="check-title"><span class="block-number">01</span> Checking a product it cannot see</h3>
+          
+          
+          
+          <p class="provenance review">Not yet reviewed.</p>
+          <div class="plain"><p>Take one multiplication: the prover claims <span class="math">w<sub>1</sub> · w<sub>2</sub> = w<sub>3</sub></span>. The verifier computes <span class="math">Q<sub>1</sub> Q<sub>2</sub> − Q<sub>3</sub> Δ</span> from its keys. Substituting <span class="math">Q<sub>i</sub> = V<sub>i</sub> + w<sub>i</sub> Δ</span>, this is a polynomial in <span class="math">Δ</span>: <span class="math">V<sub>1</sub> V<sub>2</sub> + (V<sub>1</sub> w<sub>2</sub> + V<sub>2</sub> w<sub>1</sub> − V<sub>3</sub>) Δ + (w<sub>1</sub> w<sub>2</sub> − w<sub>3</sub>) Δ<sup>2</sup></span>.</p>
+<p>The prover knows its values and tags, so it can compute the two lower coefficients, <span class="math">A<sub>0</sub> = V<sub>1</sub> V<sub>2</sub></span> and <span class="math">A<sub>1</sub> = V<sub>1</sub> w<sub>2</sub> + V<sub>2</sub> w<sub>1</sub> − V<sub>3</sub></span>, and send them. The verifier checks that its value equals <span class="math">A<sub>0</sub> + A<sub>1</sub> Δ</span>. If the multiplication is right, the coefficient of <span class="math">Δ<sup>2</sup></span> is zero and the check passes, whatever <span class="math">Δ</span> is.</p>
+<p>Sent as they are, <span class="math">A<sub>0</sub></span> and <span class="math">A<sub>1</sub></span> can reveal the values to a verifier holding <span class="math">Q</span> and <span class="math">Δ</span>: <span class="math">A<sub>0</sub> = (Q<sub>1</sub> − w<sub>1</sub> Δ)(Q<sub>2</sub> − w<sub>2</sub> Δ)</span> takes a different value for each guess of <span class="math">w<sub>1</sub>, w<sub>2</sub></span>. So the protocol adds to each coefficient a share of a random correlation, <span class="math">A<sup>*</sup><sub>0</sub> + A<sup>*</sup><sub>1</sub> Δ = B<sup>*</sup></span>, whose <span class="math">A<sup>*</sup></span> the prover holds and <span class="math">B<sup>*</sup></span> the verifier: the coefficients the verifier receives look uniformly random, and the check stays the same, shifted by <span class="math">B<sup>*</sup></span>.</p></div>
+          <details class="precise" id="check-precise">
+            <summary>Precisely</summary>
+            <p>For a constraint <span class="math">f</span> of total degree at most <span class="math">d</span> in the values, with homogeneous parts <span class="math">f<sub>k</sub></span>, the verifier computes <span class="math">Σ<sub>k ≤ d</sub> f<sub>k</sub>(Q) · Δ<sup>d − k</sup></span>. On keys <span class="math">Q<sub>i</sub> = V<sub>i</sub> + w<sub>i</sub> Δ</span> this is <span class="math">P(Δ)</span> for a polynomial <span class="math">P</span> of degree at most <span class="math">d</span> that the prover can compute from <span class="math">w</span> and <span class="math">V</span>, and the coefficient of <span class="math">Δ<sup>d</sup></span> in <span class="math">P</span> is <span class="math">f(w)</span>.</p>
+<p><em>Completeness</em>: if <span class="math">f(w) = 0</span>, the prover sends the <span class="math">d</span> lower coefficients of <span class="math">P</span>, and the verifier&#39;s value equals them evaluated at <span class="math">Δ</span>, for every <span class="math">Δ</span>.</p>
+<p>For zero knowledge the prover sends <span class="math">U<sub>h</sub> = Σ<sub>i</sub> χ<sub>i</sub> A<sub>i,h</sub> + A<sup>*</sup><sub>h</sub></span> for <span class="math">h &lt; d</span>, where <span class="math">χ</span> is the verifier&#39;s random combination of the constraints and <span class="math">Σ<sub>h</sub> A<sup>*</sup><sub>h</sub> Δ<sup>h</sup> = B<sup>*</sup></span> is a random correlation of degree <span class="math">d − 1</span>; the verifier checks <span class="math">Σ<sub>i</sub> χ<sub>i</sub> B<sub>i</sub> + B<sup>*</sup> = Σ<sub>h</sub> U<sub>h</sub> Δ<sup>h</sup></span>, where <span class="math">B<sub>i</sub></span> is its value for constraint <span class="math">i</span>. Assay&#39;s results are about the check, not about the masking.</p>
+            <p class="provenance">Source: <a href="https://eprint.iacr.org/2021/076" rel="noopener noreferrer">Yang, Sarkar, Weng and Wang, 2021</a> §5, Figure 5 (steps 3 to 6)</p>
+          </details>
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:quicksilver"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/QuickSilver.lean#L186" rel="noopener noreferrer">Assay.Vole.check_complete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/QuickSilver.lean#L196" rel="noopener noreferrer">Assay.Vole.card_check_le</a></span> <span class="decl-module">(<code>Assay/Vole/QuickSilver.lean</code>)</span><br>QuickSilver is complete, and a false constraint of degree at most d passes for at most d values of Δ.</div></li></ul>
+          </div>
+        </article>
+<article class="block" id="soundness" aria-labelledby="soundness-title">
+          <h3 id="soundness-title"><span class="block-number">02</span> Why a false constraint is caught</h3>
+          
+          
+          
+          <p class="provenance review">Not yet reviewed.</p>
+          <div class="plain"><p>If the constraint is false, the coefficient of <span class="math">Δ<sup>d</sup></span> is not zero. Whatever <span class="math">d</span> coefficients the prover sends, the difference between the verifier&#39;s value and the prover&#39;s polynomial is then a nonzero polynomial of degree at most <span class="math">d</span>, which has at most <span class="math">d</span> roots. The check passes only when <span class="math">Δ</span> is one of them.</p>
+<p>In the multiplication above, a wrong product passes for at most 2 of the field&#39;s values of <span class="math">Δ</span>. With <span class="math">Δ</span> uniform in a field of <span class="math">2<sup>128</sup></span> elements and chosen after the prover&#39;s messages are fixed, that is a chance of at most <span class="math">2<sup>−127</sup></span>.</p></div>
+          <details class="precise" id="soundness-precise">
+            <summary>Precisely</summary>
+            <p><em>Soundness</em>: if <span class="math">f(w) ≠ 0</span>, then for any <span class="math">c<sub>0</sub>, …, c<sub>d−1</sub></span>, at most <span class="math">d</span> values of <span class="math">Δ</span> satisfy <span class="math">Σ<sub>k ≤ d</sub> f<sub>k</sub>(Q) · Δ<sup>d − k</sup> = Σ<sub>j &lt; d</sub> c<sub>j</sub> Δ<sup>j</sup></span> with <span class="math">Q<sub>i</sub> = V<sub>i</sub> + w<sub>i</sub> Δ</span>. With <span class="math">Δ</span> uniform over <span class="math">F</span> and independent of the prover&#39;s messages, a false constraint passes with probability at most <span class="math">d / |F|</span>.</p>
+<p>The reference checks <span class="math">t</span> constraints at once, combined with random coefficients, and states the soundness error <span class="math">(d + t) / p<sup>r</sup></span> for the field of <span class="math">p<sup>r</sup></span> elements: <span class="math">d</span> from the degree, as here, and <span class="math">t</span> from the combination.</p>
+            <p class="provenance">Source: <a href="https://eprint.iacr.org/2021/076" rel="noopener noreferrer">Yang, Sarkar, Weng and Wang, 2021</a> §5, Figure 5 and Theorem 3</p>
+          </details>
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:quicksilver"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/QuickSilver.lean#L186" rel="noopener noreferrer">Assay.Vole.check_complete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/QuickSilver.lean#L196" rel="noopener noreferrer">Assay.Vole.card_check_le</a></span> <span class="decl-module">(<code>Assay/Vole/QuickSilver.lean</code>)</span><br>QuickSilver is complete, and a false constraint of degree at most d passes for at most d values of Δ.</div></li><li data-claim="assay:vole-protocol"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/Protocol.lean#L191" rel="noopener noreferrer">Assay.Vole.accepts_honest</a></span> <span class="decl-module">(<code>Assay/Vole/Protocol.lean</code>)</span><br>The generic VOLE-in-the-head proof of polynomial constraints is complete, in the ideal-VOLE model.</div></li></ul>
+          </div>
+        </article>
+        
+        <section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn"><p>Assay proves the counting: a false constraint of degree at most <span class="math">d</span> passes for at most <span class="math">d</span> values of <span class="math">Δ</span>. Reading that as a probability needs <span class="math">Δ</span> uniform and independent of the prover&#39;s messages, which the ideal-VOLE model gives and Assay&#39;s whole-protocol results assume. Zero knowledge, which the masking gives, is not among these results.</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">Where this page comes from</h2>
+          <dl>
+            <dt>Sources</dt><dd><ul class="plain-list"><li><a href="https://eprint.iacr.org/2021/076" rel="noopener noreferrer">QuickSilver: Efficient and Affordable Zero-Knowledge Proofs for Circuits and Polynomials over Any Field (ACM CCS 2021; Cryptology ePrint Archive 2021/076)</a>, 2021</li></ul></dd>
+            <dt>Written by</dt><dd>Assay web app maintainers (first draft, for review)</dd>
+            <dt>Reviewed</dt><dd>0 of 2 written sections</dd>
+            <dt>Content</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/quicksilver.json" rel="noopener noreferrer"><code>content/concepts/quicksilver.json</code></a></dd>
+          </dl>
+        </section>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>An explainer for <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer"><code>c717797</code></a>, from published sources only.</p>
+      <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

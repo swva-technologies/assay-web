@@ -29,7 +29,7 @@ function rng(seed) {
   };
 }
 const PIECES = ['<x-fuzz>', '</p>', '<script>', '" x-fuzz="1', "' onfuzz='1", '&amp;', '&', '<', '>', '"', "'", '`', '$', '*', '**', '[', ']', '(', ')', '](', '\\',
-  'javascript:alert(1)', 'data:text/html,x', 'https://example.org/a"b', '//evil.example', '../index.html', '#top', 'a', 'b c', 'λ', '≤', '\n', ' ', '‮', '​'];
+  'javascript:alert(1)', 'data:text/html,x', 'https://example.org/a"b', '//evil.example', '../index.html', '#top', '^', '_', '{', '}', '12', 'a', 'b c', 'λ', '≤', '\n', ' ', '‮', '​'];
 // What the checks refuse outright; the renderer is fuzzed without them, so
 // that the text it is given is text the checks let through.
 const REFUSED = new Set(['\u202e', '\u200b']);
@@ -65,7 +65,7 @@ function assertSafe(html, allowedTags, where) {
   assert.ok(!html.includes('<x-fuzz') && !html.includes('<script'), `${where}: raw markup from content`);
 }
 
-const MARKUP_TAGS = new Set(['a', 'code', 'span', 'strong', 'em', 'p', 'ul', 'ol', 'li', 'div']);
+const MARKUP_TAGS = new Set(['a', 'code', 'span', 'strong', 'em', 'sup', 'sub', 'p', 'ul', 'ol', 'li', 'div']);
 
 test('inline markup: hostile text never throws and never yields markup it did not earn', () => {
   const r = rng(0xA55A7);

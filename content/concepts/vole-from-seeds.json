@@ -1,0 +1,58 @@
+{
+  "schema": "assay-web/concept@1",
+  "id": "vole-from-seeds",
+  "order": 5,
+  "title": "VOLE from seeds",
+  "summary": "A VOLE-in-the-head signer commits to its secret with leaf seeds of a tree. Opening every seed but one gives the verifier keys that tie the prover's values to a key the prover could not know when it committed.",
+  "references": {
+    "voleith": {
+      "label": "Baum et al., VOLE-in-the-head",
+      "title": "Publicly Verifiable Zero-Knowledge and Post-Quantum Signatures From VOLE-in-the-Head (Cryptology ePrint Archive 2023/996, revision of the CRYPTO 2023 paper)",
+      "date": "2023",
+      "url": "https://eprint.iacr.org/2023/996"
+    }
+  },
+  "intro": "FAEST and SDitH prove knowledge of their secret key with a zero-knowledge proof in the *VOLE-in-the-head* style. The proof rests on one algebraic identity, explained here: how a tree of seeds, with one leaf kept hidden, gives the prover and the verifier correlated values. How the verifier then checks constraints on those values is [QuickSilver](quicksilver.html); the tree itself is a [seed tree](seed-trees.html).",
+  "sections": [
+    {
+      "id": "rows",
+      "title": "Every seed but one",
+      "status": "written",
+      "plain": [
+        "The prover grows $N$ leaf seeds from a [seed tree](seed-trees.html) and expands each leaf $x$ into a random string $r_x$. Each leaf carries a distinct label of $κ$ bits (with $N = 2^κ$ leaves, every label is used once). Strings are added bit by bit, with exclusive or: $u$ is the sum of every string, and row $v_j$ is the sum of the strings whose leaf label has bit $j$ set.",
+        "After the prover has committed, the Fiat–Shamir challenge picks one leaf $δ$ to keep hidden, and the prover opens every other seed. The verifier, holding every string but $r_δ$, adds up the strings whose label differs from $δ$'s in bit $j$ and calls it $q_j$. It never needs $r_δ$, because $δ$'s label does not differ from itself. And yet $q_j$ is either $v_j$ (where bit $j$ of $δ$'s label is 0) or $v_j + u$ (where it is 1): the verifier ends up holding the prover's rows, shifted by $u$ exactly where $δ$'s label has a 1."
+      ],
+      "precise": [
+        "Write $b_j(x)$ for bit $j$ of leaf $x$'s label, as the integer 0 or 1. For strings in any additive group and any labelling of the leaves, put $u = Σ_x r_x$, $v_j = Σ_x b_j(x) · r_x$ and $q_j = Σ_x (b_j(x) − b_j(δ)) · r_x$. Then $q_j = v_j − b_j(δ) · u$, and $q_j$ is the same for any two families of strings that agree away from $δ$, since the weight of $r_δ$ is zero. Over strings of bits, where $−1 = 1$, $q_j$ is the sum of the strings at the leaves whose label differs from $δ$'s in bit $j$.",
+        "The reference states it over a field: leaves are field elements $x$, $u = Σ_x t_x$, $v = −Σ_x x · t_x$, and the verifier's value is $q = Σ_{x ≠ Δ} (Δ − x) · t_x = u Δ + v$. Reading the $κ$ bit rows as one element of $F_{2^κ}$, as the next section does, turns the row identity into this one: the signs differ, and in characteristic two they agree."
+      ],
+      "specRef": "[voleith] §3.1 for the tree of seeds; §5.1, Figure 3 and equation (2), for the identity",
+      "claims": [
+        "vole-from-seeds"
+      ]
+    },
+    {
+      "id": "correlation",
+      "title": "A key the prover cannot know",
+      "status": "written",
+      "plain": [
+        "Read the $κ$ rows column by column. At position $i$, the $κ$ bits of the rows form one element of the field $F_{2^κ}$: the prover's *tag* $V_i$, and on the verifier's side the *key* $Q_i$. The hidden leaf's label, read the same way, is the *global key* $Δ$. The row identity becomes the VOLE correlation $Q_i = V_i + u_i · Δ$ (in a field of characteristic two, $+$ and $−$ are the same).",
+        "This makes $V_i$ a message authentication code on the prover's bit $u_i$ under the key $Δ$. To claim a different bit $u'_i$, the prover would need a tag $V'_i$ with $V'_i − V_i = (u'_i − u_i) · Δ$, that is, it would need to know $Δ$ when it commits. It does not: $Δ$ is the hidden leaf's label, which the Fiat–Shamir challenge picks from the prover's commitments. The prover learns $Δ$ when it opens the other seeds, but by then what it committed to is fixed. The verifier, holding $Q$ and $Δ$, checks constraints on $u$ with [QuickSilver](quicksilver.html)."
+      ],
+      "precise": [
+        "With a family $β_1, …, β_κ$ of elements of $F$ (a basis of $F_{2^κ}$ over $F_2$ in the schemes), let $V_i = Σ_j v_j[i] · β_j$, $Q_i = Σ_j q_j[i] · β_j$ and $Δ = Σ_j b_j(δ) · β_j$. Then $Q_i = V_i − u_i · Δ$ at every position $i$, and the keys $Q_i$ do not depend on the string at the hidden leaf. In characteristic two this is the reference's $Q = V + u Δ$, with $u$ in the subfield $F_2$."
+      ],
+      "specRef": "[voleith] §5.1, Figure 3 and equation (2)",
+      "claims": [
+        "vole-correlation",
+        "vole-hash"
+      ]
+    }
+  ],
+  "limits": [
+    "Assay proves the identities: the verifier's keys follow from the opened seeds, satisfy the VOLE correlation and do not depend on the hidden leaf's string. Two further properties come from elsewhere. That the hidden leaf's seed stays secret, so the opened values reveal nothing about $r_δ$, is a property of the seed expansion and the commitments. That the prover cannot adapt to $Δ$ comes from the order of the protocol: its messages are fixed by the hash before the challenge picks $δ$. Assay's bounds for the whole proof are stated in the ideal-VOLE model, where the correlation is given rather than built from seeds."
+  ],
+  "provenance": {
+    "author": "Assay web app maintainers (first draft, for review)"
+  }
+}
