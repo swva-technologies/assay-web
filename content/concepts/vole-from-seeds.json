@@ -3,7 +3,7 @@
   "id": "vole-from-seeds",
   "order": 5,
   "title": "VOLE from seeds",
-  "summary": "A VOLE-in-the-head signer commits to its secret with leaf seeds of a tree. Opening every seed but one gives the verifier keys that tie the prover's values to a secret key it never saw.",
+  "summary": "A VOLE-in-the-head signer commits to its secret with leaf seeds of a tree. Opening every seed but one gives the verifier keys that tie the prover's values to a key the prover could not know when it committed.",
   "references": {
     "voleith": {
       "label": "Baum et al., VOLE-in-the-head",
@@ -37,7 +37,7 @@
       "status": "written",
       "plain": [
         "Read the $κ$ rows column by column. At position $i$, the $κ$ bits of the rows form one element of the field $F_{2^κ}$: the prover's *tag* $V_i$, and on the verifier's side the *key* $Q_i$. The hidden leaf's label, read the same way, is the *global key* $Δ$. The row identity becomes the VOLE correlation $Q_i = V_i + u_i · Δ$ (in a field of characteristic two, $+$ and $−$ are the same).",
-        "This makes $V_i$ a message authentication code on the prover's bit $u_i$ under the key $Δ$. To claim a different bit $u'_i$, the prover would need a tag $V'_i$ with $V'_i − V_i = (u'_i − u_i) · Δ$, that is, it would need $Δ$, which was chosen only after it committed. The prover holds $u$ and $V$; the verifier holds $Q$ and $Δ$, and checks constraints on $u$ without seeing it."
+        "This makes $V_i$ a message authentication code on the prover's bit $u_i$ under the key $Δ$. To claim a different bit $u'_i$, the prover would need a tag $V'_i$ with $V'_i − V_i = (u'_i − u_i) · Δ$, that is, it would need to know $Δ$ when it commits. It does not: $Δ$ is the hidden leaf's label, which the Fiat–Shamir challenge picks from the prover's commitments. The prover learns $Δ$ when it opens the other seeds, but by then what it committed to is fixed. The verifier, holding $Q$ and $Δ$, checks constraints on $u$ with [QuickSilver](quicksilver.html)."
       ],
       "precise": [
         "With a family $β_1, …, β_κ$ of elements of $F$ (a basis of $F_{2^κ}$ over $F_2$ in the schemes), let $V_i = Σ_j v_j[i] · β_j$, $Q_i = Σ_j q_j[i] · β_j$ and $Δ = Σ_j b_j(δ) · β_j$. Then $Q_i = V_i − u_i · Δ$ at every position $i$, and the keys $Q_i$ do not depend on the string at the hidden leaf. In characteristic two this is the reference's $Q = V + u Δ$, with $u$ in the subfield $F_2$."
@@ -50,7 +50,7 @@
     }
   ],
   "limits": [
-    "Assay proves the identities: the verifier's keys follow from the opened seeds, satisfy the VOLE correlation and do not depend on the hidden leaf's string. That the opened seeds reveal nothing about the hidden one, so that $Δ$ stays hidden, is a property of the seed expansion and the commitments, which these results do not prove. Assay's bounds for the whole proof are stated in the ideal-VOLE model, where the correlation is given rather than built from seeds."
+    "Assay proves the identities: the verifier's keys follow from the opened seeds, satisfy the VOLE correlation and do not depend on the hidden leaf's string. Two further properties come from elsewhere. That the hidden leaf's seed stays secret, so the opened values reveal nothing about $r_δ$, is a property of the seed expansion and the commitments. That the prover cannot adapt to $Δ$ comes from the order of the protocol: its messages are fixed by the hash before the challenge picks $δ$. Assay's bounds for the whole proof are stated in the ideal-VOLE model, where the correlation is given rather than built from seeds."
   ],
   "provenance": {
     "author": "Assay web app maintainers (first draft, for review)"

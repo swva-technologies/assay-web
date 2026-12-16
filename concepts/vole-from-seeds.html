@@ -8,11 +8,11 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#fbfaf7">
   <title>VOLE from seeds — Assay, explained</title>
-  <meta name="description" content="A VOLE-in-the-head signer commits to its secret with leaf seeds of a tree. Opening every seed but one gives the verifier keys that tie the prover&#39;s values to a secret key it never saw.">
+  <meta name="description" content="A VOLE-in-the-head signer commits to its secret with leaf seeds of a tree. Opening every seed but one gives the verifier keys that tie the prover&#39;s values to a key the prover could not know when it committed.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Assay, explained">
   <meta property="og:title" content="VOLE from seeds — Assay, explained">
-  <meta property="og:description" content="A VOLE-in-the-head signer commits to its secret with leaf seeds of a tree. Opening every seed but one gives the verifier keys that tie the prover&#39;s values to a secret key it never saw.">
+  <meta property="og:description" content="A VOLE-in-the-head signer commits to its secret with leaf seeds of a tree. Opening every seed but one gives the verifier keys that tie the prover&#39;s values to a key the prover could not know when it committed.">
   <meta property="og:url" content="https://swva-technologies.github.io/assay-web/concepts/vole-from-seeds.html">
   <meta property="og:image" content="https://swva-technologies.github.io/assay-web/social.png">
   <meta property="og:image:width" content="1200">
@@ -54,7 +54,7 @@
       <header class="page-head">
         <p class="eyebrow">Concept</p>
         <h1>VOLE from seeds</h1>
-        <p class="lede">A VOLE-in-the-head signer commits to its secret with leaf seeds of a tree. Opening every seed but one gives the verifier keys that tie the prover&#39;s values to a secret key it never saw.</p>
+        <p class="lede">A VOLE-in-the-head signer commits to its secret with leaf seeds of a tree. Opening every seed but one gives the verifier keys that tie the prover&#39;s values to a key the prover could not know when it committed.</p>
       </header>
       <div class="with-toc">
         <nav class="toc" aria-label="On this page">
@@ -93,7 +93,7 @@
           
           <p class="provenance review">Not yet reviewed.</p>
           <div class="plain"><p>Read the <span class="math">κ</span> rows column by column. At position <span class="math">i</span>, the <span class="math">κ</span> bits of the rows form one element of the field <span class="math">F<sub>2<sup>κ</sup></sub></span>: the prover&#39;s <em>tag</em> <span class="math">V<sub>i</sub></span>, and on the verifier&#39;s side the <em>key</em> <span class="math">Q<sub>i</sub></span>. The hidden leaf&#39;s label, read the same way, is the <em>global key</em> <span class="math">Δ</span>. The row identity becomes the VOLE correlation <span class="math">Q<sub>i</sub> = V<sub>i</sub> + u<sub>i</sub> · Δ</span> (in a field of characteristic two, <span class="math">+</span> and <span class="math">−</span> are the same).</p>
-<p>This makes <span class="math">V<sub>i</sub></span> a message authentication code on the prover&#39;s bit <span class="math">u<sub>i</sub></span> under the key <span class="math">Δ</span>. To claim a different bit <span class="math">u&#39;<sub>i</sub></span>, the prover would need a tag <span class="math">V&#39;<sub>i</sub></span> with <span class="math">V&#39;<sub>i</sub> − V<sub>i</sub> = (u&#39;<sub>i</sub> − u<sub>i</sub>) · Δ</span>, that is, it would need <span class="math">Δ</span>, which was chosen only after it committed. The prover holds <span class="math">u</span> and <span class="math">V</span>; the verifier holds <span class="math">Q</span> and <span class="math">Δ</span>, and checks constraints on <span class="math">u</span> without seeing it.</p></div>
+<p>This makes <span class="math">V<sub>i</sub></span> a message authentication code on the prover&#39;s bit <span class="math">u<sub>i</sub></span> under the key <span class="math">Δ</span>. To claim a different bit <span class="math">u&#39;<sub>i</sub></span>, the prover would need a tag <span class="math">V&#39;<sub>i</sub></span> with <span class="math">V&#39;<sub>i</sub> − V<sub>i</sub> = (u&#39;<sub>i</sub> − u<sub>i</sub>) · Δ</span>, that is, it would need to know <span class="math">Δ</span> when it commits. It does not: <span class="math">Δ</span> is the hidden leaf&#39;s label, which the Fiat–Shamir challenge picks from the prover&#39;s commitments. The prover learns <span class="math">Δ</span> when it opens the other seeds, but by then what it committed to is fixed. The verifier, holding <span class="math">Q</span> and <span class="math">Δ</span>, checks constraints on <span class="math">u</span> with <a href="quicksilver.html">QuickSilver</a>.</p></div>
           <details class="precise" id="correlation-precise">
             <summary>Precisely</summary>
             <p>With a family <span class="math">β<sub>1</sub>, …, β<sub>κ</sub></span> of elements of <span class="math">F</span> (a basis of <span class="math">F<sub>2<sup>κ</sup></sub></span> over <span class="math">F<sub>2</sub></span> in the schemes), let <span class="math">V<sub>i</sub> = Σ<sub>j</sub> v<sub>j</sub>[i] · β<sub>j</sub></span>, <span class="math">Q<sub>i</sub> = Σ<sub>j</sub> q<sub>j</sub>[i] · β<sub>j</sub></span> and <span class="math">Δ = Σ<sub>j</sub> b<sub>j</sub>(δ) · β<sub>j</sub></span>. Then <span class="math">Q<sub>i</sub> = V<sub>i</sub> − u<sub>i</sub> · Δ</span> at every position <span class="math">i</span>, and the keys <span class="math">Q<sub>i</sub></span> do not depend on the string at the hidden leaf. In characteristic two this is the reference&#39;s <span class="math">Q = V + u Δ</span>, with <span class="math">u</span> in the subfield <span class="math">F<sub>2</sub></span>.</p>
@@ -105,7 +105,7 @@
           </div>
         </article>
         
-        <section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn"><p>Assay proves the identities: the verifier&#39;s keys follow from the opened seeds, satisfy the VOLE correlation and do not depend on the hidden leaf&#39;s string. That the opened seeds reveal nothing about the hidden one, so that <span class="math">Δ</span> stays hidden, is a property of the seed expansion and the commitments, which these results do not prove. Assay&#39;s bounds for the whole proof are stated in the ideal-VOLE model, where the correlation is given rather than built from seeds.</p></div></section>
+        <section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn"><p>Assay proves the identities: the verifier&#39;s keys follow from the opened seeds, satisfy the VOLE correlation and do not depend on the hidden leaf&#39;s string. Two further properties come from elsewhere. That the hidden leaf&#39;s seed stays secret, so the opened values reveal nothing about <span class="math">r<sub>δ</sub></span>, is a property of the seed expansion and the commitments. That the prover cannot adapt to <span class="math">Δ</span> comes from the order of the protocol: its messages are fixed by the hash before the challenge picks <span class="math">δ</span>. Assay&#39;s bounds for the whole proof are stated in the ideal-VOLE model, where the correlation is given rather than built from seeds.</p></div></section>
         <section aria-labelledby="provenance" class="provenance">
           <h2 id="provenance">Where this page comes from</h2>
           <dl>
