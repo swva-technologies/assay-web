@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { deriveScheme, parseLakefile, parsePlan, parseHeadlines, hypotheses, parseParamSets, drift, isDone } from '../lib/scheme-repo.mjs';
+import { deriveScheme, parseLakefile, parsePlan, parseHeadlines, hypotheses, parseParamSets, drift, isDone, gatesInputs, yamlScalar } from '../lib/scheme-repo.mjs';
 import { feedbackReport } from '../lib/report.mjs';
 
 /* The scheme ingest and the author's feedback report, on a repository made by
@@ -149,7 +149,7 @@ test('a listed declaration that does not exist, and a frozen one the table omits
     'scripts/HeadlineStatements.lean': `${fixture.get('scripts/HeadlineStatements.lean')}\nexample : True := by exact Example.unlisted\n`,
   }));
   const r = feedbackReport(d);
-  assert.match(r, /- `Example.vanished` is in docs\/API_SURFACE.md but no declaration of that name was found under Example/);
+  assert.match(r, /- `Example.vanished` is in docs\/API_SURFACE.md but no single declaration of that name was found in `Example\/Security.lean`/);
   assert.match(r, /- scripts\/HeadlineStatements.lean freezes `Example.unlisted`, which docs\/API_SURFACE.md does not list/);
 });
 
@@ -222,4 +222,45 @@ test('report cells keep their table: pipes and backslashes from the repository a
   assert.match(row, /\| Proved under assumption \(a\\\\\\\|b\) \|/);
   assert.match(row, /`h : s \\ t ⊆ \\\|G\\\|`/);
   assert.match(row, /`h2 : x \\\\\\\|y`/);
+});
+
+test('a headline whose statement has a named argument names its real proof', () => {
+  assert.deepEqual(parseHeadlines('example (hHard : Hard p (ε := 1)) : Bound p := Example.euf_cma_bound p hHard\nexample : True := by\n  exact @Bar.triv\n'), [
+    { statement: '(hHard : Hard p (ε := 1)) : Bound p', proof: 'Example.euf_cma_bound' },
+    { statement: ': True', proof: 'Bar.triv' },
+  ]);
+});
+
+test('a parameter record with an expression or a hexadecimal value is unread, never truncated', () => {
+  const src = 'def allParamSets : List ParamSet := [\n  { name := "A, B", publicKeyBytes := 32 },\n  { name := "X", publicKeyBytes := 2 * 16 },\n  { name := "Y", secretKeyBytes := 0x40 }\n]';
+  assert.deepEqual(parseParamSets(src), { sets: [{ name: 'A, B', publicKeyBytes: 32 }], unread: 2, found: true });
+});
+
+test('a table row resolves its names within the modules it lists', () => {
+  const other = 'namespace Example.A\n\ndef allParamSets : Nat := 0\n\nend Example.A\n';
+  const d = derive(withFiles({ 'Example/A.lean': other }));
+  assert.equal(d.surface.find((s) => s.listedAs === 'allParamSets').found.name, 'Example.allParamSets');
+  // Two suffix matches in the listed modules, and no exact one: none, reported.
+  const both = derive(withFiles({ 'Example/A.lean': other, 'docs/API_SURFACE.md': SURFACE('| `allParamSets` | `Example/A.lean`, `Example/Parameters.lean` | Data |') }));
+  assert.equal(both.surface.at(-1).found, null);
+});
+
+test('gates inputs read YAML quoting: an empty quoted command is empty', () => {
+  const wf = (v) => `jobs:\n  gates:\n    uses: swva-technologies/assay/.github/workflows/assay-gates.yml@${PIN}\n    with:\n      roots: Example\n      differential-command: ${v}\n`;
+  assert.equal(gatesInputs(wf("''")).differentialCommand, '');
+  assert.equal(gatesInputs(wf('""')).differentialCommand, '');
+  assert.equal(gatesInputs(wf("'' # none yet")).differentialCommand, '');
+  assert.equal(gatesInputs(wf("'./run ''x'''")).differentialCommand, "./run 'x'");
+  assert.equal(gatesInputs(wf('./scripts/diff.sh # the driver')).differentialCommand, './scripts/diff.sh');
+  assert.equal(yamlScalar('"a\\tb"'), 'a\tb');
+  const r = feedbackReport(derive(withFiles({ '.github/workflows/lean4-build.yml': `${fixture.get('.github/workflows/lean4-build.yml')}      differential-command: ''\n` })));
+  assert.match(r, /No `differential-command` in the gates workflow/);
+});
+
+test('a hypothesis with a set-builder pipe stays in its table cell', () => {
+  const sec = SECURITY.replace('(hHard : KeyRecoveryHard p (ε := 1))', '(hPos : ∀ x ∈ {n : Nat | n > 0}, P x)');
+  const d = derive(withFiles({ 'Example/Security.lean': sec, 'docs/API_SURFACE.md': SURFACE(ROWS) }));
+  const row = feedbackReport(d).split('\n').find((l) => l.startsWith('| `Example.euf_cma_bound`'));
+  assert.equal([...row.matchAll(/(?<!\\)(?:\\\\)*\|/g)].length, 5, row);
+  assert.match(row, /`hPos : ∀ x ∈ \{n : Nat \\\| n > 0\}, P x`/);
 });

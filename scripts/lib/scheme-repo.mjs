@@ -10,7 +10,7 @@
    (scripts/test/fixtures/assay-example/). */
 
 import { moduleName, leanImports, moduleDoc } from './ingest.mjs';
-import { declarations, declarationStatement } from './lean.mjs';
+import { declarations, declarationStatement, bodyStart } from './lean.mjs';
 import { parseApiSurface, statusCategory } from './api-surface.mjs';
 
 export const SCHEME_DERIVED_SCHEMA_ID = 'assay-web/scheme-derived@1';
@@ -55,12 +55,27 @@ export function pinProblems(lake, manifest, workflows) {
   return problems;
 }
 
+/** A one-line YAML scalar as its value: '…' (with '' for a quote), "…"
+    (with the JSON escapes YAML shares), or plain text up to a comment. A
+    block scalar (| or >) or anything else this does not read comes back as
+    the text itself, which is not empty, so the report does not call a
+    command missing that may be there. */
+export function yamlScalar(raw) {
+  const t = raw.trim();
+  let m = /^'((?:[^']|'')*)'\s*(?:#.*)?$/.exec(t);
+  if (m) return m[1].replace(/''/g, "'");
+  m = /^("(?:[^"\\]|\\.)*")\s*(?:#.*)?$/.exec(t);
+  if (m) { try { return JSON.parse(m[1]); } catch { return m[1]; } }
+  if (t.startsWith('#')) return '';
+  return t.replace(/\s+#.*$/, '').trim();
+}
+
 /** The gates workflow's inputs as the repository passes them: roots,
     test-command, differential-command (empty when absent). */
 export function gatesInputs(src) {
   const at = src.search(/uses:\s*swva-technologies\/assay\/\.github\/workflows\/assay-gates\.yml@/);
   if (at < 0) return null;
-  const get = (k) => new RegExp(`^\\s*${k}:\\s*(.+)$`, 'm').exec(src.slice(at))?.[1].trim() ?? '';
+  const get = (k) => yamlScalar(new RegExp(`^\\s*${k}:[ \\t]*(.*)$`, 'm').exec(src.slice(at))?.[1] ?? '');
   return { roots: get('roots'), testCommand: get('test-command'), differentialCommand: get('differential-command') };
 }
 
@@ -94,9 +109,16 @@ export const isDone = (status) => /^done\b/i.test(status.trim());
 export function parseHeadlines(src) {
   const code = src.replace(/\/-[\s\S]*?-\//g, ' ').replace(/--[^\n]*/g, ' ');
   const out = [];
-  for (const m of code.matchAll(/\bexample\b([\s\S]*?):=\s*(?:by\s+exact\s+)?(@?[\w.']+)/g)) {
-    out.push({ statement: m[1].replace(/\s+/g, ' ').trim(), proof: m[2].replace(/^@/, '') });
-  }
+  const starts = [...code.matchAll(/\bexample\b/g)].map((m) => m.index);
+  starts.forEach((start, i) => {
+    const text = code.slice(start + 'example'.length, starts[i + 1] ?? code.length);
+    // The body starts at the first := outside brackets, so a named argument
+    // such as (ε := 1) in the statement is not taken for the proof.
+    const body = bodyStart(text);
+    if (body < 0) return;
+    const proof = /^:=\s*(?:by\s+(?:exact\s+)?)?(@?[A-Za-z_\u00C0-\uFFFF][\w.'\u00C0-\uFFFF]*)/.exec(text.slice(body));
+    if (proof) out.push({ statement: text.slice(0, body).replace(/\s+/g, ' ').trim(), proof: proof[1].replace(/^@/, '') });
+  });
   return out;
 }
 
@@ -124,6 +146,27 @@ export function hypotheses(statement) {
   return out;
 }
 
+/* A record's fields: its text split at commas outside strings and brackets. */
+function splitTopLevel(text) {
+  const parts = [];
+  let depth = 0;
+  let str = false;
+  let cur = '';
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text[i];
+    if (str) {
+      if (c === '\\') { cur += c + (text[i + 1] ?? ''); i += 1; continue; }
+      if (c === '"') str = false;
+    } else if (c === '"') str = true;
+    else if ('([{⟨'.includes(c)) depth += 1;
+    else if (')]}⟩'.includes(c)) depth -= 1;
+    else if (c === ',' && depth === 0) { parts.push(cur); cur = ''; continue; }
+    cur += c;
+  }
+  if (cur.trim()) parts.push(cur);
+  return parts;
+}
+
 /** Parameter sets written as records in the list allParamSets
     ({ name := "…", publicKeyBytes := 1, … }). Data the report lists; a
     record it cannot read is skipped and counted. */
@@ -133,8 +176,17 @@ export function parseParamSets(src) {
   const sets = [];
   let unread = 0;
   for (const rec of at[1].matchAll(/\{([^{}]*)\}/g)) {
-    const fields = Object.fromEntries([...rec[1].matchAll(/(\w+)\s*:=\s*("(?:[^"\\]|\\.)*"|\d+)/g)].map(([, k, v]) => [k, v.startsWith('"') ? JSON.parse(v) : Number(v)]));
-    if (typeof fields.name === 'string') sets.push(fields); else unread += 1;
+    // Every field must be a string literal or a decimal number, written out
+    // in full; a record with an expression (2 * 16, 0x40) is not read at all,
+    // so no truncated value is ever reported as data.
+    const fields = {};
+    let ok = true;
+    for (const part of splitTopLevel(rec[1])) {
+      const f = /^\s*(\w+)\s*:=\s*("(?:[^"\\]|\\.)*"|\d+)\s*$/.exec(part);
+      if (!f) { ok = false; break; }
+      fields[f[1]] = f[2].startsWith('"') ? JSON.parse(f[2]) : Number(f[2]);
+    }
+    if (ok && typeof fields.name === 'string') sets.push(fields); else unread += 1;
   }
   return { sets, unread, found: true };
 }
@@ -161,18 +213,24 @@ export function deriveScheme({ repository, commit, files }) {
     const decls = declarations(src);
     return { name: moduleName(p), path: p, imports: leanImports(src), title, summary, declarations: [...decls].map(([name, line]) => ({ name, line })) };
   });
-  const where = (name) => {
-    for (const m of modules) {
-      const d = m.declarations.find((x) => x.name === name) ?? m.declarations.find((x) => nameMatches(x.name, name));
-      if (d) return { module: m.path, name: d.name, line: d.line };
-    }
-    return null;
+  /* A name the API table lists, resolved within the modules its row names
+     (all modules when the row names none): the declaration of exactly that
+     name, else the one declaration whose name ends with it. Two candidates
+     and no exact match resolve to none, rather than to whichever sorts
+     first. */
+  const where = (name, rowModules = []) => {
+    const scope = rowModules.length ? modules.filter((m) => rowModules.some((r) => m.path === r || m.path.endsWith(`/${r}`))) : modules;
+    const all = scope.flatMap((m) => m.declarations.map((d) => ({ module: m.path, name: d.name, line: d.line })));
+    const exact = all.filter((d) => d.name === name);
+    if (exact.length === 1) return exact[0];
+    const suffix = all.filter((d) => nameMatches(d.name, name));
+    return exact.length === 0 && suffix.length === 1 ? suffix[0] : null;
   };
 
   const api = parseApiSurface(read('docs/API_SURFACE.md') ?? '');
   const headlines = parseHeadlines(read('scripts/HeadlineStatements.lean') ?? '');
   const surface = api.flatMap((row) => row.names.map((token) => {
-    const found = where(token);
+    const found = where(token, row.modules);
     const category = row.definitions.some((d) => nameMatches(token, d)) ? 'definition' : row.category;
     const statement = found ? declarationStatement(sources.get(found.module), found.name) : '';
     return {

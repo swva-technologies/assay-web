@@ -51,7 +51,7 @@ export function declarationLine(src, name) {
 /* Where a declaration's body starts: the first `:=`, `where` or line-leading
    `|` outside brackets, so a named argument such as `(ε := 1)` in the
    statement is not taken for the body. -1 when there is none yet. */
-function bodyStart(text) {
+export function bodyStart(text) {
   let depth = 0;
   for (let i = 0; i < text.length; i += 1) {
     const c = text[i];

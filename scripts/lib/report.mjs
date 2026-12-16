@@ -53,7 +53,7 @@ export function feedbackReport(d, { assayToolchain = null, toolchain = null, ci 
   // Problems that need fixing before anything else is meaningful.
   const blocking = [...d.pinProblems];
   if (assayToolchain && toolchain && assayToolchain.trim() !== toolchain.trim()) blocking.push(`lean-toolchain is ${code(toolchain.trim())}, Assay's at the pin is ${code(assayToolchain.trim())}`);
-  for (const s of d.surface) if (!s.found) blocking.push(`${code(s.listedAs)} is in docs/API_SURFACE.md but no declaration of that name was found under ${d.libraries.map((l) => l.roots.join(', ')).join(', ')}`);
+  for (const s of d.surface) if (!s.found) blocking.push(`${code(s.listedAs)} is in docs/API_SURFACE.md but no single declaration of that name was found in ${s.modules.length ? s.modules.map((m) => code(m)).join(', ') : d.libraries.map((l) => l.roots.join(', ')).join(', ')}`);
   for (const name of d.unlistedHeadlines) blocking.push(`scripts/HeadlineStatements.lean freezes ${code(name)}, which docs/API_SURFACE.md does not list`);
   const failing = checks.filter((c) => !c.ok);
   for (const c of failing) blocking.push(`Recomputed check fails: ${c.label}${c.detail ? `: ${c.detail}` : ''}`);
