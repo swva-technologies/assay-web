@@ -1,0 +1,586 @@
+{
+  "schema": "assay-web/scheme@1",
+  "id": "less",
+  "order": 1,
+  "name": "LESS",
+  "family": "Code-based signature on a group action",
+  "summary": "The secret is a hidden reshuffle-and-rescale (a *monomial map*) that carries one linear code to another. Signing proves knowledge of it, round by round, without revealing it.",
+  "standardisation": "Second-round candidate in NIST’s additional signatures process; not advanced to the third round (May 2026). This page follows the round-2 specification.",
+  "contentStatus": "partial",
+  "specification": {
+    "title": "LESS: Linear Equivalence Signature Scheme",
+    "version": "2.0",
+    "date": "2025-02-07",
+    "url": "https://less-project.com/LESS-2025-02-07.pdf"
+  },
+  "provenance": {
+    "author": "Assay web app maintainers (first draft, for review)"
+  },
+  "overview": {
+    "text": [
+      "A *linear code* is a set of allowed words, described by a matrix. LESS publishes a few codes that are secretly related: each is a scrambled copy of a base code, scrambled by shuffling its positions and multiplying each position by a nonzero number. The signer knows the scrambles; finding one from the codes alone is the hard problem.",
+      "To sign, the signer scrambles the base code again at random in each of $t$ rounds and commits to the results. A hash of the commitments and the message picks $w$ rounds to *open*: for each, the signer shows how a public code reaches that round’s commitment. The other rounds just reveal their random seeds, which a seed tree makes compact."
+    ],
+    "figure": {
+      "type": "flow",
+      "title": "LESS: key generation, signing, verification",
+      "description": "Key generation derives secret monomial maps from a secret seed and publishes the reduced row echelon forms of the base code transformed by each. Signing derives t ephemeral maps from a seed tree, commits to the canonical form of each round's code, hashes the commitments with a salt and the message to choose w rounds and keys, and outputs the digest, the salt, the seed-tree nodes for the unopened rounds and w responses. Verification recomputes every round's canonical form and accepts if the hash matches the digest.",
+      "width": 880,
+      "height": 450,
+      "lanes": [
+        {
+          "x": 5,
+          "y": 5,
+          "w": 870,
+          "h": 135,
+          "label": "Key generation"
+        },
+        {
+          "x": 5,
+          "y": 150,
+          "w": 870,
+          "h": 155,
+          "label": "Signing"
+        },
+        {
+          "x": 5,
+          "y": 315,
+          "w": 870,
+          "h": 130,
+          "label": "Verification"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "sk",
+          "x": 20,
+          "y": 40,
+          "w": 200,
+          "h": 80,
+          "title": "Secret seed",
+          "lines": [
+            "expands to s − 1 secret",
+            "monomial maps Q₁ … Qₛ₋₁"
+          ],
+          "role": "secret"
+        },
+        {
+          "id": "g0",
+          "x": 330,
+          "y": 40,
+          "w": 190,
+          "h": 80,
+          "title": "Base code G₀",
+          "lines": [
+            "expanded from a",
+            "public seed"
+          ],
+          "role": "public"
+        },
+        {
+          "id": "pk",
+          "x": 640,
+          "y": 30,
+          "w": 220,
+          "h": 100,
+          "title": "Public key",
+          "lines": [
+            "the seed of G₀, and",
+            "Gᵢ = RREF(G₀ Qᵢ)",
+            "for i = 1 … s − 1"
+          ],
+          "role": "public"
+        },
+        {
+          "id": "eph",
+          "x": 20,
+          "y": 185,
+          "w": 180,
+          "h": 100,
+          "title": "t ephemeral maps",
+          "lines": [
+            "from the leaves of",
+            "a GGM seed tree"
+          ],
+          "role": "secret"
+        },
+        {
+          "id": "cmt",
+          "x": 240,
+          "y": 185,
+          "w": 180,
+          "h": 100,
+          "title": "Commitments",
+          "lines": [
+            "canonical form of",
+            "each round’s code"
+          ],
+          "role": "hash"
+        },
+        {
+          "id": "chal",
+          "x": 460,
+          "y": 185,
+          "w": 190,
+          "h": 100,
+          "title": "Hash with message",
+          "lines": [
+            "and salt: picks w of",
+            "the t rounds and, for",
+            "each, a public key"
+          ],
+          "role": "hash"
+        },
+        {
+          "id": "sig",
+          "x": 690,
+          "y": 185,
+          "w": 170,
+          "h": 100,
+          "title": "Signature",
+          "lines": [
+            "digest, salt, seeds",
+            "of unopened rounds,",
+            "w responses"
+          ],
+          "role": "public"
+        },
+        {
+          "id": "rec",
+          "x": 650,
+          "y": 345,
+          "w": 210,
+          "h": 80,
+          "title": "Recompute",
+          "lines": [
+            "every round’s",
+            "canonical form"
+          ],
+          "role": "proof"
+        },
+        {
+          "id": "acc",
+          "x": 330,
+          "y": 345,
+          "w": 210,
+          "h": 80,
+          "title": "Accept",
+          "lines": [
+            "if the hash of them",
+            "equals the digest"
+          ],
+          "role": "proof"
+        }
+      ],
+      "edges": [
+        {
+          "from": "sk",
+          "to": "g0",
+          "label": "Qᵢ",
+          "role": "secret"
+        },
+        {
+          "from": "g0",
+          "to": "pk",
+          "label": "RREF"
+        },
+        {
+          "from": "eph",
+          "to": "cmt"
+        },
+        {
+          "from": "cmt",
+          "to": "chal"
+        },
+        {
+          "from": "chal",
+          "to": "sig"
+        },
+        {
+          "from": "sig",
+          "to": "rec",
+          "dashed": true
+        },
+        {
+          "from": "rec",
+          "to": "acc"
+        }
+      ]
+    },
+    "figureCaption": "Colours mark what is secret, what is public, what is hashed or random, and what is checked. On a narrow screen the figure scrolls sideways."
+  },
+  "parameters": {
+    "caption": "From Table 4 of the round-2 specification; q = 127 for every set. The last column is computed here: the base-2 logarithm of the number of challenges, C(t, w) · (s − 1)^w, which is one term of the security bound, not the security level.",
+    "columns": [
+      {
+        "key": "set",
+        "label": "Parameter set"
+      },
+      {
+        "key": "category",
+        "label": "NIST category"
+      },
+      {
+        "key": "n",
+        "label": "n"
+      },
+      {
+        "key": "k",
+        "label": "k"
+      },
+      {
+        "key": "s",
+        "label": "s"
+      },
+      {
+        "key": "t",
+        "label": "t"
+      },
+      {
+        "key": "w",
+        "label": "w"
+      },
+      {
+        "key": "challengeBits",
+        "label": "log₂ C(t, w)(s − 1)^w"
+      }
+    ],
+    "rows": [
+      {
+        "set": "LESS-252-192",
+        "category": 1,
+        "n": 252,
+        "k": 126,
+        "s": 2,
+        "t": 192,
+        "w": 36,
+        "challengeBits": "129.91"
+      },
+      {
+        "set": "LESS-252-68",
+        "category": 1,
+        "n": 252,
+        "k": 126,
+        "s": 4,
+        "t": 68,
+        "w": 42,
+        "challengeBits": "128.49"
+      },
+      {
+        "set": "LESS-252-45",
+        "category": 1,
+        "n": 252,
+        "k": 126,
+        "s": 8,
+        "t": 45,
+        "w": 34,
+        "challengeBits": "128.69"
+      },
+      {
+        "set": "LESS-400-220",
+        "category": 3,
+        "n": 400,
+        "k": 200,
+        "s": 2,
+        "t": 220,
+        "w": 68,
+        "challengeBits": "192.16"
+      },
+      {
+        "set": "LESS-400-102",
+        "category": 3,
+        "n": 400,
+        "k": 200,
+        "s": 4,
+        "t": 102,
+        "w": 61,
+        "challengeBits": "192.20"
+      },
+      {
+        "set": "LESS-548-345",
+        "category": 5,
+        "n": 548,
+        "k": 274,
+        "s": 2,
+        "t": 345,
+        "w": 75,
+        "challengeBits": "256.34"
+      },
+      {
+        "set": "LESS-548-137",
+        "category": 5,
+        "n": 548,
+        "k": 274,
+        "s": 4,
+        "t": 137,
+        "w": 79,
+        "challengeBits": "256.02"
+      }
+    ]
+  },
+  "blocks": [
+    {
+      "id": "codes",
+      "title": "Linear codes and generator matrices",
+      "status": "written",
+      "plain": [
+        "A *code* is a set of allowed words of a fixed length, closed under adding words and scaling them. It is described by a *generator matrix*: every allowed word is a combination of its rows. Many matrices describe the same code, because combining rows does not change which words are allowed. LESS cares about codes, not about the matrices that happen to describe them."
+      ],
+      "precise": [
+        "A linear code of length $n$ and dimension $k$ over $F_q$ is a $k$-dimensional subspace $C ⊆ F_q^n$. A generator matrix $G ∈ F_q^{k×n}$ has rank $k$ and row space $C$. For every $S ∈ GL_k(F_q)$, $SG$ generates the same code, so a code is an orbit of $GL_k(F_q)$ acting on generator matrices from the left.",
+        "LESS fixes $q = 127$, a prime, so every field element fits in one byte, and uses $k = n/2$ with $n ∈ \\{252, 400, 548\\}$."
+      ],
+      "specRef": "§3.1",
+      "claims": [
+        "linear-codes"
+      ]
+    },
+    {
+      "id": "monomial",
+      "title": "Monomial maps: the secret",
+      "status": "written",
+      "plain": [
+        "The secret is a way to scramble a code: shuffle the positions of every word, then multiply each position by its own nonzero number. Scrambling keeps the code’s structure (in particular how many nonzero entries each word has), so the scrambled code looks just as natural as the original. Given only the two codes, finding the scramble is believed to be hard."
+      ],
+      "precise": [
+        "A monomial map is $x ↦ x Q$ with $Q = P D$, for $P$ an $n×n$ permutation matrix and $D$ an invertible diagonal matrix. They form a group of order $n! (q − 1)^n$, and over a finite field they are exactly the linear maps of $F_q^n$ that preserve Hamming weight.",
+        "Two codes are *monomially equivalent* when a monomial map carries one onto the other. Finding such a map for two given codes is the linear (or monomial) code equivalence problem, LEP. Key generation draws $Q_1, …, Q_{s−1}$ from a secret seed; the public codes are those generated by $G_0 Q_i$."
+      ],
+      "specRef": "§2 and §3.1",
+      "claims": [
+        "mce-problem",
+        "gi-to-mce"
+      ]
+    },
+    {
+      "id": "canonical",
+      "title": "Canonical forms: publishing a code, not a matrix",
+      "status": "written",
+      "plain": [
+        "Publishing the scrambled matrix itself would give the secret away: its columns are just the original columns, shuffled and rescaled, and they can be matched one by one. So LESS publishes each code in a standard form that depends only on the code, not on which matrix produced it. Two matrices of the same code always give the same standard form.",
+        "Commitments use a stronger standard form still, one that also forgets some reshuffling. That lets a response reveal less than a whole scramble."
+      ],
+      "precise": [
+        "A canonical form for an action of a group $H$ on $X$ is a map $canon$ with $canon(x) ∈ H·x$ and $canon(x) = canon(y) ⇔ H·x = H·y$. Public keys are $G_i = RREF(G_0 Q_i)$: the reduced row echelon form is canonical for $GL_k$ acting on rows, so it fixes the code and nothing else (the encoding also records the pivot columns).",
+        "For commitments the specification writes the systematic form as $(I_k | A)$ and computes $CF(A)$, a canonical form of $A$ under monomial maps of its rows and of its columns: $CF(A) = CF(Q_r A Q_c)$. $CF$ may fail on some matrices, and the signer then resamples. A response for an opened round is a coset representative, encoded by an information set of $k$ columns.",
+        "Assay’s generic results take any canonical form for a second action $H$ that commutes with the scheme’s group. Since the actions commute, the scheme’s group permutes the $H$-orbits, which is what the four protocol properties need. How the specification’s $CF$ and its coset-representative responses instantiate that is not something this page cites."
+      ],
+      "specRef": "§3.1, §4.1 (Algorithm 9)",
+      "claims": [
+        "canonical-form",
+        "point-reveals-secret"
+      ]
+    },
+    {
+      "id": "round",
+      "title": "One round: proving you know the scramble",
+      "status": "written",
+      "figure": {
+        "type": "flow",
+        "title": "One identification round",
+        "description": "The prover, who knows g with g·x₀ = x₁, picks a random h and sends the canonical form of h·x₀. The verifier sends a challenge bit c. The prover answers r = h when c is 0 and r = h·g⁻¹ when c is 1. The verifier accepts if the canonical form of r·x₀ (when c is 0) or r·x₁ (when c is 1) equals the commitment.",
+        "width": 760,
+        "height": 430,
+        "lanes": [
+          {
+            "x": 5,
+            "y": 5,
+            "w": 330,
+            "h": 420,
+            "label": "Prover"
+          },
+          {
+            "x": 425,
+            "y": 5,
+            "w": 330,
+            "h": 420,
+            "label": "Verifier"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "know",
+            "x": 25,
+            "y": 35,
+            "w": 290,
+            "h": 60,
+            "title": "Knows g",
+            "lines": [
+              "with g·x₀ = x₁"
+            ],
+            "role": "secret"
+          },
+          {
+            "id": "commit",
+            "x": 25,
+            "y": 115,
+            "w": 290,
+            "h": 60,
+            "title": "Commit",
+            "lines": [
+              "random h; send canon(h·x₀)"
+            ],
+            "role": "hash"
+          },
+          {
+            "id": "challenge",
+            "x": 445,
+            "y": 195,
+            "w": 290,
+            "h": 60,
+            "title": "Challenge",
+            "lines": [
+              "send c = 0 or c = 1"
+            ],
+            "role": "hash"
+          },
+          {
+            "id": "respond",
+            "x": 25,
+            "y": 265,
+            "w": 290,
+            "h": 70,
+            "title": "Respond",
+            "lines": [
+              "r = h if c = 0, else h·g⁻¹"
+            ],
+            "role": "secret"
+          },
+          {
+            "id": "check",
+            "x": 445,
+            "y": 345,
+            "w": 290,
+            "h": 70,
+            "title": "Check",
+            "lines": [
+              "canon(r·x₀ or r·x₁)",
+              "equals the commitment"
+            ],
+            "role": "proof"
+          }
+        ],
+        "edges": [
+          {
+            "from": "commit",
+            "to": "challenge",
+            "label": "commitment"
+          },
+          {
+            "from": "challenge",
+            "to": "respond",
+            "label": "challenge"
+          },
+          {
+            "from": "respond",
+            "to": "check",
+            "label": "response"
+          }
+        ]
+      },
+      "plain": [
+        "The signer convinces a verifier it knows the scramble $g$ linking two public codes, without showing it. It scrambles the first code with a fresh random scramble $h$ and shows the result. The verifier flips a coin. On heads the signer reveals $h$; on tails it reveals $h$ followed by undoing $g$, which carries the second code to the same place. Either answer on its own is just a random scramble, so it reveals nothing about $g$.",
+        "Someone who does not know $g$ can prepare an answer for one side of the coin, never both, so each round catches a cheater half the time. And anyone who could answer both sides for one commitment could compute $g$ from the two answers."
+      ],
+      "precise": [
+        "Let a finite group $G$ act on $X$, with relation $(x_0, x_1) ↦ \\{g : g·x_0 = x_1\\}$. Commit $a = h·x_0$ for uniform $h ∈ G$; challenge $c ∈ \\{0, 1\\}$; respond $r = h$ or $r = h g^{−1}$; accept iff $r·x_c = a$. With canonical forms, $a = canon(h·x_0)$ and the check is $canon(r·x_c) = a$.",
+        {
+          "list": [
+            "*Completeness*: $(h g^{−1})·(g·x_0) = h·x_0$.",
+            "*Special soundness*: accepting $(a, 0, r_0)$ and $(a, 1, r_1)$ give $r_0·x_0 = r_1·x_1$, so $r_1^{−1} r_0$ carries $x_0$ to $x_1$.",
+            "*Perfect honest-verifier zero knowledge*: draw $c$ and a uniform $r$, output $(r·x_c, c, r)$; this is distributed exactly as an honest transcript, since $r$ is uniform in both branches.",
+            "*Commitment predictability*: a commitment takes any given value with probability at most $k / |G|$, for $k$ a bound on the stabilisers."
+          ]
+        }
+      ],
+      "specRef": "§3.1",
+      "claims": [
+        "ga-sigma",
+        "canon-sigma"
+      ]
+    },
+    {
+      "id": "keys",
+      "title": "Several public keys",
+      "status": "written",
+      "plain": [
+        "LESS can publish more than one scrambled code, all linked to the same base code. A challenge then names *which* public code to link to the commitment, so a cheater guessing in advance has more to guess. The price is a larger public key: the parameter sets trade key size for signature size through $s$, the number of codes."
+      ],
+      "precise": [
+        "Keys $x_i = g_i·x_0$ for $i < s$, with $g_0 = 1$. A challenge is $c ∈ \\{0, …, s−1\\}$ and the response $h g_c^{−1}$. Special soundness now extracts only an element carrying one public key into the orbit of another, $g·x_i ∈ H·x_j$ with $i ≠ j$: the *multi-target* problem. A random self-reduction shows it is at most twice as easy as the problem with one key, so the bound below rests on the one-key problem."
+      ],
+      "specRef": "§3.1, §3.2 (Algorithm 1)",
+      "claims": [
+        "mk-canon-sigma",
+        "less-shape-two-key"
+      ]
+    },
+    {
+      "id": "challenge",
+      "title": "Many rounds, a fixed number opened",
+      "status": "written",
+      "plain": [
+        "One round catches a cheater only some of the time, so a signature runs $t$ rounds side by side. Exactly $w$ of them are opened, each against one of the public codes; the rest only reveal their random seed. A forger has to guess the whole pattern in advance: which $w$ rounds, and which code for each. The table above counts the patterns for each parameter set."
+      ],
+      "precise": [
+        "The challenge is a vector in $\\{0, …, s−1\\}^t$ with exactly $w$ nonzero entries. There are $C(t, w) · (s−1)^w$ of them, and the parameter sets make this at least $2^λ$ for their category. This is the *challenge term* of the forgery bound; the security level also depends on the hardness of the code problem and on the hash."
+      ],
+      "specRef": "§3.1; Algorithm 2 (SampleChallenge)",
+      "claims": [
+        "sparse-challenge"
+      ]
+    },
+    {
+      "id": "fiat-shamir",
+      "title": "Fiat–Shamir: the hash plays the verifier",
+      "status": "written",
+      "plain": [
+        "A signature has no verifier to flip coins, so the coins come from a hash of the commitments, a random salt and the message. Change the message, or any commitment, and the rounds that get opened change unpredictably; that is what stops a forger choosing commitments after seeing the challenge."
+      ],
+      "precise": [
+        "$digest = Hash(CF_1 ‖ … ‖ CF_t ‖ salt ‖ msg)$ with SHA-3 at a $2λ$-bit digest, and the challenge vector is expanded from the digest by an XOF (SHAKE-128 in category 1, SHAKE-256 otherwise). In the random-oracle model, a chosen-message forger against this shape succeeds with probability at most the success of a named algorithm for the multi-target problem, plus the challenge term $1 / (C(t, w) · n^w)$ for $n = s − 1$, plus terms for simulating signatures."
+      ],
+      "specRef": "§3.2 (Algorithm 2), §4.1",
+      "claims": [
+        "less-shape-bound"
+      ]
+    },
+    {
+      "id": "seed-tree",
+      "title": "The seed tree: revealing many seeds cheaply",
+      "status": "written",
+      "interactive": "seed-tree",
+      "plain": [
+        "Every round’s random scramble comes from a short seed. The $t − w$ rounds that are not opened must reveal their seeds so the verifier can redo them, but sending each seed separately is long. Instead the seeds are leaves of a tree: each seed is computed from its parent. The signer publishes the highest nodes whose leaves are all to be revealed; the verifier recomputes everything below them, and the seeds of the opened rounds stay hidden.",
+        "Try it in the figure: draw a challenge, or click rounds to switch them, and watch which nodes the signer has to publish."
+      ],
+      "precise": [
+        "A GGM tree: each node’s seed expands into its two children’s seeds with a PRNG fed the parent seed, the salt and the node’s index. To reveal a set $S$ of leaves, publish the seeds of the maximal subtrees whose leaves all lie in $S$ (the *cover*). Re-expanding a published node gives every leaf below it, and no published node lies above a hidden leaf. When $t$ is not a power of two the specification merges full subtrees, one per bit set in $t$, into a truncated tree."
+      ],
+      "specRef": "§3.1, §4.1 (Algorithms 12–14)",
+      "claims": [
+        "seed-tree"
+      ]
+    },
+    {
+      "id": "hardness",
+      "title": "What security rests on",
+      "status": "written",
+      "specRef": "§2 (the Linear Equivalence Problem), §5, Appendix B",
+      "plain": [
+        "Every bound above says: a forger can be turned into a program that recovers a scramble from the public codes. So LESS is as hard to forge as that recovery is hard, for codes drawn the way LESS draws them. Nobody knows a fast way to do it at these sizes; Assay assumes nothing about it and states exactly which problem the bounds rest on."
+      ],
+      "precise": [
+        "Key recovery is monomial code equivalence on LESS’s key distribution: given $G_0$ and $RREF(G_0 Q)$, find a monomial $Q'$ with $RREF(G_0 Q') = RREF(G_0 Q)$. Graph isomorphism reduces to monomial code equivalence, which shows the problem is at least as hard as graph isomorphism *in the worst case*; it says nothing about random instances, which is the case a scheme needs."
+      ],
+      "claims": [
+        "mce-problem"
+      ]
+    }
+  ],
+  "limits": [
+    "The Assay results cited here are generic: they are about the LESS *shape* (a group action with canonical forms, several keys and fixed-weight challenges), not about the reference code, the byte encodings or the parameter sets.",
+    "Every security statement is a bound by a named problem. Reading it as security is the assumption that monomial code equivalence is hard on LESS’s key distribution.",
+    "The challenge count in the parameter table is one term of the bound, not a security level."
+  ]
+}

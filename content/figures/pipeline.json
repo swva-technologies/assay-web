@@ -1,0 +1,23 @@
+{
+  "type": "flow",
+  "title": "The Assay pipeline",
+  "description": "The specification document, the C reference implementation and the known-answer files feed one executable Lean model. The model is checked three ways: against the known-answer files byte for byte, against the C reference on fresh and modified inputs, and by theorems stated on the same definitions. All three run in continuous integration behind shared gates.",
+  "width": 880,
+  "height": 330,
+  "lanes": [{ "x": 5, "y": 5, "w": 200, "h": 320, "label": "The specification" }],
+  "nodes": [
+    { "id": "doc", "x": 20, "y": 35, "w": 170, "h": 70, "title": "Document", "lines": ["the specification (PDF)"], "role": "public" },
+    { "id": "ref", "x": 20, "y": 130, "w": 170, "h": 70, "title": "Reference code", "lines": ["in C, NIST’s API"], "role": "public" },
+    { "id": "kat", "x": 20, "y": 225, "w": 170, "h": 85, "title": "Known answers", "lines": [".rsp files, or", "ACVP vector sets"], "role": "public" },
+    { "id": "model", "x": 245, "y": 105, "w": 180, "h": 120, "title": "Executable model", "lines": ["in Lean: key generation,", "signing, verification", "on bytes"] },
+    { "id": "katcheck", "x": 470, "y": 20, "w": 220, "h": 80, "title": "Known-answer tests", "lines": ["keys, signatures, verdicts:", "byte for byte"], "role": "proof" },
+    { "id": "diff", "x": 470, "y": 125, "w": 220, "h": 80, "title": "Differential tests", "lines": ["against the C reference on", "fresh and tampered inputs"], "role": "proof" },
+    { "id": "thm", "x": 470, "y": 230, "w": 220, "h": 80, "title": "Theorems", "lines": ["correctness, and bounds", "under named assumptions"], "role": "proof" },
+    { "id": "gates", "x": 735, "y": 85, "w": 135, "h": 160, "title": "Shared gates", "lines": ["no sorry", "no new axioms", "axiom audit", "headline freeze", "no warnings"] }
+  ],
+  "edges": [
+    { "from": "doc", "to": "model" }, { "from": "ref", "to": "model" }, { "from": "kat", "to": "model" },
+    { "from": "model", "to": "katcheck" }, { "from": "model", "to": "diff" }, { "from": "model", "to": "thm" },
+    { "from": "katcheck", "to": "gates" }, { "from": "diff", "to": "gates" }, { "from": "thm", "to": "gates" }
+  ]
+}

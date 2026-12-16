@@ -1,0 +1,206 @@
+{
+  "schema": "assay-web/scheme@1",
+  "id": "faest",
+  "order": 3,
+  "name": "FAEST",
+  "family": "Signature from a block cipher, proved in the head",
+  "summary": "The secret is an AES key; the public key is one input and its encryption. Signing proves knowledge of the key with VOLE in the head.",
+  "standardisation": "Third-round candidate in NIST’s additional signatures process (May 2026). This outline follows the version 3.0 specification.",
+  "contentStatus": "outline",
+  "specification": {
+    "title": "The FAEST Signature Scheme: Algorithm Specifications",
+    "version": "3.0",
+    "date": "2026-09-01",
+    "url": "https://faest.info/faest-spec-v3.0.pdf"
+  },
+  "provenance": {
+    "author": "Assay web app maintainers (outline, for review)"
+  },
+  "overview": {
+    "text": [
+      "FAEST needs no new hardness assumption: the secret key is a key $k$ of AES (or of Rijndael, in the FAEST-EM variants), and the public key is an input $x$ with its encryption $y = E_k(x)$. Forging means, in effect, recovering $k$ from $(x, y)$.",
+      "To sign, the signer proves it knows a key that encrypts $x$ to $y$ by committing to every intermediate value of the encryption through VOLE in the head, then showing that the S-box equations hold at a point it cannot predict."
+    ],
+    "figure": {
+      "type": "flow",
+      "title": "FAEST at a glance",
+      "description": "The secret AES key k encrypts the public input x to the public output y. Signing commits to the key and the intermediate states of the encryption through VOLE built from a GGM seed tree, checks consistency with a universal hash, checks the AES constraints at a hidden point, and derives challenges by hashing.",
+      "width": 880,
+      "height": 250,
+      "nodes": [
+        {
+          "id": "k",
+          "x": 20,
+          "y": 20,
+          "w": 190,
+          "h": 80,
+          "title": "Secret key k",
+          "lines": [
+            "an AES key"
+          ],
+          "role": "secret"
+        },
+        {
+          "id": "pk",
+          "x": 20,
+          "y": 150,
+          "w": 190,
+          "h": 80,
+          "title": "Public key",
+          "lines": [
+            "x and y = E_k(x)"
+          ],
+          "role": "public"
+        },
+        {
+          "id": "vole",
+          "x": 260,
+          "y": 20,
+          "w": 180,
+          "h": 80,
+          "title": "Commit by VOLE",
+          "lines": [
+            "k and the AES states"
+          ],
+          "role": "hash"
+        },
+        {
+          "id": "cons",
+          "x": 480,
+          "y": 20,
+          "w": 180,
+          "h": 80,
+          "title": "Consistency",
+          "lines": [
+            "universal hash"
+          ],
+          "role": "proof"
+        },
+        {
+          "id": "aes",
+          "x": 700,
+          "y": 20,
+          "w": 165,
+          "h": 80,
+          "title": "AES constraints",
+          "lines": [
+            "checked at a",
+            "hidden point"
+          ],
+          "role": "proof"
+        },
+        {
+          "id": "fs",
+          "x": 480,
+          "y": 150,
+          "w": 385,
+          "h": 80,
+          "title": "Fiat–Shamir",
+          "lines": [
+            "every challenge is a hash of the transcript so far"
+          ],
+          "role": "hash"
+        }
+      ],
+      "edges": [
+        {
+          "from": "k",
+          "to": "pk",
+          "label": "encrypt x"
+        },
+        {
+          "from": "k",
+          "to": "vole"
+        },
+        {
+          "from": "vole",
+          "to": "cons"
+        },
+        {
+          "from": "cons",
+          "to": "aes"
+        },
+        {
+          "from": "aes",
+          "to": "fs",
+          "dashed": true
+        }
+      ]
+    }
+  },
+  "blocks": [
+    {
+      "id": "owf",
+      "title": "AES as a one-way function",
+      "status": "outline",
+      "plain": [
+        "A good block cipher hides its key: given an input and its encryption, finding the key should take about $2^λ$ work. FAEST uses that as its only assumption. FAEST-128 encrypts one AES block; FAEST-192 and FAEST-256 encrypt two blocks, $x$ and $x ⊕ 1$, so that the output is at least as long as the key. FAEST-EM uses Rijndael in an Even–Mansour form, $E_k(x) = Rijndael_x(k) ⊕ k$, where the public input plays the key’s role."
+      ],
+      "claims": [
+        "keyed-owf"
+      ]
+    },
+    {
+      "id": "aes-field",
+      "title": "AES’s field and the S-box",
+      "status": "outline",
+      "plain": [
+        "AES’s only non-linear step, the S-box, is inversion in the field with 256 elements, $F_{2^8}$, followed by a linear map. Inversion is a polynomial equation, so the whole encryption becomes a set of polynomial constraints over the key and the intermediate states."
+      ],
+      "claims": [
+        "binary-field-moduli"
+      ]
+    },
+    {
+      "id": "vole",
+      "title": "VOLE from one seed tree",
+      "status": "outline",
+      "plain": [
+        "As in SDitH, the signer expands one GGM tree, splits its leaves into $τ$ vectors, and commits to the witness through the VOLE they define. It later opens all but one leaf per vector, chosen by the challenge; the signer retries until the opening is short enough, and the challenge must end in a fixed number of zero bits (grinding), which lets the parameters use smaller trees."
+      ],
+      "claims": [
+        "vole-from-seeds",
+        "vole-correlation"
+      ]
+    },
+    {
+      "id": "consistency",
+      "title": "VOLE consistency check",
+      "status": "outline",
+      "plain": [
+        "A universal hash, chosen by the challenge, compresses every vector’s values; the verifier checks the results against its keys, so the repetitions must agree on the committed witness."
+      ],
+      "claims": [
+        "vole-hash"
+      ]
+    },
+    {
+      "id": "constraint-check",
+      "title": "Checking AES at a hidden point (QuickSilver)",
+      "status": "outline",
+      "plain": [
+        "The AES constraints are batched with random weights and checked with QuickSilver: the signer sends a few coefficients, the verifier evaluates at its secret $Δ$. A false constraint of degree $d$ passes for at most $d$ values of $Δ$. Version 3.0 uses constraints of degree up to 7 to shrink the witness."
+      ],
+      "claims": [
+        "quicksilver",
+        "vole-protocol"
+      ]
+    },
+    {
+      "id": "fiat-shamir",
+      "title": "Fiat–Shamir over several rounds",
+      "status": "outline",
+      "plain": [
+        "Each challenge hashes everything before it. In version 3.0 the initial value of the hashing is derived from the message and the public key, which closes a multi-target attack on the tree’s leaves."
+      ],
+      "claims": [
+        "vole-nma-bound",
+        "multiround-cma"
+      ]
+    }
+  ],
+  "limits": [
+    "This page is an outline: blocks are described in plain words only, and its figure is schematic.",
+    "The Assay results cited are generic (the VOLE-in-the-head proof in the ideal-VOLE model, binary fields, the keyed one-way function problem); none is about FAEST’s reference code or its parameter sets."
+  ]
+}

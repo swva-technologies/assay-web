@@ -1,0 +1,124 @@
+/* The scheme manifest, version 1: what a scheme page is made of, and the
+   checks a manifest must pass before anything is rendered. The format is
+   documented in docs/SCHEME_MANIFEST.md; keep the two in step.
+
+   Submitted manifests are untrusted input. They are data only: text goes
+   through the inline markup (scripts/lib/markup.mjs), diagrams through the
+   declarative renderer (scripts/lib/figure.mjs), and interactive figures are
+   named from this app's own registry. No field is ever copied into the page
+   unescaped. */
+
+import { inline, blocks, checkHref } from './markup.mjs';
+import { checkFigure } from './figure.mjs';
+
+export const SCHEMA_ID = 'assay-web/scheme@1';
+export const STATUSES = {
+  proved: 'Proved',
+  assumption: 'Proved under assumption',
+  tested: 'Tested',
+  interface: 'Interface',
+  definition: 'Definition',
+  statement: 'Statement only',
+};
+export const CONTENT_STATUSES = { outline: 'Outline', partial: 'Worked example, partly written', complete: 'Complete' };
+export const BLOCK_STATUSES = ['written', 'outline'];
+/* Interactive figures a manifest may name; their code is this app's. */
+export const INTERACTIVE = { 'seed-tree': 'GGM seed tree: which seeds a signer publishes' };
+
+const ID = /^[a-z][a-z0-9-]{0,39}$/;
+const COMMIT = /^[0-9a-f]{40}$/;
+const REPO = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
+const MODULE = /^[A-Za-z0-9_]+(\/[A-Za-z0-9_]+)*\.lean$/;
+const DECL = /^[A-Za-z_][\w']*(\.[A-Za-z_][\w']*)*$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+const isText = (v) => typeof v === 'string' && v.trim().length > 0;
+
+function checkText(value, at, errors) {
+  const local = [];
+  if (Array.isArray(value)) blocks(value, local);
+  else inline(value, local);
+  for (const e of local) errors.push(`${at}: ${e}`);
+}
+
+/** A claim, inline in a manifest or in content/assay.json. */
+export function checkClaim(claim, at, sources, errors) {
+  if (!claim || typeof claim !== 'object') { errors.push(`${at}: a claim is an object`); return; }
+  if (!(claim.status in STATUSES)) errors.push(`${at}: status must be one of ${Object.keys(STATUSES).join(', ')}`);
+  if (sources && !(claim.source in sources)) errors.push(`${at}: source ${JSON.stringify(claim.source)} is not in the manifest's sources`);
+  if (typeof claim.module !== 'string' || !MODULE.test(claim.module)) errors.push(`${at}: module must be a .lean path`);
+  if (!Array.isArray(claim.declarations) || claim.declarations.length === 0 || !claim.declarations.every((d) => DECL.test(d))) errors.push(`${at}: declarations must be Lean names`);
+  if (!isText(claim.statement)) errors.push(`${at}: statement is required`);
+  else checkText(claim.statement, `${at}.statement`, errors);
+}
+
+/** Problems with a manifest; empty when it can be published. `library` is
+    content/assay.json, whose claims a manifest may cite by id. */
+export function checkManifest(m, library) {
+  const errors = [];
+  if (!m || typeof m !== 'object') return ['manifest must be an object'];
+  if (m.schema !== SCHEMA_ID) errors.push(`schema must be "${SCHEMA_ID}"`);
+  if (typeof m.id !== 'string' || !ID.test(m.id)) errors.push('id must match [a-z][a-z0-9-]{0,39}');
+  for (const k of ['name', 'family', 'summary', 'standardisation']) if (!isText(m[k])) errors.push(`${k} is required`);
+  for (const k of ['summary', 'standardisation']) if (isText(m[k])) checkText(m[k], k, errors);
+  if (!(m.contentStatus in CONTENT_STATUSES)) errors.push(`contentStatus must be one of ${Object.keys(CONTENT_STATUSES).join(', ')}`);
+
+  const spec = m.specification;
+  if (!spec || !isText(spec.title) || !isText(spec.version) || !DATE.test(spec.date ?? '') || checkHref(spec.url) || !String(spec.url).startsWith('https://')) {
+    errors.push('specification needs title, version, date (YYYY-MM-DD) and an https url');
+  }
+
+  const sources = m.sources ?? {};
+  for (const [key, s] of Object.entries(sources)) {
+    if (!ID.test(key)) errors.push(`sources.${key}: key must match [a-z][a-z0-9-]*`);
+    if (!s || !REPO.test(s.repository ?? '') || !COMMIT.test(s.commit ?? '')) errors.push(`sources.${key}: repository (owner/name) and a 40-hex commit are required`);
+  }
+
+  const p = m.provenance;
+  if (!p || !isText(p.author)) errors.push('provenance.author is required');
+  if (p && p.reviewed !== undefined && (!DATE.test(p.reviewed.date ?? '') || !isText(p.reviewed.by))) errors.push('provenance.reviewed needs by and date');
+
+  if (!m.overview || !Array.isArray(m.overview.text)) errors.push('overview.text is required');
+  else checkText(m.overview.text, 'overview.text', errors);
+  if (m.overview?.figure) errors.push(...checkFigure(m.overview.figure, 'overview.figure'));
+
+  if (m.parameters !== undefined) {
+    const t = m.parameters;
+    if (!isText(t.caption) || !Array.isArray(t.columns) || !Array.isArray(t.rows)) errors.push('parameters needs caption, columns and rows');
+    else {
+      checkText(t.caption, 'parameters.caption', errors);
+      const keys = t.columns.map((c) => c.key);
+      for (const c of t.columns) if (!/^[a-z][A-Za-z0-9]*$/.test(c.key ?? '') || !isText(c.label)) errors.push('parameters.columns: each needs key and label');
+      for (const [i, row] of t.rows.entries()) {
+        for (const k of Object.keys(row)) if (!keys.includes(k)) errors.push(`parameters.rows[${i}]: unknown column ${k}`);
+        for (const k of keys) if (!['string', 'number'].includes(typeof row[k])) errors.push(`parameters.rows[${i}].${k}: a string or number is required`);
+      }
+    }
+  }
+
+  const blockIds = new Set();
+  if (!Array.isArray(m.blocks) || m.blocks.length === 0) errors.push('blocks: at least one building block is required');
+  for (const [i, b] of (m.blocks ?? []).entries()) {
+    const at = `blocks[${i}]`;
+    if (!ID.test(b.id ?? '')) errors.push(`${at}: id must match [a-z][a-z0-9-]*`);
+    else if (blockIds.has(b.id)) errors.push(`${at}: duplicate id ${b.id}`);
+    blockIds.add(b.id);
+    if (!isText(b.title)) errors.push(`${at}: title is required`);
+    if (!BLOCK_STATUSES.includes(b.status)) errors.push(`${at}: status must be written or outline`);
+    if (!Array.isArray(b.plain) || b.plain.length === 0) errors.push(`${at}: plain is required`);
+    else checkText(b.plain, `${at}.plain`, errors);
+    if (b.precise !== undefined) checkText(b.precise, `${at}.precise`, errors);
+    if (b.status === 'written' && !Array.isArray(b.precise)) errors.push(`${at}: a written block has a precise layer`);
+    if (b.status === 'written' && !isText(b.specRef)) errors.push(`${at}: a written block names the specification sections it follows (specRef)`);
+    if (b.figure) errors.push(...checkFigure(b.figure, `${at}.figure`));
+    if (b.interactive !== undefined && !(b.interactive in INTERACTIVE)) errors.push(`${at}: interactive must be one of ${Object.keys(INTERACTIVE).join(', ')}`);
+    if (b.specRef !== undefined && !isText(b.specRef)) errors.push(`${at}: specRef must be text`);
+    for (const [j, c] of (b.claims ?? []).entries()) {
+      if (typeof c === 'string') {
+        if (!library?.claims?.[c]) errors.push(`${at}.claims[${j}]: no Assay library claim ${c}`);
+      } else checkClaim(c, `${at}.claims[${j}]`, sources, errors);
+    }
+  }
+  if (m.limits !== undefined) checkText(m.limits, 'limits', errors);
+  return errors;
+}

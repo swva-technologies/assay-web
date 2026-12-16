@@ -1,0 +1,226 @@
+{
+  "schema": "assay-web/scheme@1",
+  "id": "sdith",
+  "order": 2,
+  "name": "SDitH",
+  "family": "Code-based signature, proved in the head",
+  "summary": "The secret is a sparse binary vector whose product with a public matrix is published. Signing proves knowledge of it with VOLE in the head, without revealing it.",
+  "standardisation": "Third-round candidate in NIST’s additional signatures process (May 2026). This outline follows the version 3.0 specification.",
+  "contentStatus": "outline",
+  "specification": {
+    "title": "The Syndrome Decoding in the Head (SD-in-the-Head) Signature Scheme",
+    "version": "3.0",
+    "date": "2026-08-31",
+    "url": "https://sdith.org/docs/sdith-v3.0.pdf"
+  },
+  "provenance": {
+    "author": "Assay web app maintainers (outline, for review)"
+  },
+  "overview": {
+    "text": [
+      "The public key is a random-looking binary matrix $H$, given by a short seed, and a vector $y$. The secret is a vector $x$ with very few ones, arranged one per block, such that $H x = y$. Finding such an $x$ from $H$ and $y$ is the *syndrome decoding* problem, studied for decades.",
+      "To sign, the signer commits to $x$ in a way that lets a verifier check linear and polynomial facts about it at a point the signer cannot predict (VOLE in the head), and the challenges come from hashing, as in every Fiat–Shamir signature."
+    ],
+    "figure": {
+      "type": "flow",
+      "title": "SDitH at a glance",
+      "description": "Key generation draws a sparse regular vector x, expands a matrix H from a public seed and publishes the seed and y = Hx. Signing commits to x through VOLE built from a GGM seed tree, checks consistency across repetitions with a random linear hash, checks the polynomial constraints at a hidden point, and derives every challenge by hashing. Verification recomputes the verifier's side from the opened seeds.",
+      "width": 880,
+      "height": 250,
+      "nodes": [
+        {
+          "id": "x",
+          "x": 20,
+          "y": 20,
+          "w": 190,
+          "h": 80,
+          "title": "Secret x",
+          "lines": [
+            "w ones, one per block"
+          ],
+          "role": "secret"
+        },
+        {
+          "id": "pk",
+          "x": 20,
+          "y": 150,
+          "w": 190,
+          "h": 80,
+          "title": "Public key",
+          "lines": [
+            "seed of H, and y = Hx"
+          ],
+          "role": "public"
+        },
+        {
+          "id": "vole",
+          "x": 260,
+          "y": 20,
+          "w": 180,
+          "h": 80,
+          "title": "Commit by VOLE",
+          "lines": [
+            "from a GGM seed tree"
+          ],
+          "role": "hash"
+        },
+        {
+          "id": "cons",
+          "x": 480,
+          "y": 20,
+          "w": 180,
+          "h": 80,
+          "title": "Consistency",
+          "lines": [
+            "random linear hash"
+          ],
+          "role": "proof"
+        },
+        {
+          "id": "poly",
+          "x": 700,
+          "y": 20,
+          "w": 165,
+          "h": 80,
+          "title": "Constraints",
+          "lines": [
+            "checked at a",
+            "hidden point"
+          ],
+          "role": "proof"
+        },
+        {
+          "id": "fs",
+          "x": 480,
+          "y": 150,
+          "w": 385,
+          "h": 80,
+          "title": "Fiat–Shamir",
+          "lines": [
+            "every challenge is a hash of the transcript so far"
+          ],
+          "role": "hash"
+        }
+      ],
+      "edges": [
+        {
+          "from": "x",
+          "to": "pk",
+          "label": "y = Hx"
+        },
+        {
+          "from": "x",
+          "to": "vole"
+        },
+        {
+          "from": "vole",
+          "to": "cons"
+        },
+        {
+          "from": "cons",
+          "to": "poly"
+        },
+        {
+          "from": "poly",
+          "to": "fs",
+          "dashed": true
+        }
+      ]
+    }
+  },
+  "blocks": [
+    {
+      "id": "syndrome-decoding",
+      "title": "Syndrome decoding: the secret",
+      "status": "outline",
+      "plain": [
+        "Multiply a public binary matrix by a secret vector with very few ones and publish the result. Recovering a vector that sparse with that product is the syndrome decoding problem, believed hard for random matrices of these sizes. The matrix is published in systematic form, $H = (H′ | I)$, expanded from a seed."
+      ],
+      "claims": [
+        "sd-systematic"
+      ]
+    },
+    {
+      "id": "regular",
+      "title": "Regular vectors, and why they are as hard",
+      "status": "outline",
+      "plain": [
+        "SDitH’s secret is *regular*: split the positions into $w$ blocks, and put exactly one 1 in each. This structure makes the secret easier to prove things about. The specification’s Theorem 5.1 argues that regular syndrome decoding is no easier than the general problem; Assay proves versions of that reduction, and replaces a step the specification calls heuristic by an exact term."
+      ],
+      "claims": [
+        "sd-to-rsd",
+        "sd-truncation"
+      ]
+    },
+    {
+      "id": "arithmetisation",
+      "title": "The secret as polynomial constraints",
+      "status": "outline",
+      "plain": [
+        "Each block’s single 1 is written as a tensor product of a few smaller one-hot vectors, and “$H x = y$ with $x$ regular” becomes a set of polynomial equations of low degree in the secret’s bits. Proving the secret exists becomes proving these equations hold."
+      ]
+    },
+    {
+      "id": "vole",
+      "title": "VOLE from a seed tree",
+      "status": "outline",
+      "plain": [
+        "The signer expands one GGM tree of seeds and, for each of $τ$ repetitions, combines its leaves into a commitment to the secret’s bits. Later it reveals every leaf but one per repetition. From those the verifier can compute its own half of a correlation that ties the signer’s values to a secret key $Δ$ the signer never learns. The specification walks the leaves in Gray-code order to make this fast."
+      ],
+      "claims": [
+        "vole-from-seeds",
+        "vole-correlation"
+      ]
+    },
+    {
+      "id": "consistency",
+      "title": "Consistency across repetitions",
+      "status": "outline",
+      "plain": [
+        "The repetitions must commit to the same secret. A random matrix chosen by the verifier, applied to every repetition’s values, would expose any difference; the signer reveals the hashed values and the verifier checks them against its keys."
+      ],
+      "claims": [
+        "vole-hash"
+      ]
+    },
+    {
+      "id": "constraint-check",
+      "title": "Checking the constraints at a hidden point",
+      "status": "outline",
+      "plain": [
+        "All constraints are batched into one polynomial with random weights. Because of the correlation, the verifier can evaluate the signer’s claim at its secret point $Δ$; a false claim of degree $d$ survives for at most $d$ values of $Δ$ out of $2^λ$. The specification presents this step as a polynomial IOP; Assay’s generic version of the argument is QuickSilver’s degree check."
+      ],
+      "claims": [
+        "quicksilver",
+        "vole-protocol"
+      ]
+    },
+    {
+      "id": "fiat-shamir",
+      "title": "Fiat–Shamir over several rounds",
+      "status": "outline",
+      "plain": [
+        "The interactive proof has seven rounds of messages. Each challenge is a hash of everything sent before it, so the signature is the whole transcript, checkable by anyone."
+      ],
+      "claims": [
+        "vole-nma-bound",
+        "multiround-cma"
+      ]
+    },
+    {
+      "id": "fields",
+      "title": "Binary fields",
+      "status": "outline",
+      "plain": [
+        "The secret’s bits live in $F_2$; the checks run in the field $F_{2^λ}$ with $λ = 128, 192$ or $256$, where a random point is unpredictable enough. Its arithmetic is polynomial arithmetic on bit strings."
+      ],
+      "claims": [
+        "binary-field-moduli"
+      ]
+    }
+  ],
+  "limits": [
+    "This page is an outline: blocks are described in plain words only, and its figure is schematic.",
+    "The Assay results cited are generic (the VOLE-in-the-head proof in the ideal-VOLE model, and the reductions between syndrome-decoding problems); none is about SDitH’s reference code or its parameter sets."
+  ]
+}

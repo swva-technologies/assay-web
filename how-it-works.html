@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>How Assay works — Assay, explained</title>
+  <meta name="description" content="How Assay checks a cryptographic reference specification: one executable Lean model, known-answer tests byte for byte, differential tests against the C reference, and theorems on the same definitions.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/assay.css">
+  <script src="js/theme.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 9v14l-12 7-12-7V9z" fill="currentColor"/><path d="m10 16.5 4 4 8-9" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Assay, explained</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html">Overview</a></li>
+          <li><a href="how-it-works.html" aria-current="page">How Assay works</a></li>
+          <li><a href="schemes/index.html">Schemes</a></li>
+        </ul>
+      </nav>
+      <div class="header-tools">
+        <div id="reading-level" class="segmented" role="group" aria-label="Reading level" hidden>
+          <button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button>
+          <button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button>
+        </div>
+        <button id="theme-toggle" class="toggle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span class="visually-hidden">Dark theme</span></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <div class="container">
+      <header class="page-head">
+        <p class="eyebrow">How Assay works</p>
+        <h1>One model, checked three ways</h1>
+        <p class="lede">Assay is a Lean 4 and Mathlib framework. A scheme’s reference is written once, as executable Lean; the same definitions are run against the official test vectors, compared with the reference C code, and reasoned about in theorems.</p>
+      </header>
+      <div class="with-toc">
+        <nav class="toc" aria-label="On this page">
+          <ol>
+            <li><a href="#idea">The idea</a></li>
+            <li><a href="#kat">Known-answer tests</a></li>
+            <li><a href="#differential">Differential tests</a></li>
+            <li><a href="#theorems">Theorems on the same definitions</a></li>
+            <li><a href="#gates">The gates</a></li>
+            <li><a href="#contract">What a scheme model provides</a></li>
+            <li><a href="#library">The shared library</a></li>
+          </ol>
+        </nav>
+        <div>
+          <section aria-labelledby="idea">
+            <h2 id="idea">The idea</h2>
+            <p>A specification is usually three artefacts that can disagree: a document, a reference implementation and files of known answers. When they disagree, which one is the scheme? Assay writes one more artefact, an executable model in Lean, and makes the other three answer to it: the known answers are reproduced byte for byte, the C code is run side by side with it, and the document’s claims become theorems about it.</p>
+            <p>Because the tested code and the proved code are the same definitions, a theorem cannot be about a cleaner version of the scheme than the one that passes the tests.</p>
+            <div class="callout"><p>Each scheme gets its own repository, which pins a commit of Assay. Assay holds what the schemes share: the test harness, the CI gates and the generic theorems.</p></div>
+          </section>
+
+          <section aria-labelledby="kat">
+            <h2 id="kat">Known-answer tests</h2>
+            <p>Every signature submission to NIST’s post-quantum process ships the same harness, <code>PQCgenKAT_sign.c</code>, and the files of answers it printed. The harness does four things.</p>
+            <ol>
+              <li>Seed an AES-256 counter-mode generator with the bytes 0, 1, …, 47.</li>
+              <li>For test <span class="math">i</span>, draw a 48-byte seed and a message of <span class="math">33 (i + 1)</span> bytes.</li>
+              <li>Reseed the scheme’s randomness with the test’s seed, generate a key pair, sign the message.</li>
+              <li>Write <code>count</code>, <code>seed</code>, <code>mlen</code>, <code>msg</code>, <code>pk</code>, <code>sk</code>, <code>smlen</code> and <code>sm</code> (the message followed by its signature) to the <code>.rsp</code> file.</li>
+            </ol>
+            <p>Assay replays steps 1 and 2 itself, so every seed and message in a file is checked without running the reference’s C code. The runner then checks, test by test: the layout and sizes, the harness’s draws, the keys, the signed messages, that each signature verifies, and that modified inputs are refused. Algorithms that NIST validates through ACVP vector sets (JSON) instead of <code>.rsp</code> files have a runner of their own.</p>
+            <p class="provenance">Planned figure: one <code>.rsp</code> record, field by field, with the check that covers each field.</p>
+            <ul class="claims">
+              <li data-claim="kat-harness"><span class="status status-tested">Tested</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Kat/Harness.lean#L45" rel="noopener noreferrer">Assay.Kat.Harness.draws</a></span> <span class="decl-module">(<code>Assay/Kat/Harness.lean</code>)</span><br>The seeds and messages of NIST’s signature harness, replayed without the reference’s C code; the self-test reproduces test 0 of the NIST files.</div></li>
+              <li data-claim="kat-draws"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Kat/Harness.lean#L79" rel="noopener noreferrer">Assay.Kat.Harness.RandomBytes.draw_ofExpansion</a></span> <span class="decl-module">(<code>Assay/Kat/Harness.lean</code>)</span><br>Draws from a randomness source built by expanding a seed are consecutive slices of the expansion.</div></li>
+              <li data-claim="kat-hex"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Kat/Hex.lean#L93" rel="noopener noreferrer">Assay.Kat.Hex.decode_encode</a></span> <span class="decl-module">(<code>Assay/Kat/Hex.lean</code>)</span><br>Decoding a hexadecimal encoding returns the original bytes.</div></li>
+              <li data-claim="kat-scheme"><span class="status status-interface">Interface</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Kat/Scheme.lean#L67" rel="noopener noreferrer">Assay.Kat.SignatureScheme</a></span> <span class="decl-module">(<code>Assay/Kat/Scheme.lean</code>)</span><br>What a scheme model provides to the runner: sizes, randomness, key generation, signing, verification and rejection cases.</div></li>
+              <li data-claim="kat-runner"><span class="status status-tested">Tested</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Kat/Runner.lean#L87" rel="noopener noreferrer">Assay.Kat.Runner.checkScheme</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Kat/Runner.lean#L138" rel="noopener noreferrer">Assay.Kat.Runner.run</a></span> <span class="decl-module">(<code>Assay/Kat/Runner.lean</code>)</span><br>The runner: a toy scheme passes, and each injected fault (wrong key, wrong signature, accept-all verifier, wrong declared size, tampered seed) is reported.</div></li>
+              <li data-claim="kat-acvp"><span class="status status-tested">Tested</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Kat/Acvp.lean#L205" rel="noopener noreferrer">Assay.Kat.Acvp.checkVectorSet</a></span> <span class="decl-module">(<code>Assay/Kat/Acvp.lean</code>)</span><br>NIST ACVP vector sets for standardized algorithms: header and test counts checked on every run, then each test.</div></li>
+            </ul>
+          </section>
+
+          <section aria-labelledby="differential">
+            <h2 id="differential">Differential tests</h2>
+            <p>A file of known answers fixes a model’s output on about a hundred inputs, all drawn the same way. Differential tests compare the model with the reference implementation itself, on as many fresh inputs as a run asks for. A small C driver links the reference through NIST’s signature API and answers one request per line; the reference is built with AddressSanitizer and UBSan, so a memory error ends the driver and the runner reports the request it died on.</p>
+            <ul>
+              <li>Keys and signed messages must be equal, or both sides must fail.</li>
+              <li>Verification must give the same verdict on the honest signature and on modified ones: a flipped bit of the signature, the message or the public key, a replaced byte, a truncated or extended signature, a random signature.</li>
+            </ul>
+            <p>A disagreement or a crash is a finding about the reference. It goes to the scheme’s authors privately and is not published until it is disclosed.</p>
+            <ul class="claims">
+              <li data-claim="kat-differential"><span class="status status-tested">Tested</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Kat/Differential.lean#L271" rel="noopener noreferrer">Assay.Kat.Differential.checkScheme</a></span> <span class="decl-module">(<code>Assay/Kat/Differential.lean</code>)</span><br>A model agrees with its C reference, run under AddressSanitizer and UBSan, and each injected fault is reported.</div></li>
+            </ul>
+          </section>
+
+          <section aria-labelledby="theorems">
+            <h2 id="theorems">Theorems on the same definitions</h2>
+            <p>Three kinds of theorem sit on a model.</p>
+            <ul>
+              <li><strong>Bridge theorems</strong>: an executable function, written for speed, equals a mathematical definition. Binary-field multiplication written on natural numbers is multiplication in the Galois field, for example.</li>
+              <li><strong>Correctness</strong>: an honest signature verifies, for every parameter set.</li>
+              <li><strong>Security bounds</strong>: the chance that any forger succeeds is at most the success of a named algorithm for a named problem, plus explicit terms. Hardness is never assumed in the Lean code; it enters only when the bound is read as security, and then the assumption is named.</li>
+            </ul>
+            <p>A bound is turned into a security level by a check Lean’s kernel decides for each parameter set: the bound is a list of terms <span class="math">count / space</span>, and the check shows their sum is at most <span class="math">2^−λ</span>.</p>
+            <ul class="claims">
+              <li data-claim="security-level"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SecurityLevel.lean#L171" rel="noopener noreferrer">Assay.SecurityLevel.Bound.value_le_of_meets</a></span> <span class="decl-module">(<code>Assay/SecurityLevel.lean</code>)</span><br>A bound written as terms count / space that passes the kernel-decided check for λ bits is at most 2^-λ.</div></li>
+            </ul>
+          </section>
+
+          <section aria-labelledby="gates">
+            <h2 id="gates">The gates</h2>
+            <p>Assay and every scheme repository run the same checks in CI, from one reusable workflow.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">Gate</th><th scope="col">What it rejects</th></tr></thead>
+                <tbody>
+                  <tr><td>Build without warnings</td><td>any warning in the build log</td></tr>
+                  <tr><td>No <code>sorry</code></td><td>an unfinished proof outside comments</td></tr>
+                  <tr><td>No <code>axiom</code></td><td>a declared axiom</td></tr>
+                  <tr><td>Axiom audit</td><td>a constant depending on anything but <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code></td></tr>
+                  <tr><td>Hypothesis consumption</td><td>a theorem whose proof ignores a named hypothesis</td></tr>
+                  <tr><td>Headline freeze</td><td>a changed headline statement without the matching edit to the frozen list</td></tr>
+                  <tr><td>Manifest drift</td><td>a dependency pin the lock file does not match</td></tr>
+                  <tr><td>Naming</td><td>a new declaration named after a process (a workstream, a phase, a session)</td></tr>
+                  <tr><td>Tests</td><td>a known-answer mismatch, or whatever else the repository’s tests find</td></tr>
+                  <tr><td>Differential tests</td><td>a disagreement with the reference implementation, or a crash of it</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section aria-labelledby="contract">
+            <h2 id="contract">What a scheme model provides</h2>
+            <p>A scheme joins the framework when its repository has all of the following. The first group makes a <em>checked</em> reference; the second makes it a <em>verified</em> one.</p>
+            <div class="grid grid-2">
+              <div class="card">
+                <h3>Checked</h3>
+                <ol>
+                  <li>A pinned target: the reference’s repository, tag and commit, and the specification’s version.</li>
+                  <li>The pinned chain: Assay at a commit, and the same Lean toolchain.</li>
+                  <li>Parameter sets as data, with sizes proved equal to the specification’s tables.</li>
+                  <li>Executable key generation, signing and verification on byte arrays.</li>
+                  <li>All official known-answer tests (or ACVP vectors) reproduced.</li>
+                  <li>The shared gates in CI.</li>
+                  <li>Differential tests against the reference, built with the sanitizers.</li>
+                </ol>
+              </div>
+              <div class="card">
+                <h3>Verified</h3>
+                <ol>
+                  <li>Recorded quirks: each place where the document, the reference code and the model disagree, and which one the model follows.</li>
+                  <li>Bridge theorems for each executable function, or a list of those tested only.</li>
+                  <li>Correctness: honest signatures verify, for every parameter set.</li>
+                  <li>Security: the scheme’s notion as a bound on a named reduction, under named assumptions.</li>
+                </ol>
+              </div>
+            </div>
+          </section>
+
+          <section aria-labelledby="library">
+            <h2 id="library">The shared library</h2>
+            <p>The parts of Assay that scheme pages cite. Each scheme page links the ones its blocks use.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">Part</th><th scope="col">What it holds</th></tr></thead>
+                <tbody>
+                  <tr><td>Group-action signatures</td><td>Identification rounds on a group action, parallel repetition, several keys, fixed-weight challenges, canonical-form commitments, Fiat–Shamir bounds, the GGM seed tree. The shape of LESS.</td></tr>
+                  <tr><td>Multi-round Fiat–Shamir</td><td>Signatures from public-coin proofs with several rounds, bounded through round-by-round knowledge. The shape of VOLE-in-the-head schemes.</td></tr>
+                  <tr><td>VOLE in the head</td><td>VOLE from seed-tree leaves, the VOLE correlation, linear hashing, the QuickSilver check, and the whole proof in the ideal-VOLE model. Shared by FAEST and SDitH.</td></tr>
+                  <tr><td>Binary fields</td><td>Executable arithmetic in <span class="math">F₂[x] / (modulus)</span>, proved to be the Galois field, with the moduli of AES, FAEST and SDitH proved irreducible.</td></tr>
+                  <tr><td>Problem library</td><td>Each scheme’s hardness assumption as a search problem on its key distribution, and reductions between them. No problem is assumed hard.</td></tr>
+                  <tr><td>Isomorphism reductions</td><td>Graph isomorphism to tensor isomorphism and to code equivalence, both directions, as uniform projections. Worst-case results, not evidence of average-case hardness.</td></tr>
+                  <tr><td>Security levels</td><td>NIST’s categories, and the kernel-decided check that a bound reaches <span class="math">2^−λ</span>.</td></tr>
+                  <tr><td>Test harness</td><td>The known-answer, ACVP and differential runners above. Imports no Mathlib, so test executables stay small.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="provenance">Planned figure: the library’s parts and what each may import, as Assay’s layering check enforces it.</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>An explainer for <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer"><code>c717797</code></a>, from published sources only.</p>
+      <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

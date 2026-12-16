@@ -1,0 +1,73 @@
+/* Page behaviour shared by every page. Loaded as a module (deferred), so the
+   DOM is parsed when it runs. Everything here is an enhancement: without
+   script the pages show every plain explanation, the precise layer opens
+   per block, and each interactive figure shows its static fallback. */
+
+const LEVEL_KEY = 'assay-level';
+const LEVELS = ['plain', 'precise'];
+
+/* Interactive figures, by the name in data-figure. A fixed table, so no
+   module path is ever built from page content. */
+const FIGURES = {
+  'seed-tree': () => import('./figures/seed-tree.js'),
+};
+
+function storedLevel() {
+  try {
+    const v = localStorage.getItem(LEVEL_KEY);
+    return LEVELS.includes(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/* The reading level opens (precise) or closes (plain) every precise layer.
+   A reader can still open or close any one of them by hand afterwards. */
+function setupReadingLevel() {
+  const group = document.getElementById('reading-level');
+  const layers = document.querySelectorAll('details.precise');
+  if (!group || layers.length === 0) return;
+  group.hidden = false;
+  const buttons = group.querySelectorAll('button[data-level]');
+  const apply = (level) => {
+    document.documentElement.dataset.level = level;
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.level === level));
+    for (const d of layers) d.open = level === 'precise';
+  };
+  for (const b of buttons) {
+    b.addEventListener('click', () => {
+      try { localStorage.setItem(LEVEL_KEY, b.dataset.level); } catch { /* keep it for this page */ }
+      apply(b.dataset.level);
+    });
+  }
+  apply(storedLevel() ?? 'plain');
+}
+
+/* A link into a closed precise layer opens it, so a deep link lands on text
+   the reader can see. */
+function openTargetLayer() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (!id) return;
+  const target = document.getElementById(id);
+  const layer = target?.closest('details');
+  if (layer) layer.open = true;
+}
+
+async function mountFigures() {
+  for (const figure of document.querySelectorAll('[data-figure]')) {
+    const load = FIGURES[figure.dataset.figure];
+    if (!load) continue;
+    try {
+      const module = await load();
+      module.mount(figure);
+    } catch (error) {
+      // The static fallback stays; say so to the console, not the reader.
+      console.error(`figure ${figure.dataset.figure} failed to mount`, error);
+    }
+  }
+}
+
+setupReadingLevel();
+openTargetLayer();
+window.addEventListener('hashchange', openTargetLayer);
+mountFigures();

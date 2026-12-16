@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>SDitH, explained — Assay</title>
+  <meta name="description" content="The secret is a sparse binary vector whose product with a public matrix is published. Signing proves knowledge of it with VOLE in the head, without revealing it.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/assay.css">
+  <script src="../js/theme.js"></script>
+  <script type="module" src="../js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 9v14l-12 7-12-7V9z" fill="currentColor"/><path d="m10 16.5 4 4 8-9" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Assay, explained</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../index.html">Overview</a></li>
+          <li><a href="../how-it-works.html">How Assay works</a></li>
+          <li><a href="../schemes/index.html" aria-current="page">Schemes</a></li>
+        </ul>
+      </nav>
+      <div class="header-tools">
+        <div id="reading-level" class="segmented" role="group" aria-label="Reading level" hidden>
+          <button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button>
+          <button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button>
+        </div>
+        <button id="theme-toggle" class="toggle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span class="visually-hidden">Dark theme</span></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Schemes</a></li><li aria-current="page">SDitH</li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">Code-based signature, proved in the head</p>
+        <h1>SDitH</h1>
+        <p class="lede">The secret is a sparse binary vector whose product with a public matrix is published. Signing proves knowledge of it with VOLE in the head, without revealing it.</p>
+        <p><span class="status status-planned">Outline</span> <span class="provenance">Third-round candidate in NIST’s additional signatures process (May 2026). This outline follows the version 3.0 specification.</span></p>
+      </header>
+      <div class="with-toc">
+        <nav class="toc" aria-label="On this page">
+          <ol>
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#blocks">Building blocks</a><ol><li><a href="#syndrome-decoding">Syndrome decoding: the secret</a></li><li><a href="#regular">Regular vectors, and why they are as hard</a></li><li><a href="#arithmetisation">The secret as polynomial constraints</a></li><li><a href="#vole">VOLE from a seed tree</a></li><li><a href="#consistency">Consistency across repetitions</a></li><li><a href="#constraint-check">Checking the constraints at a hidden point</a></li><li><a href="#fiat-shamir">Fiat–Shamir over several rounds</a></li><li><a href="#fields">Binary fields</a></li></ol></li>
+            <li><a href="#limits">What this page does not claim</a></li>
+            <li><a href="#provenance">Where this page comes from</a></li>
+          </ol>
+        </nav>
+        <div>
+        <section aria-labelledby="overview">
+          <h2 id="overview">Overview</h2>
+          <p>The public key is a random-looking binary matrix <span class="math">H</span>, given by a short seed, and a vector <span class="math">y</span>. The secret is a vector <span class="math">x</span> with very few ones, arranged one per block, such that <span class="math">H x = y</span>. Finding such an <span class="math">x</span> from <span class="math">H</span> and <span class="math">y</span> is the <em>syndrome decoding</em> problem, studied for decades.</p>
+<p>To sign, the signer commits to <span class="math">x</span> in a way that lets a verifier check linear and polynomial facts about it at a point the signer cannot predict (VOLE in the head), and the challenges come from hashing, as in every Fiat–Shamir signature.</p>
+          <figure class="figure dg-wide" id="overview-figure">
+            <div class="figure-scroll">
+<svg class="diagram" viewBox="0 0 880 250" role="img" aria-labelledby="overview-figure-title overview-figure-desc">
+<title id="overview-figure-title">SDitH at a glance</title><desc id="overview-figure-desc">Key generation draws a sparse regular vector x, expands a matrix H from a public seed and publishes the seed and y = Hx. Signing commits to x through VOLE built from a GGM seed tree, checks consistency across repetitions with a random linear hash, checks the polynomial constraints at a hidden point, and derives every challenge by hashing. Verification recomputes the verifier&#39;s side from the opened seeds.</desc>
+<defs><marker id="overview-figure-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
+<path class="dg-arrow" d="M115 100C115 125 115 125 115 146" marker-end="url(#overview-figure-arrow)"/>
+<text class="dg-small dg-edge-label" x="115" y="119" text-anchor="middle">y = Hx</text>
+<path class="dg-arrow" d="M210 60C235 60 235 60 256 60" marker-end="url(#overview-figure-arrow)"/>
+<path class="dg-arrow" d="M440 60C460 60 460 60 476 60" marker-end="url(#overview-figure-arrow)"/>
+<path class="dg-arrow" d="M660 60C680 60 680 60 696 60" marker-end="url(#overview-figure-arrow)"/>
+<path class="dg-arrow dg-dashed" d="M782.5 100C782.5 125 672.5 125 672.5 146" marker-end="url(#overview-figure-arrow)"/>
+<g class="dg-node" data-node="x">
+<rect class="dg-box dg-secret dg-thick" x="20" y="20" width="190" height="80" rx="8"/>
+<text class="dg-title dg-secret-text" x="115" y="55" text-anchor="middle">Secret x</text>
+<text class="dg-small" x="115" y="75" text-anchor="middle">w ones, one per block</text>
+</g>
+<g class="dg-node" data-node="pk">
+<rect class="dg-box dg-public dg-thick" x="20" y="150" width="190" height="80" rx="8"/>
+<text class="dg-title dg-public-text" x="115" y="185" text-anchor="middle">Public key</text>
+<text class="dg-small" x="115" y="205" text-anchor="middle">seed of H, and y = Hx</text>
+</g>
+<g class="dg-node" data-node="vole">
+<rect class="dg-box dg-hash dg-thick" x="260" y="20" width="180" height="80" rx="8"/>
+<text class="dg-title dg-hash-text" x="350" y="55" text-anchor="middle">Commit by VOLE</text>
+<text class="dg-small" x="350" y="75" text-anchor="middle">from a GGM seed tree</text>
+</g>
+<g class="dg-node" data-node="cons">
+<rect class="dg-box dg-proof dg-thick" x="480" y="20" width="180" height="80" rx="8"/>
+<text class="dg-title dg-proof-text" x="570" y="55" text-anchor="middle">Consistency</text>
+<text class="dg-small" x="570" y="75" text-anchor="middle">random linear hash</text>
+</g>
+<g class="dg-node" data-node="poly">
+<rect class="dg-box dg-proof dg-thick" x="700" y="20" width="165" height="80" rx="8"/>
+<text class="dg-title dg-proof-text" x="782.5" y="46" text-anchor="middle">Constraints</text>
+<text class="dg-small" x="782.5" y="66" text-anchor="middle">checked at a</text>
+<text class="dg-small" x="782.5" y="84" text-anchor="middle">hidden point</text>
+</g>
+<g class="dg-node" data-node="fs">
+<rect class="dg-box dg-hash dg-thick" x="480" y="150" width="385" height="80" rx="8"/>
+<text class="dg-title dg-hash-text" x="672.5" y="185" text-anchor="middle">Fiat–Shamir</text>
+<text class="dg-small" x="672.5" y="205" text-anchor="middle">every challenge is a hash of the transcript so far</text>
+</g>
+</svg>
+            </div>
+            
+          </figure>
+          <ul class="legend" aria-label="Colours in the diagrams">
+            <li><span class="swatch swatch-secret"></span>secret</li>
+            <li><span class="swatch swatch-public"></span>public</li>
+            <li><span class="swatch swatch-hash"></span>hashing and randomness</li>
+            <li><span class="swatch swatch-proof"></span>checks</li>
+          </ul>
+        </section>
+        
+        <section aria-labelledby="blocks">
+          <h2 id="blocks">Building blocks</h2>
+          <p>Each block says what it is for in plain words. Open <em>Precisely</em> for the exact statement, or switch the whole page with <em>Precise</em> at the top.</p>
+          <article class="block stub" id="syndrome-decoding" aria-labelledby="syndrome-decoding-title">
+          <h3 id="syndrome-decoding-title"><span class="block-number">01</span> Syndrome decoding: the secret <span class="status status-planned">Outline</span></h3>
+          
+          
+          <div class="plain"><p>Multiply a public binary matrix by a secret vector with very few ones and publish the result. Recovering a vector that sparse with that product is the syndrome decoding problem, believed hard for random matrices of these sizes. The matrix is published in systematic form, <span class="math">H = (H′ | I)</span>, expanded from a seed.</p></div>
+          
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:sd-systematic"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/Systematic.lean#L353" rel="noopener noreferrer">Assay.sdReduction_systematic_bound</a></span> <span class="decl-module">(<code>Assay/Problem/Systematic.lean</code>)</span><br>SD with a uniform matrix reduces to regular SD with a systematic matrix, losing also 1 / p for p the probability that a uniform square matrix is invertible.</div></li></ul>
+          </div>
+        </article>
+<article class="block stub" id="regular" aria-labelledby="regular-title">
+          <h3 id="regular-title"><span class="block-number">02</span> Regular vectors, and why they are as hard <span class="status status-planned">Outline</span></h3>
+          
+          
+          <div class="plain"><p>SDitH’s secret is <em>regular</em>: split the positions into <span class="math">w</span> blocks, and put exactly one 1 in each. This structure makes the secret easier to prove things about. The specification’s Theorem 5.1 argues that regular syndrome decoding is no easier than the general problem; Assay proves versions of that reduction, and replaces a step the specification calls heuristic by an exact term.</p></div>
+          
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:sd-to-rsd"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/SyndromeDecoding.lean#L191" rel="noopener noreferrer">Assay.sdReduction_bound</a></span> <span class="decl-module">(<code>Assay/Problem/SyndromeDecoding.lean</code>)</span><br>For a column-permutation-invariant matrix distribution, SD reduces to regular SD, losing a factor C(w m, w) / m^w.</div></li><li data-claim="assay:sd-truncation"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/Truncation.lean#L338" rel="noopener noreferrer">Assay.truncReduction_bound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/Truncation.lean#L113" rel="noopener noreferrer">Assay.truncReduction_planted_bound</a></span> <span class="decl-module">(<code>Assay/Problem/Truncation.lean</code>)</span><br>The SDitH specification’s Theorem 5.1 reduction, which drops parity checks, with an additive collision term in place of its heuristic factor; vacuous when the RSD success is below that term.</div></li></ul>
+          </div>
+        </article>
+<article class="block stub" id="arithmetisation" aria-labelledby="arithmetisation-title">
+          <h3 id="arithmetisation-title"><span class="block-number">03</span> The secret as polynomial constraints <span class="status status-planned">Outline</span></h3>
+          
+          
+          <div class="plain"><p>Each block’s single 1 is written as a tensor product of a few smaller one-hot vectors, and “<span class="math">H x = y</span> with <span class="math">x</span> regular” becomes a set of polynomial equations of low degree in the secret’s bits. Proving the secret exists becomes proving these equations hold.</p></div>
+          
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <p class="provenance">No Assay result is cited for this block yet.</p>
+          </div>
+        </article>
+<article class="block stub" id="vole" aria-labelledby="vole-title">
+          <h3 id="vole-title"><span class="block-number">04</span> VOLE from a seed tree <span class="status status-planned">Outline</span></h3>
+          
+          
+          <div class="plain"><p>The signer expands one GGM tree of seeds and, for each of <span class="math">τ</span> repetitions, combines its leaves into a commitment to the secret’s bits. Later it reveals every leaf but one per repetition. From those the verifier can compute its own half of a correlation that ties the signer’s values to a secret key <span class="math">Δ</span> the signer never learns. The specification walks the leaves in Gray-code order to make this fast.</p></div>
+          
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:vole-from-seeds"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/Convert.lean#L73" rel="noopener noreferrer">Assay.Vole.voleQ_eq</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/Convert.lean#L81" rel="noopener noreferrer">Assay.Vole.voleQ_congr</a></span> <span class="decl-module">(<code>Assay/Vole/Convert.lean</code>)</span><br>The verifier’s row from every leaf but the hidden one is v − [bit of δ] · u, and does not depend on the hidden leaf.</div></li><li data-claim="assay:vole-correlation"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/Correlation.lean#L67" rel="noopener noreferrer">Assay.Vole.key_eq</a></span> <span class="decl-module">(<code>Assay/Vole/Correlation.lean</code>)</span><br>Read through a basis of the field, the rows satisfy the VOLE correlation Q = V − u · Δ.</div></li></ul>
+          </div>
+        </article>
+<article class="block stub" id="consistency" aria-labelledby="consistency-title">
+          <h3 id="consistency-title"><span class="block-number">05</span> Consistency across repetitions <span class="status status-planned">Outline</span></h3>
+          
+          
+          <div class="plain"><p>The repetitions must commit to the same secret. A random matrix chosen by the verifier, applied to every repetition’s values, would expose any difference; the signer reveals the hashed values and the verifier checks them against its keys.</p></div>
+          
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:vole-hash"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/Consistency.lean#L84" rel="noopener noreferrer">Assay.Vole.hashTags_key</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/Consistency.lean#L147" rel="noopener noreferrer">Assay.Vole.card_hashBits_eq_le</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/Consistency.lean#L173" rel="noopener noreferrer">Assay.Vole.card_identityHash_eq_zero_le</a></span> <span class="decl-module">(<code>Assay/Vole/Consistency.lean</code>)</span><br>A linear map applied to correlated values keeps the correlation (the check is complete), and a random matrix with m rows, or a random systematic matrix [I | M], sends a nonzero vector to a given value (to zero) with probability at most |K|^-m.</div></li></ul>
+          </div>
+        </article>
+<article class="block stub" id="constraint-check" aria-labelledby="constraint-check-title">
+          <h3 id="constraint-check-title"><span class="block-number">06</span> Checking the constraints at a hidden point <span class="status status-planned">Outline</span></h3>
+          
+          
+          <div class="plain"><p>All constraints are batched into one polynomial with random weights. Because of the correlation, the verifier can evaluate the signer’s claim at its secret point <span class="math">Δ</span>; a false claim of degree <span class="math">d</span> survives for at most <span class="math">d</span> values of <span class="math">Δ</span> out of <span class="math">2^λ</span>. The specification presents this step as a polynomial IOP; Assay’s generic version of the argument is QuickSilver’s degree check.</p></div>
+          
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:quicksilver"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/QuickSilver.lean#L186" rel="noopener noreferrer">Assay.Vole.check_complete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/QuickSilver.lean#L196" rel="noopener noreferrer">Assay.Vole.card_check_le</a></span> <span class="decl-module">(<code>Assay/Vole/QuickSilver.lean</code>)</span><br>QuickSilver is complete, and a false constraint of degree at most d passes for at most d values of Δ.</div></li><li data-claim="assay:vole-protocol"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/Protocol.lean#L191" rel="noopener noreferrer">Assay.Vole.accepts_honest</a></span> <span class="decl-module">(<code>Assay/Vole/Protocol.lean</code>)</span><br>The generic VOLE-in-the-head proof of polynomial constraints is complete, in the ideal-VOLE model.</div></li></ul>
+          </div>
+        </article>
+<article class="block stub" id="fiat-shamir" aria-labelledby="fiat-shamir-title">
+          <h3 id="fiat-shamir-title"><span class="block-number">07</span> Fiat–Shamir over several rounds <span class="status status-planned">Outline</span></h3>
+          
+          
+          <div class="plain"><p>The interactive proof has seven rounds of messages. Each challenge is a hash of everything sent before it, so the signature is the whole transcript, checkable by anyone.</p></div>
+          
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:vole-nma-bound"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/MultiRound/Vole.lean#L203" rel="noopener noreferrer">Assay.MultiRound.voleGames_extensionalConditions</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/MultiRound/Vole.lean#L269" rel="noopener noreferrer">Assay.MultiRound.prEvent_nmaExperiment_vole_le</a></span> <span class="decl-module">(<code>Assay/MultiRound/Vole.lean</code>)</span><br>Round-by-round knowledge errors for the generic proof, and its no-message forgery bound by key recovery. In the ideal-VOLE model (commitment binding is not modelled); security is under the assumption that key recovery is hard for the key distribution.</div></li><li data-claim="assay:multiround-cma"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/MultiRound.lean#L205" rel="noopener noreferrer">Assay.MultiRound.unforgeableAdvantage_le</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/MultiRound.lean#L325" rel="noopener noreferrer">Assay.MultiRound.unforgeableAdvantage_fsChainSignatureAlg_le</a></span> <span class="decl-module">(<code>Assay/MultiRound.lean</code>)</span><br>EUF-CMA of multi-round Fiat–Shamir signatures, with whole-context or chained hashing, bounded by key recovery, the round-by-round knowledge error and the cost of simulating the signer. Security is under the assumption that key recovery is hard and on the simulator’s closeness.</div></li></ul>
+          </div>
+        </article>
+<article class="block stub" id="fields" aria-labelledby="fields-title">
+          <h3 id="fields-title"><span class="block-number">08</span> Binary fields <span class="status status-planned">Outline</span></h3>
+          
+          
+          <div class="plain"><p>The secret’s bits live in <span class="math">F_2</span>; the checks run in the field <span class="math">F_{2^λ}</span> with <span class="math">λ = 128, 192</span> or <span class="math">256</span>, where a random point is unpredictable enough. Its arithmetic is polynomial arithmetic on bit strings.</p></div>
+          
+          <div class="in-assay">
+            <h4>What Assay proves or checks about it</h4>
+            <ul class="claims"><li data-claim="assay:binary-field-moduli"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/BinaryField/Moduli.lean#L54" rel="noopener noreferrer">Assay.BinaryField.irreducible_field8</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/BinaryField/Moduli.lean#L86" rel="noopener noreferrer">Assay.BinaryField.irreducible_field128</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/BinaryField/Moduli.lean#L129" rel="noopener noreferrer">Assay.BinaryField.irreducible_field192</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/BinaryField/Moduli.lean#L189" rel="noopener noreferrer">Assay.BinaryField.irreducible_field256</a></span> <span class="decl-module">(<code>Assay/BinaryField/Moduli.lean</code>)</span><br>The moduli of AES’s field F_{2^8} and of the F_{2^128}, F_{2^192}, F_{2^256} that FAEST and SDitH use are irreducible.</div></li></ul>
+          </div>
+        </article>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn"><p>This page is an outline: blocks are described in plain words only, and its figure is schematic.</p>
+<p>The Assay results cited are generic (the VOLE-in-the-head proof in the ideal-VOLE model, and the reductions between syndrome-decoding problems); none is about SDitH’s reference code or its parameter sets.</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">Where this page comes from</h2>
+          <dl>
+            <dt>Specification</dt><dd><a href="https://sdith.org/docs/sdith-v3.0.pdf" rel="noopener noreferrer">The Syndrome Decoding in the Head (SD-in-the-Head) Signature Scheme</a>, version 3.0, 2026-08-31</dd>
+            <dt>Written by</dt><dd>Assay web app maintainers (outline, for review)</dd>
+            <dt>Reviewed</dt><dd>Not yet reviewed</dd>
+            
+            <dt>Manifest</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/schemes/sdith.json" rel="noopener noreferrer"><code>content/schemes/sdith.json</code></a></dd>
+          </dl>
+        </section>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>An explainer for <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer"><code>c717797</code></a>, from published sources only.</p>
+      <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>Assay, explained</title>
+  <meta name="description" content="What post-quantum signature schemes do, block by block, and what the Assay framework checks about each block.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/assay.css">
+  <script src="js/theme.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 9v14l-12 7-12-7V9z" fill="currentColor"/><path d="m10 16.5 4 4 8-9" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Assay, explained</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html" aria-current="page">Overview</a></li>
+          <li><a href="how-it-works.html">How Assay works</a></li>
+          <li><a href="schemes/index.html">Schemes</a></li>
+        </ul>
+      </nav>
+      <div class="header-tools">
+        <div id="reading-level" class="segmented" role="group" aria-label="Reading level" hidden>
+          <button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button>
+          <button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button>
+        </div>
+        <button id="theme-toggle" class="toggle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span class="visually-hidden">Dark theme</span></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+<div class="container">
+      <header class="page-head">
+        <p class="eyebrow">Cryptographic specifications, checked by machine and drawn for people</p>
+        <h1>What a signature scheme does, block by block, and what has been checked about each block</h1>
+        <p class="lede">Assay writes a scheme’s reference as executable Lean, checks it byte for byte against the official known-answer tests, and proves theorems about the same definitions. This site draws each scheme, explains every building block twice (once in plain words, once precisely), and says exactly what Assay checks about each one.</p>
+        <p><a class="btn btn-primary" href="how-it-works.html">How Assay works</a> <a class="btn" href="schemes/index.html">Browse the schemes</a></p>
+      </header>
+
+      <section aria-labelledby="pipeline-heading">
+        <h2 id="pipeline-heading">One definition, three kinds of evidence</h2>
+        <p>A specification arrives as a document, a reference implementation in C and files of known answers. Assay turns it into one executable Lean model, and everything else is checked against that model.</p>
+        <figure class="figure dg-wide" id="figure-pipeline">
+            <div class="figure-scroll">
+<svg class="diagram" viewBox="0 0 880 330" role="img" aria-labelledby="figure-pipeline-title figure-pipeline-desc">
+<title id="figure-pipeline-title">The Assay pipeline</title><desc id="figure-pipeline-desc">The specification document, the C reference implementation and the known-answer files feed one executable Lean model. The model is checked three ways: against the known-answer files byte for byte, against the C reference on fresh and modified inputs, and by theorems stated on the same definitions. All three run in continuous integration behind shared gates.</desc>
+<defs><marker id="figure-pipeline-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="dg-lane" x="5" y="5" width="200" height="320" rx="8"/>
+<text class="dg-small dg-lane-label" x="15" y="23">The specification</text>
+<path class="dg-arrow" d="M190 70C217.5 70 217.5 165 241 165" marker-end="url(#figure-pipeline-arrow)"/>
+<path class="dg-arrow" d="M190 165C217.5 165 217.5 165 241 165" marker-end="url(#figure-pipeline-arrow)"/>
+<path class="dg-arrow" d="M190 267.5C217.5 267.5 217.5 165 241 165" marker-end="url(#figure-pipeline-arrow)"/>
+<path class="dg-arrow" d="M425 165C447.5 165 447.5 60 466 60" marker-end="url(#figure-pipeline-arrow)"/>
+<path class="dg-arrow" d="M425 165C447.5 165 447.5 165 466 165" marker-end="url(#figure-pipeline-arrow)"/>
+<path class="dg-arrow" d="M425 165C447.5 165 447.5 270 466 270" marker-end="url(#figure-pipeline-arrow)"/>
+<path class="dg-arrow" d="M690 60C712.5 60 712.5 165 731 165" marker-end="url(#figure-pipeline-arrow)"/>
+<path class="dg-arrow" d="M690 165C712.5 165 712.5 165 731 165" marker-end="url(#figure-pipeline-arrow)"/>
+<path class="dg-arrow" d="M690 270C712.5 270 712.5 165 731 165" marker-end="url(#figure-pipeline-arrow)"/>
+<g class="dg-node" data-node="doc">
+<rect class="dg-box dg-public dg-thick" x="20" y="35" width="170" height="70" rx="8"/>
+<text class="dg-title dg-public-text" x="105" y="65" text-anchor="middle">Document</text>
+<text class="dg-small" x="105" y="85" text-anchor="middle">the specification (PDF)</text>
+</g>
+<g class="dg-node" data-node="ref">
+<rect class="dg-box dg-public dg-thick" x="20" y="130" width="170" height="70" rx="8"/>
+<text class="dg-title dg-public-text" x="105" y="160" text-anchor="middle">Reference code</text>
+<text class="dg-small" x="105" y="180" text-anchor="middle">in C, NIST’s API</text>
+</g>
+<g class="dg-node" data-node="kat">
+<rect class="dg-box dg-public dg-thick" x="20" y="225" width="170" height="85" rx="8"/>
+<text class="dg-title dg-public-text" x="105" y="253.5" text-anchor="middle">Known answers</text>
+<text class="dg-small" x="105" y="273.5" text-anchor="middle">.rsp files, or</text>
+<text class="dg-small" x="105" y="291.5" text-anchor="middle">ACVP vector sets</text>
+</g>
+<g class="dg-node" data-node="model">
+<rect class="dg-box" x="245" y="105" width="180" height="120" rx="8"/>
+<text class="dg-title" x="335" y="142" text-anchor="middle">Executable model</text>
+<text class="dg-small" x="335" y="162" text-anchor="middle">in Lean: key generation,</text>
+<text class="dg-small" x="335" y="180" text-anchor="middle">signing, verification</text>
+<text class="dg-small" x="335" y="198" text-anchor="middle">on bytes</text>
+</g>
+<g class="dg-node" data-node="katcheck">
+<rect class="dg-box dg-proof dg-thick" x="470" y="20" width="220" height="80" rx="8"/>
+<text class="dg-title dg-proof-text" x="580" y="46" text-anchor="middle">Known-answer tests</text>
+<text class="dg-small" x="580" y="66" text-anchor="middle">keys, signatures, verdicts:</text>
+<text class="dg-small" x="580" y="84" text-anchor="middle">byte for byte</text>
+</g>
+<g class="dg-node" data-node="diff">
+<rect class="dg-box dg-proof dg-thick" x="470" y="125" width="220" height="80" rx="8"/>
+<text class="dg-title dg-proof-text" x="580" y="151" text-anchor="middle">Differential tests</text>
+<text class="dg-small" x="580" y="171" text-anchor="middle">against the C reference on</text>
+<text class="dg-small" x="580" y="189" text-anchor="middle">fresh and tampered inputs</text>
+</g>
+<g class="dg-node" data-node="thm">
+<rect class="dg-box dg-proof dg-thick" x="470" y="230" width="220" height="80" rx="8"/>
+<text class="dg-title dg-proof-text" x="580" y="256" text-anchor="middle">Theorems</text>
+<text class="dg-small" x="580" y="276" text-anchor="middle">correctness, and bounds</text>
+<text class="dg-small" x="580" y="294" text-anchor="middle">under named assumptions</text>
+</g>
+<g class="dg-node" data-node="gates">
+<rect class="dg-box" x="735" y="85" width="135" height="160" rx="8"/>
+<text class="dg-title" x="802.5" y="124" text-anchor="middle">Shared gates</text>
+<text class="dg-small" x="802.5" y="144" text-anchor="middle">no sorry</text>
+<text class="dg-small" x="802.5" y="162" text-anchor="middle">no new axioms</text>
+<text class="dg-small" x="802.5" y="180" text-anchor="middle">axiom audit</text>
+<text class="dg-small" x="802.5" y="198" text-anchor="middle">headline freeze</text>
+<text class="dg-small" x="802.5" y="216" text-anchor="middle">no warnings</text>
+</g>
+</svg>
+            </div>
+            <figcaption>In Assay’s design each scheme is modelled in its own repository that pins a commit of Assay, which supplies the harness, the gates and the generic theorems the models share. On a narrow screen the figure scrolls sideways rather than shrinking its labels.</figcaption>
+          </figure>
+      </section>
+
+      <section aria-labelledby="levels-heading">
+        <h2 id="levels-heading">Two ways to read every page</h2>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>Plain</h3>
+            <p>What a block is for and why it is there, in words, with a picture. No notation you have not been shown.</p>
+          </div>
+          <div class="card">
+            <h3>Precise</h3>
+            <p>The same block as the specification and the Lean model state it: sets, groups, maps, sizes and bounds. Switch every page to it with <em>Precise</em> at the top, or open one block at a time.</p>
+          </div>
+        </div>
+        <h3>What a status means</h3>
+        <p>Each Assay result quoted here carries the status that Assay’s own API table gives it. The word is the signal; the colour only repeats it.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Status</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><span class="status status-proved">Proved</span></td><td>A Lean theorem with no hypotheses beyond its stated arguments, checked by Lean’s kernel, depending on no axiom beyond <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.</td></tr>
+              <tr><td><span class="status status-assumption">Proved under assumption</span></td><td>A theorem that carries a named hypothesis, such as a hardness assumption. It is never quoted without naming the assumption.</td></tr>
+              <tr><td><span class="status status-tested">Tested</span></td><td>Executable code checked by tests, not by a theorem.</td></tr>
+              <tr><td><span class="status status-interface">Interface</span></td><td>A structure that scheme models fill in.</td></tr>
+              <tr><td><span class="status status-statement">Statement only</span></td><td>A precise statement with no proof yet. Never presented as a result.</td></tr>
+              <tr><td><span class="status status-planned">Planned</span></td><td>Content of this site that is not written yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="schemes-heading">
+        <h2 id="schemes-heading">The schemes</h2>
+        <p>Assay’s shared library covers two families of post-quantum signatures: signatures on group actions, the shape of LESS, and multi-round signatures proved “in the head”, the shape of SDitH and FAEST.</p>
+        <div class="grid grid-3">
+          <a class="card-link" href="schemes/less.html"><div class="card"><h3>LESS</h3><p>The secret is a hidden reshuffle-and-rescale (a <em>monomial map</em>) that carries one linear code to another. Signing proves knowledge of it, round by round, without revealing it.</p><p><span class="status status-planned">Worked example, partly written</span></p></div></a>
+          <a class="card-link" href="schemes/sdith.html"><div class="card"><h3>SDitH</h3><p>The secret is a sparse binary vector whose product with a public matrix is published. Signing proves knowledge of it with VOLE in the head, without revealing it.</p><p><span class="status status-planned">Outline</span></p></div></a>
+          <a class="card-link" href="schemes/faest.html"><div class="card"><h3>FAEST</h3><p>The secret is an AES key; the public key is one input and its encryption. Signing proves knowledge of the key with VOLE in the head.</p><p><span class="status status-planned">Outline</span></p></div></a>
+        </div>
+      </section>
+
+      <section aria-labelledby="limits-heading">
+        <h2 id="limits-heading">What this site does not claim</h2>
+        <div class="callout callout-warn">
+          <ul>
+            <li>A security theorem in Assay bounds a forger by a named algorithm for a named problem. Reading it as “the scheme is secure” is the assumption that the problem is hard on the scheme’s key distribution. Assay assumes no problem is hard.</li>
+            <li>Worst-case reductions, such as graph isomorphism to code equivalence, are not evidence that a scheme’s average-case problem is hard.</li>
+            <li>Every page cites only published specifications and Assay’s public library. A result about a scheme appears here once the code that proves it is public.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>An explainer for <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer"><code>c717797</code></a>, from published sources only.</p>
+      <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

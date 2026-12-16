@@ -1,0 +1,5 @@
+{
+  "//": "Marks assay/js as ES modules for Node (node --check, the unit tests). The browser needs nothing from this file; the app has no dependencies.",
+  "private": true,
+  "type": "module"
+}

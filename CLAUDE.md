@@ -1,0 +1,43 @@
+# Guidance for contributors and coding agents
+
+> `CLAUDE.md` and `AGENTS.md` are byte-identical. Change both in one commit.
+
+This repository is a static site that explains post-quantum signature schemes
+block by block and cites what Assay (`swva-technologies/assay`) proves or
+checks about each block. Read `README.md`, then `docs/DEVELOPMENT.md`; the
+manifest format is `docs/SCHEME_MANIFEST.md`; the plan is
+`docs/planning/PLAN_2026-12_ASSAY_WEB.md`.
+
+## Before every commit
+
+```bash
+node scripts/build.mjs        # content/ → HTML; commit source and output together
+./scripts/check.sh            # unit tests, build drift, syntax
+node scripts/ground.mjs       # when content/assay.json or a manifest's claims changed
+```
+
+Run the browser probe (`scripts/smoke.mjs`, see `docs/DEVELOPMENT.md` §6) when
+touching CSS, `js/`, figures or page structure.
+
+## Rules
+
+- **Published sources only.** Never name, link or describe a scheme model
+  kept in a private repository, or any unpublished finding. Cite declarations
+  in public repositories at pinned commits only.
+- **Status as Assay gives it.** A claim's status is the one in Assay's
+  `docs/API_SURFACE.md` at the pinned commit, never stronger. A security bound
+  names the problem it bounds by and the assumption under which it reads as
+  security. Worst-case reductions are never evidence of average-case hardness.
+- **Correct before complete.** Every precise layer traces to a section of the
+  specification version the page names (`specRef`). Mark a block *outline*
+  rather than guess.
+- **No dependencies.** No framework, bundler, CDN, web font, analytics or npm
+  runtime package. Build tooling uses Node's standard library.
+- **No HTML from content, no HTML sinks.** Content text goes through
+  `scripts/lib/markup.mjs`; diagrams through `scripts/lib/figure.mjs`. In `js/`,
+  build DOM with `js/lib/svg.js`; never `innerHTML`, `eval`, `fetch`, inline
+  script, inline style or event-handler attributes. The CSP forbids them.
+- **Generated pages are not edited by hand.** `index.html`, `how-it-works.html`
+  and `schemes/*.html` come from `content/`; `site.test.mjs` fails on drift.
+- **Mobile first, accessible.** Pages work without JavaScript; figures have
+  text alternatives; text tokens keep 4.5:1 contrast in both themes.
