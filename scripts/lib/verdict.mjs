@@ -57,10 +57,10 @@ function words(item) {
   return [...new Set(Object.values(item.surface ?? {}))];
 }
 
-/** The qualifiers a Proved verdict keeps: every status text of the cited
-    proved claims that says more than the bare word. */
-function qualifiersOf(items) {
-  return [...new Set(items.flatMap(words))].filter((t) => t.trim() !== 'Proved');
+/** The qualifiers a verdict keeps: every status text of the items it rests
+    on that says more than the bare status. */
+function qualifiersOf(items, bare = 'Proved') {
+  return [...new Set(items.flatMap(words))].filter((t) => t.trim() !== bare);
 }
 
 /** What a goal's evidence establishes:
@@ -71,6 +71,10 @@ function qualifiersOf(items) {
 export function goalVerdict(evidence) {
   for (const e of evidence) {
     if (!e || !KINDS.has(e.kind)) throw new Error(`unknown evidence kind ${JSON.stringify(e?.kind)}`);
+    // An item whose result is not a boolean was never computed; it must not
+    // read as a failure.
+    if (e.kind === 'check' && typeof e.meets !== 'boolean') throw new Error(`${e.ref}: a check carries its result (meets)`);
+    if ((e.kind === 'test' || e.kind === 'gate') && typeof e.passes !== 'boolean') throw new Error(`${e.ref}: a ${e.kind} carries its result (passes)`);
     if (e.kind === 'theorem' && e.status === 'assumption' && !(typeof e.assumption === 'string' && e.assumption.trim())) {
       throw new Error(`${e.ref}: a result proved under assumption must name its assumption`);
     }
@@ -96,7 +100,8 @@ export function goalVerdict(evidence) {
       verdict,
       label: VERDICTS[verdict],
       basis,
-      qualifiers: verdict === 'proved' ? qualifiersOf(basis) : verdict === 'assumption' ? words(basis[0] ?? {}) : [],
+      // Every basis item's own words, whatever order the goal cites them in.
+      qualifiers: verdict === 'proved' ? qualifiersOf(basis) : verdict === 'assumption' ? qualifiersOf(basis, 'Proved under assumption') : [],
       assumptions: verdict === 'assumption' ? [...new Set(basis.map((e) => e.assumption.trim()))] : [],
       open: usable.filter((e) => !basis.includes(e) && itemVerdict(e) !== null && rank(e) > at),
       warnings,

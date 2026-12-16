@@ -39,7 +39,7 @@ export const CHECKS = {
 /** Run a check over a parameter table: { meets, rows }. Throws on a table
     the check cannot read. */
 export function runCheck(id, table) {
-  const check = CHECKS[id];
+  const check = typeof id === 'string' && Object.hasOwn(CHECKS, id) ? CHECKS[id] : null;
   if (!check) throw new Error(`no check ${JSON.stringify(id)}`);
   const keys = (table?.columns ?? []).map((c) => c.key);
   const missing = check.columns.filter((k) => !keys.includes(k));

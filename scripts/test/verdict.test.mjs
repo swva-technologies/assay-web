@@ -67,6 +67,11 @@ test('proved under assumption names the assumption, and must have one', () => {
   const v = goalVerdict([ITEMS.assumption]);
   assert.deepEqual(v.assumptions, ['the relation is hard']);
   assert.throws(() => goalVerdict([{ ...ITEMS.assumption, assumption: ' ' }]), /must name its assumption/);
+  // Every conditional proof's qualifier is kept, whatever the citation order.
+  const worst = { ...ITEMS.assumption, ref: 'a2', surface: { 'A.a2': 'Proved under assumption (worst case)' } };
+  for (const order of [[ITEMS.assumption, worst], [worst, ITEMS.assumption]]) {
+    assert.deepEqual(goalVerdict(order).qualifiers, ['Proved under assumption (worst case)']);
+  }
 });
 
 test('a failing gate warns on the verdicts resting on that repository; excluded theorems are not evidence', () => {
@@ -84,6 +89,9 @@ test('a failing gate warns on the verdicts resting on that repository; excluded 
 
 test('unknown evidence is refused', () => {
   assert.throws(() => goalVerdict([{ kind: 'opinion' }]), /unknown evidence kind/);
+  assert.throws(() => goalVerdict([{ kind: 'check', ref: 'c' }]), /carries its result/);
+  assert.throws(() => goalVerdict([{ kind: 'test', ref: 't', passes: 'yes' }]), /carries its result/);
+  assert.throws(() => goalVerdict([{ kind: 'gate', ref: 'g' }]), /carries its result/);
 });
 
 test('a block is summarised as counts, strongest first, never one mark', () => {

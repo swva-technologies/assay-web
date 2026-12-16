@@ -52,6 +52,8 @@ export const BUDGETS = {
    "proved" or "verified" would state a status no evidence decided. */
 const STATUS_WORDS = /\b(proved|proven|verified|machine[- ]checked|tested|formally\s+checked)\b/i;
 
+const has = (registry, key) => typeof key === 'string' && Object.hasOwn(registry, key);
+
 function plainLength(text) {
   return String(text).replace(/\$([^$]*)\$/g, '$1').replace(/[*`_]/g, '').trim().length;
 }
@@ -120,7 +122,7 @@ export function checkMap(m, { concepts = [] } = {}) {
     else if (ids.has(b.id)) errors.push(`${at}: duplicate id ${b.id}`);
     ids.add(b.id);
     checkLine(b.title, `${at}.title`, BUDGETS.blockTitle, errors);
-    if (!(b.kind in BLOCK_KINDS)) errors.push(`${at}: kind must be one of ${Object.keys(BLOCK_KINDS).join(', ')}`);
+    if (!has(BLOCK_KINDS, b.kind)) errors.push(`${at}: kind must be one of ${Object.keys(BLOCK_KINDS).join(', ')}`);
     if (!lanes.has(b.lane)) errors.push(`${at}: lane ${JSON.stringify(b.lane)} is not one of the map's lanes`);
     if (b.order !== undefined && !Number.isInteger(b.order)) errors.push(`${at}: order is an integer`);
     checkLine(b.purpose, `${at}.purpose`, BUDGETS.purpose, errors);
@@ -133,7 +135,7 @@ export function checkMap(m, { concepts = [] } = {}) {
     if (b.status === 'written' && !isText(b.specRef)) errors.push(`${at}: a written block names the specification sections it follows (specRef)`);
     if (b.specRef !== undefined && !isText(b.specRef)) errors.push(`${at}: specRef must be text`);
     if (b.figure) errors.push(...checkFigure(b.figure, `${at}.figure`));
-    if (b.interactive !== undefined && !(b.interactive in INTERACTIVE)) errors.push(`${at}: interactive must be one of ${Object.keys(INTERACTIVE).join(', ')}`);
+    if (b.interactive !== undefined && !has(INTERACTIVE, b.interactive)) errors.push(`${at}: interactive must be one of ${Object.keys(INTERACTIVE).join(', ')}`);
     if (b.concept !== undefined && !concepts.includes(b.concept)) errors.push(`${at}: concept ${JSON.stringify(b.concept)} is not a concept page (content/concepts/)`);
     if (b.reviewed !== undefined) {
       checkReview(b.reviewed, `${at}.reviewed`, errors);
@@ -151,7 +153,7 @@ export function checkMap(m, { concepts = [] } = {}) {
       checkLine(g.text, `${gat}.text`, BUDGETS.goal, errors);
       if (isText(g.text) && STATUS_WORDS.test(g.text)) errors.push(`${gat}.text says "${STATUS_WORDS.exec(g.text)[0]}"; state the property, and let the evidence give its status`);
       if (g.establishedBy !== undefined && (!Array.isArray(g.establishedBy) || !g.establishedBy.every((c) => typeof c === 'string'))) errors.push(`${gat}.establishedBy lists claim ids`);
-      if (g.check !== undefined && !(g.check in CHECKS)) errors.push(`${gat}: check must be one of ${Object.keys(CHECKS).join(', ') || '(none)'}`);
+      if (g.check !== undefined && !has(CHECKS, g.check)) errors.push(`${gat}: check must be one of ${Object.keys(CHECKS).join(', ') || '(none)'}`);
       if (g.refutedBy !== undefined) {
         if (!Array.isArray(g.refutedBy)) errors.push(`${gat}.refutedBy is a list`);
         for (const [k, r] of (Array.isArray(g.refutedBy) ? g.refutedBy : []).entries()) {
@@ -170,7 +172,7 @@ export function checkMap(m, { concepts = [] } = {}) {
     if (!ids.has(e?.from)) errors.push(`${at}: from ${JSON.stringify(e?.from)} is not a block`);
     if (!ids.has(e?.to)) errors.push(`${at}: to ${JSON.stringify(e?.to)} is not a block`);
     if (e?.from === e?.to) errors.push(`${at}: an edge joins two different blocks`);
-    if (!types.includes(e?.type)) errors.push(`${at}: type must be one of ${types.join(', ')}`);
+    if (!has(EDGE_TYPES, e?.type)) errors.push(`${at}: type must be one of ${types.join(', ')}`);
     const key = `${e?.from} ${e?.type} ${e?.to}`;
     if (seen.has(key)) errors.push(`${at}: duplicate edge ${key}`);
     seen.add(key);
@@ -221,9 +223,9 @@ export function joinMap(m, { library, concepts = [] }) {
   const claims = library?.claims ?? {};
   const assay = library?.assay ?? {};
   const blocksById = new Map(m.blocks.map((b) => [b.id, b]));
-  const checkResults = {};
+  const checkResults = new Map();
   const cite = (id, at) => {
-    const claim = claims[id];
+    const claim = has(claims, id) ? claims[id] : null;
     if (!claim) { errors.push(`${at}: no Assay library claim ${id}`); return null; }
     errors.push(...groundingProblems(id, claim).map((e) => `${at}: ${e}`));
     return claim;
@@ -248,8 +250,8 @@ export function joinMap(m, { library, concepts = [] }) {
       }
       if (g.check) {
         try {
-          checkResults[g.check] ??= runCheck(g.check, m.parameters);
-          evidence.push({ kind: 'check', ref: g.check, ...checkResults[g.check], formula: CHECKS[g.check].formula });
+          if (!checkResults.has(g.check)) checkResults.set(g.check, runCheck(g.check, m.parameters));
+          evidence.push({ kind: 'check', ref: g.check, ...checkResults.get(g.check), formula: CHECKS[g.check].formula });
         } catch (e) {
           errors.push(`${gat}: check ${g.check}: ${e.message}`);
         }
@@ -286,7 +288,7 @@ export function joinMap(m, { library, concepts = [] }) {
     return { ...e, label: spec.label, basis };
   });
 
-  return errors.length ? { errors, model: null } : { errors, model: { ...m, blocks, edges, checks: checkResults } };
+  return errors.length ? { errors, model: null } : { errors, model: { ...m, blocks, edges, checks: Object.fromEntries(checkResults) } };
 }
 
 /** The text alternative of a map (plan §1.1): one sentence per lane
