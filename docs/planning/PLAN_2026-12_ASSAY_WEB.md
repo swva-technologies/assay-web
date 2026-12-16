@@ -1,358 +1,427 @@
-# Plan: assay-web, from boilerplate to the full app
+# Plan: assay-web as a map of schemes and of Assay
 
-Status: proposed, 2026-12-15. Owner: Adam. This plan starts from the
-boilerplate in the first pull request and ends with a public site that
-explains each scheme Assay covers, block by block, explains Assay itself
-with working examples, and accepts scheme pages submitted by their authors.
+Status: proposed, 2026-12-16. Owner: Adam. Version 2: it replaces the
+workstreams W3 to W9 of the first plan
+([`PLAN_2026-12_ASSAY_WEB_V1.md`](PLAN_2026-12_ASSAY_WEB_V1.md)), whose
+W0 to W2 and the first part of W3 are merged and are reused here (§8).
 
-## 0. Summary
+## 0. What changes, and why
 
-| # | Workstream | Delivers | Depends on |
+Adam's direction (2026-12-16): the site should be about **seeing**, not reading.
+
+1. **Each scheme is a map of its mathematical building blocks.** It is not a
+   page of sections. The reader sees the whole scheme at once and can focus on
+   any block. A focused block shows what the block is meant to achieve, how it
+   does it, why that should work, and whether anything shows that it does. It
+   says so when nothing shows it, or when something shows it does not.
+2. **Assay itself is shown the same way.** Its parts (the harness, the gates,
+   the generic theorems, the layers) form a map. Following a scheme through
+   that map shows how Assay checks it.
+3. **The overlays are made by a program, not by hand.** A scheme author
+   submits a reference specification built on Assay's template. The pipeline
+   reads the author's repository at a pinned commit and derives everything it
+   can: the blocks' code, their dependencies, every theorem with its status and
+   assumptions, the tests and the contract items. It then lays that evidence
+   over the map and writes a feedback report for the author. People write
+   only what no program can know: what a block is for, in words.
+
+4. **Every page starts small, and the reader goes deeper** (Adam,
+   2026-12-16). Each page, and each tab or panel within a page, opens on a
+   starting state that is visually concise yet still says what it shows. The
+   reader drills down from there: site, scheme, block, layer, evidence. Nothing
+   below the starting state is lost; it is one deliberate step away (§1.0).
+
+The standing rules do not change: correct before complete, Assay's status
+vocabulary and never a stronger word, published sources only, no runtime
+dependencies, strict CSP, mobile first, accessible, Codex review before a pull
+request is called ready.
+
+## 1. The product
+
+### 1.0 Starting states and drilling down
+
+Each surface has a defined starting state, and the probe checks it (§6):
+
+| Surface | Starting state | One step deeper |
+|---------|----------------|-----------------|
+| Home | One sentence on what the site is, then one card per scheme and one for Assay: name, one-line summary, the map in miniature, a count of blocks by verdict | A scheme's map, or the Assay map |
+| Scheme map | The whole map fitting the screen's width at the lane level: block names, kinds and verdict glyphs, no prose; one line above it saying what the scheme is and its round status | Focus a block |
+| Focused block | The block's neighbourhood and a panel showing only the Purpose line and the verdict in one sentence | Open How, Goal, Evidence or Verdict |
+| A layer | A summary line (for Evidence: "3 theorems proved, 1 under assumption, KATs pass") | The full list, each item linking to its declaration |
+| Assay map | The pipeline in five steps, one line each | A step's parts, then a part's declarations |
+| Author report | One line per contract item and a count of verdicts | The item's evidence and what is missing |
+| Concept page | Summary and the figure in its default state | Precise sections, then sources |
+
+Rules for the starting state:
+
+- **Concise** means a fixed budget: the starting view of a map shows no
+  paragraph; a panel's starting view is at most two lines of prose; a card is
+  at most one line. The budgets are numbers in the probe, not taste.
+- **Descriptive** means the starting state alone answers "what is this and
+  what does it claim": every node has a name and a kind, every verdict is
+  in words as well as a glyph, and the page title and the line above the map
+  say which scheme, which version of its specification and which Assay commit.
+- **Drilling down is always one visible control away**, never hidden behind
+  a hover, and always reversible (Escape, the back button, a breadcrumb).
+  Each depth has a URL, so a deep state can be linked and the back button
+  climbs back up.
+- **Without JavaScript** the same order holds: the summary first, then
+  `<details>` elements, closed, for each deeper level.
+
+### 1.1 The scheme map
+
+One page per scheme: a graph whose nodes are building blocks and whose edges
+say how blocks use each other.
+
+- **Nodes** are blocks: parameter sets, key generation, the commitment, the
+  challenge, the response, the hash, the seed tree, the hard problem, the
+  security bound, and so on. A node shows its name, its kind (data,
+  algorithm, primitive, problem, property) and a verdict summary (§3) in
+  words and a glyph; colour only repeats them.
+- **Edges** are typed: *uses* (an algorithm calls another), *instantiates*
+  (a scheme block is an instance of a generic Assay construction), *reduces
+  to* (a security property is bounded by a problem), *assumes* (a property
+  holds under a named assumption). Each edge type has its own line style and a
+  legend entry, and edges are never drawn by colour alone.
+- **Lanes**: the three algorithms (key generation, signing, verification) run
+  left to right. The blocks they use sit below them. The security argument
+  sits at the bottom, from the forgery bound down to the problems it reduces
+  to. The layout is computed at build time, deterministically (§6), and drawn
+  as SVG at 1:1. On a narrow screen it scrolls rather than shrinking.
+
+**Focus.** Selecting a block (click, tap, keyboard, or a `#block` link)
+zooms the map to the block and its neighbours. Their edges stay lit and the
+rest of the map fades. A panel opens with five layers, each closed or open
+as the Plain/Precise switch says:
+
+1. **Purpose**: what the block is for, in plain words (human-written).
+2. **How**: the precise construction, traced to the specification section
+   (human-written, checked by review). If the block has an interactive
+   figure (the concept figures of the first W3), it is here.
+3. **Goal**: the property the block is meant to provide, as a statement
+   (for example "the cover reveals exactly the revealed leaves", or "the
+   challenge space has at least 2^λ elements").
+4. **Evidence**: every theorem, test and check that bears on the goal, with
+   its status, its assumptions and a link to the declaration at the pinned
+   commit. This layer is entirely derived (§2, §5).
+5. **Verdict**: what the evidence establishes about the goal, in Assay's
+   vocabulary, with whatever it leaves open (§3).
+
+Without JavaScript the same page shows the static map, then each block's
+layers in order, as the pages do now. A text outline of the graph (blocks,
+then edges as sentences) is the map's text alternative.
+
+### 1.2 The Assay map
+
+How Assay works, as a map of the same kind and with the same focus
+behaviour:
+
+- **The pipeline**: specification, reference code and known-answer files on
+  one side; the Lean model in the middle; three checks (known-answer tests,
+  differential tests, theorems) and the gates; and the verdict layer that
+  this site draws. A scheme's map links into it: focusing a block's evidence
+  "Tested: all 100 KATs" opens the harness node of the Assay map.
+- **The library**: its parts (reductions, signatures, harness, VOLE, binary
+  fields, problems, security levels), drawn as the layers
+  `scripts/check_layering.sh` enforces. These are derived from the module
+  graph at the pin. Each part's headline theorems come from the API table.
+- **The contract**: the eleven items a scheme repository provides (Assay
+  `docs/DEVELOPMENT.md` §4.5). Each scheme map shows its own progress through
+  them, read from the scheme repository's `docs/PLAN.md`.
+- **Live pieces**: the four interactive figures that W4 planned (the NIST
+  harness's DRBG in the browser, the anatomy of an `.rsp` record, the
+  security-level check, the gates). They become focus content of the Assay
+  map's nodes, not sections of a long page.
+
+### 1.3 The author's feedback report
+
+For every submitted scheme, the pipeline writes a report that the author
+sees on the pull request (as the CI job summary and an artifact) and that the
+scheme page links to:
+
+- contract items done and open, from the repository's own `docs/PLAN.md`;
+- every headline declaration with its status, and the assumptions each
+  security statement names;
+- blocks with no evidence at all, goals whose only evidence is *Statement
+  only*, and executable functions listed as tested only, with no bridge
+  theorem;
+- recomputed checks that fail (§3.3), for example a parameter set whose
+  challenge space is below its category;
+- drift: a declaration the map names that no longer exists at the new
+  commit, a status that weakened, or a statement that changed under the pin
+  (the pin report of W2, per scheme).
+
+The report never says a scheme is secure. It says what is proved, under
+which assumptions, what is tested and what is missing.
+
+## 2. What can be automated, and what cannot
+
+This is the plan's central constraint. A verdict is automated only where a
+machine-checkable source exists. Everything else is either written by a
+person and reviewed, or shown as missing.
+
+| Element | Source | Automated? | How |
 | --- | --- | --- | --- |
-| W0 | Foundations and deployment | Hosting, domain, 404, cache busting, branch protection | — |
-| W1 | Diagram and figure toolkit | More declarative figure types, a figure gallery, exact text measurement | — |
-| W2 | Correctness tooling | Status cross-check against Assay's API table, pin-bump checks, review records | — |
-| W3 | Shared concepts | One page per reusable idea (group actions, Fiat–Shamir, seed trees, VOLE, QuickSilver, binary fields, syndrome decoding), each with an interactive figure | W1 |
-| W4 | Assay explainer | `how-it-works` complete: a live NIST harness, `.rsp` anatomy, gates, library layering, reductions, security-level check | W1, W2 |
-| W5 | LESS complete | Every block written, figured, cited and reviewed | W1, W3 |
-| W6 | Scheme submissions | Frozen manifest format, validator CLI, PR flow, review and trust model, renderer hardening | W2 |
-| W7 | SDitH and FAEST complete | As W5, for the third-round specifications | W3, W5 |
-| W8 | Accessibility and quality | Screen-reader and keyboard audit, layout-shift and weight budgets, print | W3–W7 |
-| W9 | Release | Author review, public launch, maintenance routine | all |
+| Blocks (which ones, and their names) | the scheme's structure | **Drafted, then confirmed by a person.** Code does not say where one mathematical idea ends and the next begins. | Drafted from the Lean module tree and namespaces; the author confirms or regroups them in the map overlay (§4). |
+| Edges between blocks | Lean source at the pin | **Yes**, approximately now, exactly with an exporter | Now: module imports, plus names that occur in a declaration's statement, resolved against the declarations the map knows. With an exporter (decision D1): Lean's own constant dependency graph. |
+| Which Assay construction a block instantiates | imports of Assay modules, plus names | **Yes** | A scheme module that uses, for example, `Assay.mkCanonSignatureSparse` instantiates the LESS shape; the edge, and the generic theorems on it, follow. |
+| Theorems, statuses, assumptions | the repository's `docs/API_SURFACE.md` and Lean source | **Yes** | The W2 parser and cross-check, extended to scheme repositories. Statement text from `lean.mjs`. A hypothesis named in the statement is listed as the assumption. |
+| Frozen headline statements | `scripts/HeadlineStatements.lean` | **Yes** | Parsed; a headline that changed between two pins is flagged in the report. |
+| Contract progress (items 1 to 11) | the repository's `docs/PLAN.md` | **Yes**, as the author states it | Parsed from the template's table, shown as the author's own statement. CI results confirm the items CI checks (below). |
+| Known-answer and differential test results | the scheme repository's CI at the pinned commit | **Partly** | The public GitHub API gives the conclusion of the gates' check runs for a commit. The counts need the gates to publish them as data (decision D1). A green run at the pin is shown with its link, never as a theorem. |
+| Gates (no sorry, axiom audit, hypothesis consumption...) | the same CI | **Partly**, as above | Pass or fail per gate at the pin, with a link to the run. |
+| Numeric goals (sizes, challenge space, security-level terms) | parameter data | **Yes, recomputed** | Parameter sets read from the repository's data (or the specification's tables in the map), recomputed here, and compared with the targets. This is the one place the site can say **Fails** by itself (§3.3). |
+| Purpose and how, in words | the specification | **No** | Written by the author or by this site's maintainers, traced to `specRef`, reviewed. Scaffolded from the module and declaration docstrings, which are shown as quotes, labelled as the model's own docstrings. |
+| The goal of a block | the specification's intent | **No, a person states it** | Each goal is a sentence plus the declarations that would establish it. The pipeline checks that those declarations exist and what they prove; it cannot check that the sentence matches them. Review does. |
+| "This block does not achieve its goal" | — | **Only with a cited source** | A recomputed check that fails, a gate that fails at the pin, or a published refutation (a proved negation in the repository, or a disclosed finding linked as such). **The absence of a proof is never shown as a failure**: it is *No evidence* or *Statement only*. |
+| Hardness of the problems | — | **No** | Assay assumes no problem is hard. A security goal's verdict always names the problem and the assumption. A worst-case reduction is shown as what it is, never as evidence of average-case hardness. |
 
-Milestones: **M1** (W0, W1, W2) a deployed site whose tooling makes wrong
-citations fail CI; **M2** (W3, W4) Assay explained, with its shared ideas;
-**M3** (W5, W6) one complete scheme and an open submission path; **M4** (W7,
-W8) all three schemes; **M5** (W9) launch.
+What this means for the three schemes on the site today: no public
+repository models them, so the site cites no scheme-specific Lean evidence
+for them. Their maps are drawn from their published specifications. The
+evidence layer can show only Assay's public, generic results (the
+group-action signature bounds for LESS's shape, the VOLE layer for SDitH and
+FAEST, binary fields, problems) and the site's own recomputed checks. A block
+with nothing public behind it shows *No evidence*, the same verdict as any
+other block without evidence; the site says nothing about work that is not
+published. The automated pipeline shows its full value on a public scheme
+repository, and on Assay itself, which is public and is the first full
+example (R3).
 
-## 1. Starting point
+## 3. The verdict model
 
-The first pull request delivers:
+### 3.1 Evidence kinds
 
-- a static site with no runtime dependencies, a CSP of `default-src 'none'`
-  with Trusted Types and no inline code, light and dark themes, a
-  Plain/Precise reading switch, and pages that work without JavaScript;
-- scheme pages built from JSON manifests (`content/schemes/*.json`) through an
-  escaping text markup and a declarative diagram renderer;
-- `content/assay.json`: the pinned Assay commit and 32 cited declarations,
-  grounded by `scripts/ground.mjs` (namespace-aware lookup at the pinned
-  commit, by anonymous clone, so only public code can be cited);
-- pages: overview, how Assay works (text, no interactive figures yet), the
-  schemes index, LESS (worked example: overview figure, parameter table with a
-  recomputed challenge-space column, nine blocks, the interactive seed tree),
-  SDitH and FAEST (outlines from their version 3.0 specifications);
-- 50 unit tests, a browser probe (two widths, two themes, no-JS, behaviour),
-  and CI running all of it.
-
-## 2. Principles
-
-1. **Correct before complete.** A block marked *Outline* is better than a
-   wrong *written* one. Every technical sentence traces to the specification
-   section it paraphrases (`specRef`) or to a cited declaration.
-2. **Assay's status vocabulary, never stronger.** Proved, Proved under
-   assumption, Tested, Interface, Definition, Statement only, as Assay's
-   `docs/API_SURFACE.md` gives them; security statements name their
-   assumption; worst-case reductions are never presented as evidence of
-   average-case hardness.
-3. **Published sources only.** Nothing about schemes kept in private
-   repositories: no names, links, descriptions or results. A result appears
-   once the code that proves it is public. The site test enforces the naming
-   rule; grounding enforces public sources.
-4. **Dependency-minimized.** No runtime dependency, CDN, font host or
-   analytics. Build tooling is Node's standard library. Test-time downloads
-   (Playwright) stay out of the repository.
-5. **Two audiences, one page.** Plain text a non-specialist can follow, and a
-   precise layer an expert can check against the specification.
-6. **Safe by construction.** Content is data; the site's own code is the only
-   code that runs.
-
-## 3. How correctness is checked
-
-Each content change passes four gates; the first two are mechanical.
-
-| Gate | What it catches | How |
+| Evidence | Comes from | Shown as |
 | --- | --- | --- |
-| Grounding | A cited declaration that does not exist at the pinned commit, or lives in a private repository | `scripts/ground.mjs` in CI |
-| Status cross-check (W2) | A status chip stronger than Assay's own table, or a headline that changed under the pin | parse `docs/API_SURFACE.md` at the pinned commit; compare per declaration |
-| Specification review | A paraphrase that misstates the specification | reviewer reads each block against its `specRef`; checklist in W2 |
-| Expert review | Subtle errors (sign conventions, which side an action is on, what a bound bounds) | Adam reviews every *written* block before it ships; scheme authors invited at W9 |
+| Theorem | a declaration in an API table, at a pin | its table status, word for word as the table gives it (*Proved*, *Proved (a bound on the multi-target problem)*, *Proved under assumption*, *Statement only*, *Definition*, *Interface*, *Data*), its named assumptions, a link to its line |
+| Recomputed check | parameter data and a formula in this repository | *Checked: meets* or *Checked: fails*, with the numbers |
+| Test | a test the gates run (known answers, differential, a self-test) | *Tested*, with the run at the pin and, once published, the counts |
+| Gate | the gates' run at the pin | *Passes* or *Fails* per gate |
+| Refutation | a proved negation in a public repository, or a disclosed finding | *Refuted*, with the source |
+| Nothing | — | *No evidence* |
 
-Numbers are recomputed, not typed, wherever possible: the LESS challenge-space
-column is checked by `site.test.mjs`; parameter sizes in W5 and W7 get the same
-treatment (sizes from the formulas in the specifications, compared with their
-tables).
+### 3.2 From evidence to a goal's verdict
 
-The review checklist for a block (W2 makes it a PR template):
+A goal's verdict is the strongest thing its evidence supports, and the
+verdict line says what remains open. Rules (pure functions in
+`scripts/lib/verdict.mjs`, unit-tested on every combination):
 
-- every sentence of *Precisely* matches the cited section of the
-  specification version named on the page;
-- notation is the specification's, or the difference is stated;
-- each claim's statement says no more than the theorem: its hypotheses, the
-  problem it bounds by, the model (random oracle, ideal VOLE);
-- where the specification, the reference code and Assay's model disagree,
-  the page says which one it follows;
-- the plain text is true, only less detailed.
+1. A refutation or a failing recomputed check makes the verdict **Fails**,
+   whatever else holds. The source is shown.
+2. Otherwise, a theorem whose status is *Proved*, and whose statement the
+   goal cites as establishing it, makes the verdict **Proved**. If the table
+   qualifies the status (a bound, a model, a vacuity condition, as in
+   *Proved; vacuous when the RSD success is below the collision term*), the
+   qualifier is part of the verdict, never dropped.
+3. Otherwise, *Proved under assumption* gives **Proved under assumption:**
+   followed by the named assumption.
+4. Otherwise, a passing recomputed check gives **Checked: meets**, with the
+   numbers and the formula. It is a computation over the published
+   parameters, not a theorem, and is never shown as *Proved*.
+5. Otherwise, a passing test gives **Tested**. It is never shown as proved,
+   and it shows the inputs it covered.
+6. Otherwise, *Statement only* gives **Stated, not proved**.
+7. Otherwise, **No evidence**.
+8. A failing gate at the pin adds a warning to every verdict that rests on
+   that repository's theorems. A theorem whose build failed, or that depends
+   on `sorryAx`, is not evidence.
 
-## 4. Workstreams
+A block shows all of its goals. A map node summarises them as counts by
+verdict ("2 proved, 1 tested, 1 no evidence"). It never shows a single
+green mark for the block.
 
-### W0. Foundations and deployment
+### 3.3 Recomputed checks
 
-- Decide the host and domain (GitHub Pages from `main`, root folder; a custom
-  domain or `swva-technologies.github.io/assay-web`). Add `CNAME` if a domain.
-- A 404 page that works at any depth (links resolved against the site root
-  the build knows), and `sitemap.xml` generated by the build.
-- Cache busting: the build appends a content hash to CSS and JS URLs
-  (`css/assay.css?v=<hash>`), so a deploy never pairs new HTML with stale
-  assets.
-- Branch protection on `main` requiring CI; CODEOWNERS for `content/`,
-  `scripts/lib/` and `js/`.
-- Social metadata (title, description, a static preview image) with no
-  third-party tags.
+Numbers a page states are recomputed from data, never typed. This is the one
+place the site can find, by itself, that something does not achieve its
+goal. Checks are small pure functions in `js/lib/` (so the reader can rerun
+them in the focus panel) and are run at build time:
 
-Done when: the site is live at its final URL, every page is reachable from the
-sitemap, and a stale-asset deploy cannot happen.
+- challenge-space size `C(t, w) · n^w` against `2^λ` per category (already
+  done for LESS);
+- public-key, secret-key and signature sizes from the specification's
+  encoding formulas against its table and against the model's `ParamSet`
+  data;
+- a security bound's terms `count / space` against `2^−λ`, mirroring
+  `Assay.SecurityLevel.Bound.Meets` (W4's planned figure);
+- field moduli degree and form against the specification.
 
-Status (2026-12-16): built in the W0 pull request: `content/site.json`, the
-404 page, `sitemap.xml` and `robots.txt`, version stamps on every asset URL
-and import specifier (`scripts/lib/assets.mjs`), Open Graph metadata and
-`social.png`, CODEOWNERS, `scripts/serve.mjs`, and `.github/workflows/pages.yml`.
-Left to repository settings: Pages source *GitHub Actions*, and branch
-protection on `main` requiring the CI check.
+## 4. Data model
 
-### W1. Diagram and figure toolkit
+Two layers, kept apart so that a person can never overwrite what the machine
+derived:
 
-The renderer has one figure type (`flow`). Explanations need more, all
-declarative and all checked:
+- **Derived** (`content/derived/<id>.json`, written by the ingest, committed
+  like the seLe4n site's data snapshots, never edited by hand): the
+  repository and commit; modules and their imports; declarations (name,
+  kind, module, line, docstring, statement text, the names it mentions);
+  the API table's rows with statuses; the headline freeze; the contract
+  table; the Assay pin and which Assay constructions are instantiated; CI
+  conclusions at the commit; a digest of the sources it read. The build
+  refuses a stale snapshot (`--check`, as now for pages).
+- **Map overlay** (`content/maps/<id>.json`, format `assay-web/map@1`,
+  written by the author or the maintainers, reviewed): blocks, each with
+  `kind`, `title`, `plain`, `precise`, `specRef`, an optional `concept` and
+  `interactive`, the declarations that implement it (`implementedBy`) and
+  its `goals`. Each goal has a sentence and the declarations that establish
+  it (`establishedBy`) or the check that decides it (`check`). There are
+  also edges that the derived data cannot see (for example a security
+  property that *reduces to* a problem when the reduction is a theorem the
+  map names), and layout hints (a lane, an order within the lane), never
+  coordinates.
 
-- `sequence`: two or three lanes of messages in time order (protocol rounds);
-- `matrix`: a grid of cells with roles, highlighted rows or columns, brackets
-  (generator matrices, systematic form, parity checks);
-- `bits`: a bit or byte string with labelled fields (encodings, `.rsp`
-  fields, a regular vector's blocks);
-- `tree`: a binary tree with node states (complete and truncated);
-- `stack`: layered boxes with allowed imports (the library's layering).
+The build joins the two, and **fails when the overlay contradicts the derived
+data**. That covers: a declaration that does not exist; a status claimed in
+words that is stronger than the table's; a goal resting on a theorem
+whose statement does not mention the block's declarations; an edge between
+blocks with no derived support that is not marked as the author's reading.
+The scheme manifests of today (`assay-web/scheme@1.1`) become map overlays
+by a migration script: blocks keep their text, and `claims` become goals
+and evidence.
 
-Also: a figure gallery page for authors that renders every type in both
-themes; a legend generated from the roles a figure uses; exact text checks in
-the browser probe for every figure type (the build's width estimate stays as
-the fast first check).
+## 5. The ingest pipeline
 
-Done when: each type has a gallery entry, unit tests for its checks and
-escaping, and probe coverage.
+`node scripts/ingest.mjs <repository> <commit>`: Node standard library,
+anonymous clone, no build of Lean.
 
-Status (2026-12-16): built in the W1 pull request. The five types are laid out
-from their content (only `flow` takes coordinates), every figure is drawn at
-1:1 and scrolls rather than shrinks, the legend under each figure names the
-roles it uses, the gallery is `figures.html`, and the probe measures every
-diagram's text against its box and the drawing and checks no two labels
-overlap.
+1. Clone at the pinned commit (refused if the repository is not public, as
+   grounding does now).
+2. Read `lakefile.lean` for the Assay pin and the library roots.
+   `lake-manifest.json` must agree, as the drift gate checks.
+3. Read every module under the roots: imports, the module docstring, and
+   each declaration's header, docstring and statement text (`lean.mjs`, with
+   comment stripping and namespace tracking as now). Record the names each
+   statement mentions, resolved against the repository's and Assay's
+   declarations.
+4. Parse `docs/API_SURFACE.md` (the W2 parser), `docs/PLAN.md` (the contract
+   table) and `scripts/HeadlineStatements.lean`.
+5. Ask the public GitHub API for the check runs at the commit: names and
+   conclusions only, unauthenticated or with the workflow's read-only token.
+6. Write the derived snapshot and the feedback report. On the next pin bump,
+   diff against the previous snapshot.
 
-### W2. Correctness tooling
+Assay itself is ingested the same way: its roots are `Assay`, its layers come
+from `scripts/check_layering.sh`, and its gates from `gates/` and
+`.github/workflows/assay-gates.yml`.
 
-- **Status cross-check**: parse the API table of Assay at the pinned commit;
-  fail when a cited declaration's status there is weaker than the chip, or is
-  missing from the table and not marked as supporting.
-- **Pin-bump check**: a scheduled workflow that reports (as an issue, never a
-  push) when Assay's main has moved and which cited declarations changed
-  statement, status or location between the pin and main.
-- **Review records**: `provenance.reviewed` per page and per block
-  (`reviewedAt` commit of the manifest), shown on the page; a PR template with
-  the checklist of section 3.
-- **Errata**: a page section and a changelog for corrections after review.
+**Decision D1, exactness.** Reading Lean as text is approximate. It cannot
+see through notation or `open` scopes, or into proofs (which constants a
+proof uses), or which axioms a constant depends on. An exporter in Assay
+would be exact: a Lean metaprogram, like `gates/axiom_audit.sh`, run by the
+gates after the build, that writes the declarations, their dependencies,
+axioms, docstrings and the test counts as JSON. Every scheme repository would
+then publish it as part of the gates. That is a change to Assay (and to the
+template), so it is Adam's call: see §10.
 
-Done when: a deliberately overstated chip and a renamed declaration each fail
-CI, and the scheduled check produces a readable report.
+## 6. Rendering and interaction
 
-Status (2026-12-16): built in the W2 pull request. `ground.mjs` cross-checks
-every Assay chip against the API table and records the table's wording, which
-pages show; `pin-report.yml` files the weekly report as an issue;
-`reviewed` records name the commit read and `check-reviews.mjs` fails when the
-text changed since; `errata` and the pull-request checklist are in place. The
-first run found two claims whose chip called a definition (`mceGenerable`,
-`cipherOwfGenerable`) proved; they now list it under `definitions`.
+- **Layout at build time.** A layered layout (lanes as layers, then order
+  within a lane chosen to reduce crossings, then coordinates), deterministic
+  so the committed pages do not drift. Text is measured with the W1 metrics
+  and labels must fit in their boxes, which the probe checks as it does for
+  the figure types. Nodes and edges are the W1 figure primitives, so the
+  map works without JavaScript and in print.
+- **Focus at run time.** `js/map.js` (the logic in `js/lib/map.js`, no DOM,
+  tested):
+  - selection changes the SVG `viewBox` to the block's neighbourhood. The
+    transition runs only under `prefers-reduced-motion: no-preference`.
+  - the neighbourhood is lit by class, not by inline style;
+  - the panel is a region labelled by the block. On a phone it is a bottom
+    sheet and the map stays scrollable at 1:1 behind it.
+  - the URL hash carries the selection, so a block can be linked;
+  - the keyboard can do everything: Tab to the map, arrow keys along edges,
+    Enter to focus, Escape back to the whole map. Each node has an accessible
+    name that includes its verdict summary.
+- **Starting state first.** The page is laid out so that its starting
+  state (§1.0) is what paints first; deeper levels are closed `<details>` or
+  panel sections. The probe loads each page at 320, 390 and 1280 pixels and
+  checks the budgets of §1.0: no paragraph inside the starting map view, at
+  most two lines of prose in a panel's first view, every node named with a
+  verdict in words, and that each deeper level opens from a visible control
+  and its URL restores it.
+- **One map component for both maps.** The scheme maps and the Assay map
+  share the layout, the focus code and the panel; only their data differ.
+- **Budgets.** The map's JS stays under a fixed size (W8's weight budget).
+  The probe holds first-paint layout shift under 0.02, nothing past the
+  viewport, every label inside its box at 320, 390 and 1280 pixels, both
+  themes, forced colours.
 
-### W3. Shared concepts
+## 7. Submissions (replaces W6)
 
-Ideas used by several schemes get one page each, and scheme blocks link to
-them instead of repeating them. Each concept page has a plain and a precise
-layer, cited Assay results, and an interactive figure whose logic is in
-`js/lib/` with unit tests:
+An author submits a pull request that adds two files: a thin pointer,
+`content/schemes/<id>.json` (repository, commit, specification, contact),
+and the map overlay, `content/maps/<id>.json`. CI runs the ingest on the
+pointer. It writes the derived snapshot into the build, builds a preview and
+publishes the feedback report as the job summary and an artifact. Then a
+maintainer reviews the overlay against the specification and the derived
+data. The trust model of the first plan stands:
 
-| Concept | Interactive figure | Test oracle |
+- `pull_request` only, never `pull_request_target`, with no secrets;
+- public repositories at fixed commits only;
+- CODEOWNERS review;
+- only a maintainer sets `reviewed`;
+- data-only formats, size limits, bidi refusal everywhere, and a fuzz test
+  of the markup and the renderers.
+
+A generator, `node scripts/draft-map.mjs <repository> <commit>`, writes a
+first overlay from the derived data: one block per module or namespace, each
+block's declarations, and goals proposed from the API table's headline
+theorems. The author regroups the blocks, writes the words and confirms the
+goals. The machine proposes and a person decides.
+
+## 8. What is reused
+
+| Merged work | Becomes |
+| --- | --- |
+| Build, CSP, markup, assets, deploy (W0) | unchanged |
+| Figure toolkit (W1) | the map's primitives; diagrams inside focus panels |
+| Grounding, API-table cross-check, pin report, review records (W2) | the core of the ingest and of the verdict engine; review records attach to overlay blocks |
+| Concept pages and their interactive figures (W3, first part) | focus content: a block that builds on a concept embeds its figure and links its page |
+| LESS, SDitH, FAEST manifests | migrated to map overlays (§4); their text is kept |
+| `how-it-works` page | the Assay map's focus content |
+
+## 9. Workstreams (replace W3 to W9)
+
+| # | Delivers | Depends on |
 | --- | --- | --- |
-| Group actions and the identification round | A toy round on a small monomial action over `F_7`, with RREF canonical forms: commit, challenge, respond, verify, and a cheating prover caught half the time | completeness and special soundness checked exhaustively on the toy |
-| Fiat–Shamir and fixed-weight challenges | Hash-to-challenge, changing one message bit; counting `C(t, w) · n^w` | exact counts |
-| Seed trees | Done; add truncated trees (merged full subtrees when `t` is not a power of two) | Assay's three facts on every leaf set |
-| VOLE from seeds | Leaves, a hidden leaf `δ`, the prover's `u, v` and the verifier's `q = v − δ·u` over small fields | the correlation identity on every `δ` |
-| QuickSilver | A degree-`d` check at a hidden `Δ` over a small prime field: a false claim passes for at most `d` values | count over the whole field |
-| Binary fields | `F_{2^8}` multiplication step by step: carry-less product, reduction | FIPS 197's `{57}·{83} = {c1}` and the whole multiplication table against a slow reference |
-| Syndrome decoding | A small `H`, a regular `x`, `y = Hx`; why regular vectors are a `m^w / C(wm, w)` fraction | exact counts |
+| R0 | This plan | — |
+| R1 | **Verdict engine and map format**: `verdict.mjs` with the rules of §3.2 tested on every combination; `assay-web/map@1` and its checks; the join of derived and overlay data and the contradictions it refuses | R0 |
+| R2 | **Map renderer and focus**: build-time layout, static SVG and text outline, `js/map.js` focus, panel and keyboard, the starting states and drill-down of §1.0 (home, scheme, block, layer) with the probe's budget checks | R1 |
+| R3 | **Assay ingested, and the Assay map**: ingest of Assay at the pin (modules, layers, API table, gates, contract); the Assay map with the W4 live pieces as focus content; replaces `how-it-works` | R1, R2 |
+| R4 | **LESS as a map**: overlay migrated and completed against the version 2.0 specification, recomputed size checks, concepts embedded, Assay's generic results as the only Lean evidence | R2 |
+| R5 | **Ingest of scheme repositories and the feedback report**, tested on a scheme repository made from Assay's template (public test fixture made by `new_scheme_repo.sh`, holding no scheme) | R1, R3 |
+| R6 | **Submissions**: pointer format, `draft-map.mjs`, CI preview and report, trust model, fuzz tests, size limits | R5 |
+| R7 | **SDitH and FAEST as maps**, including the remaining concepts (VOLE from seeds, QuickSilver, syndrome decoding) as their blocks' focus content | R2, R4 |
+| R8 | **Accessibility and quality**: screen readers on the map and panel, keyboard, forced colours, weight and layout-shift budgets, print | R2 to R7 |
+| R9 | **Release**: author review, launch checklist, the weekly pin report per scheme | all |
+| (D1) | **Exporter in Assay** (if Adam agrees): exact dependencies, axioms, test counts as JSON from the gates | — |
 
-Schema change: a block may name a `concept` it builds on (manifest format
-`@1.1`, backward compatible).
+Milestones: **M1** R1 and R2, a map that works on LESS's current content.
+**M2** R3, Assay explained as a map, derived from its source. **M3** R4 to R6,
+a complete scheme map and an open submission path with automated feedback.
+**M4** R7 and R8. **M5** R9.
 
-Status (2026-12-16): the first W3 pull request builds the concept pages
-(`content/concepts/`, format `assay-web/concept@1`, documented in
-`docs/DEVELOPMENT.md`), manifest format 1.1 with `concept`, and four concepts:
-group actions (toy round over `F_7`, checked exhaustively), Fiat–Shamir and
-fixed-weight challenges (SHA-3 in the browser, tested against Node's; exact
-counts), seed trees (now with truncated trees, Assay's three facts on every
-leaf set up to 12 rounds) and binary fields (FIPS 197's examples and the whole
-table). VOLE from seeds, QuickSilver and syndrome decoding follow in a second
-pull request.
+## 10. Decisions needed
 
-### W4. Assay explainer
+- **D1. Where the precise data comes from.** (a) Start with text parsing in
+  this repository, which needs no change to Assay, and add an exporter to
+  Assay's gates later for exact dependencies, axioms and test counts
+  (recommended). (b) Build the exporter in Assay first. (c) Text parsing only,
+  no Assay changes.
+- **D2. Where map overlays live**: here, reviewed by pull request
+  (recommended, as for manifests), or in each scheme repository.
+- Still open from the first plan: who besides Adam may review; whether to
+  add schemes Assay does not yet cover (as maps without evidence); whether
+  LESS stays in the main list after round 3.
 
-Complete `how-it-works.html`, and add a reductions page:
-
-- **The NIST harness, live**: an AES-256 CTR-DRBG in the browser reproducing
-  the seeds and messages of `PQCgenKAT_sign`, test by test (pure JS, unit
-  tested against the published test 0 of the NIST files; no `.rsp` file is
-  downloaded at run time).
-- **`.rsp` anatomy**: one record, field by field, with the runner check that
-  covers each field.
-- **Differential testing**: the model and the C driver side by side; the
-  tamper cases as a gallery.
-- **Gates** and **library layering** as figures (`stack` type), generated from
-  data that names its source file in Assay.
-- **Security-level check**: enter a bound's terms (`count / space`), see the
-  per-term bits and whether it meets a category, mirroring
-  `Assay.SecurityLevel.Bound.Meets`.
-- **Reductions page**: graph isomorphism to codes and to tensors, uniform
-  projections and why encoders chosen on isomorphism classes are excluded,
-  with the limits stated first.
-
-Done when: every section has a figure, every claim is grounded and
-cross-checked, and Adam has reviewed the page.
-
-### W5. LESS complete
-
-- Verify every block against the round-2 specification (version 2.0) section
-  by section, and record the review.
-- Add the public-key and signature sizes, recomputed from the encoding
-  formulas and compared with the specification's table.
-- Figures per block: generator matrix and RREF (`matrix`), a monomial map
-  acting on columns, the canonical form `CF(A)` and its failure case, the
-  coset-representative response, truncated seed trees.
-- Link blocks to W3 concepts; keep LESS-specific detail on the LESS page.
-- Keep the round-2 caveat (not advanced to round 3) prominent.
-
-Done when: every block is *written*, has a figure, is reviewed, and the page's
-`contentStatus` is `complete`.
-
-### W6. Scheme submissions
-
-Scheme authors submit a manifest; the site publishes a reviewed page.
-
-**Format.** Freeze `assay-web/scheme@1` (with W3's `@1.1`): publish a JSON
-Schema generated from `scripts/lib/schema.mjs`, so editors can validate as
-authors type, and version every change (`@2` only for breaking changes, with a
-migration script and a deprecation period).
-
-**Validation.** `node scripts/validate-manifest.mjs <file>`: schema checks,
-markup and link checks, figure checks, grounding of the manifest's own
-sources, and a rendered preview written to a scratch directory. The same
-checks run in CI on the PR.
-
-**Safe rendering.** Already structural: text through the markup, figures
-through the renderer, interactive figures from a fixed table. Harden it:
-
-- size limits (manifest ≤ 256 KB, ≤ 40 blocks, ≤ 80 boxes per figure, string
-  lengths) so a manifest cannot make a page unusable;
-- bidirectional override and invisible format characters are already refused
-  in text (they can make displayed text differ from what a reviewer reads in
-  the diff); extend the refusal to every string field, figure labels included;
-- a property-based fuzz test of the markup and the figure renderer (random
-  strings and specs must produce markup with no element or attribute outside
-  an allowlist);
-- links: `https` only, shown with their host in the precise layer of
-  citations; no images from manifests (a later format may allow SVG figures
-  only through a sanitizer with a strict allowlist, if ever).
-
-**Trust and review model.**
-
-- Submissions arrive as pull requests that add or change one manifest. CI runs
-  on `pull_request` (never `pull_request_target`), with no secrets.
-- Sources must be public repositories at fixed commits; grounding clones them
-  anonymously. A submission cannot cite private work.
-- CODEOWNERS makes a maintainer's review mandatory for `content/schemes/`.
-  Only a maintainer sets `provenance.reviewed`; CI fails a PR that changes
-  `reviewed` unless it is from a maintainer.
-- Review follows the section 3 checklist; a page states who wrote it and who
-  reviewed it, and the review stays attached to the manifest commit it read.
-- Updates by the scheme's authors keep their authorship; a substantive change
-  clears `reviewed` until re-reviewed.
-- Corrections and takedown: an issue template for errors; a page can be
-  unpublished by setting it to draft (`contentStatus: "draft"`, not built).
-
-**Scheme repositories built on Assay's template.** A scheme repository made
-from Assay's template has a fixed layout (headline statements, an API table).
-Add an optional generator that drafts a manifest's claims from that layout,
-so authors start from grounded citations; the prose stays theirs.
-
-**Decision for Adam**: manifests live here (reviewed by PR, as above) or in
-each scheme repository (fetched at a pinned commit by a sync job, as the seLe4n
-site does with its upstream). Recommended: here, at least until there are
-several external submitters; it keeps review in one place.
-
-Done when: an external contributor can go from the documentation to a merged,
-reviewed page without help, and the fuzz test and the limits are in CI.
-
-### W7. SDitH and FAEST complete
-
-As W5, against the version 3.0 specifications (August/September 2026):
-
-- SDitH: regular SD over `F_2`, the systematic `H = (H′ | I)`, the tensor
-  arithmetisation and its degree, the one-tree commitment with Gray-code
-  walks, the 7-round proof, the consistency check, parameter tables
-  recomputed and compared; Assay's SD-to-RSD reductions with the exact
-  collision term against the specification's heuristic factor.
-- FAEST: AES and Rijndael-EM as one-way functions per level, the S-box as
-  field inversion, the degree-7 constraints of version 3.0, VOLEHash, grinding
-  and opening limits, the IV change, parameter tables recomputed and compared.
-- Both: say plainly that Assay's VOLE results are in the ideal-VOLE model and
-  do not model commitment binding.
-
-### W8. Accessibility and quality
-
-- Manual passes with VoiceOver and NVDA on every page and every interactive
-  figure; keyboard-only pass; zoom to 400 %.
-- Probe additions: first-paint layout shift under 0.02 (as the seLe4n site
-  measures), forced-colours screenshots, a page-weight budget (HTML + CSS + JS
-  per page) that CI enforces.
-- Print stylesheet check: precise layers expanded, figures fit the page.
-- Translation: out of scope for launch; if wanted later, reuse the seLe4n
-  site's locale design (one sanitizer, locale files checked for parity).
-
-### W9. Release
-
-- Invite each scheme's authors to review their page before launch.
-- Launch checklist: every page *complete* or explicitly *outline*, every claim
-  cross-checked, every statement reviewed, external links live.
-- Maintenance: the W2 pin-bump report weekly; specification updates tracked
-  per scheme (a new version is a new review).
-
-## 5. Risks
+## 11. Risks
 
 | Risk | Mitigation |
 | --- | --- |
-| A paraphrase misstates a specification | `specRef` on every precise layer, the review checklist, author review |
-| A chip overstates Assay's result | W2 cross-check against Assay's table; statements name assumptions |
-| Assay renames or moves a declaration | grounding fails at the pin; W2 report before a bump |
-| Private work leaks into a page | naming test, public-only grounding, review |
-| A submitted manifest attacks readers or reviewers | data-only format, escaping renderer, size limits, bidi refusal, fuzz test, no secrets in CI |
-| Specifications change (round 3 revisions) | pages name the version they follow; a new version is a new review |
-| Diagrams unreadable on phones | figures scroll rather than shrink; probe measures text in boxes |
-
-## 6. Decisions needed
-
-1. Domain and hosting (W0). Decided 2026-12-16: GitHub Pages at
-   `https://swva-technologies.github.io/assay-web/`, deployed by a workflow
-   after CI passes.
-2. Where manifests live (W6): here (recommended) or in scheme repositories.
-3. Who besides Adam may review and set `reviewed`.
-4. Whether to add schemes Assay's public library does not yet cover (for
-   example other third-round candidates), as outlines without claims, or
-   only schemes it covers.
-5. Whether LESS stays in the main list after round 3, or moves to an
-   "earlier candidates" section.
+| An automated verdict says more than the evidence | the rules of §3.2, tested exhaustively; qualifiers kept verbatim; *No evidence* is never *Fails*; review of every goal sentence |
+| A goal sentence misstates its theorem | the build refuses a goal whose theorem does not mention the block's declarations; review reads the statement beside the goal |
+| Text parsing of Lean misses a dependency | edges from text are labelled as derived from names; D1's exporter makes them exact |
+| Private work leaks | public-only clones; naming test; nothing from private repositories in derived data |
+| The map is unreadable on a phone | 1:1 with scrolling, a bottom-sheet panel, the text outline, the probe at 320 pixels |
+| A submitted overlay attacks readers | data-only format, escaping renderers, size limits, fuzz tests, no secrets in CI |
