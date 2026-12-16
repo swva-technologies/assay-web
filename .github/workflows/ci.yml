@@ -18,9 +18,11 @@ jobs:
     steps:
       # Actions are pinned to a commit, not a movable tag, and the token is not
       # left in .git/config: nothing here pushes.
+      # Full history: review records name the commit whose text was reviewed.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -30,9 +32,13 @@ jobs:
         run: ./scripts/check.sh
 
       # Every cited declaration exists at its pinned commit, in a repository
-      # anyone can clone.
-      - name: Ground cited results
+      # anyone can clone, and every chip from Assay carries the status Assay's
+      # API table gives it there.
+      - name: Ground cited results and cross-check their status
         run: node scripts/ground.mjs
+
+      - name: Review records match the reviewed text
+        run: node scripts/check-reviews.mjs
 
       # playwright-core is a test-time download, not a dependency of the site.
       - name: Install playwright-core

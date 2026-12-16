@@ -14,6 +14,9 @@
       "statement": "Decoding a hexadecimal encoding returns the original bytes.",
       "lines": {
         "Assay.Kat.Hex.decode_encode": 93
+      },
+      "surface": {
+        "Assay.Kat.Hex.decode_encode": "Proved"
       }
     },
     "kat-draws": {
@@ -25,6 +28,9 @@
       "statement": "Draws from a randomness source built by expanding a seed are consecutive slices of the expansion.",
       "lines": {
         "Assay.Kat.Harness.RandomBytes.draw_ofExpansion": 79
+      },
+      "surface": {
+        "Assay.Kat.Harness.RandomBytes.draw_ofExpansion": "Proved"
       }
     },
     "kat-harness": {
@@ -36,6 +42,9 @@
       "statement": "The seeds and messages of NIST’s signature harness, replayed without the reference’s C code; the self-test reproduces test 0 of the NIST files.",
       "lines": {
         "Assay.Kat.Harness.draws": 45
+      },
+      "surface": {
+        "Assay.Kat.Harness.draws": "Tested: the seed and message of test 0 of the NIST files in `lake exe kat_selftest`"
       }
     },
     "kat-scheme": {
@@ -47,6 +56,9 @@
       "statement": "What a scheme model provides to the runner: sizes, randomness, key generation, signing, verification and rejection cases.",
       "lines": {
         "Assay.Kat.SignatureScheme": 67
+      },
+      "surface": {
+        "Assay.Kat.SignatureScheme": "Interface"
       }
     },
     "kat-runner": {
@@ -60,6 +72,10 @@
       "lines": {
         "Assay.Kat.Runner.checkScheme": 87,
         "Assay.Kat.Runner.run": 138
+      },
+      "surface": {
+        "Assay.Kat.Runner.checkScheme": "Tested: a toy scheme passes, and each of the injected faults (wrong key, wrong signature, accept-all verifier, wrong declared size, tampered seed) is reported, and `first` skips the checks of earlier tests, in `lake exe kat_selftest`",
+        "Assay.Kat.Runner.run": "Tested: a toy scheme passes, and each of the injected faults (wrong key, wrong signature, accept-all verifier, wrong declared size, tampered seed) is reported, and `first` skips the checks of earlier tests, in `lake exe kat_selftest`"
       }
     },
     "kat-acvp": {
@@ -71,6 +87,9 @@
       "statement": "NIST ACVP vector sets for standardized algorithms: header and test counts checked on every run, then each test.",
       "lines": {
         "Assay.Kat.Acvp.checkVectorSet": 205
+      },
+      "surface": {
+        "Assay.Kat.Acvp.checkVectorSet": "Tested: a toy two-group vector set passes, the per-group selection counts are right, and each injected fault (wrong expected value, wrong test count, another header, malformed JSON, unknown parameter set, missing, mistyped or non-hexadecimal field) is reported, in `lake exe kat_selftest`"
       }
     },
     "kat-differential": {
@@ -82,6 +101,9 @@
       "statement": "A model agrees with its C reference, run under AddressSanitizer and UBSan, and each injected fault is reported.",
       "lines": {
         "Assay.Kat.Differential.checkScheme": 271
+      },
+      "surface": {
+        "Assay.Kat.Differential.checkScheme": "Tested: a toy model agrees with itself and with its C version through the driver, built with AddressSanitizer and UBSan, and each injected fault (wrong key, wrong signature, a model or a reference that accepts everything, a reference that crashes, an unknown parameter set) is reported, in `lake exe kat_selftest`"
       }
     },
     "security-level": {
@@ -93,6 +115,9 @@
       "statement": "A bound written as terms count / space that passes the kernel-decided check for λ bits is at most 2^-λ.",
       "lines": {
         "Assay.SecurityLevel.Bound.value_le_of_meets": 171
+      },
+      "surface": {
+        "Assay.SecurityLevel.Bound.value_le_of_meets": "Proved"
       }
     },
     "linear-codes": {
@@ -106,6 +131,10 @@
       "lines": {
         "Assay.ArePermEquivalentLinear": 82,
         "Assay.AreMonomialEquivalentLinear": 209
+      },
+      "surface": {
+        "Assay.ArePermEquivalentLinear": "Proved",
+        "Assay.AreMonomialEquivalentLinear": "Proved"
       }
     },
     "mce-problem": {
@@ -119,6 +148,13 @@
       "lines": {
         "Assay.mceGenerable": 101,
         "Assay.exists_mceRel_iff": 91
+      },
+      "definitions": [
+        "Assay.mceGenerable"
+      ],
+      "surface": {
+        "Assay.mceGenerable": "Definition",
+        "Assay.exists_mceRel_iff": "Proved; `mceGenerable` is a definition"
       }
     },
     "point-reveals-secret": {
@@ -130,6 +166,9 @@
       "statement": "When the columns of a matrix are nonzero and pairwise non-proportional, its image under a monomial map determines the map. Information-theoretic: no algorithm is stated.",
       "lines": {
         "Assay.monoRows_injective": 146
+      },
+      "surface": {
+        "Assay.monoRows_injective": "Proved (information-theoretic: the matrix fixes `g`; no algorithm is stated)"
       }
     },
     "canonical-form": {
@@ -141,6 +180,9 @@
       "statement": "A canonical form picks one point per orbit: two points get the same form exactly when they lie in one orbit.",
       "lines": {
         "Assay.CanonicalForm": 59
+      },
+      "surface": {
+        "Assay.CanonicalForm": "Proved"
       }
     },
     "ga-sigma": {
@@ -156,6 +198,11 @@
         "Assay.gaSigma_perfectlyComplete": 80,
         "Assay.gaSigma_speciallySound": 96,
         "Assay.gaSigma_perfectHVZK": 132
+      },
+      "surface": {
+        "Assay.gaSigma_perfectlyComplete": "Proved",
+        "Assay.gaSigma_speciallySound": "Proved",
+        "Assay.gaSigma_perfectHVZK": "Proved"
       }
     },
     "canon-sigma": {
@@ -171,6 +218,11 @@
         "Assay.canonSigma_perfectlyComplete": 106,
         "Assay.canonSigma_speciallySound": 117,
         "Assay.canonSigma_perfectHVZK": 158
+      },
+      "surface": {
+        "Assay.canonSigma_perfectlyComplete": "Proved",
+        "Assay.canonSigma_speciallySound": "Proved",
+        "Assay.canonSigma_perfectHVZK": "Proved"
       }
     },
     "mk-canon-sigma": {
@@ -186,6 +238,11 @@
         "Assay.mkCanonSigma_perfectlyComplete": 109,
         "Assay.mkCanonSigma_speciallySound": 120,
         "Assay.mkCanonSigma_specialHVZK": 140
+      },
+      "surface": {
+        "Assay.mkCanonSigma_perfectlyComplete": "Proved",
+        "Assay.mkCanonSigma_speciallySound": "Proved",
+        "Assay.mkCanonSigma_specialHVZK": "Proved"
       }
     },
     "sparse-challenge": {
@@ -197,6 +254,9 @@
       "statement": "There are C(t, w) · n^w challenges that open w of t rounds, each against one of n keys.",
       "lines": {
         "Assay.SparseChallenge.card": 103
+      },
+      "surface": {
+        "Assay.SparseChallenge.card": "Proved"
       }
     },
     "less-shape-bound": {
@@ -208,6 +268,9 @@
       "statement": "EUF-CMA bound in the random-oracle model for the LESS shape, with challenge term 1 / (C(t, w) · n^w). It bounds forgery by the multi-target problem modulo the second action; security is under the assumption that this problem is hard for the key distribution.",
       "lines": {
         "Assay.mkCanonSignatureSparse_euf_cma_bound": 621
+      },
+      "surface": {
+        "Assay.mkCanonSignatureSparse_euf_cma_bound": "Proved (a bound on the multi-target problem modulo `H`)"
       }
     },
     "less-shape-two-key": {
@@ -221,6 +284,10 @@
       "lines": {
         "Assay.mkCanonSelfReduction_bound": 224,
         "Assay.mkCanonSignatureSparse_euf_cma_twoKey_bound": 309
+      },
+      "surface": {
+        "Assay.mkCanonSelfReduction_bound": "Proved (a bound on the one-key problem modulo `H`)",
+        "Assay.mkCanonSignatureSparse_euf_cma_twoKey_bound": "Proved (a bound on the one-key problem modulo `H`)"
       }
     },
     "seed-tree": {
@@ -236,6 +303,11 @@
         "Assay.SeedTree.seedAt_eq_descend_of_cover": 106,
         "Assay.SeedTree.exists_inCover_prefix": 167,
         "Assay.SeedTree.mem_of_inCover_prefix": 152
+      },
+      "surface": {
+        "Assay.SeedTree.seedAt_eq_descend_of_cover": "Proved",
+        "Assay.SeedTree.exists_inCover_prefix": "Proved",
+        "Assay.SeedTree.mem_of_inCover_prefix": "Proved"
       }
     },
     "gi-to-mce": {
@@ -247,6 +319,9 @@
       "statement": "Graph isomorphism reduces to monomial equivalence of linear codes over every field, by a uniform projection. A worst-case reduction: not evidence of average-case hardness.",
       "lines": {
         "Assay.GraphCode.graphCode_reducesToMonomialCE": 795
+      },
+      "surface": {
+        "Assay.GraphCode.graphCode_reducesToMonomialCE": "Proved by `GraphCode.graphCode_reducesToMonomialCE`"
       }
     },
     "vole-from-seeds": {
@@ -260,6 +335,10 @@
       "lines": {
         "Assay.Vole.voleQ_eq": 73,
         "Assay.Vole.voleQ_congr": 81
+      },
+      "surface": {
+        "Assay.Vole.voleQ_eq": "Proved",
+        "Assay.Vole.voleQ_congr": "Proved"
       }
     },
     "vole-correlation": {
@@ -271,6 +350,9 @@
       "statement": "Read through a basis of the field, the rows satisfy the VOLE correlation Q = V − u · Δ.",
       "lines": {
         "Assay.Vole.key_eq": 67
+      },
+      "surface": {
+        "Assay.Vole.key_eq": "Proved"
       }
     },
     "quicksilver": {
@@ -284,6 +366,10 @@
       "lines": {
         "Assay.Vole.check_complete": 186,
         "Assay.Vole.card_check_le": 196
+      },
+      "surface": {
+        "Assay.Vole.check_complete": "Proved",
+        "Assay.Vole.card_check_le": "Proved"
       }
     },
     "vole-protocol": {
@@ -295,6 +381,9 @@
       "statement": "The generic VOLE-in-the-head proof of polynomial constraints is complete, in the ideal-VOLE model.",
       "lines": {
         "Assay.Vole.accepts_honest": 191
+      },
+      "surface": {
+        "Assay.Vole.accepts_honest": "Proved"
       }
     },
     "vole-nma-bound": {
@@ -308,6 +397,10 @@
       "lines": {
         "Assay.MultiRound.voleGames_extensionalConditions": 203,
         "Assay.MultiRound.prEvent_nmaExperiment_vole_le": 269
+      },
+      "surface": {
+        "Assay.MultiRound.voleGames_extensionalConditions": "Proved (in the ideal-VOLE model; a bound on key recovery, no signing queries)",
+        "Assay.MultiRound.prEvent_nmaExperiment_vole_le": "Proved (in the ideal-VOLE model; a bound on key recovery, no signing queries)"
       }
     },
     "sd-to-rsd": {
@@ -319,6 +412,9 @@
       "statement": "For a column-permutation-invariant matrix distribution, SD reduces to regular SD, losing a factor C(w m, w) / m^w.",
       "lines": {
         "Assay.sdReduction_bound": 191
+      },
+      "surface": {
+        "Assay.sdReduction_bound": "Proved"
       }
     },
     "sd-truncation": {
@@ -332,6 +428,10 @@
       "lines": {
         "Assay.truncReduction_bound": 338,
         "Assay.truncReduction_planted_bound": 113
+      },
+      "surface": {
+        "Assay.truncReduction_bound": "Proved; vacuous when the RSD success is below the collision term",
+        "Assay.truncReduction_planted_bound": "Proved; vacuous when the RSD success is below the collision term"
       }
     },
     "sd-systematic": {
@@ -343,6 +443,9 @@
       "statement": "SD with a uniform matrix reduces to regular SD with a systematic matrix, losing also 1 / p for p the probability that a uniform square matrix is invertible.",
       "lines": {
         "Assay.sdReduction_systematic_bound": 353
+      },
+      "surface": {
+        "Assay.sdReduction_systematic_bound": "Proved"
       }
     },
     "keyed-owf": {
@@ -356,6 +459,13 @@
       "lines": {
         "Assay.cipherOwfGenerable": 54,
         "Assay.hardRelationExperiment_cipherOwfGenerable": 69
+      },
+      "definitions": [
+        "Assay.cipherOwfGenerable"
+      ],
+      "surface": {
+        "Assay.cipherOwfGenerable": "Definition",
+        "Assay.hardRelationExperiment_cipherOwfGenerable": "Proved; `cipherOwfGenerable` is a definition"
       }
     },
     "binary-field-moduli": {
@@ -373,6 +483,12 @@
         "Assay.BinaryField.irreducible_field128": 86,
         "Assay.BinaryField.irreducible_field192": 129,
         "Assay.BinaryField.irreducible_field256": 189
+      },
+      "surface": {
+        "Assay.BinaryField.irreducible_field8": "Proved",
+        "Assay.BinaryField.irreducible_field128": "Proved",
+        "Assay.BinaryField.irreducible_field192": "Proved",
+        "Assay.BinaryField.irreducible_field256": "Proved"
       }
     },
     "multiround-cma": {
@@ -386,6 +502,10 @@
       "lines": {
         "Assay.MultiRound.unforgeableAdvantage_le": 205,
         "Assay.MultiRound.unforgeableAdvantage_fsChainSignatureAlg_le": 325
+      },
+      "surface": {
+        "Assay.MultiRound.unforgeableAdvantage_le": "Proved (a bound on key recovery under the simulation hypotheses)",
+        "Assay.MultiRound.unforgeableAdvantage_fsChainSignatureAlg_le": "Proved (a bound on key recovery and the simulator's closeness `ζ`)"
       }
     },
     "vole-hash": {
@@ -401,6 +521,11 @@
         "Assay.Vole.hashTags_key": 84,
         "Assay.Vole.card_hashBits_eq_le": 147,
         "Assay.Vole.card_identityHash_eq_zero_le": 173
+      },
+      "surface": {
+        "Assay.Vole.hashTags_key": "Proved",
+        "Assay.Vole.card_hashBits_eq_le": "Proved",
+        "Assay.Vole.card_identityHash_eq_zero_le": "Proved"
       }
     }
   }

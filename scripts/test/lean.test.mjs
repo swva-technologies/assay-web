@@ -30,3 +30,22 @@ test('full names follow namespaces, and comments are not declarations', () => {
 test('comment stripping keeps line numbers', () => {
   assert.equal(stripLeanComments(src).split('\n').length, src.split('\n').length);
 });
+
+test('a declaration’s statement stops at its body', async () => {
+  const { declarationStatement } = await import('../lib/lean.mjs');
+  const src = `namespace A
+/-- doc -/
+theorem foo (n : Nat) -- why
+    (h : 0 < n) : n ≠ 0 := by
+  omega
+structure S where
+  x : Nat
+def bar : Nat → Nat
+  | 0 => 1
+  | n + 1 => n
+end A`;
+  assert.equal(declarationStatement(src, 'A.foo'), 'theorem foo (n : Nat) (h : 0 < n) : n ≠ 0');
+  assert.equal(declarationStatement(src, 'A.S'), 'structure S');
+  assert.equal(declarationStatement(src, 'A.bar'), 'def bar : Nat → Nat');
+  assert.equal(declarationStatement(src, 'A.nope'), '');
+});

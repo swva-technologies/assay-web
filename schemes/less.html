@@ -20,7 +20,7 @@
   <meta property="og:image:alt" content="Assay, explained: post-quantum signature schemes drawn block by block, with what has been checked by machine about each block.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg?v=016219ec4ab1" type="image/svg+xml">
-  <link rel="stylesheet" href="../css/assay.css?v=0cb34faeef68">
+  <link rel="stylesheet" href="../css/assay.css?v=5ccb3331db5a">
   <script src="../js/theme.js?v=5893b624b35c"></script>
   <script type="module" src="../js/app.js?v=7d03fdb81550"></script>
 </head>
@@ -176,6 +176,7 @@
           <h3 id="codes-title"><span class="block-number">01</span> Linear codes and generator matrices</h3>
           
           
+          <p class="provenance review">Not yet reviewed.</p>
           <div class="plain"><p>A <em>code</em> is a set of allowed words of a fixed length, closed under adding words and scaling them. It is described by a <em>generator matrix</em>: every allowed word is a combination of its rows. Many matrices describe the same code, because combining rows does not change which words are allowed. LESS cares about codes, not about the matrices that happen to describe them.</p></div>
           <details class="precise" id="codes-precise">
             <summary>Precisely</summary>
@@ -192,6 +193,7 @@
           <h3 id="monomial-title"><span class="block-number">02</span> Monomial maps: the secret</h3>
           
           
+          <p class="provenance review">Not yet reviewed.</p>
           <div class="plain"><p>The secret is a way to scramble a code: shuffle the positions of every word, then multiply each position by its own nonzero number. Scrambling keeps the code’s structure (in particular how many nonzero entries each word has), so the scrambled code looks just as natural as the original. Given only the two codes, finding the scramble is believed to be hard.</p></div>
           <details class="precise" id="monomial-precise">
             <summary>Precisely</summary>
@@ -201,13 +203,14 @@
           </details>
           <div class="in-assay">
             <h4>What Assay proves or checks about it</h4>
-            <ul class="claims"><li data-claim="assay:mce-problem"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/CodeEquivalence.lean#L101" rel="noopener noreferrer">Assay.mceGenerable</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/CodeEquivalence.lean#L91" rel="noopener noreferrer">Assay.exists_mceRel_iff</a></span> <span class="decl-module">(<code>Assay/Problem/CodeEquivalence.lean</code>)</span><br>Monomial code equivalence as a search problem on a key distribution; an instance has a solution exactly when its codes are monomially equivalent. The problem is a definition: no hardness is assumed.</div></li><li data-claim="assay:gi-to-mce"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Hardness/GraphCode.lean#L795" rel="noopener noreferrer">Assay.GraphCode.graphCode_reducesToMonomialCE</a></span> <span class="decl-module">(<code>Assay/Hardness/GraphCode.lean</code>)</span><br>Graph isomorphism reduces to monomial equivalence of linear codes over every field, by a uniform projection. A worst-case reduction: not evidence of average-case hardness.</div></li></ul>
+            <ul class="claims"><li data-claim="assay:mce-problem"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/CodeEquivalence.lean#L101" rel="noopener noreferrer">Assay.mceGenerable</a> <span class="decl-kind">(definition)</span>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/CodeEquivalence.lean#L91" rel="noopener noreferrer">Assay.exists_mceRel_iff</a></span> <span class="decl-module">(<code>Assay/Problem/CodeEquivalence.lean</code>)</span><br>Monomial code equivalence as a search problem on a key distribution; an instance has a solution exactly when its codes are monomially equivalent. The problem is a definition: no hardness is assumed.<br><span class="table-status">Assay’s table: Proved; <code>mceGenerable</code> is a definition</span></div></li><li data-claim="assay:gi-to-mce"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Hardness/GraphCode.lean#L795" rel="noopener noreferrer">Assay.GraphCode.graphCode_reducesToMonomialCE</a></span> <span class="decl-module">(<code>Assay/Hardness/GraphCode.lean</code>)</span><br>Graph isomorphism reduces to monomial equivalence of linear codes over every field, by a uniform projection. A worst-case reduction: not evidence of average-case hardness.<br><span class="table-status">Assay’s table: Proved by <code>GraphCode.graphCode_reducesToMonomialCE</code></span></div></li></ul>
           </div>
         </article>
 <article class="block" id="canonical" aria-labelledby="canonical-title">
           <h3 id="canonical-title"><span class="block-number">03</span> Canonical forms: publishing a code, not a matrix</h3>
           
           
+          <p class="provenance review">Not yet reviewed.</p>
           <div class="plain"><p>Publishing the scrambled matrix itself would give the secret away: its columns are just the original columns, shuffled and rescaled, and they can be matched one by one. So LESS publishes each code in a standard form that depends only on the code, not on which matrix produced it. Two matrices of the same code always give the same standard form.</p>
 <p>Commitments use a stronger standard form still, one that also forgets some reshuffling. That lets a response reveal less than a whole scramble.</p></div>
           <details class="precise" id="canonical-precise">
@@ -219,7 +222,7 @@
           </details>
           <div class="in-assay">
             <h4>What Assay proves or checks about it</h4>
-            <ul class="claims"><li data-claim="assay:canonical-form"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/GroupAction/Canonical.lean#L59" rel="noopener noreferrer">Assay.CanonicalForm</a></span> <span class="decl-module">(<code>Assay/GroupAction/Canonical.lean</code>)</span><br>A canonical form picks one point per orbit: two points get the same form exactly when they lie in one orbit.</div></li><li data-claim="assay:point-reveals-secret"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/Leakage.lean#L146" rel="noopener noreferrer">Assay.monoRows_injective</a></span> <span class="decl-module">(<code>Assay/Problem/Leakage.lean</code>)</span><br>When the columns of a matrix are nonzero and pairwise non-proportional, its image under a monomial map determines the map. Information-theoretic: no algorithm is stated.</div></li></ul>
+            <ul class="claims"><li data-claim="assay:canonical-form"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/GroupAction/Canonical.lean#L59" rel="noopener noreferrer">Assay.CanonicalForm</a></span> <span class="decl-module">(<code>Assay/GroupAction/Canonical.lean</code>)</span><br>A canonical form picks one point per orbit: two points get the same form exactly when they lie in one orbit.</div></li><li data-claim="assay:point-reveals-secret"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/Leakage.lean#L146" rel="noopener noreferrer">Assay.monoRows_injective</a></span> <span class="decl-module">(<code>Assay/Problem/Leakage.lean</code>)</span><br>When the columns of a matrix are nonzero and pairwise non-proportional, its image under a monomial map determines the map. Information-theoretic: no algorithm is stated.<br><span class="table-status">Assay’s table: Proved (information-theoretic: the matrix fixes <code>g</code>; no algorithm is stated)</span></div></li></ul>
           </div>
         </article>
 <article class="block" id="round" aria-labelledby="round-title">
@@ -271,6 +274,7 @@
             
           </figure>
           
+          <p class="provenance review">Not yet reviewed.</p>
           <div class="plain"><p>The signer convinces a verifier it knows the scramble <span class="math">g</span> linking two public codes, without showing it. It scrambles the first code with a fresh random scramble <span class="math">h</span> and shows the result. The verifier flips a coin. On heads the signer reveals <span class="math">h</span>; on tails it reveals <span class="math">h</span> followed by undoing <span class="math">g</span>, which carries the second code to the same place. Either answer on its own is just a random scramble, so it reveals nothing about <span class="math">g</span>.</p>
 <p>Someone who does not know <span class="math">g</span> can prepare an answer for one side of the coin, never both, so each round catches a cheater half the time. And anyone who could answer both sides for one commitment could compute <span class="math">g</span> from the two answers.</p></div>
           <details class="precise" id="round-precise">
@@ -288,6 +292,7 @@
           <h3 id="keys-title"><span class="block-number">05</span> Several public keys</h3>
           
           
+          <p class="provenance review">Not yet reviewed.</p>
           <div class="plain"><p>LESS can publish more than one scrambled code, all linked to the same base code. A challenge then names <em>which</em> public code to link to the commitment, so a cheater guessing in advance has more to guess. The price is a larger public key: the parameter sets trade key size for signature size through <span class="math">s</span>, the number of codes.</p></div>
           <details class="precise" id="keys-precise">
             <summary>Precisely</summary>
@@ -296,13 +301,14 @@
           </details>
           <div class="in-assay">
             <h4>What Assay proves or checks about it</h4>
-            <ul class="claims"><li data-claim="assay:mk-canon-sigma"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/CanonicalMultiKey.lean#L109" rel="noopener noreferrer">Assay.mkCanonSigma_perfectlyComplete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/CanonicalMultiKey.lean#L120" rel="noopener noreferrer">Assay.mkCanonSigma_speciallySound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/CanonicalMultiKey.lean#L140" rel="noopener noreferrer">Assay.mkCanonSigma_specialHVZK</a></span> <span class="decl-module">(<code>Assay/Sigma/CanonicalMultiKey.lean</code>)</span><br>With several public keys given as canonical forms: completeness, special HVZK on honest keys, and special soundness into the multi-target relation (an element carrying one public key into another’s orbit).</div></li><li data-claim="assay:less-shape-two-key"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/GroupAction.lean#L224" rel="noopener noreferrer">Assay.mkCanonSelfReduction_bound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/GroupAction.lean#L309" rel="noopener noreferrer">Assay.mkCanonSignatureSparse_euf_cma_twoKey_bound</a></span> <span class="decl-module">(<code>Assay/Problem/GroupAction.lean</code>)</span><br>The multi-target problem is at most twice as easy as the one-key problem, so the LESS-shaped bound holds on the one-key problem; security is under the assumption that the one-key problem is hard for the key distribution.</div></li></ul>
+            <ul class="claims"><li data-claim="assay:mk-canon-sigma"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/CanonicalMultiKey.lean#L109" rel="noopener noreferrer">Assay.mkCanonSigma_perfectlyComplete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/CanonicalMultiKey.lean#L120" rel="noopener noreferrer">Assay.mkCanonSigma_speciallySound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/CanonicalMultiKey.lean#L140" rel="noopener noreferrer">Assay.mkCanonSigma_specialHVZK</a></span> <span class="decl-module">(<code>Assay/Sigma/CanonicalMultiKey.lean</code>)</span><br>With several public keys given as canonical forms: completeness, special HVZK on honest keys, and special soundness into the multi-target relation (an element carrying one public key into another’s orbit).</div></li><li data-claim="assay:less-shape-two-key"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/GroupAction.lean#L224" rel="noopener noreferrer">Assay.mkCanonSelfReduction_bound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/GroupAction.lean#L309" rel="noopener noreferrer">Assay.mkCanonSignatureSparse_euf_cma_twoKey_bound</a></span> <span class="decl-module">(<code>Assay/Problem/GroupAction.lean</code>)</span><br>The multi-target problem is at most twice as easy as the one-key problem, so the LESS-shaped bound holds on the one-key problem; security is under the assumption that the one-key problem is hard for the key distribution.<br><span class="table-status">Assay’s table: Proved (a bound on the one-key problem modulo <code>H</code>)</span></div></li></ul>
           </div>
         </article>
 <article class="block" id="challenge" aria-labelledby="challenge-title">
           <h3 id="challenge-title"><span class="block-number">06</span> Many rounds, a fixed number opened</h3>
           
           
+          <p class="provenance review">Not yet reviewed.</p>
           <div class="plain"><p>One round catches a cheater only some of the time, so a signature runs <span class="math">t</span> rounds side by side. Exactly <span class="math">w</span> of them are opened, each against one of the public codes; the rest only reveal their random seed. A forger has to guess the whole pattern in advance: which <span class="math">w</span> rounds, and which code for each. The table above counts the patterns for each parameter set.</p></div>
           <details class="precise" id="challenge-precise">
             <summary>Precisely</summary>
@@ -318,6 +324,7 @@
           <h3 id="fiat-shamir-title"><span class="block-number">07</span> Fiat–Shamir: the hash plays the verifier</h3>
           
           
+          <p class="provenance review">Not yet reviewed.</p>
           <div class="plain"><p>A signature has no verifier to flip coins, so the coins come from a hash of the commitments, a random salt and the message. Change the message, or any commitment, and the rounds that get opened change unpredictably; that is what stops a forger choosing commitments after seeing the challenge.</p></div>
           <details class="precise" id="fiat-shamir-precise">
             <summary>Precisely</summary>
@@ -326,7 +333,7 @@
           </details>
           <div class="in-assay">
             <h4>What Assay proves or checks about it</h4>
-            <ul class="claims"><li data-claim="assay:less-shape-bound"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Signature.lean#L621" rel="noopener noreferrer">Assay.mkCanonSignatureSparse_euf_cma_bound</a></span> <span class="decl-module">(<code>Assay/Signature.lean</code>)</span><br>EUF-CMA bound in the random-oracle model for the LESS shape, with challenge term 1 / (C(t, w) · n^w). It bounds forgery by the multi-target problem modulo the second action; security is under the assumption that this problem is hard for the key distribution.</div></li></ul>
+            <ul class="claims"><li data-claim="assay:less-shape-bound"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Signature.lean#L621" rel="noopener noreferrer">Assay.mkCanonSignatureSparse_euf_cma_bound</a></span> <span class="decl-module">(<code>Assay/Signature.lean</code>)</span><br>EUF-CMA bound in the random-oracle model for the LESS shape, with challenge term 1 / (C(t, w) · n^w). It bounds forgery by the multi-target problem modulo the second action; security is under the assumption that this problem is hard for the key distribution.<br><span class="table-status">Assay’s table: Proved (a bound on the multi-target problem modulo <code>H</code>)</span></div></li></ul>
           </div>
         </article>
 <article class="block" id="seed-tree" aria-labelledby="seed-tree-title">
@@ -335,6 +342,7 @@
           <figure class="interactive" data-figure="seed-tree">
             <p class="readout">Interactive figure: GGM seed tree: which seeds a signer publishes. It needs JavaScript; the text below explains the same thing.</p>
           </figure>
+          <p class="provenance review">Not yet reviewed.</p>
           <div class="plain"><p>Every round’s random scramble comes from a short seed. The <span class="math">t − w</span> rounds that are not opened must reveal their seeds so the verifier can redo them, but sending each seed separately is long. Instead the seeds are leaves of a tree: each seed is computed from its parent. The signer publishes the highest nodes whose leaves are all to be revealed; the verifier recomputes everything below them, and the seeds of the opened rounds stay hidden.</p>
 <p>Try it in the figure: draw a challenge, or click rounds to switch them, and watch which nodes the signer has to publish.</p></div>
           <details class="precise" id="seed-tree-precise">
@@ -351,6 +359,7 @@
           <h3 id="hardness-title"><span class="block-number">09</span> What security rests on</h3>
           
           
+          <p class="provenance review">Not yet reviewed.</p>
           <div class="plain"><p>Every bound above says: a forger can be turned into a program that recovers a scramble from the public codes. So LESS is as hard to forge as that recovery is hard, for codes drawn the way LESS draws them. Nobody knows a fast way to do it at these sizes; Assay assumes nothing about it and states exactly which problem the bounds rest on.</p></div>
           <details class="precise" id="hardness-precise">
             <summary>Precisely</summary>
@@ -359,19 +368,20 @@
           </details>
           <div class="in-assay">
             <h4>What Assay proves or checks about it</h4>
-            <ul class="claims"><li data-claim="assay:mce-problem"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/CodeEquivalence.lean#L101" rel="noopener noreferrer">Assay.mceGenerable</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/CodeEquivalence.lean#L91" rel="noopener noreferrer">Assay.exists_mceRel_iff</a></span> <span class="decl-module">(<code>Assay/Problem/CodeEquivalence.lean</code>)</span><br>Monomial code equivalence as a search problem on a key distribution; an instance has a solution exactly when its codes are monomially equivalent. The problem is a definition: no hardness is assumed.</div></li></ul>
+            <ul class="claims"><li data-claim="assay:mce-problem"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/CodeEquivalence.lean#L101" rel="noopener noreferrer">Assay.mceGenerable</a> <span class="decl-kind">(definition)</span>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/CodeEquivalence.lean#L91" rel="noopener noreferrer">Assay.exists_mceRel_iff</a></span> <span class="decl-module">(<code>Assay/Problem/CodeEquivalence.lean</code>)</span><br>Monomial code equivalence as a search problem on a key distribution; an instance has a solution exactly when its codes are monomially equivalent. The problem is a definition: no hardness is assumed.<br><span class="table-status">Assay’s table: Proved; <code>mceGenerable</code> is a definition</span></div></li></ul>
           </div>
         </article>
         </section>
         <section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn"><p>The Assay results cited here are generic: they are about the LESS <em>shape</em> (a group action with canonical forms, several keys and fixed-weight challenges), not about the reference code, the byte encodings or the parameter sets.</p>
 <p>Every security statement is a bound by a named problem. Reading it as security is the assumption that monomial code equivalence is hard on LESS’s key distribution.</p>
 <p>The challenge count in the parameter table is one term of the bound, not a security level.</p></div></section>
+        
         <section aria-labelledby="provenance" class="provenance">
           <h2 id="provenance">Where this page comes from</h2>
           <dl>
             <dt>Specification</dt><dd><a href="https://less-project.com/LESS-2025-02-07.pdf" rel="noopener noreferrer">LESS: Linear Equivalence Signature Scheme</a>, version 2.0, 2025-02-07</dd>
             <dt>Written by</dt><dd>Assay web app maintainers (first draft, for review)</dd>
-            <dt>Reviewed</dt><dd>Not yet reviewed</dd>
+            <dt>Reviewed</dt><dd>0 of 9 written blocks</dd>
             
             <dt>Manifest</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/schemes/less.json" rel="noopener noreferrer"><code>content/schemes/less.json</code></a></dd>
           </dl>

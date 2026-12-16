@@ -24,12 +24,13 @@ makes it safe to publish manifests written outside this repository.
 | `standardisation` | yes | Where the scheme stands, and which version the page follows (markup) |
 | `contentStatus` | yes | `outline`, `partial` or `complete` |
 | `specification` | yes | `{ title, version, date: "YYYY-MM-DD", url }`, an `https` link to the document the page follows |
-| `provenance` | yes | `{ author, reviewed?: { by, date } }`; `reviewed` is set only by a maintainer (see below) |
+| `provenance` | yes | `{ author, reviewed?: <review> }`; a review of the whole page, set only by a maintainer (see below) |
 | `sources` | no | Repositories that claims cite, beyond Assay: `{ "<key>": { repository: "owner/name", commit: "<40 hex>" } }` |
 | `overview` | yes | `{ text: [blocks], figure?: <figure>, figureCaption? }` |
 | `parameters` | no | `{ caption, columns: [{ key, label }], rows: [{ <key>: string or number }] }` |
 | `blocks` | yes | The building blocks, in reading order (below) |
 | `limits` | no | What the page does not claim (text blocks) |
+| `errata` | no | Corrections after publication: `[{ date, block?, text }]`, shown in a *Corrections* section |
 
 ## Building blocks
 
@@ -44,7 +45,8 @@ makes it safe to publish manifests written outside this repository.
   "figure": { "type": "flow", "…": "…" },
   "figureCaption": "…",
   "interactive": "seed-tree",
-  "claims": ["seed-tree", { "source": "…", "status": "proved", "module": "…", "declarations": ["…"], "statement": "…" }]
+  "claims": ["seed-tree", { "source": "…", "status": "proved", "module": "…", "declarations": ["…"], "statement": "…" }],
+  "reviewed": { "by": "…", "date": "2026-12-16", "commit": "<40 hex>" }
 }
 ```
 
@@ -56,7 +58,16 @@ makes it safe to publish manifests written outside this repository.
   `proved`, `assumption`, `tested`, `interface`, `definition`, `statement`,
   and must be the status the source repository itself gives. A statement of a
   security bound names the problem it bounds by and the assumption under which
-  it reads as security.
+  it reads as security. For a claim cited from Assay, `ground.mjs` checks the
+  status against Assay's API table at the pinned commit and records the
+  table's own words (`surface`, shown beside the chip). A cited name the table
+  calls a definition is listed in the claim's `definitions`; a cited name that
+  is not a headline result (not in the table) is listed in `supporting`. Both
+  are labelled on the page.
+- `reviewed` (written blocks only): who reviewed the block, when, and the
+  commit of this repository whose text they read. CI fails when the block,
+  or a library claim it cites, has changed since that commit; the page shows
+  the review, or *Not yet reviewed*.
 - `interactive`: one of the site's figures (`seed-tree` today).
 
 ## Text markup
@@ -141,9 +152,14 @@ not yet in place.
    `node scripts/ground.mjs`.
 3. **Open a pull request** adding `content/schemes/<id>.json` (and nothing
    else). CI runs the checks, grounding and the browser probe.
-4. **Review.** A maintainer reads the page against the specification and the
-   cited sources, then adds `provenance.reviewed`. A page without it shows
-   "Not yet reviewed".
+4. **Review.** A maintainer reads each written block against the
+   specification and the cited sources, using the checklist in the pull
+   request template, then records `reviewed` on the block (or
+   `provenance.reviewed` for the whole page) with the commit they read.
+   `scripts/check-reviews.mjs` holds the record to that text: change the
+   block, and it is no longer reviewed until someone reads it again.
+5. **Corrections.** An error found after publication is fixed and listed in
+   `errata`, so a reader who saw the old text can tell what changed.
 
 What is trusted, and what is not:
 

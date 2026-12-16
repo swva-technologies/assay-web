@@ -20,7 +20,7 @@
   <meta property="og:image:alt" content="Assay, explained: post-quantum signature schemes drawn block by block, with what has been checked by machine about each block.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg?v=016219ec4ab1" type="image/svg+xml">
-  <link rel="stylesheet" href="../css/assay.css?v=0cb34faeef68">
+  <link rel="stylesheet" href="../css/assay.css?v=5ccb3331db5a">
   <script src="../js/theme.js?v=5893b624b35c"></script>
   <script type="module" src="../js/app.js?v=7d03fdb81550"></script>
 </head>
@@ -124,15 +124,17 @@
           <h3 id="owf-title"><span class="block-number">01</span> AES as a one-way function <span class="status status-planned">Outline</span></h3>
           
           
+          
           <div class="plain"><p>A good block cipher hides its key: given an input and its encryption, finding the key should take about <span class="math">2^λ</span> work. FAEST uses that as its only assumption. FAEST-128 encrypts one AES block; FAEST-192 and FAEST-256 encrypt two blocks, <span class="math">x</span> and <span class="math">x ⊕ 1</span>, so that the output is at least as long as the key. FAEST-EM uses Rijndael in an Even–Mansour form, <span class="math">E_k(x) = Rijndael_x(k) ⊕ k</span>, where the public input plays the key’s role.</p></div>
           
           <div class="in-assay">
             <h4>What Assay proves or checks about it</h4>
-            <ul class="claims"><li data-claim="assay:keyed-owf"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/OneWay.lean#L54" rel="noopener noreferrer">Assay.cipherOwfGenerable</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/OneWay.lean#L69" rel="noopener noreferrer">Assay.hardRelationExperiment_cipherOwfGenerable</a></span> <span class="decl-module">(<code>Assay/Problem/OneWay.lean</code>)</span><br>Key recovery for a keyed one-way function, publishing (x, E_k(x)); with uniform keys it is VCVio’s one-wayness experiment. The problem is a definition: no cipher is assumed one-way.</div></li></ul>
+            <ul class="claims"><li data-claim="assay:keyed-owf"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/OneWay.lean#L54" rel="noopener noreferrer">Assay.cipherOwfGenerable</a> <span class="decl-kind">(definition)</span>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/OneWay.lean#L69" rel="noopener noreferrer">Assay.hardRelationExperiment_cipherOwfGenerable</a></span> <span class="decl-module">(<code>Assay/Problem/OneWay.lean</code>)</span><br>Key recovery for a keyed one-way function, publishing (x, E_k(x)); with uniform keys it is VCVio’s one-wayness experiment. The problem is a definition: no cipher is assumed one-way.<br><span class="table-status">Assay’s table: Proved; <code>cipherOwfGenerable</code> is a definition</span></div></li></ul>
           </div>
         </article>
 <article class="block stub" id="aes-field" aria-labelledby="aes-field-title">
           <h3 id="aes-field-title"><span class="block-number">02</span> AES’s field and the S-box <span class="status status-planned">Outline</span></h3>
+          
           
           
           <div class="plain"><p>AES’s only non-linear step, the S-box, is inversion in the field with 256 elements, <span class="math">F_{2^8}</span>, followed by a linear map. Inversion is a polynomial equation, so the whole encryption becomes a set of polynomial constraints over the key and the intermediate states.</p></div>
@@ -146,6 +148,7 @@
           <h3 id="vole-title"><span class="block-number">03</span> VOLE from one seed tree <span class="status status-planned">Outline</span></h3>
           
           
+          
           <div class="plain"><p>As in SDitH, the signer expands one GGM tree, splits its leaves into <span class="math">τ</span> vectors, and commits to the witness through the VOLE they define. It later opens all but one leaf per vector, chosen by the challenge; the signer retries until the opening is short enough, and the challenge must end in a fixed number of zero bits (grinding), which lets the parameters use smaller trees.</p></div>
           
           <div class="in-assay">
@@ -155,6 +158,7 @@
         </article>
 <article class="block stub" id="consistency" aria-labelledby="consistency-title">
           <h3 id="consistency-title"><span class="block-number">04</span> VOLE consistency check <span class="status status-planned">Outline</span></h3>
+          
           
           
           <div class="plain"><p>A universal hash, chosen by the challenge, compresses every vector’s values; the verifier checks the results against its keys, so the repetitions must agree on the committed witness.</p></div>
@@ -168,6 +172,7 @@
           <h3 id="constraint-check-title"><span class="block-number">05</span> Checking AES at a hidden point (QuickSilver) <span class="status status-planned">Outline</span></h3>
           
           
+          
           <div class="plain"><p>The AES constraints are batched with random weights and checked with QuickSilver: the signer sends a few coefficients, the verifier evaluates at its secret <span class="math">Δ</span>. A false constraint of degree <span class="math">d</span> passes for at most <span class="math">d</span> values of <span class="math">Δ</span>. Version 3.0 uses constraints of degree up to 7 to shrink the witness.</p></div>
           
           <div class="in-assay">
@@ -179,16 +184,18 @@
           <h3 id="fiat-shamir-title"><span class="block-number">06</span> Fiat–Shamir over several rounds <span class="status status-planned">Outline</span></h3>
           
           
+          
           <div class="plain"><p>Each challenge hashes everything before it. In version 3.0 the initial value of the hashing is derived from the message and the public key, which closes a multi-target attack on the tree’s leaves.</p></div>
           
           <div class="in-assay">
             <h4>What Assay proves or checks about it</h4>
-            <ul class="claims"><li data-claim="assay:vole-nma-bound"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/MultiRound/Vole.lean#L203" rel="noopener noreferrer">Assay.MultiRound.voleGames_extensionalConditions</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/MultiRound/Vole.lean#L269" rel="noopener noreferrer">Assay.MultiRound.prEvent_nmaExperiment_vole_le</a></span> <span class="decl-module">(<code>Assay/MultiRound/Vole.lean</code>)</span><br>Round-by-round knowledge errors for the generic proof, and its no-message forgery bound by key recovery. In the ideal-VOLE model (commitment binding is not modelled); security is under the assumption that key recovery is hard for the key distribution.</div></li><li data-claim="assay:multiround-cma"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/MultiRound.lean#L205" rel="noopener noreferrer">Assay.MultiRound.unforgeableAdvantage_le</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/MultiRound.lean#L325" rel="noopener noreferrer">Assay.MultiRound.unforgeableAdvantage_fsChainSignatureAlg_le</a></span> <span class="decl-module">(<code>Assay/MultiRound.lean</code>)</span><br>EUF-CMA of multi-round Fiat–Shamir signatures, with whole-context or chained hashing, bounded by key recovery, the round-by-round knowledge error and the cost of simulating the signer. Security is under the assumption that key recovery is hard and on the simulator’s closeness.</div></li></ul>
+            <ul class="claims"><li data-claim="assay:vole-nma-bound"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/MultiRound/Vole.lean#L203" rel="noopener noreferrer">Assay.MultiRound.voleGames_extensionalConditions</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/MultiRound/Vole.lean#L269" rel="noopener noreferrer">Assay.MultiRound.prEvent_nmaExperiment_vole_le</a></span> <span class="decl-module">(<code>Assay/MultiRound/Vole.lean</code>)</span><br>Round-by-round knowledge errors for the generic proof, and its no-message forgery bound by key recovery. In the ideal-VOLE model (commitment binding is not modelled); security is under the assumption that key recovery is hard for the key distribution.<br><span class="table-status">Assay’s table: Proved (in the ideal-VOLE model; a bound on key recovery, no signing queries)</span></div></li><li data-claim="assay:multiround-cma"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/MultiRound.lean#L205" rel="noopener noreferrer">Assay.MultiRound.unforgeableAdvantage_le</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/MultiRound.lean#L325" rel="noopener noreferrer">Assay.MultiRound.unforgeableAdvantage_fsChainSignatureAlg_le</a></span> <span class="decl-module">(<code>Assay/MultiRound.lean</code>)</span><br>EUF-CMA of multi-round Fiat–Shamir signatures, with whole-context or chained hashing, bounded by key recovery, the round-by-round knowledge error and the cost of simulating the signer. Security is under the assumption that key recovery is hard and on the simulator’s closeness.<br><span class="table-status">Assay’s table: Proved (a bound on key recovery under the simulation hypotheses) (<code>unforgeableAdvantage_le</code>); Proved (a bound on key recovery and the simulator&#39;s closeness <code>ζ</code>) (<code>unforgeableAdvantage_fsChainSignatureAlg_le</code>)</span></div></li></ul>
           </div>
         </article>
         </section>
         <section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn"><p>This page is an outline: blocks are described in plain words only, and its figure is schematic.</p>
 <p>The Assay results cited are generic (the VOLE-in-the-head proof in the ideal-VOLE model, binary fields, the keyed one-way function problem); none is about FAEST’s reference code or its parameter sets.</p></div></section>
+        
         <section aria-labelledby="provenance" class="provenance">
           <h2 id="provenance">Where this page comes from</h2>
           <dl>

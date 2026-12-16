@@ -80,6 +80,17 @@ async function visit({ width, height, scheme, js }) {
           }
         }
       }
+      // A shape with a role is outlined in the role's colour, the colour the
+      // figure's legend shows for it.
+      for (const fig of document.querySelectorAll('figure.figure')) {
+        for (const role of ['secret', 'public', 'hash', 'proof']) {
+          const swatch = fig.querySelector(`.swatch-${role}`);
+          for (const shape of fig.querySelectorAll(`svg rect.dg-${role}, svg path.dg-${role}`)) {
+            if (!swatch) { out.push(`${fig.id}: a ${role} shape, and no ${role} in the legend`); break; }
+            if (getComputedStyle(shape).stroke !== getComputedStyle(swatch).borderTopColor) out.push(`${fig.id}: a ${role} ${shape.getAttribute('class')} is not outlined in the ${role} colour`);
+          }
+        }
+      }
       for (const node of document.querySelectorAll('.dg-node')) {
         const box = node.querySelector('rect').getBoundingClientRect();
         for (const t of node.querySelectorAll('text')) {

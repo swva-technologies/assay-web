@@ -1,0 +1,55 @@
+name: Assay pin report
+
+# Weekly, and on demand: what moving the site's Assay pin to Assay's main
+# would change (scripts/pin-report.mjs). Files the report as one issue, kept
+# up to date; it never pushes. A person moves the pin.
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pin-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - name: Write the report
+        run: node scripts/pin-report.mjs --out "$RUNNER_TEMP/report.md"
+
+      # One open issue titled "Assay pin report": updated when it exists,
+      # opened when the pin is behind main, closed when the pin is current.
+      - name: File the report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          title='Assay pin report'
+          number=$(gh api "repos/$REPO/issues?state=open&per_page=100" --jq "[.[] | select(.pull_request == null and .title == \"$title\")][0].number // empty")
+          if grep -q "Nothing to review" "$RUNNER_TEMP/report.md"; then
+            if [ -n "$number" ]; then
+              gh api -X PATCH "repos/$REPO/issues/$number" -F body=@"$RUNNER_TEMP/report.md" -f state=closed >/dev/null
+            fi
+          elif [ -n "$number" ]; then
+            gh api -X PATCH "repos/$REPO/issues/$number" -F body=@"$RUNNER_TEMP/report.md" >/dev/null
+          else
+            gh api "repos/$REPO/issues" -f title="$title" -F body=@"$RUNNER_TEMP/report.md" >/dev/null
+          fi

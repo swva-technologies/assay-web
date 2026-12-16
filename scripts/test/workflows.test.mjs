@@ -43,3 +43,11 @@ test('pages.yml deploys only a successful CI run of a push to this repository’
 test('ci.yml is the workflow pages.yml waits for', () => {
   assert.match(workflows.find(([n]) => n === 'ci.yml')[1], /^name: CI$/m);
 });
+
+test('pin-report.yml reports and never pushes', () => {
+  const text = workflows.find(([n]) => n === 'pin-report.yml')[1];
+  assert.match(text, /schedule:\n\s+- cron: /);
+  assert.match(text, /issues: write/);
+  assert.doesNotMatch(text, /contents: write|git push|\n\s+pull_request:/, 'it changes no code and runs on no pull request');
+  assert.match(text, /node scripts\/pin-report\.mjs --out/);
+});

@@ -52,7 +52,11 @@ writes static HTML. Everything that turns content into markup lives here:
 | `scripts/lib/figures/` | One module per figure type (`flow`, `sequence`, `matrix`, `bits`, `tree`, `stack`) and their shared helpers. |
 | `scripts/lib/schema.mjs` | The scheme manifest format and its checks. |
 | `scripts/lib/lean.mjs` | Finds a declaration in Lean source (comments stripped, namespaces tracked). |
-| `scripts/ground.mjs` | Checks every cited declaration exists at its pinned commit. |
+| `scripts/ground.mjs` | Checks every cited declaration exists at its pinned commit, and every Assay status against Assay's API table there. |
+| `scripts/lib/api-surface.mjs` | Reads Assay's `docs/API_SURFACE.md` and cross-checks a claim's status against it. |
+| `scripts/lib/git.mjs` | Anonymous shallow checkouts of public repositories. |
+| `scripts/pin-report.mjs` | What moving the Assay pin to `main` would change, as Markdown. |
+| `scripts/check-reviews.mjs` | Review records match the text that was reviewed. |
 | `scripts/check.sh` | Unit tests, build drift, syntax: run before every commit. |
 | `scripts/serve.mjs` | Local server that behaves like the published site. |
 | `scripts/stage.mjs` | Copies the published files into a folder for the deploy. |
@@ -121,18 +125,52 @@ does not pass its checks and says why. Build, check, commit.
 1. Add an entry to `content/assay.json` under `claims`: `status` (from Assay's
    `docs/API_SURFACE.md`, never stronger), `module`, the fully qualified
    `declarations`, and a one-sentence `statement` that names any assumption.
+   List under `definitions` any cited name the table calls a definition, and
+   under `supporting` any cited name that is not in the table at all.
 2. `ASSAY_DIR=../assay node scripts/ground.mjs --write` (or without
-   `ASSAY_DIR` to clone at the pinned commit) checks the declarations exist
-   and records their lines, so links land on them.
+   `ASSAY_DIR` to clone at the pinned commit) checks the declarations exist,
+   checks each status against Assay's API table at the pinned commit
+   (`scripts/lib/api-surface.mjs`: a chip stronger than the table, or a name
+   missing from it and not `supporting`, fails), and records each
+   declaration's line and the table's own status words (`surface`, shown
+   beside the chip when they say more than it, such as "Proved (worst
+   case)"). Without `--write`, a recorded line or wording that no longer
+   matches fails.
 3. Cite it from a page (`<li data-claim="id"></li>`) or a manifest block
    (`"claims": ["id"]`), then build.
 
 ### Move the Assay pin
 
-Change `assay.commit` in `content/assay.json`, run `scripts/ground.mjs --write`
-against the new commit, then re-read every cited statement against Assay's
-`docs/API_SURFACE.md` at that commit: a status or a statement may have changed
-even when the name still resolves. Build and commit.
+Start from the pin report: `node scripts/pin-report.mjs` lists, for every
+cited declaration, what differs between the pin and Assay's `main` (gone or
+moved, status no longer matching the table, the table's wording, the
+statement up to `:=`). `.github/workflows/pin-report.yml` runs it every Monday
+and keeps one open issue, *Assay pin report*, up to date; it never pushes.
+
+Then change `assay.commit` in `content/assay.json`, run
+`scripts/ground.mjs --write` against the new commit, and re-read every claim
+the report lists against the new statement and Assay's `docs/API_SURFACE.md`
+at that commit. Build and commit. A reviewed block whose cited claims changed
+needs a new review (below).
+
+### Review a block, record a correction
+
+Review a written block against the checklist in
+`.github/pull_request_template.md` (the specification section it cites, the
+notation, what each theorem says and assumes). Then record it on the block:
+
+```json
+"reviewed": { "by": "Adam", "date": "2026-12-16", "commit": "<the commit you read>" }
+```
+
+or as `provenance.reviewed` for the whole page. `scripts/check-reviews.mjs`
+(in CI, with full history) fails when the block, or a library claim it cites,
+differs from its text at that commit, so a later edit cannot keep an old
+review: re-read and record the new commit, or remove the record. Recording a
+review, a correction or a new line number is not a change to the text.
+
+A correction to published text goes in the manifest's `errata`
+(`{ date, block?, text }`), shown in the page's *Corrections* section.
 
 ### Add a diagram
 
@@ -218,7 +256,9 @@ node scripts/smoke.mjs        # browser probe, against the local server
 | --- | --- |
 | `markup.test.mjs` | Escaping; the markup constructs; refused link schemes. |
 | `figure.test.mjs` | Every figure type: its gallery example passes and draws inside its size, its refusals (fit, ranges, truncation, upward imports), legends from the roles used, escaping of every string. |
-| `lean.test.mjs` | Namespace-aware declaration lookup. |
+| `lean.test.mjs` | Namespace-aware declaration lookup; a declaration's statement up to its body. |
+| `api-surface.test.mjs` | Reading Assay's API table in all its shapes; an overstated chip, a missing or misfiled name, an unlisted definition each fail. |
+| `reviews.test.mjs` | A review holds while its text is unchanged and fails when the block or a claim it cites changes. |
 | `seed-tree.test.mjs` | The seed-tree cover, against Assay's three facts, on every leaf set up to 16 leaves. |
 | `site.test.mjs` | Every built page: the CSP, no inline code, links and anchors resolve (the 404 page's from the site root, every other page's relative), unique ids, no private repository names, claim statuses, no stale output, runtime scripts free of sinks, every asset URL carrying its current version, the sitemap, social metadata, the published file list. |
 | `assets.test.mjs` | Version stamps on every specifier form; versions following the import graph; cycles refused. |
@@ -238,8 +278,9 @@ the reading-level switch, the theme toggle and the seed-tree figure.
 
 ## 7. Continuous integration
 
-`.github/workflows/ci.yml` runs `check.sh`, `ground.mjs` and the browser probe
-on every push and pull request. Actions are pinned by commit, the checkout
+`.github/workflows/ci.yml` runs `check.sh`, `ground.mjs` (with the status
+cross-check), `check-reviews.mjs` and the browser probe on every push and pull
+request. `.github/workflows/pin-report.yml` files the weekly pin report. Actions are pinned by commit, the checkout
 keeps no token, and Playwright is downloaded at test time, not committed.
 `.github/CODEOWNERS` asks a maintainer to review changes to `content/`,
 `scripts/`, `js/`, `css/` and `.github/`.

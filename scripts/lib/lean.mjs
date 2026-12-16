@@ -47,3 +47,24 @@ export function declarations(src) {
 export function declarationLine(src, name) {
   return declarations(src).get(name) ?? 0;
 }
+
+/** The statement of a declaration, whitespace-normalized: its text from the
+    declaring line up to the `:=` (or `where`, or a `|` case) that starts its
+    body, comments removed. Empty when the name is not declared. Used to
+    report statements that changed between two commits; it is not a parser,
+    and a report, not a gate, rests on it. */
+export function declarationStatement(src, name) {
+  const line = declarationLine(src, name);
+  if (!line) return '';
+  const code = stripLeanComments(src).split('\n');
+  const next = /^\s*(?:@\[|(?:private|protected|noncomputable|partial|unsafe|nonrec)\s|(?:theorem|lemma|def|abbrev|structure|class|inductive|instance|opaque|axiom|namespace|section|end|open|variable)\b)/;
+  const lines = [];
+  for (let i = line - 1; i < code.length; i += 1) {
+    if (i > line - 1 && next.test(code[i])) break;
+    lines.push(code[i]);
+    const text = lines.join('\n');
+    const body = /:=|\bwhere\b|^\s*\|/m.exec(text);
+    if (body) return text.slice(0, body.index).replace(/\s+/g, ' ').trim();
+  }
+  return lines.join(' ').replace(/\s+/g, ' ').trim();
+}
