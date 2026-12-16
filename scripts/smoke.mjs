@@ -38,10 +38,10 @@ const fail = (msg) => { failures.push(msg); console.error(`FAIL ${msg}`); };
 
 const browser = await chromium.launch({ headless: true, ...(process.env.SMOKE_CHANNEL ? { channel: process.env.SMOKE_CHANNEL } : {}) });
 
-async function visit({ width, height, scheme, js }) {
-  const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, javaScriptEnabled: js });
+async function visit({ width, height, scheme, js, forced = false }) {
+  const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, javaScriptEnabled: js, forcedColors: forced ? 'active' : 'none' });
   const page = await context.newPage();
-  const label = `${width}px ${scheme}${js ? '' : ' no-js'}`;
+  const label = `${width}px ${scheme}${forced ? ' forced colours' : ''}${js ? '' : ' no-js'}`;
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) fail(`${label}: console ${m.type()}: ${m.text()}`); });
   page.on('pageerror', (e) => fail(`${label}: ${e.message}`));
   page.on('request', (r) => {
@@ -52,7 +52,41 @@ async function visit({ width, height, scheme, js }) {
   page.on('response', (r) => { if (r.status() >= 400 && r.request().resourceType() !== 'document') fail(`${label}: ${r.url()} answered ${r.status()}`); });
   for (const path of PAGES) {
     await page.goto(`${BASE}/${path}`, { waitUntil: 'networkidle' });
-    const report = await page.evaluate(() => {
+    // First paint is the page's final layout: the layout shift of the load,
+    // before anything is opened, stays under 0.02.
+    if (js) {
+      const shift = await page.evaluate(() => new Promise((done) => {
+        let sum = 0;
+        new PerformanceObserver((list) => { for (const e of list.getEntries()) if (!e.hadRecentInput) sum += e.value; })
+          .observe({ type: 'layout-shift', buffered: true });
+        requestAnimationFrame(() => requestAnimationFrame(() => done(sum)));
+      }));
+      if (shift >= 0.02) fail(`${label} ${path}: first-paint layout shift ${shift.toFixed(3)} (budget 0.02)`);
+    }
+    // In forced colours, what marks a state must still show: an expandable
+    // section's outline, and on a map the selected box and its lit edges.
+    if (forced) {
+      const lost = await page.evaluate(async () => {
+        const out = [];
+        const visible = (c) => c && c !== 'transparent' && c !== 'rgba(0, 0, 0, 0)';
+        const summary = document.querySelector('summary');
+        if (summary && !visible(getComputedStyle(summary).borderTopColor)) out.push('a summary has no outline');
+        const svg = [...document.querySelectorAll('.map-svg')].find((x) => x.getBoundingClientRect().width > 0);
+        const node = svg?.querySelector('.map-node');
+        if (node) {
+          location.hash = node.dataset.block;
+          await new Promise((done) => requestAnimationFrame(done));
+          const sel = svg.querySelector('.map-node.is-selected rect');
+          const plain = svg.querySelector('.map-node:not(.is-selected):not(.is-near) rect');
+          if (!sel) out.push('selecting a block marks no box');
+          else if (plain && getComputedStyle(sel).stroke === getComputedStyle(plain).stroke) out.push('the selected box looks like any other');
+          history.replaceState(null, '', location.pathname);
+        }
+        return out;
+      });
+      for (const r of lost) fail(`${label} ${path}: ${r}`);
+    }
+    const report = await page.evaluate((forcedColours) => {
       const out = [];
       // Measure with every precise layer open: the widest content lives there.
       for (const d of document.querySelectorAll('details')) d.open = true;
@@ -82,7 +116,8 @@ async function visit({ width, height, scheme, js }) {
       }
       // A shape with a role is outlined in the role's colour, the colour the
       // figure's legend shows for it.
-      for (const fig of document.querySelectorAll('figure.figure')) {
+      // (Not in forced colours, where the system's colours replace roles'.)
+      for (const fig of forcedColours ? [] : document.querySelectorAll('figure.figure')) {
         for (const role of ['secret', 'public', 'hash', 'proof']) {
           const swatch = fig.querySelector(`.swatch-${role}`);
           for (const shape of fig.querySelectorAll(`svg rect.dg-${role}, svg path.dg-${role}`)) {
@@ -134,7 +169,7 @@ async function visit({ width, height, scheme, js }) {
         }
       }
       return out;
-    });
+    }, forced);
     for (const r of report) fail(`${label} ${path}: ${r}`);
   }
   await context.close();
@@ -142,6 +177,7 @@ async function visit({ width, height, scheme, js }) {
 
 for (const width of [320, 390, 1280]) for (const scheme of ['light', 'dark']) await visit({ width, height: 900, scheme, js: true });
 await visit({ width: 390, height: 900, scheme: 'light', js: false });
+for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark', js: true, forced: true });
 
 // The 404 page, served in place of a missing page at any depth: styled,
 // scripted, and its links lead back into the site.
@@ -165,6 +201,42 @@ await visit({ width: 390, height: 900, scheme: 'light', js: false });
     await page.waitForLoadState('networkidle');
     if (!page.url().endsWith('/schemes/index.html') || await page.title() !== 'Schemes — Assay, explained') fail(`404: ${missing}: the Schemes link does not lead to the schemes`);
   }
+  await context.close();
+}
+
+// Print, from a page with a block selected: every block prints, with every
+// layer's content, and the site's controls do not.
+{
+  const context = await browser.newContext({ viewport: { width: 800, height: 1100 } });
+  const page = await context.newPage();
+  page.on('pageerror', (e) => fail(`print: ${e.message}`));
+  for (const path of ['schemes/less.html#round', 'how-it-works.html#kat']) {
+    await page.goto(`${BASE}/${path}`, { waitUntil: 'networkidle' });
+    await page.emulateMedia({ media: 'print' });
+    const r = await page.evaluate(() => ({
+      hidden: [...document.querySelectorAll('article.map-block')].filter((a) => a.getBoundingClientRect().height === 0).map((a) => a.id),
+      closed: [...document.querySelectorAll('details > :not(summary)')].filter((e) => e.getBoundingClientRect().height === 0).length,
+      controls: [...document.querySelectorAll('.site-header, .map-hint')].filter((e) => e.getBoundingClientRect().height > 0).length,
+      dimmed: [...document.querySelectorAll('.map-edge')].filter((e) => e.getBoundingClientRect().width > 0 && getComputedStyle(e).opacity !== '1').length,
+    }));
+    if (r.hidden.length) fail(`print ${path}: blocks ${r.hidden.join(', ')} do not print`);
+    if (r.closed) fail(`print ${path}: ${r.closed} layers print closed`);
+    if (r.controls) fail(`print ${path}: the header or the map's hint prints`);
+    if (r.dimmed) fail(`print ${path}: ${r.dimmed} map lines print faded`);
+    await page.emulateMedia({ media: 'screen' });
+  }
+  await context.close();
+}
+
+// A map whose script fails to load reads as it does without script: every
+// block shows below the map.
+{
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  await page.route(/\/js\/map\.js/, (route) => route.abort());
+  await page.goto(`${BASE}/schemes/less.html`, { waitUntil: 'networkidle' });
+  const shown = await page.$$eval('article.map-block', (as) => [as.length, as.filter((a) => a.getBoundingClientRect().height > 0).length]);
+  if (shown[0] === 0 || shown[0] !== shown[1]) fail(`failed map script: ${shown[1]} of ${shown[0]} blocks show`);
   await context.close();
 }
 
@@ -267,6 +339,8 @@ await visit({ width: 390, height: 900, scheme: 'light', js: false });
     // of the NIST files, and the record follows the chosen test.
     await page.goto(`${BASE}/how-it-works.html#kat-how`, { waitUntil: 'networkidle' });
     const kat = page.locator('[data-figure="kat-record"]');
+    // Its module loads once its layer is open; wait for it to draw.
+    await kat.locator('.rsp-table').waitFor({ timeout: 5000 }).catch(() => {});
     if (!(await kat.textContent()).includes('Same seed and message as test 0 of every NIST signature file')) fail('kat figure: test 0 matches the NIST files');
     if (await kat.locator('.rsp-table tbody tr').count() !== 8) fail('kat figure: the record has its eight fields');
     if (!(await kat.textContent()).includes('accepted')) fail('kat figure: the toy signature verifies');
@@ -347,4 +421,4 @@ if (failures.length) {
   console.error(`\n${failures.length} smoke failure(s)`);
   process.exit(1);
 }
-console.log(`smoke: ${PAGES.length} pages, 7 configurations, the 404 page at depth, behaviour checks passed`);
+console.log(`smoke: ${PAGES.length} pages, 9 configurations, print, a failed map script, the 404 page at depth, behaviour checks passed`);

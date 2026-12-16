@@ -487,10 +487,10 @@ th { font-weight: 600; background: var(--surface-2); }
 .vchip-fails { color: var(--st-statement); border-width: 2px; }
 table.compact { font-size: var(--step--1); }
 /* With script, the panel shows the selected block only, below the map. */
-.map-js .map-hint { display: block; }
-.map-js .map-panel .map-block { display: none; }
-.map-js .map-panel .map-block.is-selected { display: block; border-color: var(--accent); }
-.map-js .map-panel:not(.has-selection) { display: none; }
+.js .map-hint { display: block; }
+.js .map-panel .map-block { display: none; }
+.js .map-panel .map-block.is-selected { display: block; border-color: var(--accent); }
+.js .map-panel:not(.has-selection) { display: none; }
 
 /* ---------- Expandable sections ----------
    Every <details> on the site opens from a summary that looks like a
@@ -545,6 +545,15 @@ details[open] > summary { margin-bottom: var(--space-2); }
   a { color: #000 !important; }
   .block details { display: block; }
   .block, .card { break-inside: avoid; }
+  /* Paper has no clicks: every block of a map prints, whatever is selected,
+     with every layer open, and the controls that open them go. */
+  .js .map-panel, .js .map-panel:not(.has-selection), .js .map-panel .map-block { display: block; }
+  .js .map-panel .map-block.is-selected { border-color: var(--line); }
+  .map-svg.has-selection .map-edge { opacity: 1; }
+  .map-hint { display: none !important; }
+  details::details-content { content-visibility: visible; }
+  summary { border: 0; background: none; padding-left: 0; }
+  summary::before, summary::after { content: none; }
 }
 
 /* Labels drawn over lines and lanes get a halo in the figure's background. */
