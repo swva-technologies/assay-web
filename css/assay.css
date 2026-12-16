@@ -146,7 +146,16 @@ pre code { background: none; padding: 0; }
 @media (min-width: 60rem) { .site-header { position: sticky; top: 0; z-index: 5; } }
 .site-header .container { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding-block: var(--space-2); }
 .brand { font-weight: 700; font-size: var(--step-1); color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: var(--space-2); }
-.brand svg { width: 1.5rem; height: 1.5rem; }
+.brand-logo { height: 2.25rem; width: auto; }
+/* Assay's logo in two inks: black on the light theme, white on the dark one,
+   following the theme the page shows (the toggle, else the system's). */
+.brand-logo.on-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .brand-logo.on-light { display: none; }
+  :root:not([data-theme="light"]) .brand-logo.on-dark { display: inline; }
+}
+:root[data-theme="dark"] .brand-logo.on-light { display: none; }
+:root[data-theme="dark"] .brand-logo.on-dark { display: inline; }
 .header-tools { margin-left: auto; display: flex; gap: var(--space-2); align-items: center; }
 /* The nav takes its own row on a phone and scrolls sideways rather than wrapping. */
 .site-nav { order: 3; flex-basis: 100%; overflow-x: auto; scrollbar-width: thin; }

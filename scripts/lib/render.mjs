@@ -58,7 +58,9 @@ export function page({ root, path, title, description, current, body, library, s
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
 ${social}
+  <link rel="icon" href="${v('favicon.png')}" type="image/png" sizes="64x64">
   <link rel="icon" href="${v('favicon.svg')}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="${v('apple-touch-icon.png')}">
   <link rel="stylesheet" href="${v('css/assay.css')}">
   <script src="${v('js/theme.js')}"></script>
   <script type="module" src="${v('js/app.js')}"></script>
@@ -67,7 +69,7 @@ ${social}
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="container">
-      <a class="brand" href="${root}index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 9v14l-12 7-12-7V9z" fill="currentColor"/><path d="m10 16.5 4 4 8-9" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Assay, explained</a>
+      <a class="brand" href="${root}index.html"><img class="brand-logo on-light" src="${v('images/logo-light.png')}" alt="" width="77" height="120"><img class="brand-logo on-dark" src="${v('images/logo-dark.png')}" alt="" width="77" height="120">Assay, explained</a>
       <nav class="site-nav" aria-label="Main">
         <ul>
 ${nav}

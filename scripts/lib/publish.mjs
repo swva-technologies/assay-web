@@ -7,15 +7,15 @@ import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
 /** Files at the site root that are published as they are. */
-export const ROOT_FILES = ['favicon.svg', 'social.png', 'robots.txt', 'sitemap.xml'];
-/** Folders published whole (their .css and .js files). */
-export const ASSET_DIRS = ['css', 'js'];
+export const ROOT_FILES = ['favicon.svg', 'favicon.png', 'apple-touch-icon.png', 'social.png', 'robots.txt', 'sitemap.xml'];
+/** Folders published whole (their .css, .js and .png files). */
+export const ASSET_DIRS = ['css', 'js', 'images'];
 
 async function walk(root, dir, out) {
   for (const e of await readdir(join(root, dir), { withFileTypes: true })) {
     const path = `${dir}/${e.name}`;
     if (e.isDirectory()) await walk(root, path, out);
-    else if (/\.(css|js)$/.test(e.name)) out.push(path);
+    else if (/\.(css|js|png)$/.test(e.name)) out.push(path);
   }
   return out;
 }
