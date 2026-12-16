@@ -50,3 +50,15 @@ test('a whole-page review labels every written block as reviewed', async () => {
   assert.doesNotMatch(html, /Not yet reviewed/);
   assert.equal([...html.matchAll(/Reviewed by R on 2026-12-16/g)].length, less.blocks.filter((b) => b.status === 'written').length);
 });
+
+test('a new specification version, or new diagram text, is a change to the reviewed text', () => {
+  const spec = { title: 'T', version: '2.0', date: '2025-01-01', url: 'https://example.org' };
+  const fig = { type: 'flow', nodes: [{ id: 'a', title: 'A', lines: ['old text'] }] };
+  const b = { ...block, figure: fig };
+  const f = { ...files, [`${C1}:content/schemes/m.json`]: JSON.stringify(manifest(b, { specification: spec })) };
+  const r = { ...b, reviewed: { by: 'R', date: '2026-12-16', commit: C1 } };
+  assert.deepEqual(checkManifestReviews('content/schemes/m.json', manifest(r, { specification: spec }), library, history(f)).problems, []);
+  assert.equal(checkManifestReviews('content/schemes/m.json', manifest(r, { specification: { ...spec, version: '3.0' } }), library, history(f)).problems.length, 1);
+  const edited = { ...r, figure: { ...fig, nodes: [{ ...fig.nodes[0], lines: ['new text'] }] } };
+  assert.equal(checkManifestReviews('content/schemes/m.json', manifest(edited, { specification: spec }), library, history(f)).problems.length, 1);
+});
