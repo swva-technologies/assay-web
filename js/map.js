@@ -12,7 +12,6 @@ export function mount(section) {
   if (!panel) return;
   const svgs = [...section.querySelectorAll('svg.map-svg')];
   const articles = new Map([...panel.querySelectorAll('article.map-block')].map((a) => [a.id, a]));
-  document.documentElement.classList.add('map-js');
 
   // The visible layout: the one the stylesheet shows at this width.
   const visible = () => svgs.find((s) => s.getBoundingClientRect().width > 0) ?? svgs[0];

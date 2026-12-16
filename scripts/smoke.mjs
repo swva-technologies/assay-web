@@ -38,10 +38,10 @@ const fail = (msg) => { failures.push(msg); console.error(`FAIL ${msg}`); };
 
 const browser = await chromium.launch({ headless: true, ...(process.env.SMOKE_CHANNEL ? { channel: process.env.SMOKE_CHANNEL } : {}) });
 
-async function visit({ width, height, scheme, js }) {
-  const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, javaScriptEnabled: js });
+async function visit({ width, height, scheme, js, forced = false }) {
+  const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, javaScriptEnabled: js, forcedColors: forced ? 'active' : 'none' });
   const page = await context.newPage();
-  const label = `${width}px ${scheme}${js ? '' : ' no-js'}`;
+  const label = `${width}px ${scheme}${forced ? ' forced colours' : ''}${js ? '' : ' no-js'}`;
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) fail(`${label}: console ${m.type()}: ${m.text()}`); });
   page.on('pageerror', (e) => fail(`${label}: ${e.message}`));
   page.on('request', (r) => {
@@ -52,7 +52,41 @@ async function visit({ width, height, scheme, js }) {
   page.on('response', (r) => { if (r.status() >= 400 && r.request().resourceType() !== 'document') fail(`${label}: ${r.url()} answered ${r.status()}`); });
   for (const path of PAGES) {
     await page.goto(`${BASE}/${path}`, { waitUntil: 'networkidle' });
-    const report = await page.evaluate(() => {
+    // First paint is the page's final layout: the layout shift of the load,
+    // before anything is opened, stays under 0.02.
+    if (js) {
+      const shift = await page.evaluate(() => new Promise((done) => {
+        let sum = 0;
+        new PerformanceObserver((list) => { for (const e of list.getEntries()) if (!e.hadRecentInput) sum += e.value; })
+          .observe({ type: 'layout-shift', buffered: true });
+        requestAnimationFrame(() => requestAnimationFrame(() => done(sum)));
+      }));
+      if (shift >= 0.02) fail(`${label} ${path}: first-paint layout shift ${shift.toFixed(3)} (budget 0.02)`);
+    }
+    // In forced colours, what marks a state must still show: an expandable
+    // section's outline, and on a map the selected box and its lit edges.
+    if (forced) {
+      const lost = await page.evaluate(async () => {
+        const out = [];
+        const visible = (c) => c && c !== 'transparent' && c !== 'rgba(0, 0, 0, 0)';
+        const summary = document.querySelector('summary');
+        if (summary && !visible(getComputedStyle(summary).borderTopColor)) out.push('a summary has no outline');
+        const svg = [...document.querySelectorAll('.map-svg')].find((x) => x.getBoundingClientRect().width > 0);
+        const node = svg?.querySelector('.map-node');
+        if (node) {
+          location.hash = node.dataset.block;
+          await new Promise((done) => requestAnimationFrame(done));
+          const sel = svg.querySelector('.map-node.is-selected rect');
+          const plain = svg.querySelector('.map-node:not(.is-selected):not(.is-near) rect');
+          if (!sel) out.push('selecting a block marks no box');
+          else if (plain && getComputedStyle(sel).stroke === getComputedStyle(plain).stroke) out.push('the selected box looks like any other');
+          history.replaceState(null, '', location.pathname);
+        }
+        return out;
+      });
+      for (const r of lost) fail(`${label} ${path}: ${r}`);
+    }
+    const report = await page.evaluate((forcedColours) => {
       const out = [];
       // Measure with every precise layer open: the widest content lives there.
       for (const d of document.querySelectorAll('details')) d.open = true;
@@ -82,7 +116,8 @@ async function visit({ width, height, scheme, js }) {
       }
       // A shape with a role is outlined in the role's colour, the colour the
       // figure's legend shows for it.
-      for (const fig of document.querySelectorAll('figure.figure')) {
+      // (Not in forced colours, where the system's colours replace roles'.)
+      for (const fig of forcedColours ? [] : document.querySelectorAll('figure.figure')) {
         for (const role of ['secret', 'public', 'hash', 'proof']) {
           const swatch = fig.querySelector(`.swatch-${role}`);
           for (const shape of fig.querySelectorAll(`svg rect.dg-${role}, svg path.dg-${role}`)) {
@@ -134,7 +169,7 @@ async function visit({ width, height, scheme, js }) {
         }
       }
       return out;
-    });
+    }, forced);
     for (const r of report) fail(`${label} ${path}: ${r}`);
   }
   await context.close();
@@ -142,6 +177,7 @@ async function visit({ width, height, scheme, js }) {
 
 for (const width of [320, 390, 1280]) for (const scheme of ['light', 'dark']) await visit({ width, height: 900, scheme, js: true });
 await visit({ width: 390, height: 900, scheme: 'light', js: false });
+for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark', js: true, forced: true });
 
 // The 404 page, served in place of a missing page at any depth: styled,
 // scripted, and its links lead back into the site.

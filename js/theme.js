@@ -27,6 +27,10 @@
   }
 
   apply(saved() || systemTheme());
+  // Module scripts will run (js/map.js among them): the map's panel shows
+  // only the selected block from the first paint, instead of listing every
+  // block until js/map.js loads and then hiding them, which moved the page.
+  if ('noModule' in document.createElement('script')) root.classList.add('js');
 
   function wire() {
     apply(root.getAttribute('data-theme'));

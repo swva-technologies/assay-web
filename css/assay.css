@@ -487,10 +487,10 @@ th { font-weight: 600; background: var(--surface-2); }
 .vchip-fails { color: var(--st-statement); border-width: 2px; }
 table.compact { font-size: var(--step--1); }
 /* With script, the panel shows the selected block only, below the map. */
-.map-js .map-hint { display: block; }
-.map-js .map-panel .map-block { display: none; }
-.map-js .map-panel .map-block.is-selected { display: block; border-color: var(--accent); }
-.map-js .map-panel:not(.has-selection) { display: none; }
+.js .map-hint { display: block; }
+.js .map-panel .map-block { display: none; }
+.js .map-panel .map-block.is-selected { display: block; border-color: var(--accent); }
+.js .map-panel:not(.has-selection) { display: none; }
 
 /* ---------- Expandable sections ----------
    Every <details> on the site opens from a summary that looks like a
