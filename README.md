@@ -53,6 +53,7 @@ content/derived/      Assay's source and CI at the pin, read by scripts/ingest.m
 content/assay.json    the Assay commit pinned and the results cited from it
 content/site.json     the published address and the social preview
 css/assay.css         the one stylesheet (tokens, layout, components, diagrams)
+images/               Assay's logo, light and dark (favicons at the root)
 js/                   runtime: theme, reading level, interactive figures
 scripts/              build, grounding, checks, local server, browser probe (Node, no deps)
 docs/                 development guide, manifest and map formats, plan

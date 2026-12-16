@@ -83,6 +83,7 @@ complete without script.
 | File | Role |
 | --- | --- |
 | `js/theme.js` | Classic script in `<head>`: applies the theme before first paint; the toggle. |
+| `images/logo-{light,dark}.png`, `favicon.{svg,png}`, `apple-touch-icon.png` | Assay's logo, from Assay's `assets/` (`Assay_logo_1024.png` and `Assay_logo_1024_dark.png` at `346dace`), cropped and scaled. The header shows the black mark on the light theme and the white one on the dark theme (the toggle, else the system's). `favicon.svg` holds both and follows the system's colour scheme; `favicon.png` (light) is for browsers without SVG icons, and the touch icon is black on white. To update them, crop the new files the same way and rebuild: the build versions each file. |
 | `js/app.js` | Module: the Plain/Precise switch, opening a linked precise layer, mounting interactive figures from a fixed table. |
 | `js/lib/svg.js` | Builds DOM and SVG node by node; refuses `on*` and `style` attributes. |
 | `js/map.js` | A map's focus: selection by click, keyboard or `#block` link, neighbours lit, the block shown alone, Escape and the back button return. Logic in `js/lib/map.js` (unit-tested). |

@@ -79,7 +79,8 @@ async function build() {
   if (!/^https:\/\/[^/]+\/(.+\/)?$/.test(site.url)) throw new Error('content/site.json: url must be https and end with /');
   const base = new URL(site.url).pathname;
   const assets = await assetVersions(ROOT);
-  const versions = { ...assets.versions, 'favicon.svg': await fileVersion(ROOT, 'favicon.svg') };
+  const versions = { ...assets.versions };
+  for (const f of ['favicon.svg', 'favicon.png', 'apple-touch-icon.png', 'images/logo-light.png', 'images/logo-dark.png']) versions[f] = await fileVersion(ROOT, f);
   const library = await readJson('content/assay.json');
   const errors = [];
   for (const [id, claim] of Object.entries(library.claims)) checkClaim(claim, `content/assay.json claims.${id}`, null, errors);
