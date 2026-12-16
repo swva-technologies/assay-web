@@ -3,8 +3,8 @@
    draws it and takes input. Mounted by js/app.js on
    <figure data-figure="seed-tree">. */
 
-import { svg, h } from '../lib/svg.js';
-import { seedTreeCover, randomOpenedRounds, cryptoRandomInt, leavesBelow } from '../lib/seed-tree.js';
+import { svg, h } from '../lib/svg.js?v=207e5c0fa6bc';
+import { seedTreeCover, randomOpenedRounds, cryptoRandomInt, leavesBelow } from '../lib/seed-tree.js?v=65d66a4fda6e';
 
 const WIDTH = 720;
 const LEVEL_GAP = 58;

@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://swva-technologies.github.io/assay-web/sitemap.xml

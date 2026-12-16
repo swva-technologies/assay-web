@@ -112,6 +112,13 @@ The review checklist for a block (W2 makes it a PR template):
 Done when: the site is live at its final URL, every page is reachable from the
 sitemap, and a stale-asset deploy cannot happen.
 
+Status (2026-12-16): built in the W0 pull request: `content/site.json`, the
+404 page, `sitemap.xml` and `robots.txt`, version stamps on every asset URL
+and import specifier (`scripts/lib/assets.mjs`), Open Graph metadata and
+`social.png`, CODEOWNERS, `scripts/serve.mjs`, and `.github/workflows/pages.yml`.
+Left to repository settings: Pages source *GitHub Actions*, and branch
+protection on `main` requiring the CI check.
+
 ### W1. Diagram and figure toolkit
 
 The renderer has one figure type (`flow`). Explanations need more, all
@@ -314,7 +321,9 @@ As W5, against the version 3.0 specifications (August/September 2026):
 
 ## 6. Decisions needed
 
-1. Domain and hosting (W0).
+1. Domain and hosting (W0). Decided 2026-12-16: GitHub Pages at
+   `https://swva-technologies.github.io/assay-web/`, deployed by a workflow
+   after CI passes.
 2. Where manifests live (W6): here (recommended) or in scheme repositories.
 3. Who besides Adam may review and set `reviewed`.
 4. Whether to add schemes Assay's public library does not yet cover (for

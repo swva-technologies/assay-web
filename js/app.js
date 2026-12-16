@@ -9,7 +9,7 @@ const LEVELS = ['plain', 'precise'];
 /* Interactive figures, by the name in data-figure. A fixed table, so no
    module path is ever built from page content. */
 const FIGURES = {
-  'seed-tree': () => import('./figures/seed-tree.js'),
+  'seed-tree': () => import('./figures/seed-tree.js?v=86a6868f5702'),
 };
 
 function storedLevel() {

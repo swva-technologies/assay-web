@@ -18,10 +18,33 @@ const NAV = [
 const githubTree = (repo, commit) => `https://github.com/${repo}/tree/${commit}`;
 const githubBlob = (repo, commit, path, line) => `https://github.com/${repo}/blob/${commit}/${path}${line ? `#L${line}` : ''}`;
 
-/** The shell around every page. `root` is the relative path to the site root. */
-export function page({ root, title, description, current, body, library }) {
+/** The address a page is published at: a folder's index.html is the folder. */
+export function pageUrl(site, path) {
+  return new URL(path.replace(/(^|\/)index\.html$/, '$1'), site.url).href;
+}
+
+/** The shell around every page.
+    root      the path from this page to the site root: relative ('', '../'),
+              or the site's absolute path for a page served at any depth (404)
+    path      the page's own path from the site root
+    site      content/site.json; versions: asset versions (assets.mjs) */
+export function page({ root, path, title, description, current, body, library, site, versions, noindex = false }) {
   const nav = NAV.map((n) => `          <li><a href="${root}${n.href}"${n.key === current ? ' aria-current="page"' : ''}>${n.label}</a></li>`).join('\n');
   const { repository, commit } = library.assay;
+  const v = (asset) => `${root}${asset}?v=${versions[asset]}`;
+  const image = new URL(site.image.path, site.url).href;
+  const social = noindex
+    ? '  <meta name="robots" content="noindex">'
+    : `  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="${esc(site.name)}">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(description)}">
+  <meta property="og:url" content="${esc(pageUrl(site, path))}">
+  <meta property="og:image" content="${esc(image)}">
+  <meta property="og:image:width" content="${site.image.width}">
+  <meta property="og:image:height" content="${site.image.height}">
+  <meta property="og:image:alt" content="${esc(site.image.alt)}">
+  <meta name="twitter:card" content="summary_large_image">`;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -33,10 +56,11 @@ export function page({ root, title, description, current, body, library }) {
   <meta name="theme-color" content="#fbfaf7">
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
-  <link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="${root}css/assay.css">
-  <script src="${root}js/theme.js"></script>
-  <script type="module" src="${root}js/app.js"></script>
+${social}
+  <link rel="icon" href="${v('favicon.svg')}" type="image/svg+xml">
+  <link rel="stylesheet" href="${v('css/assay.css')}">
+  <script src="${v('js/theme.js')}"></script>
+  <script type="module" src="${v('js/app.js')}"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>

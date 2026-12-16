@@ -19,14 +19,16 @@ checks about each block.
 
 ## Quick start
 
-Requires Node.js 22 or later and Python 3 (for a static file server).
+Requires Node.js 22 or later; nothing to install.
 
 ```bash
 ./scripts/check.sh                       # tests, content checks, build drift
 node scripts/build.mjs                   # content/ → HTML (commit the output)
-python3 -m http.server 4180 --bind 127.0.0.1
-# open http://127.0.0.1:4180/
+node scripts/serve.mjs                   # http://127.0.0.1:4180/assay-web/
 ```
+
+Published at <https://swva-technologies.github.io/assay-web/> from `main`,
+after CI passes.
 
 See [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) for the full workflow, and
 [`docs/SCHEME_MANIFEST.md`](docs/SCHEME_MANIFEST.md) to write or submit a
@@ -35,14 +37,16 @@ scheme page.
 ## Layout
 
 ```
-index.html, how-it-works.html, schemes/   built pages (generated; committed)
+index.html, how-it-works.html, 404.html,
+schemes/, sitemap.xml, robots.txt       built files (generated; committed)
 content/pages/        hand-written page bodies
 content/schemes/      one manifest per scheme
 content/figures/      diagrams for hand-written pages
 content/assay.json    the Assay commit pinned and the results cited from it
+content/site.json     the published address and the social preview
 css/assay.css         the one stylesheet (tokens, layout, components, diagrams)
 js/                   runtime: theme, reading level, interactive figures
-scripts/              build, grounding, checks, browser probe (Node, no deps)
+scripts/              build, grounding, checks, local server, browser probe (Node, no deps)
 docs/                 development guide, manifest format, plan
 ```
 

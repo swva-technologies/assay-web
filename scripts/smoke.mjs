@@ -4,16 +4,19 @@
    unit tests cannot see: no console error, no request leaving the origin
    (the CSP would block it; this proves nothing tries), no sideways overflow
    outside the figure scrollers, diagram text inside its boxes, and the
-   reading-level switch, theme toggle and seed-tree figure working.
+   reading-level switch, theme toggle and seed-tree figure working, the 404
+   page styled and linked at any depth, and every asset requested with its
+   version.
 
-     python3 -m http.server 4180 --bind 127.0.0.1 &
-     SMOKE_BASE=http://127.0.0.1:4180 node scripts/smoke.mjs
+     node scripts/serve.mjs &
+     node scripts/smoke.mjs        (SMOKE_BASE defaults to the local server)
 
    Needs playwright-core (CI installs it at test time; it is not a
    dependency of the site) or playwright. SMOKE_CHANNEL=chrome uses the
    machine's Chrome. */
 
 import { createRequire } from 'node:module';
+import { readFile } from 'node:fs/promises';
 import { buildSite } from './build.mjs';
 
 const require = createRequire(import.meta.url);
@@ -26,7 +29,8 @@ if (!chromium) {
   process.exit(2);
 }
 
-const BASE = process.env.SMOKE_BASE || 'http://127.0.0.1:4180';
+const site = JSON.parse(await readFile(new URL('../content/site.json', import.meta.url), 'utf8'));
+const BASE = (process.env.SMOKE_BASE || `http://127.0.0.1:4180${new URL(site.url).pathname}`).replace(/\/$/, '');
 const ORIGIN = new URL(BASE).origin;
 const PAGES = (await buildSite()).map(([path]) => path);
 const failures = [];
@@ -40,7 +44,12 @@ async function visit({ width, height, scheme, js }) {
   const label = `${width}px ${scheme}${js ? '' : ' no-js'}`;
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) fail(`${label}: console ${m.type()}: ${m.text()}`); });
   page.on('pageerror', (e) => fail(`${label}: ${e.message}`));
-  page.on('request', (r) => { if (!r.url().startsWith(ORIGIN) && !r.url().startsWith('data:')) fail(`${label}: request left the origin: ${r.url()}`); });
+  page.on('request', (r) => {
+    const url = r.url();
+    if (!url.startsWith(ORIGIN) && !url.startsWith('data:')) fail(`${label}: request left the origin: ${url}`);
+    if (/\.(css|js|svg)(\?|$)/.test(url) && !/\?v=[0-9a-f]{12}$/.test(url)) fail(`${label}: ${url} is requested without its version`);
+  });
+  page.on('response', (r) => { if (r.status() >= 400 && r.request().resourceType() !== 'document') fail(`${label}: ${r.url()} answered ${r.status()}`); });
   for (const path of PAGES) {
     await page.goto(`${BASE}/${path}`, { waitUntil: 'networkidle' });
     const report = await page.evaluate(() => {
@@ -71,6 +80,31 @@ async function visit({ width, height, scheme, js }) {
 
 for (const width of [320, 390, 1280]) for (const scheme of ['light', 'dark']) await visit({ width, height: 900, scheme, js: true });
 await visit({ width: 390, height: 900, scheme: 'light', js: false });
+
+// The 404 page, served in place of a missing page at any depth: styled,
+// scripted, and its links lead back into the site.
+{
+  const context = await browser.newContext({ viewport: { width: 390, height: 900 } });
+  const page = await context.newPage();
+  page.on('console', (m) => {
+    // The browser logs the document's own 404 status; that one is expected.
+    const own = m.location().url === page.url() && /status of 404/.test(m.text());
+    if (['error', 'warning'].includes(m.type()) && !own) fail(`404: console ${m.type()}: ${m.text()}`);
+  });
+  page.on('response', (r) => { if (r.status() >= 400 && r.request().resourceType() !== 'document') fail(`404: ${r.url()} answered ${r.status()}`); });
+  for (const missing of ['no-such-page.html', 'schemes/no/such/page.html']) {
+    const response = await page.goto(`${BASE}/${missing}`, { waitUntil: 'networkidle' });
+    if (response.status() !== 404) fail(`404: ${missing} answered ${response.status()}`);
+    const styled = await page.evaluate(() => getComputedStyle(document.querySelector('.site-header')).position !== 'static'
+      || getComputedStyle(document.body).backgroundColor !== 'rgba(0, 0, 0, 0)');
+    if (!styled) fail(`404: ${missing} is unstyled`);
+    if (await page.locator('#theme-toggle').isHidden()) fail(`404: ${missing}: the scripts did not run`);
+    await page.click('main a[href$="schemes/index.html"]');
+    await page.waitForLoadState('networkidle');
+    if (!page.url().endsWith('/schemes/index.html') || await page.title() !== 'Schemes — Assay, explained') fail(`404: ${missing}: the Schemes link does not lead to the schemes`);
+  }
+  await context.close();
+}
 
 // Behaviour, on the LESS page.
 {
@@ -120,4 +154,4 @@ if (failures.length) {
   console.error(`\n${failures.length} smoke failure(s)`);
   process.exit(1);
 }
-console.log(`smoke: ${PAGES.length} pages, 7 configurations, behaviour checks passed`);
+console.log(`smoke: ${PAGES.length} pages, 7 configurations, the 404 page at depth, behaviour checks passed`);
