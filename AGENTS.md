@@ -6,7 +6,7 @@ This repository is a static site that explains post-quantum signature schemes
 block by block and cites what Assay (`swva-technologies/assay`) proves or
 checks about each block. Read `README.md`, then `docs/DEVELOPMENT.md`; the
 manifest format is `docs/SCHEME_MANIFEST.md`, the map format
-`docs/MAP_FORMAT.md`; the plan is
+`docs/MAP_FORMAT.md`, submissions `docs/SUBMISSIONS.md`; the plan is
 `docs/planning/PLAN_2026-12_ASSAY_WEB.md`.
 
 ## Before every commit
@@ -16,6 +16,7 @@ node scripts/build.mjs        # content/ → HTML; commit source and output toge
 ./scripts/check.sh            # unit tests, build drift, syntax
 node scripts/ground.mjs       # when content/assay.json or a manifest's claims changed
 node scripts/ingest.mjs       # when the Assay pin moves: content/derived/assay.json
+node scripts/submissions.mjs --write   # when a submission's pointer changes
 ```
 
 Run the browser probe (`scripts/smoke.mjs`, see `docs/DEVELOPMENT.md` §6) when
@@ -44,7 +45,8 @@ touching CSS, `js/`, figures or page structure.
   script, inline style or event-handler attributes. The CSP forbids them.
 - **Generated pages are not edited by hand.** `index.html`, `how-it-works.html`,
   `schemes/*.html` and `concepts/*.html` come from `content/`; `site.test.mjs`
-  fails on drift. `content/derived/` comes from `scripts/ingest.mjs` and is
-  not edited by hand either; the map of Assay takes its edges from it.
+  fails on drift. `content/derived/` comes from `scripts/ingest.mjs` (Assay)
+  and `scripts/submissions.mjs` (submitted repositories) and is not edited by
+  hand either; maps take their edges from it.
 - **Mobile first, accessible.** Pages work without JavaScript; figures have
   text alternatives; text tokens keep 4.5:1 contrast in both themes.

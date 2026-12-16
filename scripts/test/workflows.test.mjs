@@ -51,3 +51,14 @@ test('pin-report.yml reports and never pushes', () => {
   assert.doesNotMatch(text, /contents: write|git push|\n\s+pull_request:/, 'it changes no code and runs on no pull request');
   assert.match(text, /node scripts\/pin-report\.mjs --out/);
 });
+
+test('ci.yml ingests submissions with no secret, and keeps their reports and a preview', () => {
+  const text = workflows.find(([n]) => n === 'ci.yml')[1];
+  const job = text.split(/\n  submissions:\n/)[1];
+  assert.ok(job, 'a submissions job');
+  assert.match(job, /node scripts\/submissions\.mjs --check --reports _reports/);
+  assert.match(job, /actions\/upload-artifact@[0-9a-f]{40}/);
+  assert.match(job, /node scripts\/stage\.mjs _preview/);
+  assert.doesNotMatch(job, /contents: write|git push|gh api|secrets\./, 'it changes nothing and holds no secret');
+  for (const [name, t] of workflows) assert.doesNotMatch(t, /\bsecrets\./, `${name}: no workflow reads a secret`);
+});

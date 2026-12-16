@@ -31,15 +31,21 @@ import { checkManifest, checkClaim, checkConcept } from './lib/schema.mjs';
 import { page, pageUrl, stampClaims, schemePage, schemesIndex, schemeCards, figureHtml, conceptPage, conceptsIndex, conceptCards } from './lib/render.mjs';
 import { checkFigure } from './lib/figure.mjs';
 import { joinMap } from './lib/map.mjs';
+import { checkSubmission, submissionProblems, checkSchemeSnapshot } from './lib/submission.mjs';
 import { mapPage, mapCounts } from './lib/map-render.mjs';
 import { assetVersions, fileVersion } from './lib/assets.mjs';
 import { escapeHtml } from './lib/markup.mjs';
+import { parseContentJson, LIMITS } from './lib/content-json.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK = process.argv.includes('--check');
 
+/* Content is untrusted data: every JSON file is read through the strict
+   reader (size limit, no duplicate keys, no control, bidirectional or
+   invisible character anywhere). */
 async function readJson(path) {
-  return JSON.parse(await readFile(join(ROOT, path), 'utf8'));
+  const limit = path.startsWith('content/derived/') ? LIMITS.derived : LIMITS.content;
+  return parseContentJson(await readFile(join(ROOT, path), 'utf8'), path, { maxBytes: limit });
 }
 
 function frontMatter(source, path) {
@@ -115,9 +121,31 @@ async function build() {
   for (const name of (await readdir(join(ROOT, 'content/derived')).catch(() => [])).filter((n) => n.endsWith('.json')).sort()) {
     derived.set(name.replace(/\.json$/, ''), { ...await readJson(`content/derived/${name}`), id: name.replace(/\.json$/, '') });
   }
-  for (const name of mapNames.filter((n) => n.endsWith('.json')).sort()) {
-    const m = await readJson(`content/maps/${name}`);
-    const { errors: problems, model } = joinMap(m, { library, concepts: [...conceptMap.keys()], derived: m.derived ? derived.get(m.derived) ?? null : null });
+  // Submissions (plan §7): a pointer per submitted scheme map, naming the
+  // public repository and commit its snapshot is read from.
+  const overlays = [];
+  for (const name of mapNames.filter((n) => n.endsWith('.json')).sort()) overlays.push([name, await readJson(`content/maps/${name}`)]);
+  const submissions = new Map();
+  for (const name of (await readdir(join(ROOT, 'content/submissions')).catch(() => [])).sort()) {
+    const at = `content/submissions/${name}`;
+    if (!name.endsWith('.json')) { errors.push(`${at}: only .json pointers belong here`); continue; }
+    const s = await readJson(at);
+    const problems = checkSubmission(s);
+    if (!problems.length) {
+      if (s.id !== name.replace(/\.json$/, '')) problems.push(`id ${s.id} does not match the file name`);
+      problems.push(...submissionProblems(s, { maps: overlays.map(([, m]) => m), snapshots: [...derived.keys()] }));
+      const snap = derived.get(s.id);
+      if (snap) problems.push(...checkSchemeSnapshot(snap).map((p) => `content/derived/${s.id}.json: ${p}`));
+    }
+    errors.push(...problems.map((p) => `${at}: ${p}`));
+    if (!problems.length) submissions.set(s.id, s);
+  }
+  for (const [name, m] of overlays) {
+    if (m?.subject === 'scheme' && m.derived !== undefined && !submissions.has(m.id)) {
+      errors.push(`content/maps/${name}: a scheme map joins a snapshot only through its submission (content/submissions/${m.id}.json)`);
+      continue;
+    }
+    const { errors: problems, model } = joinMap(m, { library, concepts: [...conceptMap.keys()], derived: m.derived ? derived.get(m.derived) ?? null : null, submission: submissions.get(m.id) ?? null });
     if (m.id !== name.replace(/\.json$/, '')) problems.push(`id ${m.id} does not match the file name`);
     errors.push(...problems.map((p) => `content/maps/${name}: ${p}`));
     if (model) maps.push(model);

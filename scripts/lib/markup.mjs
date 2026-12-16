@@ -113,6 +113,16 @@ function scan(source, errors, insideLink, emit) {
   return out;
 }
 
+// Text from a repository rather than from this site's content (a module's
+// title): its markup is kept and its links are shown as their text, so no
+// one but a reviewer of this site's content chooses where a link goes.
+const UNLINKED_EMIT = { ...HTML_EMIT, link: (text, href, errors) => scan(text, errors, true, HTML_EMIT) };
+
+/** Inline markup with every link shown as its text. */
+export function inlineUnlinked(source, errors = []) {
+  return scan(source, errors, false, UNLINKED_EMIT);
+}
+
 /** Render one string of inline markup. Pushes problems into `errors`. */
 export function inline(source, errors = [], insideLink = false) {
   return scan(source, errors, insideLink, HTML_EMIT);

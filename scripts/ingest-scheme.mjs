@@ -21,71 +21,31 @@
    With OWNER/REPO the repository is fetched anonymously, so only a public
    repository can be read. */
 
-import { readFile, writeFile, readdir, appendFile } from 'node:fs/promises';
-import { join, relative } from 'node:path';
-import { checkout } from './lib/git.mjs';
-import { gateResults, fileAt } from './lib/github.mjs';
-import { parseGateSteps } from './lib/ingest.mjs';
-import { deriveScheme, drift, ASSAY_REPOSITORY } from './lib/scheme-repo.mjs';
-import { feedbackReport } from './lib/report.mjs';
+import { readFile, writeFile, appendFile } from 'node:fs/promises';
+import { ingestScheme } from './lib/scheme-ingest.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const flag = (name) => args.includes(name);
-const positional = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && ['--out', '--report', '--previous', '--dir'].includes(args[i - 1])));
-
-/* Only what deriveScheme reads: the lakefile, manifest and toolchain, docs/,
-   scripts/, the workflows, and Lean files. Nothing under .lake/. */
-const WANTED = (p) => !p.startsWith('.lake/') && (/^(lakefile\.lean|lake-manifest\.json|lean-toolchain)$/.test(p)
-  || /^docs\/[^/]+\.md$/.test(p) || /^\.github\/workflows\/[^/]+\.ya?ml$/.test(p) || p.endsWith('.lean'));
-const MAX_BYTES = 2_000_000; // a single file larger than this is not source to read
-
-async function readTree(dir, base = dir, out = new Map()) {
-  for (const e of await readdir(dir, { withFileTypes: true })) {
-    const p = join(dir, e.name);
-    const rel = relative(base, p).split('\\').join('/');
-    if (e.isDirectory()) {
-      if (e.name === '.git' || e.name === '.lake' || e.name === 'node_modules') continue;
-      await readTree(p, base, out);
-    } else if (e.isFile() && WANTED(rel)) {
-      const text = await readFile(p, 'utf8');
-      if (text.length <= MAX_BYTES) out.set(rel, text);
-    }
-  }
-  return out;
-}
+const positional = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && ['--out', '--report', '--previous', '--dir', '--repository', '--commit'].includes(args[i - 1])));
 
 let repository;
 let commit;
-let files;
 const dir = opt('--dir');
 if (dir) {
   repository = opt('--repository') ?? 'local';
   commit = opt('--commit') ?? '0'.repeat(40);
-  files = await readTree(dir);
 } else {
   [repository, commit] = positional;
   if (!/^[\w.-]+\/[\w.-]+$/.test(repository ?? '') || !/^[0-9a-f]{40}$/.test(commit ?? '')) {
     console.error('usage: node scripts/ingest-scheme.mjs OWNER/REPO COMMIT [--out FILE] [--report FILE] [--previous FILE] [--offline]');
     process.exit(2);
   }
-  const co = await checkout(repository, commit);
-  try { files = await readTree(co.dir); } finally { await co.cleanup(); }
-}
-
-const derived = deriveScheme({ repository, commit, files });
-let ci = null;
-let assayToolchain = null;
-if (!flag('--offline') && !dir && derived.assay) {
-  const gates = await fileAt(ASSAY_REPOSITORY, derived.assay.rev, '.github/workflows/assay-gates.yml');
-  if (gates) ci = await gateResults(repository, commit, parseGateSteps(gates));
-  assayToolchain = await fileAt(ASSAY_REPOSITORY, derived.assay.rev, 'lean-toolchain');
 }
 const previous = opt('--previous') ? JSON.parse(await readFile(opt('--previous'), 'utf8')) : null;
-if (previous && previous.repository !== repository) throw new Error(`--previous is a snapshot of ${previous.repository}, not ${repository}`);
-const report = feedbackReport(derived, { assayToolchain, toolchain: files.get('lean-toolchain') ?? null, ci, drift: drift(previous, derived) });
+const { snapshot, report } = await ingestScheme({ repository, commit, dir, offline: flag('--offline') || Boolean(dir), previous });
 
-if (opt('--out')) await writeFile(opt('--out'), `${JSON.stringify({ ...derived, ci }, null, 2)}\n`);
+if (opt('--out')) await writeFile(opt('--out'), `${JSON.stringify(snapshot, null, 2)}\n`);
 if (opt('--report')) await writeFile(opt('--report'), report);
 if (!opt('--out') && !opt('--report')) process.stdout.write(report);
 if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, report);

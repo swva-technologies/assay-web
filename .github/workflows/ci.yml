@@ -59,3 +59,42 @@ jobs:
           node scripts/serve.mjs >/dev/null 2>&1 &
           for i in $(seq 1 50); do curl -sf http://127.0.0.1:4180/assay-web/ >/dev/null && break; sleep 0.2; done
           SMOKE_CHANNEL=chrome node scripts/smoke.mjs
+
+  # Scheme submissions (plan §7). Each pointer in content/submissions/ names a
+  # repository and a commit; the ingest fetches it with no credentials (so
+  # only a public repository passes), fails if the committed snapshot is not
+  # what the repository says at that commit, and writes the author's
+  # feedback report to the job summary. The reports and a preview of the
+  # built site are kept as the run's artifacts for the reviewer. No secret is
+  # used: the token reads public data only, and nothing is pushed, commented
+  # or deployed from here.
+  submissions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - name: Ingest each submission; reports to the job summary
+        run: node scripts/submissions.mjs --check --reports _reports
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Preview of the site as built from this pull request
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: node scripts/stage.mjs _preview
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        with:
+          name: submission-preview
+          path: |
+            _reports/
+            _preview/
+          if-no-files-found: ignore
+          retention-days: 14

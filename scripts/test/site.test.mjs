@@ -20,10 +20,16 @@ const library = JSON.parse(await readFile(join(ROOT, 'content/assay.json'), 'utf
 const manifests = await Promise.all((await readdir(join(ROOT, 'content/schemes'))).filter((n) => n.endsWith('.json'))
   .map(async (n) => JSON.parse(await readFile(join(ROOT, 'content/schemes', n), 'utf8'))));
 
-/* Repositories a page may link to on GitHub: Assay, this site, and the
-   sources manifests declare (which scripts/ground.mjs proves are public). */
+const submissions = await Promise.all((await readdir(join(ROOT, 'content/submissions')).catch(() => [])).filter((n) => n.endsWith('.json'))
+  .map(async (n) => JSON.parse(await readFile(join(ROOT, 'content/submissions', n), 'utf8'))));
+
+/* Repositories a page may link to on GitHub: Assay, this site, the sources
+   manifests declare (which scripts/ground.mjs proves are public), and the
+   submitted reference repositories (which scripts/submissions.mjs fetches
+   with no credentials, so they are public too). */
+const SUBMITTED = submissions.map((s) => s.repository);
 const PUBLIC_REPOS = new Set(['swva-technologies/assay', 'swva-technologies/assay-web',
-  ...manifests.flatMap((m) => Object.values(m.sources ?? {}).map((s) => s.repository))]);
+  ...manifests.flatMap((m) => Object.values(m.sources ?? {}).map((s) => s.repository)), ...SUBMITTED]);
 
 test('the committed files are exactly what the build makes', async () => {
   for (const [path, text] of outputs) {
@@ -72,8 +78,10 @@ for (const [path, html] of pages) {
   test(`${path}: names no private repository`, () => {
     // Scheme models kept in private repositories (assay-<scheme>) are never
     // named, linked or described here; assay-web and the shared assay-gates
-    // workflow are the public exceptions.
-    assert.doesNotMatch(html, /\bassay-(?!web\b|gates\b)[a-z0-9]/i);
+    // workflow are the public exceptions, and so is a submitted repository
+    // (public, by the ingest), wherever its full name owner/name appears.
+    const rest = SUBMITTED.reduce((h, r) => h.split(r).join(''), html);
+    assert.doesNotMatch(rest, /\bassay-(?!web\b|gates\b)[a-z0-9]/i);
   });
 
   test(`${path}: every cited claim shows its recorded status`, () => {

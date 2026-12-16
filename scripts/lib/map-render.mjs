@@ -3,7 +3,7 @@
    layer of a block one step further. Static HTML and SVG, complete without
    JavaScript; js/map.js adds focus on top of it. */
 
-import { escapeHtml as esc, inline, blocks, plainText as plain } from './markup.mjs';
+import { escapeHtml as esc, inline, inlineUnlinked, blocks, plainText as plain } from './markup.mjs';
 import { CONTENT_STATUSES } from './schema.mjs';
 import { BLOCK_KINDS, EDGE_TYPES } from './map.mjs';
 import { layoutMap, LAYOUTS } from './map-layout.mjs';
@@ -126,28 +126,29 @@ function howHtml(model, b, library, concepts) {
 }
 
 /** What a block is made of, read from the derived snapshot: its modules
+    (their titles are a repository’s own words: links shown as text)
     and files at the pin, and, for the block that owns them, the gates'
     results and the template's contract. */
 function madeHtml(model, b) {
   const d = model.derivedData;
   if (!d || !b.made) return '';
   const blob = (path) => githubBlob(d.repository, d.commit, path);
-  const mods = b.made.modules.map((x) => `<li><a href="${esc(blob(x.path))}" rel="noopener noreferrer"><code>${esc(x.name)}</code></a>${x.declarations === 0 ? ' (import file)' : `${x.title ? `: ${inline(x.title)}` : ''} <span class="decl-kind">(${x.declarations} declaration${x.declarations === 1 ? '' : 's'})</span>`}</li>`).join('');
+  const mods = b.made.modules.map((x) => `<li><a href="${esc(blob(x.path))}" rel="noopener noreferrer"><code>${esc(x.name)}</code></a>${x.declarations === 0 ? ' (import file)' : `${x.title ? `: ${inlineUnlinked(x.title)}` : ''} <span class="decl-kind">(${x.declarations} declaration${x.declarations === 1 ? '' : 's'})</span>`}</li>`).join('');
   const files = b.made.files.map((x) => `<li><a href="${esc(blob(x.path))}" rel="noopener noreferrer"><code>${esc(x.path)}</code></a>${x.summary ? `: <q>${inline(x.summary)}</q>` : ''}</li>`).join('');
   const parts = [];
   if (mods) parts.push(`<h4>Modules</h4><ul class="made">${mods}</ul>`);
   if (files) parts.push(`<h4>Files</h4><ul class="made">${files}</ul>`);
   const owned = new Set(b.made.files.map((x) => x.path));
-  if (owned.has(d.sources.gates)) {
+  if (d.sources.gates && owned.has(d.sources.gates)) {
     const word = { success: 'passed', failure: '<strong>failed</strong>', skipped: 'skipped', 'not run': 'not run' };
     const rows = d.gates.ci.steps.map((st) => `<tr><th scope="row">${esc(st.name)}</th><td>${word[st.conclusion] ?? esc(st.conclusion)}</td></tr>`).join('');
     const tests = b.made.files.find((x) => x.testCommand && (x.uses ?? []).includes(d.sources.gates) && !x.path.startsWith('template/'));
     parts.push(`<h4>The gates at the pinned commit</h4><div class="table-wrap"><table class="compact"><thead><tr><th scope="col">Step of <code>${esc(d.sources.gates)}</code></th><th scope="col">In <a href="${esc(d.gates.ci.url)}" rel="noopener noreferrer">Assay’s run</a></th></tr></thead><tbody>${rows}</tbody></table></div>${tests ? `<p>In Assay, “Tests” runs ${tests.testCommand.map((c) => `<code>${esc(c)}</code>`).join(', then ')} (<code>${esc(tests.path)}</code>).</p>` : ''}`);
   }
-  if (owned.has(d.sources.contract)) {
+  if (d.sources.contract && owned.has(d.sources.contract)) {
     parts.push(`<h4>The scheme contract</h4><ol class="contract">${d.contract.map((r) => `<li value="${r.n}">${inline(r.item)}</li>`).join('')}</ol><p class="provenance">Read from <a href="${esc(blob(d.sources.contract))}" rel="noopener noreferrer"><code>${esc(d.sources.contract)}</code></a>.</p>`);
   }
-  return `<details class="layer" id="${b.id}-made"><summary>What it is made of</summary>${parts.join('')}<p class="provenance">Read from <a href="${esc(githubTree(d.repository, d.commit))}" rel="noopener noreferrer">Assay at <code>${esc(d.commit.slice(0, 7))}</code></a>.</p></details>`;
+  return `<details class="layer" id="${b.id}-made"><summary>What it is made of</summary>${parts.join('')}<p class="provenance">Read from <a href="${esc(githubTree(d.repository, d.commit))}" rel="noopener noreferrer">${esc(d.label)} at <code>${esc(d.commit.slice(0, 7))}</code></a>.</p></details>`;
 }
 
 function blockArticle(model, b, library, concepts) {
@@ -203,7 +204,7 @@ export function mapPage(map, library, concepts = new Map(), root = '../') {
       </header>`;
   const d = model.derivedData;
   const sourceRows = scheme
-    ? `<dt>Specification</dt><dd><a href="${esc(spec.url)}" rel="noopener noreferrer">${esc(spec.title)}</a>, version ${esc(spec.version)}, ${esc(spec.date)}</dd>`
+    ? `<dt>Specification</dt><dd><a href="${esc(spec.url)}" rel="noopener noreferrer">${esc(spec.title)}</a>, version ${esc(spec.version)}, ${esc(spec.date)}</dd>${d ? `<dt>Reference</dt><dd><a href="${esc(githubTree(d.repository, d.commit))}" rel="noopener noreferrer">${esc(d.repository)} at <code>${esc(d.commit.slice(0, 7))}</code></a>: ${d.modules.length} modules, read by <code>scripts/submissions.mjs</code> into <a href="https://github.com/swva-technologies/assay-web/blob/main/content/derived/${esc(model.derived)}.json" rel="noopener noreferrer"><code>content/derived/${esc(model.derived)}.json</code></a></dd>` : ''}`
     : `<dt>Source</dt><dd>${tree}${d ? `: ${d.modules.length} modules and ${d.files.length} other files, read by <code>scripts/ingest.mjs</code> into <a href="https://github.com/swva-technologies/assay-web/blob/main/content/derived/${esc(model.derived)}.json" rel="noopener noreferrer"><code>content/derived/${esc(model.derived)}.json</code></a>; the gates as they ended in <a href="${esc(d.gates.ci.url)}" rel="noopener noreferrer">Assay’s CI run</a> at that commit` : ''}</dd>`;
   return `    <div class="container">
       ${head}

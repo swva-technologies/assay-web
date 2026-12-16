@@ -17,9 +17,11 @@ checks about each block.
 - **Every cited result is grounded.** A citation names a Lean declaration at a
   pinned commit of a public repository; `scripts/ground.mjs` checks it exists,
   and `scripts/ingest.mjs` reads Assay's modules, imports and CI results there.
-- **Feedback for scheme authors.** `scripts/ingest-scheme.mjs` reads a scheme
-  repository made from Assay's template and reports what it proves, under
-  which assumptions, what it tests and what is missing.
+- **Open to scheme authors.** `scripts/draft-map.mjs` drafts a map of a
+  scheme from its public reference repository (made from Assay's template);
+  CI reads the repository on every submission and reports what it proves,
+  under which assumptions, what it tests and what is missing. See
+  [`docs/SUBMISSIONS.md`](docs/SUBMISSIONS.md).
 
 ## Quick start
 
@@ -35,8 +37,8 @@ Published at <https://swva-technologies.github.io/assay-web/> from `main`,
 after CI passes.
 
 See [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) for the full workflow, and
-[`docs/SCHEME_MANIFEST.md`](docs/SCHEME_MANIFEST.md) to write or submit a
-scheme page.
+[`docs/MAP_FORMAT.md`](docs/MAP_FORMAT.md) for the map format, and
+[`docs/SUBMISSIONS.md`](docs/SUBMISSIONS.md) to submit a scheme.
 
 ## Layout
 
@@ -49,7 +51,8 @@ content/schemes/      one manifest per scheme
 content/concepts/     one page per idea several schemes share
 content/figures/      diagrams for hand-written pages, and the gallery examples
 content/maps/         maps: LESS, and Assay itself (the how-it-works page)
-content/derived/      Assay's source and CI at the pin, read by scripts/ingest.mjs (generated)
+content/derived/      source and CI at a pinned commit: Assay's, and each submitted repository's (generated)
+content/submissions/  one pointer per submitted scheme: its public repository and commit
 content/assay.json    the Assay commit pinned and the results cited from it
 content/site.json     the published address and the social preview
 css/assay.css         the one stylesheet (tokens, layout, components, diagrams)
