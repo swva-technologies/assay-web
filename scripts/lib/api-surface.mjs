@@ -20,6 +20,7 @@ export function statusCategory(text) {
   if (/^Tested\b/i.test(t)) return 'tested';
   if (/^Interface\b/i.test(t)) return 'interface';
   if (/^Definitions?\b/i.test(t)) return 'definition';
+  if (/^Data\b/i.test(t)) return 'data';
   return null;
 }
 

@@ -207,8 +207,8 @@ A goal's verdict is the strongest thing its evidence supports, and the
 verdict line says what remains open. Rules (pure functions in
 `scripts/lib/verdict.mjs`, unit-tested on every combination):
 
-1. A refutation or a failing recomputed check makes the verdict **Fails**,
-   whatever else holds. The source is shown.
+1. A refutation, a failing recomputed check or a failing test the goal cites
+   makes the verdict **Fails**, whatever else holds. The source is shown.
 2. Otherwise, a theorem whose status is *Proved*, and whose statement the
    goal cites as establishing it, makes the verdict **Proved**. If the table
    qualifies the status (a bound, a model, a vacuity condition, as in

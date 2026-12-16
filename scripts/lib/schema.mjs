@@ -24,6 +24,7 @@ export const STATUSES = {
   interface: 'Interface',
   definition: 'Definition',
   statement: 'Statement only',
+  data: 'Data',
 };
 export const CONTENT_STATUSES = { outline: 'Outline', partial: 'Worked example, partly written', complete: 'Complete' };
 export const BLOCK_STATUSES = ['written', 'outline'];
@@ -35,17 +36,17 @@ export const INTERACTIVE = {
   'binary-field': 'one multiplication in F_2^8, the AES field, step by step',
 };
 
-const ID = /^[a-z][a-z0-9-]{0,39}$/;
-const COMMIT = /^[0-9a-f]{40}$/;
-const REPO = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
+export const ID = /^[a-z][a-z0-9-]{0,39}$/;
+export const COMMIT = /^[0-9a-f]{40}$/;
+export const REPO = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
 const MODULE = /^[A-Za-z0-9_]+(\/[A-Za-z0-9_]+)*\.lean$/;
 const DECL = /^[A-Za-z_][\w']*(\.[A-Za-z_][\w']*)*$/;
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
+export const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const DATE_OR_YEAR = /^\d{4}(-\d{2}-\d{2})?$/;
 
-const isText = (v) => typeof v === 'string' && v.trim().length > 0;
+export const isText = (v) => typeof v === 'string' && v.trim().length > 0;
 
-function checkText(value, at, errors) {
+export function checkText(value, at, errors) {
   const local = [];
   if (Array.isArray(value)) blocks(value, local);
   else inline(value, local);
@@ -55,7 +56,7 @@ function checkText(value, at, errors) {
 /** A review record: who reviewed, when, and the commit of this repository
     whose text they read. scripts/check-reviews.mjs holds the record to that
     commit: a reviewed text that has changed since is no longer reviewed. */
-function checkReview(r, at, errors) {
+export function checkReview(r, at, errors) {
   if (!r || typeof r !== 'object' || !isText(r.by) || !DATE.test(r.date ?? '') || !COMMIT.test(r.commit ?? '')) {
     errors.push(`${at} needs by, date (YYYY-MM-DD) and the 40-hex commit of this repository that was reviewed`);
   }
@@ -68,6 +69,8 @@ export function checkClaim(claim, at, sources, errors) {
   if (sources && !(claim.source in sources)) errors.push(`${at}: source ${JSON.stringify(claim.source)} is not in the manifest's sources`);
   if (typeof claim.module !== 'string' || !MODULE.test(claim.module)) errors.push(`${at}: module must be a .lean path`);
   if (!Array.isArray(claim.declarations) || claim.declarations.length === 0 || !claim.declarations.every((d) => DECL.test(d))) errors.push(`${at}: declarations must be Lean names`);
+  if (claim.status === 'assumption' && !isText(claim.assumption)) errors.push(`${at}: a result proved under assumption names its assumption (assumption)`);
+  if (claim.assumption !== undefined && claim.status !== 'assumption') errors.push(`${at}: only a result proved under assumption has an assumption`);
   if (!isText(claim.statement)) errors.push(`${at}: statement is required`);
   else checkText(claim.statement, `${at}.statement`, errors);
   // definitions: cited names Assay's table calls definitions; supporting:

@@ -13,6 +13,8 @@
      schemes/index.html     the list of schemes
      concepts/<id>.html     each concept page content/concepts/<id>.json
      concepts/index.html    the list of concepts
+   and it checks each map content/maps/<id>.json against its evidence
+   (scripts/lib/map.mjs); maps are not rendered yet.
      404.html               content/pages/404.html with links from the site
                             root, so it works at any depth
      sitemap.xml, robots.txt  from the pages and content/site.json
@@ -27,6 +29,7 @@ import { fileURLToPath } from 'node:url';
 import { checkManifest, checkClaim, checkConcept } from './lib/schema.mjs';
 import { page, pageUrl, stampClaims, schemePage, schemesIndex, schemeCards, figureHtml, conceptPage, conceptsIndex, conceptCards } from './lib/render.mjs';
 import { checkFigure } from './lib/figure.mjs';
+import { joinMap } from './lib/map.mjs';
 import { assetVersions, fileVersion } from './lib/assets.mjs';
 import { escapeHtml } from './lib/markup.mjs';
 
@@ -99,6 +102,18 @@ async function build() {
     manifests.push(m);
   }
   manifests.sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.name.localeCompare(b.name));
+
+  // Maps (assay-web/map@1) are checked and joined with their evidence; the
+  // map pages that render them come with the renderer.
+  const maps = [];
+  const mapNames = await readdir(join(ROOT, 'content/maps')).catch((e) => (e.code === 'ENOENT' ? [] : Promise.reject(e)));
+  for (const name of mapNames.filter((n) => n.endsWith('.json')).sort()) {
+    const m = await readJson(`content/maps/${name}`);
+    const { errors: problems, model } = joinMap(m, { library, concepts: [...conceptMap.keys()] });
+    if (m.id !== name.replace(/\.json$/, '')) problems.push(`id ${m.id} does not match the file name`);
+    errors.push(...problems.map((p) => `content/maps/${name}: ${p}`));
+    if (model) maps.push(model);
+  }
   if (errors.length) throw new Error(`content does not pass its checks:\n  ${errors.join('\n  ')}`);
 
   const out = [];

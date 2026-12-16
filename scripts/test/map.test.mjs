@@ -1,0 +1,157 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { checkMap, joinMap, mapOutline, MAP_SCHEMA_ID, BUDGETS } from '../../scripts/lib/map.mjs';
+
+const library = JSON.parse(await readFile(new URL('../../content/assay.json', import.meta.url), 'utf8'));
+const less = JSON.parse(await readFile(new URL('../../content/schemes/less.json', import.meta.url), 'utf8'));
+
+/* A small map on LESS's published structure, citing real library claims. */
+function fixture() {
+  return {
+    schema: MAP_SCHEMA_ID,
+    id: 'fixture',
+    title: 'A fixture',
+    subject: 'scheme',
+    summary: 'A signature from code equivalence, as a map of its blocks.',
+    specification: { ...less.specification },
+    provenance: { author: 'Test' },
+    parameters: less.parameters,
+    lanes: [
+      { id: 'sign', title: 'Signing' },
+      { id: 'parts', title: 'Building blocks' },
+      { id: 'security', title: 'Security' },
+    ],
+    blocks: [
+      {
+        id: 'challenge', title: 'Fixed-weight challenge', kind: 'primitive', lane: 'parts', status: 'outline',
+        purpose: 'Turns a hash into which rounds are opened, and with which key.',
+        goals: [
+          { id: 'count', text: 'The challenge space has $C(t, w) · (s − 1)^w$ elements.', establishedBy: ['sparse-challenge'] },
+          { id: 'size', text: 'The challenge space has at least $2^λ$ elements.', check: 'challenge-space' },
+        ],
+      },
+      {
+        id: 'seed-tree', title: 'Seed tree', kind: 'primitive', lane: 'parts', status: 'outline',
+        purpose: 'Publishes the seeds of the opened rounds in few hashes.',
+        goals: [{ id: 'cover', text: 'The cover rebuilds exactly the revealed leaves.', establishedBy: ['seed-tree'] }],
+      },
+      {
+        id: 'sign', title: 'Sign', kind: 'algorithm', lane: 'sign', status: 'outline',
+        purpose: 'Commits, hashes, and answers the opened rounds.',
+        goals: [{ id: 'nothing', text: 'Signing leaks nothing about the secret beyond what the public key does.' }],
+      },
+      {
+        id: 'forgery', title: 'Forgery bound', kind: 'property', lane: 'security', status: 'outline',
+        purpose: 'Bounds a forger’s success by the success of key recovery.',
+        context: ['mce-problem'],
+        goals: [{ id: 'bound', text: 'Forging reduces to recovering a key, up to the stated terms.', establishedBy: ['less-shape-bound'] }],
+      },
+      {
+        id: 'mce', title: 'Code equivalence', kind: 'problem', lane: 'security', status: 'outline',
+        purpose: 'Given two codes, find the monomial map between them.',
+      },
+    ],
+    edges: [
+      { from: 'sign', to: 'challenge', type: 'uses' },
+      { from: 'sign', to: 'seed-tree', type: 'uses' },
+      { from: 'forgery', to: 'mce', type: 'reduces-to', basis: 'less-shape-bound' },
+    ],
+  };
+}
+
+test('a well-formed map joins with its evidence', () => {
+  const { errors, model } = joinMap(fixture(), { library });
+  assert.deepEqual(errors, []);
+  const goal = (b, g) => model.blocks.find((x) => x.id === b).goals.find((x) => x.id === g).verdict;
+  assert.equal(goal('challenge', 'count').verdict, 'proved');
+  assert.equal(goal('challenge', 'size').verdict, 'checked');
+  assert.equal(goal('challenge', 'size').basis[0].rows.length, 7);
+  assert.equal(goal('seed-tree', 'cover').verdict, 'proved');
+  assert.equal(goal('sign', 'nothing').verdict, 'none');
+  const bound = goal('forgery', 'bound');
+  assert.equal(bound.verdict, 'proved');
+  assert.deepEqual(bound.qualifiers, ['Proved (a bound on the multi-target problem modulo `H`)']);
+  assert.equal(model.blocks.find((b) => b.id === 'challenge').summaryText, '1 proved, 1 checked');
+  assert.equal(model.blocks.find((b) => b.id === 'mce').summaryText, 'no goals stated');
+  assert.equal(model.edges[2].basis.ref, 'less-shape-bound');
+  const outline = mapOutline(model);
+  assert.equal(outline.length, 3 + 3);
+  assert.match(outline[1], /^Building blocks: Fixed-weight challenge \(primitive; 1 proved, 1 checked\); Seed tree/);
+  assert.equal(outline[5], 'Forgery bound reduces to Code equivalence.');
+});
+
+test('a definition among a claim’s names does not become a qualifier', () => {
+  const m = fixture();
+  m.blocks[3].goals[0].establishedBy = ['mce-problem'];
+  const { errors, model } = joinMap(m, { library });
+  assert.deepEqual(errors, []);
+  const v = model.blocks[3].goals[0].verdict;
+  assert.ok(!v.qualifiers.includes('Definition'));
+});
+
+/* Each contradiction between overlay and evidence is refused. */
+const REFUSED = [
+  ['an unknown claim', (m) => { m.blocks[0].goals[0].establishedBy = ['no-such-claim']; }, /no Assay library claim no-such-claim/],
+  ['a definition as evidence', (m) => { m.blocks[0].goals[0].establishedBy = ['kat-scheme']; }, /is a interface, which establishes nothing/],
+  ['a status word in a goal', (m) => { m.blocks[0].goals[0].text = 'The count is proved.'; }, /says "proved"/],
+  ['a status word in a purpose', (m) => { m.blocks[1].purpose = 'A verified seed tree.'; }, /says "verified"/],
+  ['an unknown check', (m) => { m.blocks[0].goals[1].check = 'vibes'; }, /check must be one of/],
+  ['a check without its columns', (m) => { m.parameters = { caption: 'x', columns: [{ key: 'set', label: 'Set' }], rows: [{ set: 'a' }] }; }, /lacks category, t, w, s/],
+  ['an unknown lane', (m) => { m.blocks[0].lane = 'nowhere'; }, /lane "nowhere"/],
+  ['a reduction to a non-problem', (m) => { m.edges[2].to = 'challenge'; }, /ends on a problem block; challenge is a primitive/],
+  ['a reduction with no basis', (m) => { delete m.edges[2].basis; }, /cites the claim it rests on/],
+  ['an edge to nowhere', (m) => { m.edges[0].to = 'ghost'; }, /to "ghost" is not a block/],
+  ['a duplicate edge', (m) => { m.edges.push({ ...m.edges[0] }); }, /duplicate edge/],
+  ['a basis and a reading', (m) => { m.edges[2].reading = true; }, /not both/],
+  ['a long title', (m) => { m.blocks[0].title = 'x'.repeat(BUDGETS.blockTitle + 1); }, /the starting state allows 32/],
+  ['a long purpose', (m) => { m.blocks[0].purpose = 'x '.repeat(80); }, /the starting state allows 140/],
+  ['a long summary', (m) => { m.summary = 'y'.repeat(200); }, /the starting state allows 160/],
+  ['an unknown kind', (m) => { m.blocks[0].kind = 'magic'; }, /kind must be one of/],
+  ['a written block without layers', (m) => { m.blocks[0].status = 'written'; }, /plain and precise layers/],
+  ['a refutation without a source', (m) => { m.blocks[0].goals[0].refutedBy = [{ text: 'no' }]; }, /https url of the publication/],
+  ['a context that is not a claim', (m) => { m.blocks[3].context = ['nope']; }, /no Assay library claim nope/],
+  ['a wrong schema', (m) => { m.schema = 'assay-web/map@0'; }, /schema must be/],
+];
+
+for (const [name, change, pattern] of REFUSED) {
+  test(`refused: ${name}`, () => {
+    const m = fixture();
+    change(m);
+    const { errors, model } = joinMap(m, { library });
+    assert.equal(model, null);
+    assert.ok(errors.some((e) => pattern.test(e)), errors.join('\n'));
+  });
+}
+
+test('text is escaped, never markup', () => {
+  const m = fixture();
+  m.blocks[4].title = 'P <script> & Q';
+  const { errors, model } = joinMap(m, { library });
+  assert.deepEqual(errors, []);
+  assert.ok(mapOutline(model).some((l) => l.includes('P &lt;script&gt; &amp; Q')));
+  assert.ok(!mapOutline(model).some((l) => l.includes('<script>')));
+});
+
+test('an ungrounded claim is refused', () => {
+  const lib = structuredClone(library);
+  delete lib.claims['seed-tree'].surface;
+  const { errors } = joinMap(fixture(), { library: lib });
+  assert.ok(errors.some((e) => /not grounded/.test(e)), errors.join('\n'));
+});
+
+test('a refutation makes the goal fail, and says where', () => {
+  const m = fixture();
+  m.blocks[1].goals[0].refutedBy = [{ text: 'A counterexample.', date: '2026-01-01', url: 'https://example.org/x' }];
+  const { errors, model } = joinMap(m, { library });
+  assert.deepEqual(errors, []);
+  const v = model.blocks[1].goals[0].verdict;
+  assert.equal(v.verdict, 'fails');
+  assert.equal(v.basis[0].url, 'https://example.org/x');
+});
+
+test('checkMap alone reports shape problems without the library', () => {
+  assert.deepEqual(checkMap(fixture()), []);
+  assert.ok(checkMap({}).length > 5);
+  assert.deepEqual(checkMap(null), ['map must be an object']);
+});

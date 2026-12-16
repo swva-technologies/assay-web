@@ -5,7 +5,8 @@
 This repository is a static site that explains post-quantum signature schemes
 block by block and cites what Assay (`swva-technologies/assay`) proves or
 checks about each block. Read `README.md`, then `docs/DEVELOPMENT.md`; the
-manifest format is `docs/SCHEME_MANIFEST.md`; the plan is
+manifest format is `docs/SCHEME_MANIFEST.md`, the map format
+`docs/MAP_FORMAT.md`; the plan is
 `docs/planning/PLAN_2026-12_ASSAY_WEB.md`.
 
 ## Before every commit
@@ -28,6 +29,9 @@ touching CSS, `js/`, figures or page structure.
   `docs/API_SURFACE.md` at the pinned commit, never stronger. A security bound
   names the problem it bounds by and the assumption under which it reads as
   security. Worst-case reductions are never evidence of average-case hardness.
+- **Verdicts come from evidence.** A map never states a status in words; the
+  verdict engine (`scripts/lib/verdict.mjs`) gives it. A missing proof is
+  *No evidence*, never a failure.
 - **Correct before complete.** Every precise layer traces to a section of the
   specification version the page names (`specRef`). Mark a block *outline*
   rather than guess.
