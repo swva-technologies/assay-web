@@ -1,5 +1,5 @@
 {
-  "schema": "assay-web/scheme@1",
+  "schema": "assay-web/scheme@1.1",
   "id": "sdith",
   "order": 2,
   "name": "SDitH",
@@ -199,6 +199,7 @@
       "id": "fiat-shamir",
       "title": "Fiat–Shamir over several rounds",
       "status": "outline",
+      "concept": "fiat-shamir",
       "plain": [
         "The interactive proof has seven rounds of messages. Each challenge is a hash of everything sent before it, so the signature is the whole transcript, checkable by anyone."
       ],
@@ -211,6 +212,7 @@
       "id": "fields",
       "title": "Binary fields",
       "status": "outline",
+      "concept": "binary-fields",
       "plain": [
         "The secret’s bits live in $F_2$; the checks run in the field $F_{2^λ}$ with $λ = 128, 192$ or $256$, where a random point is unpredictable enough. Its arithmetic is polynomial arithmetic on bit strings."
       ],

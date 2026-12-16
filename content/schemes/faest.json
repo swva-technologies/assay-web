@@ -1,5 +1,5 @@
 {
-  "schema": "assay-web/scheme@1",
+  "schema": "assay-web/scheme@1.1",
   "id": "faest",
   "order": 3,
   "name": "FAEST",
@@ -144,6 +144,7 @@
       "id": "aes-field",
       "title": "AES’s field and the S-box",
       "status": "outline",
+      "concept": "binary-fields",
       "plain": [
         "AES’s only non-linear step, the S-box, is inversion in the field with 256 elements, $F_{2^8}$, followed by a linear map. Inversion is a polynomial equation, so the whole encryption becomes a set of polynomial constraints over the key and the intermediate states."
       ],
@@ -190,6 +191,7 @@
       "id": "fiat-shamir",
       "title": "Fiat–Shamir over several rounds",
       "status": "outline",
+      "concept": "fiat-shamir",
       "plain": [
         "Each challenge hashes everything before it. In version 3.0 the initial value of the hashing is derived from the message and the public key, which closes a multi-target attack on the tree’s leaves."
       ],

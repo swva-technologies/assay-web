@@ -302,7 +302,9 @@ th { font-weight: 600; background: var(--surface-2); }
    the figure's module replaces; without script the fallback stays. */
 .interactive { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: var(--space-4); }
 .interactive .controls { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-bottom: var(--space-3); }
-.interactive .controls label { font-size: var(--step--1); display: inline-flex; gap: var(--space-2); align-items: center; }
+.interactive .controls label { font-size: var(--step--1); display: inline-flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; max-width: 100%; }
+.interactive select { max-width: 100%; }
+.interactive input[type="text"].byte { width: 4rem; font-family: var(--mono); }
 .interactive select, .interactive input[type="number"] { font: inherit; font-size: var(--step--1); min-height: 2.75rem; padding: 0 var(--space-2);
   background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); }
 .interactive .readout { font-size: var(--step--1); color: var(--ink-muted); margin: var(--space-3) 0 0; }
@@ -319,6 +321,40 @@ th { font-weight: 600; background: var(--surface-2); }
 .seed-leaf text { fill: var(--ink); font-size: 12px; pointer-events: none; }
 .seed-leaf:focus-visible { outline: none; }
 .seed-leaf:focus-visible rect { stroke: var(--focus); stroke-width: 3.5; }
+.interactive h4 { margin: var(--space-4) 0 var(--space-2); }
+.interactive h4:first-child { margin-top: 0; }
+.interactive input[type="text"] { font: inherit; font-size: var(--step--1); min-height: 2.75rem; padding: 0 var(--space-2); width: 16rem; max-width: 100%;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); }
+.interactive input[aria-invalid="true"] { border: 2px dashed var(--dg-secret); }
+.interactive .label { font-size: var(--step--1); font-weight: 600; margin: var(--space-3) 0 var(--space-1); }
+/* Matrices and maps as small tables of numbers. */
+.matrix { width: auto; border-collapse: collapse; font-family: var(--mono); font-variant-numeric: tabular-nums; margin: 0; }
+.matrix td, .matrix th { border: 1px solid var(--line); padding: var(--space-1) var(--space-2); text-align: center; min-width: 2rem; }
+.matrix th { font-family: var(--font); font-weight: 500; font-size: var(--step--1); text-align: right; color: var(--ink-muted); }
+.round-row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; }
+.round-row details summary { cursor: pointer; font-size: var(--step--1); font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
+.round-steps { padding-left: var(--space-5); margin: var(--space-3) 0 0; }
+.round-steps > li { margin-bottom: var(--space-3); overflow-x: auto; }
+.round-steps .label { margin-top: 0; }
+.coin { font-family: var(--mono); margin: 0; }
+.verdict { display: inline-block; margin: 0; padding: var(--space-1) var(--space-3); border-radius: var(--radius); border: 2px solid; font-weight: 600; }
+.verdict.is-ok { border-color: var(--dg-proof); }
+.verdict.is-bad { border-color: var(--dg-secret); border-style: dashed; }
+/* A challenge: one cell per round, opened rounds marked. */
+.challenge-row { list-style: none; display: flex; flex-wrap: wrap; gap: 3px; padding: 0; margin: var(--space-1) 0 var(--space-2); }
+.challenge-row li { width: 1.75rem; height: 1.75rem; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 4px;
+  font-family: var(--mono); font-size: var(--step--1); color: var(--ink-muted); background: var(--dg-fill); }
+.challenge-row li.is-opened { border: 2px solid var(--dg-secret); color: var(--ink); font-weight: 600; }
+.challenge-row li.is-changed { outline: 2px solid var(--focus); outline-offset: 1px; }
+.digest { display: block; font-size: var(--step--1); overflow-wrap: anywhere; word-break: break-all; }
+.digest mark { background: var(--surface-2); color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; }
+/* The binary-field steps: bits aligned in columns. */
+.bit-table { border-collapse: collapse; font-size: var(--step--1); margin: 0; white-space: nowrap; }
+.bit-table th, .bit-table td { padding: var(--space-1) var(--space-3); text-align: left; border-bottom: 1px solid var(--line); }
+.bit-table td.bits, .bit-table td.hex { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: 0.05em; }
+.bit-table tr.total td, .bit-table tr.total th { font-weight: 600; border-bottom: 2px solid var(--ink-muted); }
+.bit-table tr.section th { background: var(--surface-2); font-weight: 600; }
+.builds-on { font-size: var(--step--1); margin-top: 0; }
 
 /* ---------- States ---------- */
 @media (prefers-reduced-motion: no-preference) {
@@ -355,4 +391,5 @@ th { font-weight: 600; background: var(--surface-2); }
 .provenance { font-size: var(--step--1); color: var(--ink-muted); }
 .provenance dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-1) var(--space-3); margin: 0; }
 .provenance dt { font-weight: 600; color: var(--ink); }
-.provenance dd { margin: 0; }
+.provenance dd { margin: 0; overflow-wrap: anywhere; }
+.plain-list { list-style: none; padding: 0; margin: 0; }

@@ -11,6 +11,8 @@
                             from content/assay.json
      schemes/<id>.html      each scheme manifest content/schemes/<id>.json
      schemes/index.html     the list of schemes
+     concepts/<id>.html     each concept page content/concepts/<id>.json
+     concepts/index.html    the list of concepts
      404.html               content/pages/404.html with links from the site
                             root, so it works at any depth
      sitemap.xml, robots.txt  from the pages and content/site.json
@@ -22,8 +24,8 @@
 import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkManifest, checkClaim } from './lib/schema.mjs';
-import { page, pageUrl, stampClaims, schemePage, schemesIndex, schemeCards, figureHtml } from './lib/render.mjs';
+import { checkManifest, checkClaim, checkConcept } from './lib/schema.mjs';
+import { page, pageUrl, stampClaims, schemePage, schemesIndex, schemeCards, figureHtml, conceptPage, conceptsIndex, conceptCards } from './lib/render.mjs';
 import { checkFigure } from './lib/figure.mjs';
 import { assetVersions, fileVersion } from './lib/assets.mjs';
 import { escapeHtml } from './lib/markup.mjs';
@@ -77,10 +79,21 @@ async function build() {
   const errors = [];
   for (const [id, claim] of Object.entries(library.claims)) checkClaim(claim, `content/assay.json claims.${id}`, null, errors);
 
+  const concepts = [];
+  for (const name of (await readdir(join(ROOT, 'content/concepts'))).filter((n) => n.endsWith('.json')).sort()) {
+    const c = await readJson(`content/concepts/${name}`);
+    const problems = checkConcept(c, library);
+    if (c.id !== name.replace(/\.json$/, '')) problems.push(`id ${c.id} does not match the file name`);
+    errors.push(...problems.map((p) => `content/concepts/${name}: ${p}`));
+    concepts.push(c);
+  }
+  concepts.sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+  const conceptMap = new Map(concepts.map((c) => [c.id, c]));
+
   const manifests = [];
   for (const name of (await readdir(join(ROOT, 'content/schemes'))).filter((n) => n.endsWith('.json')).sort()) {
     const m = await readJson(`content/schemes/${name}`);
-    const problems = checkManifest(m, library);
+    const problems = checkManifest(m, library, [...conceptMap.keys()]);
     if (m.id !== name.replace(/\.json$/, '')) problems.push(`id ${m.id} does not match the file name`);
     errors.push(...problems.map((p) => `content/schemes/${name}: ${p}`));
     manifests.push(m);
@@ -91,7 +104,9 @@ async function build() {
   const out = [];
   for (const name of (await readdir(join(ROOT, 'content/pages'))).filter((n) => n.endsWith('.html')).sort()) {
     const fm = frontMatter(await readFile(join(ROOT, 'content/pages', name), 'utf8'), name);
-    let body = stampClaims(fm.body, library).replace('<!-- schemes:cards -->', schemeCards(manifests, 'schemes/'));
+    let body = stampClaims(fm.body, library)
+      .replace('<!-- schemes:cards -->', schemeCards(manifests, 'schemes/'))
+      .replace('<!-- concepts:cards -->', conceptCards(concepts, 'concepts/'));
     // <!-- figure:NAME caption --> draws content/figures/NAME.json, and
     // <!-- figure-source:NAME --> shows that JSON (the figure gallery).
     for (const [mark, figName] of [...body.matchAll(/<!-- figure-source:([a-z][\w-]*(?:\/[a-z][\w-]*)?) -->/g)]) {
@@ -117,7 +132,7 @@ async function build() {
       title: `${m.name}, explained — Assay`,
       description: m.summary.replace(/[`*$[\]]/g, '').replace(/\(https?:[^)]*\)/g, ''),
       current: 'schemes',
-      body: schemePage(m, library),
+      body: schemePage(m, library, conceptMap),
       library, site, versions,
     })]);
   }
@@ -128,6 +143,26 @@ async function build() {
     description: 'The signature schemes explained on this site, each drawn whole and block by block.',
     current: 'schemes',
     body: schemesIndex(manifests),
+    library, site, versions,
+  })]);
+  for (const c of concepts) {
+    out.push([`concepts/${c.id}.html`, page({
+      root: '../',
+      path: `concepts/${c.id}.html`,
+      title: `${c.title.replace(/[`*$]/g, '')} — Assay, explained`,
+      description: c.summary.replace(/[`*$[\]]/g, '').replace(/\(https?:[^)]*\)/g, ''),
+      current: 'concepts',
+      body: conceptPage(c, library, manifests),
+      library, site, versions,
+    })]);
+  }
+  out.push(['concepts/index.html', page({
+    root: '../',
+    path: 'concepts/index.html',
+    title: 'Concepts — Assay, explained',
+    description: 'Ideas several post-quantum signature schemes share, each on its own page with a figure to try and what Assay proves about it.',
+    current: 'concepts',
+    body: conceptsIndex(concepts, manifests),
     library, site, versions,
   })]);
   out.sort(([a], [b]) => a.localeCompare(b));

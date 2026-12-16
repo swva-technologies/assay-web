@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://swva-technologies.github.io/assay-web/</loc></url>
+  <url><loc>https://swva-technologies.github.io/assay-web/concepts/</loc></url>
+  <url><loc>https://swva-technologies.github.io/assay-web/concepts/binary-fields.html</loc></url>
+  <url><loc>https://swva-technologies.github.io/assay-web/concepts/fiat-shamir.html</loc></url>
+  <url><loc>https://swva-technologies.github.io/assay-web/concepts/group-actions.html</loc></url>
+  <url><loc>https://swva-technologies.github.io/assay-web/concepts/seed-trees.html</loc></url>
   <url><loc>https://swva-technologies.github.io/assay-web/figures.html</loc></url>
   <url><loc>https://swva-technologies.github.io/assay-web/how-it-works.html</loc></url>
   <url><loc>https://swva-technologies.github.io/assay-web/schemes/</loc></url>

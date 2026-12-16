@@ -20,9 +20,9 @@
   <meta property="og:image:alt" content="Assay, explained: post-quantum signature schemes drawn block by block, with what has been checked by machine about each block.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg?v=016219ec4ab1" type="image/svg+xml">
-  <link rel="stylesheet" href="../css/assay.css?v=5ccb3331db5a">
+  <link rel="stylesheet" href="../css/assay.css?v=3edf8797356a">
   <script src="../js/theme.js?v=5893b624b35c"></script>
-  <script type="module" src="../js/app.js?v=7d03fdb81550"></script>
+  <script type="module" src="../js/app.js?v=7a3a8ea66d4a"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -34,6 +34,7 @@
           <li><a href="../index.html">Overview</a></li>
           <li><a href="../how-it-works.html">How Assay works</a></li>
           <li><a href="../schemes/index.html" aria-current="page">Schemes</a></li>
+          <li><a href="../concepts/index.html">Concepts</a></li>
         </ul>
       </nav>
       <div class="header-tools">
@@ -125,6 +126,7 @@
           
           
           
+          
           <div class="plain"><p>Multiply a public binary matrix by a secret vector with very few ones and publish the result. Recovering a vector that sparse with that product is the syndrome decoding problem, believed hard for random matrices of these sizes. The matrix is published in systematic form, <span class="math">H = (H′ | I)</span>, expanded from a seed.</p></div>
           
           <div class="in-assay">
@@ -134,6 +136,7 @@
         </article>
 <article class="block stub" id="regular" aria-labelledby="regular-title">
           <h3 id="regular-title"><span class="block-number">02</span> Regular vectors, and why they are as hard <span class="status status-planned">Outline</span></h3>
+          
           
           
           
@@ -149,6 +152,7 @@
           
           
           
+          
           <div class="plain"><p>Each block’s single 1 is written as a tensor product of a few smaller one-hot vectors, and “<span class="math">H x = y</span> with <span class="math">x</span> regular” becomes a set of polynomial equations of low degree in the secret’s bits. Proving the secret exists becomes proving these equations hold.</p></div>
           
           <div class="in-assay">
@@ -158,6 +162,7 @@
         </article>
 <article class="block stub" id="vole" aria-labelledby="vole-title">
           <h3 id="vole-title"><span class="block-number">04</span> VOLE from a seed tree <span class="status status-planned">Outline</span></h3>
+          
           
           
           
@@ -173,6 +178,7 @@
           
           
           
+          
           <div class="plain"><p>The repetitions must commit to the same secret. A random matrix chosen by the verifier, applied to every repetition’s values, would expose any difference; the signer reveals the hashed values and the verifier checks them against its keys.</p></div>
           
           <div class="in-assay">
@@ -185,6 +191,7 @@
           
           
           
+          
           <div class="plain"><p>All constraints are batched into one polynomial with random weights. Because of the correlation, the verifier can evaluate the signer’s claim at its secret point <span class="math">Δ</span>; a false claim of degree <span class="math">d</span> survives for at most <span class="math">d</span> values of <span class="math">Δ</span> out of <span class="math">2^λ</span>. The specification presents this step as a polynomial IOP; Assay’s generic version of the argument is QuickSilver’s degree check.</p></div>
           
           <div class="in-assay">
@@ -194,6 +201,7 @@
         </article>
 <article class="block stub" id="fiat-shamir" aria-labelledby="fiat-shamir-title">
           <h3 id="fiat-shamir-title"><span class="block-number">07</span> Fiat–Shamir over several rounds <span class="status status-planned">Outline</span></h3>
+          <p class="builds-on">Builds on <a href="../concepts/fiat-shamir.html">Fiat–Shamir and fixed-weight challenges</a>, explained on its own page.</p>
           
           
           
@@ -206,6 +214,7 @@
         </article>
 <article class="block stub" id="fields" aria-labelledby="fields-title">
           <h3 id="fields-title"><span class="block-number">08</span> Binary fields <span class="status status-planned">Outline</span></h3>
+          <p class="builds-on">Builds on <a href="../concepts/binary-fields.html">Binary fields</a>, explained on its own page.</p>
           
           
           

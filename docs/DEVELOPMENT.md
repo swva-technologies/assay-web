@@ -32,7 +32,8 @@ the published ones as they are (section 8).
 
 ```
 content/  ──scripts/build.mjs──▶  index.html, how-it-works.html, 404.html,
-                                  schemes/*.html, sitemap.xml, robots.txt
+                                  schemes/*.html, concepts/*.html,
+                                  sitemap.xml, robots.txt
                                   (static files, committed)
 css/assay.css, js/            ──▶ loaded by every page at run time, by URLs
                                   that carry their version (?v=<hash>)
@@ -46,11 +47,11 @@ writes static HTML. Everything that turns content into markup lives here:
 | `scripts/build.mjs` | The build. `--check` fails when a committed file is stale. |
 | `scripts/lib/assets.mjs` | Asset versions: a hash of each file and, for a module, of everything it imports; stamped into the pages and into the modules' own import specifiers. |
 | `scripts/lib/publish.mjs` | The list of published files. |
-| `scripts/lib/render.mjs` | The page shell (head, header, footer) and the scheme pages. |
+| `scripts/lib/render.mjs` | The page shell (head, header, footer), the scheme pages and the concept pages. |
 | `scripts/lib/markup.mjs` | The inline text markup: the only way content text becomes HTML. Escapes everything else. |
 | `scripts/lib/figure.mjs` | Declarative diagrams: checks a figure and draws it as SVG, with its legend. |
 | `scripts/lib/figures/` | One module per figure type (`flow`, `sequence`, `matrix`, `bits`, `tree`, `stack`) and their shared helpers. |
-| `scripts/lib/schema.mjs` | The scheme manifest format and its checks. |
+| `scripts/lib/schema.mjs` | The scheme manifest and concept page formats and their checks. |
 | `scripts/lib/lean.mjs` | Finds a declaration in Lean source (comments stripped, namespaces tracked). |
 | `scripts/ground.mjs` | Checks every cited declaration exists at its pinned commit, and every Assay status against Assay's API table there. |
 | `scripts/lib/api-surface.mjs` | Reads Assay's `docs/API_SURFACE.md` and cross-checks a claim's status against it. |
@@ -71,8 +72,8 @@ complete without script.
 | `js/theme.js` | Classic script in `<head>`: applies the theme before first paint; the toggle. |
 | `js/app.js` | Module: the Plain/Precise switch, opening a linked precise layer, mounting interactive figures from a fixed table. |
 | `js/lib/svg.js` | Builds DOM and SVG node by node; refuses `on*` and `style` attributes. |
-| `js/lib/seed-tree.js` | Pure logic of the seed-tree figure (unit-tested). |
-| `js/figures/seed-tree.js` | The seed-tree figure's drawing and input. |
+| `js/lib/*.js` | Pure logic of the interactive figures, no DOM (unit-tested): `seed-tree.js` (covers of complete and truncated trees), `monomial.js` (the toy identification round over `F_7`), `keccak.js` (SHA-3 and SHAKE), `challenge.js` (fixed-weight challenges), `gf2n.js` (binary-field multiplication). |
+| `js/figures/*.js` | Each interactive figure's drawing and input, exporting `mount(figure)`. |
 
 `package.json` exists only to mark `.js` files as ES modules for Node; the site
 has no dependencies.
@@ -119,6 +120,30 @@ Write a new relative import without a stamp and let the build add it.
 Edit `content/schemes/<id>.json`, or add one; the format is in
 [`SCHEME_MANIFEST.md`](SCHEME_MANIFEST.md). The build rejects a manifest that
 does not pass its checks and says why. Build, check, commit.
+
+### Edit or add a concept page
+
+A concept page (`content/concepts/<id>.json`, format `assay-web/concept@1`)
+explains one idea several schemes share, and a scheme block links to it with
+`"concept": "<id>"` (manifest format 1.1). Concepts are written by this site's
+maintainers, not submitted, and cite only the claims of `content/assay.json`,
+by id. Fields, checked by `checkConcept` in `scripts/lib/schema.mjs`:
+
+- `id`, `order` (position in the list), `title`, `summary`, optional `intro`
+  and `limits` (text blocks).
+- `references`: the sources the precise layers follow, by key, each with
+  `label` (short, shown in the source line), `title`, `date` (`YYYY` or
+  `YYYY-MM-DD`), an https `url` and optionally `version`.
+- `sections`: like scheme blocks (`id`, `title`, `status`, `plain`,
+  `precise`, `figure`, `interactive`, `claims`, `reviewed`). A written section
+  has a `specRef` that names its references as `[key]`, for example
+  `"[fips197] §4.2"`; the page links each key to its reference, and the build
+  refuses a key the page does not list.
+- `provenance`: `author`, and optionally `reviewed` for the whole page.
+
+The page lists the scheme blocks that build on it, and `check-reviews.mjs`
+holds its review records to their text as for a scheme block (a new edition
+of a reference is a change).
 
 ### Cite an Assay result
 
@@ -258,8 +283,13 @@ node scripts/smoke.mjs        # browser probe, against the local server
 | `figure.test.mjs` | Every figure type: its gallery example passes and draws inside its size, its refusals (fit, ranges, truncation, upward imports), legends from the roles used, escaping of every string. |
 | `lean.test.mjs` | Namespace-aware declaration lookup; a declaration's statement up to its body. |
 | `api-surface.test.mjs` | Reading Assay's API table in all its shapes; an overstated chip, a missing or misfiled name, an unlisted definition each fail. |
-| `reviews.test.mjs` | A review holds while its text is unchanged and fails when the block or a claim it cites changes. |
-| `seed-tree.test.mjs` | The seed-tree cover, against Assay's three facts, on every leaf set up to 16 leaves. |
+| `reviews.test.mjs` | A review holds while its text is unchanged and fails when the block (or a concept section) or a claim it cites changes. |
+| `seed-tree.test.mjs` | The seed-tree cover, against Assay's three facts, on every leaf set of every tree of 1 to 12 rounds, complete and truncated; the cover sizes the concept page quotes. |
+| `monomial.test.mjs` | The toy identification round: completeness for every secret and nonce on small codes, special soundness for every pair of accepted answers (a sample of secrets), uniform responses, the toy's orbit and stabiliser sizes, the figure's provers. |
+| `keccak.test.mjs` | SHA3-256, SHAKE-128 and SHAKE-256 against Node's, at every length around the block boundaries, and FIPS 202's empty-input values. |
+| `challenge.test.mjs` | `C(t, w) · n^w` against enumeration; the figure's LESS presets against the LESS manifest; the expansion's weight and range. |
+| `concepts.test.mjs` | Every concept page passes its checks; its refusals (unknown claim, unlisted reference, missing source); `concept` only in manifest 1.1 and only for a page that exists; the links both ways in the built pages. |
+| `gf2n.test.mjs` | FIPS 197's examples, the whole `F_{2^8}` table against a slow reference, inverses, the steps the figure shows. |
 | `site.test.mjs` | Every built page: the CSP, no inline code, links and anchors resolve (the 404 page's from the site root, every other page's relative), unique ids, no private repository names, claim statuses, no stale output, runtime scripts free of sinks, every asset URL carrying its current version, the sitemap, social metadata, the published file list. |
 | `assets.test.mjs` | Version stamps on every specifier form; versions following the import graph; cycles refused. |
 | `workflows.test.mjs` | Actions pinned by commit, no stored token, no `pull_request_target`, timeouts; the deploy's guards. |
@@ -274,7 +304,11 @@ outside its box or its drawing or on top of other text, and any
 asset requested without its version or answered
 with an error, then loads two missing pages (one nested) to check the 404 page
 is styled and links back into the site, and exercises
-the reading-level switch, the theme toggle and the seed-tree figure.
+the reading-level switch, the theme toggle and every interactive figure: the
+seed tree (complete and truncated), the identification round (an honest prover
+always passes, a cheater about half the time), Fiat–Shamir (a flipped bit
+changes the digest; a LESS preset's count) and the binary field (FIPS 197's
+examples).
 
 ## 7. Continuous integration
 

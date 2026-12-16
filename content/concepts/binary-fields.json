@@ -1,0 +1,62 @@
+{
+  "schema": "assay-web/concept@1",
+  "id": "binary-fields",
+  "order": 4,
+  "title": "Binary fields",
+  "summary": "Bytes and longer bit strings can be added and multiplied so that every rule of ordinary arithmetic holds and every nonzero value can be divided by. AES lives in such a field, and so do FAEST and SDitH.",
+  "references": {
+    "fips197": {
+      "label": "FIPS 197",
+      "title": "Advanced Encryption Standard (AES), FIPS PUB 197",
+      "version": "of 26 November 2001",
+      "date": "2001-11-26",
+      "url": "https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.197.pdf"
+    }
+  },
+  "sections": [
+    {
+      "id": "polynomials",
+      "title": "Bytes as polynomials",
+      "status": "written",
+      "plain": [
+        "Read the eight bits of a byte as the coefficients of a polynomial: bit $i$ is the coefficient of $x^i$, and each coefficient is 0 or 1. The byte `0x57`, bits `01010111`, is $x^6 + x^4 + x^2 + x + 1$. Coefficients are added modulo 2, so $1 + 1 = 0$ and adding two bytes is XOR: no carries, ever."
+      ],
+      "precise": [
+        "$F_2 = \\{0, 1\\}$ with arithmetic modulo 2. A number below $2^{bits}$ stands for the polynomial $∑ b_i x^i$ over $F_2$, where $b_i$ is its bit $i$; the sum of two such polynomials is the polynomial of their XOR."
+      ],
+      "specRef": "[fips197] §3.2 and §4.1",
+      "claims": []
+    },
+    {
+      "id": "multiply",
+      "title": "Multiplying: a product, then a remainder",
+      "status": "written",
+      "interactive": "binary-field",
+      "plain": [
+        "To multiply two bytes, multiply their polynomials: shift the first left once for each set bit of the second and XOR the copies together (a carry-less product). The result can reach $x^{14}$, too big for a byte, so it is reduced: AES fixes $x^8 = x^4 + x^3 + x + 1$, and the part from $x^8$ up is folded back down until what is left fits in eight bits. The figure does both, step by step, the way Assay's executable arithmetic does."
+      ],
+      "precise": [
+        "$F_{2^8} = F_2[x] / (m)$ with $m = x^8 + x^4 + x^3 + x + 1$. The product $a · b$ is $(a b) \\bmod m$: the carry-less product, then the remainder modulo $m$. Writing a value as $h · x^8 + l$ with $l$ below $x^8$, it is congruent to $l + h · (x^4 + x^3 + x + 1)$; repeating while the value has terms at $x^8$ or above leaves the remainder. FIPS 197's example: $\\{57\\} · \\{83\\} = \\{c1\\}$.",
+        "Assay's arithmetic is written on natural numbers for speed (`Assay.clmul`, `Assay.BinaryField.reduce`, `mul`) and proved equal to the algebra: the carry-less product is the product in $F_2[x]$, reduction is the remainder modulo the modulus, and the result is multiplication in the quotient ring."
+      ],
+      "specRef": "[fips197] §4.2",
+      "claims": ["binary-field-arith"]
+    },
+    {
+      "id": "moduli",
+      "title": "Why the modulus must be irreducible",
+      "status": "written",
+      "plain": [
+        "Every nonzero byte has an inverse (a byte it multiplies to 1) only if the modulus cannot be split into two smaller polynomials, just as every nonzero number has an inverse modulo a prime. AES's $x^8 + x^4 + x^3 + x + 1$ cannot be split, and AES's S-box is built on inversion in this field. FAEST and SDitH work in larger fields of the same kind, with 128, 192 or 256 bits, and their moduli are irreducible too; Lean's kernel checks all four."
+      ],
+      "precise": [
+        "With $m$ irreducible of degree $bits$, $F_2[x] / (m)$ is a field with $2^{bits}$ elements, the Galois field $GF(2^{bits})$. The moduli Assay checks are $x^8 + x^4 + x^3 + x + 1$; $x^{128} + x^7 + x^2 + x + 1$; $x^{192} + x^7 + x^2 + x + 1$; and $x^{256} + x^{10} + x^5 + x^2 + 1$, each proved irreducible by Rabin's test with certificates the kernel checks."
+      ],
+      "specRef": "[fips197] §4.2, for AES's modulus and inverses",
+      "claims": ["binary-field-moduli", "binary-field-arith"]
+    }
+  ],
+  "provenance": {
+    "author": "Assay web app maintainers (first draft, for review)"
+  }
+}

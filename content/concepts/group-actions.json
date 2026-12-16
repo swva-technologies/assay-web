@@ -1,0 +1,76 @@
+{
+  "schema": "assay-web/concept@1",
+  "id": "group-actions",
+  "order": 1,
+  "title": "Group actions and the identification round",
+  "summary": "How a signer proves it knows a secret map between two public objects, one coin flip at a time, without showing the map: the round LESS repeats, run here on a toy code.",
+  "references": {
+    "less": {
+      "label": "LESS 2.0",
+      "title": "LESS: Linear Equivalence Signature Scheme",
+      "version": "2.0",
+      "date": "2025-02-07",
+      "url": "https://less-project.com/LESS-2025-02-07.pdf"
+    }
+  },
+  "sections": [
+    {
+      "id": "actions",
+      "title": "Moves on objects",
+      "status": "written",
+      "plain": [
+        "A *group action* is a set of moves that act on objects. Doing one move and then another is again a move, doing nothing is a move, and every move can be undone. In LESS the objects are linear codes and the moves shuffle and rescale the positions of every word.",
+        "Two objects are *equivalent* when some move carries one to the other. Given two equivalent objects, it can be easy to check a proposed move and hard to find one. That gap is what a signature built on a group action rests on: the secret key is a move, and the public key is an object together with where the move takes it."
+      ],
+      "precise": [
+        "A group $G$ acts on a set $X$ by $(g, x) ↦ g·x$ with $1·x = x$ and $(g h)·x = g·(h·x)$. The orbit of $x$ is $G·x = \\{g·x : g ∈ G\\}$; two points are equivalent when they lie in one orbit. The relation behind the signatures is $R = \\{((x_0, x_1), g) : g·x_0 = x_1\\}$, and finding a witness $g$ for a given pair is the search problem the key distribution makes hard, or not.",
+        "In LESS, $G$ is the group of $n × n$ monomial matrices over $F_q$ (a permutation times an invertible diagonal matrix), acting on $k$-dimensional codes $C ⊆ F_q^n$ by $C ↦ C Q$. A code is written by a generator matrix, and its reduced row echelon form is a canonical form for row operations, so $RREF(G Q)$ names the code $C Q$ whatever generator matrix $G$ of $C$ was used."
+      ],
+      "specRef": "[less] §2 and §3.1",
+      "claims": ["linear-codes", "mce-problem", "canonical-form", "gi-to-mce"]
+    },
+    {
+      "id": "round",
+      "title": "One round: answering a coin flip",
+      "status": "written",
+      "interactive": "identification-round",
+      "plain": [
+        "The prover knows a move $Q$ that carries the public code $G_0$ to the public code $G_1$. It picks a fresh random move $Q̃$ and sends where $Q̃$ takes $G_0$: the commitment. The verifier flips a coin. On 0 the prover sends $Q̃$, which takes $G_0$ to the commitment. On 1 it sends $Q^{−1} Q̃$: first undo the secret, then apply $Q̃$, which takes $G_1$ to the commitment. The verifier checks the move it got.",
+        "Either answer alone is a uniformly random move, so it says nothing about $Q$. A prover without $Q$ can prepare for one side of the coin, never both: answering both for one commitment would mean holding two moves whose combination carries $G_0$ to $G_1$, which is a secret key. So a cheater is caught half the time. Try it: switch the prover to a cheating one and run a thousand rounds."
+      ],
+      "precise": [
+        "With the action written on the left as in Assay: commit $a = h·x_0$ for uniform $h ∈ G$; challenge $c ∈ \\{0, 1\\}$; respond $r = h$ for $c = 0$ and $r = h g^{−1}$ for $c = 1$; accept iff $r·x_c = a$. The figure writes the same round with matrices on the right: $A = RREF(G_0 Q̃)$, $r = Q̃$ or $Q^{−1} Q̃$, and the check $RREF(G_c r) = A$.",
+        {
+          "list": [
+            "*Completeness*: $(h g^{−1})·(g·x_0) = h·x_0$.",
+            "*Special soundness*: accepting $(a, 0, r_0)$ and $(a, 1, r_1)$ give $r_0·x_0 = r_1·x_1$, so $r_1^{−1} r_0$ carries $x_0$ to $x_1$.",
+            "*Perfect honest-verifier zero knowledge*: draw $c$ and a uniform $r$ and output $(r·x_c, c, r)$; this is distributed exactly as an honest transcript, because $h ↦ h g^{−1}$ is a bijection of $G$."
+          ]
+        },
+        "LESS commits to a canonical form of the code under a second, commuting action rather than to the code itself, which lets a response reveal less than a whole move; Assay proves the same three properties for that variant."
+      ],
+      "specRef": "[less] §3.1",
+      "claims": ["ga-sigma", "canon-sigma"]
+    },
+    {
+      "id": "toy",
+      "title": "The toy in the figure",
+      "status": "written",
+      "plain": [
+        "The figure uses codes of length 4 and dimension 2 over the field with 7 elements, written as $2 × 4$ matrices in reduced row echelon form. There are $4! · 6^4 = 31{,}104$ moves. The public code $G_0$ is fixed; 48 moves leave it where it is (among them the six that multiply every position by one nonzero number, which do not change a code), so its orbit holds $31{,}104 / 48 = 648$ codes, and every commitment is one of them.",
+        "A toy this small is no secret: all 31,104 moves can be tried in a moment. It shows the protocol, not the hardness."
+      ],
+      "precise": [
+        "The toy's code (`js/lib/monomial.js`) is checked exhaustively by the site's unit tests: completeness for every secret and every nonce on codes of length 3, special soundness for every pair of accepted answers to one commitment under a sample of secrets, the response to each challenge uniform over the group, and the orbit and stabiliser sizes above. Those are tests of the toy, not the theorems Assay proves for every group action."
+      ],
+      "specRef": "[less] §3.1, for the round the toy follows",
+      "claims": []
+    }
+  ],
+  "limits": [
+    "The theorems cited here are about the round on any group action. None says that any particular group action is hard to invert: monomial code equivalence is believed hard at LESS's sizes, and that belief is an assumption, not a result of Assay's. The reduction from graph isomorphism to code equivalence that Assay proves is a worst-case statement and is not evidence of hardness for random keys."
+  ],
+  "provenance": {
+    "author": "Assay web app maintainers (first draft, for review)"
+  }
+}

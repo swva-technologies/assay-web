@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>Concepts — Assay, explained</title>
+  <meta name="description" content="Ideas several post-quantum signature schemes share, each on its own page with a figure to try and what Assay proves about it.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Assay, explained">
+  <meta property="og:title" content="Concepts — Assay, explained">
+  <meta property="og:description" content="Ideas several post-quantum signature schemes share, each on its own page with a figure to try and what Assay proves about it.">
+  <meta property="og:url" content="https://swva-technologies.github.io/assay-web/concepts/">
+  <meta property="og:image" content="https://swva-technologies.github.io/assay-web/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, explained: post-quantum signature schemes drawn block by block, with what has been checked by machine about each block.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg?v=016219ec4ab1" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/assay.css?v=3edf8797356a">
+  <script src="../js/theme.js?v=5893b624b35c"></script>
+  <script type="module" src="../js/app.js?v=7a3a8ea66d4a"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 9v14l-12 7-12-7V9z" fill="currentColor"/><path d="m10 16.5 4 4 8-9" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Assay, explained</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../index.html">Overview</a></li>
+          <li><a href="../how-it-works.html">How Assay works</a></li>
+          <li><a href="../schemes/index.html">Schemes</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">Concepts</a></li>
+        </ul>
+      </nav>
+      <div class="header-tools">
+        <div id="reading-level" class="segmented" role="group" aria-label="Reading level" hidden>
+          <button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button>
+          <button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button>
+        </div>
+        <button id="theme-toggle" class="toggle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span class="visually-hidden">Dark theme</span></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <div class="container">
+      <header class="page-head">
+        <h1>Concepts</h1>
+        <p class="lede">Ideas several schemes share get a page of their own, with a figure to try. Each scheme’s building blocks link here instead of explaining the idea again.</p>
+      </header>
+      <div class="grid grid-3">
+          <a class="card-link" href="group-actions.html"><div class="card"><h3>Group actions and the identification round</h3><p>How a signer proves it knows a secret map between two public objects, one coin flip at a time, without showing the map: the round LESS repeats, run here on a toy code.</p></div></a>
+          <a class="card-link" href="fiat-shamir.html"><div class="card"><h3>Fiat–Shamir and fixed-weight challenges</h3><p>A signature has no verifier to flip coins, so a hash of the commitments and the message flips them. Many schemes open only a few of many rounds; here is how those challenges are drawn and counted.</p></div></a>
+          <a class="card-link" href="seed-trees.html"><div class="card"><h3>Seed trees</h3><p>One short secret seed grows into a tree whose leaves are the seeds of every round. To reveal many leaves, a signer publishes a few inner nodes instead.</p></div></a>
+          <a class="card-link" href="binary-fields.html"><div class="card"><h3>Binary fields</h3><p>Bytes and longer bit strings can be added and multiplied so that every rule of ordinary arithmetic holds and every nonzero value can be divided by. AES lives in such a field, and so do FAEST and SDitH.</p></div></a>
+        </div>
+      <h2>Which schemes use which</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Concept</th><th scope="col">Used by</th></tr></thead>
+        <tbody>
+<tr><th scope="row"><a href="group-actions.html">Group actions and the identification round</a></th><td>LESS</td></tr>
+<tr><th scope="row"><a href="fiat-shamir.html">Fiat–Shamir and fixed-weight challenges</a></th><td>LESS, SDitH, FAEST</td></tr>
+<tr><th scope="row"><a href="seed-trees.html">Seed trees</a></th><td>LESS</td></tr>
+<tr><th scope="row"><a href="binary-fields.html">Binary fields</a></th><td>SDitH, FAEST</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>An explainer for <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer"><code>c717797</code></a>, from published sources only.</p>
+      <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -13,6 +13,7 @@ const NAV = [
   { key: 'overview', href: 'index.html', label: 'Overview' },
   { key: 'how', href: 'how-it-works.html', label: 'How Assay works' },
   { key: 'schemes', href: 'schemes/index.html', label: 'Schemes' },
+  { key: 'concepts', href: 'concepts/index.html', label: 'Concepts' },
 ];
 
 const githubTree = (repo, commit) => `https://github.com/${repo}/tree/${commit}`;
@@ -175,23 +176,25 @@ ${items}
         </section>`;
 }
 
-function blockHtml(m, b, index, library) {
-  const sources = { assay: library.assay, ...(m.sources ?? {}) };
-  const claims = (b.claims ?? []).map((c, j) => (typeof c === 'string'
-    ? claimItem(`assay:${c}`, library.claims[c], library.assay)
-    : claimItem(`${m.id}:${b.id}:${j}`, c, sources[c.source])));
+/** One building block of a scheme, or one section of a concept page:
+    figure, review line, plain layer, precise layer with its source, and
+    what Assay proves or checks. `claims` are rendered claim items; `source`
+    the line under the precise layer; `note` an optional line under the
+    title (the concept a block builds on). */
+function sectionHtml({ b, index, claims, source, review, note = '' }) {
   const precise = b.precise
     ? `<details class="precise" id="${b.id}-precise">
             <summary>Precisely</summary>
             ${blocks(b.precise)}
-            ${b.specRef ? `<p class="provenance">Specification: ${inline(b.specRef)}</p>` : ''}
+            ${source}
           </details>`
     : '';
   return `<article class="block${b.status === 'outline' ? ' stub' : ''}" id="${b.id}" aria-labelledby="${b.id}-title">
           <h3 id="${b.id}-title"><span class="block-number">${String(index + 1).padStart(2, '0')}</span> ${inline(b.title)}${b.status === 'outline' ? ' <span class="status status-planned">Outline</span>' : ''}</h3>
+          ${note}
           ${b.figure ? figureHtml(b.figure, `${b.id}-figure`, b.figureCaption) : ''}
           ${b.interactive ? interactiveHtml(b.interactive) : ''}
-          ${b.status === 'written' ? reviewLine(b.reviewed ?? m.provenance.reviewed) : ''}
+          ${b.status === 'written' ? review : ''}
           <div class="plain">${blocks(b.plain)}</div>
           ${precise}
           <div class="in-assay">
@@ -199,6 +202,20 @@ function blockHtml(m, b, index, library) {
             ${claims.length ? `<ul class="claims">${claims.join('')}</ul>` : '<p class="provenance">No Assay result is cited for this block yet.</p>'}
           </div>
         </article>`;
+}
+
+function blockHtml(m, b, index, library, concepts) {
+  const sources = { assay: library.assay, ...(m.sources ?? {}) };
+  const claims = (b.claims ?? []).map((c, j) => (typeof c === 'string'
+    ? claimItem(`assay:${c}`, library.claims[c], library.assay)
+    : claimItem(`${m.id}:${b.id}:${j}`, c, sources[c.source])));
+  const concept = b.concept ? concepts.get(b.concept) : null;
+  return sectionHtml({
+    b, index, claims,
+    source: b.specRef ? `<p class="provenance">Specification: ${inline(b.specRef)}</p>` : '',
+    review: reviewLine(b.reviewed ?? m.provenance.reviewed),
+    note: concept ? `<p class="builds-on">Builds on <a href="../concepts/${esc(concept.id)}.html">${inline(concept.title)}</a>, explained on its own page.</p>` : '',
+  });
 }
 
 function parametersHtml(t) {
@@ -218,7 +235,8 @@ ${rows}
 }
 
 function provenanceHtml(m) {
-  const sources = Object.entries(m.sources ?? {}).map(([k, s]) => `<dd><code>${esc(k)}</code>: <a href="${esc(githubTree(s.repository, s.commit))}" rel="noopener noreferrer">${esc(s.repository)} at <code>${s.commit.slice(0, 7)}</code></a></dd>`).join('');
+  const entries = Object.entries(m.sources ?? {}).map(([k, s]) => `<li><code>${esc(k)}</code>: <a href="${esc(githubTree(s.repository, s.commit))}" rel="noopener noreferrer">${esc(s.repository)} at <code>${s.commit.slice(0, 7)}</code></a></li>`).join('');
+  const sources = entries ? `<dd><ul class="plain-list">${entries}</ul></dd>` : '';
   const written = m.blocks.filter((b) => b.status === 'written');
   const reviewedBlocks = written.filter((b) => b.reviewed).length;
   const reviewed = m.provenance.reviewed
@@ -236,7 +254,7 @@ function provenanceHtml(m) {
         </section>`;
 }
 
-export function schemePage(m, library) {
+export function schemePage(m, library, concepts = new Map()) {
   const toc = [
     ['overview', 'Overview'],
     ...(m.parameters ? [['parameters', 'Parameter sets']] : []),
@@ -270,7 +288,7 @@ export function schemePage(m, library) {
         <section aria-labelledby="blocks">
           <h2 id="blocks">Building blocks</h2>
           <p>Each block says what it is for in plain words. Open <em>Precisely</em> for the exact statement, or switch the whole page with <em>Precise</em> at the top.</p>
-          ${m.blocks.map((b, i) => blockHtml(m, b, i, library)).join('\n')}
+          ${m.blocks.map((b, i) => blockHtml(m, b, i, library, concepts)).join('\n')}
         </section>
         ${m.limits ? `<section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn">${blocks(m.limits)}</div></section>` : ''}
         ${m.errata?.length ? errataHtml(m) : ''}
@@ -304,5 +322,102 @@ ${rows}
       </table></div>
       <h2>Submitting a scheme</h2>
       <p>A scheme page is a JSON manifest under <code>content/schemes/</code>, checked by the build and reviewed before it is published. Its text is plain text with a few marks, its diagrams are boxes and arrows the site draws itself, and every result it cites names a declaration in a public repository at a fixed commit, which the build checks. See <a href="https://github.com/swva-technologies/assay-web/blob/main/docs/SCHEME_MANIFEST.md" rel="noopener noreferrer">the manifest format</a> and <a href="../figures.html">the figure gallery</a>.</p>
+    </div>`;
+}
+
+/** A concept's specRef, with each [key] written as a link to that reference. */
+function sourceLine(c, specRef) {
+  const linked = specRef.replace(/\[([a-z][a-z0-9-]*)\](?!\()/g, (_, key) => {
+    const r = c.references[key];
+    return `[${r.label.replace(/[\\`*$[\]]/g, '\\$&')}](${r.url})`;
+  });
+  return `<p class="provenance">Source: ${inline(linked)}</p>`;
+}
+
+/** The scheme blocks that build on a concept: [{ m, b }]. */
+export function conceptUsers(concept, manifests) {
+  return manifests.flatMap((m) => m.blocks.filter((b) => b.concept === concept.id).map((b) => ({ m, b })));
+}
+
+export function conceptPage(c, library, manifests) {
+  const users = conceptUsers(c, manifests);
+  const toc = [
+    ...c.sections.map((s) => [s.id, s.title]),
+    ...(users.length ? [['used-by', 'Where the schemes use it']] : []),
+    ...(c.limits ? [['limits', 'What this page does not claim']] : []),
+    ['provenance', 'Where this page comes from'],
+  ];
+  const written = c.sections.filter((s) => s.status === 'written');
+  const reviewed = c.provenance.reviewed
+    ? `<dd>The whole page: ${esc(c.provenance.reviewed.by)}, ${esc(c.provenance.reviewed.date)}, as of ${commitLink(c.provenance.reviewed.commit)}</dd>`
+    : `<dd>${written.length ? `${written.filter((s) => s.reviewed).length} of ${written.length} written sections` : 'Not yet reviewed'}</dd>`;
+  // One <dd> for all of them: the list is a two-column grid, one term to a row.
+  const refs = `<dd><ul class="plain-list">${Object.values(c.references).map((r) => `<li><a href="${esc(r.url)}" rel="noopener noreferrer">${esc(r.title)}</a>${r.version ? `, version ${esc(r.version)}` : ''}, ${esc(r.date)}</li>`).join('')}</ul></dd>`;
+  return `    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Concepts</a></li><li aria-current="page">${inline(c.title)}</li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">Concept</p>
+        <h1>${inline(c.title)}</h1>
+        <p class="lede">${inline(c.summary)}</p>
+      </header>
+      <div class="with-toc">
+        <nav class="toc" aria-label="On this page">
+          <ol>
+            ${toc.map(([id, label]) => `<li><a href="#${id}">${inline(label)}</a></li>`).join('\n            ')}
+          </ol>
+        </nav>
+        <div>
+        ${c.intro ? blocks(c.intro) : ''}
+        ${c.sections.map((s, i) => sectionHtml({
+    b: s, index: i,
+    claims: (s.claims ?? []).map((id) => claimItem(`assay:${id}`, library.claims[id], library.assay)),
+    source: s.specRef ? sourceLine(c, s.specRef) : '',
+    review: reviewLine(s.reviewed ?? c.provenance.reviewed),
+  })).join('\n')}
+        ${users.length ? `<section aria-labelledby="used-by">
+          <h2 id="used-by">Where the schemes use it</h2>
+          <ul>
+${users.map(({ m, b }) => `            <li><a href="../schemes/${esc(m.id)}.html#${esc(b.id)}">${esc(m.name)}: ${inline(b.title)}</a></li>`).join('\n')}
+          </ul>
+        </section>` : ''}
+        ${c.limits ? `<section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn">${blocks(c.limits)}</div></section>` : ''}
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">Where this page comes from</h2>
+          <dl>
+            <dt>Sources</dt>${refs}
+            <dt>Written by</dt><dd>${esc(c.provenance.author)}</dd>
+            <dt>Reviewed</dt>${reviewed}
+            <dt>Content</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/${esc(c.id)}.json" rel="noopener noreferrer"><code>content/concepts/${esc(c.id)}.json</code></a></dd>
+          </dl>
+        </section>
+        </div>
+      </div>
+    </div>`;
+}
+
+export function conceptCards(concepts, prefix) {
+  return `<div class="grid grid-3">
+${concepts.map((c) => `          <a class="card-link" href="${prefix}${c.id}.html"><div class="card"><h3>${inline(c.title)}</h3><p>${inline(c.summary)}</p></div></a>`).join('\n')}
+        </div>`;
+}
+
+export function conceptsIndex(concepts, manifests) {
+  const rows = concepts.map((c) => {
+    const users = [...new Set(conceptUsers(c, manifests).map(({ m }) => m.name))];
+    return `<tr><th scope="row"><a href="${c.id}.html">${inline(c.title)}</a></th><td>${users.length ? users.map(esc).join(', ') : '—'}</td></tr>`;
+  }).join('\n');
+  return `    <div class="container">
+      <header class="page-head">
+        <h1>Concepts</h1>
+        <p class="lede">Ideas several schemes share get a page of their own, with a figure to try. Each scheme’s building blocks link here instead of explaining the idea again.</p>
+      </header>
+      ${conceptCards(concepts, '')}
+      <h2>Which schemes use which</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Concept</th><th scope="col">Used by</th></tr></thead>
+        <tbody>
+${rows}
+        </tbody>
+      </table></div>
     </div>`;
 }

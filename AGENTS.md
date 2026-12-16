@@ -37,7 +37,8 @@ touching CSS, `js/`, figures or page structure.
   `scripts/lib/markup.mjs`; diagrams through `scripts/lib/figure.mjs`. In `js/`,
   build DOM with `js/lib/svg.js`; never `innerHTML`, `eval`, `fetch`, inline
   script, inline style or event-handler attributes. The CSP forbids them.
-- **Generated pages are not edited by hand.** `index.html`, `how-it-works.html`
-  and `schemes/*.html` come from `content/`; `site.test.mjs` fails on drift.
+- **Generated pages are not edited by hand.** `index.html`, `how-it-works.html`,
+  `schemes/*.html` and `concepts/*.html` come from `content/`; `site.test.mjs`
+  fails on drift.
 - **Mobile first, accessible.** Pages work without JavaScript; figures have
   text alternatives; text tokens keep 4.5:1 contrast in both themes.
