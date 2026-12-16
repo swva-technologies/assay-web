@@ -48,6 +48,24 @@ export function declarationLine(src, name) {
   return declarations(src).get(name) ?? 0;
 }
 
+/* Where a declaration's body starts: the first `:=`, `where` or line-leading
+   `|` outside brackets, so a named argument such as `(ε := 1)` in the
+   statement is not taken for the body. -1 when there is none yet. */
+function bodyStart(text) {
+  let depth = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text[i];
+    if (c === '(' || c === '[' || c === '{' || c === '⟨') depth += 1;
+    else if (c === ')' || c === ']' || c === '}' || c === '⟩') depth = Math.max(0, depth - 1);
+    else if (depth === 0) {
+      if (text.startsWith(':=', i)) return i;
+      if (/^where\b/.test(text.slice(i, i + 6)) && !/[\w.']/.test(text[i - 1] ?? ' ')) return i;
+      if (c === '|' && /(^|\n)\s*$/.test(text.slice(0, i))) return i;
+    }
+  }
+  return -1;
+}
+
 /** The statement of a declaration, whitespace-normalized: its text from the
     declaring line up to the `:=` (or `where`, or a `|` case) that starts its
     body, comments removed. Empty when the name is not declared. Used to
@@ -63,8 +81,8 @@ export function declarationStatement(src, name) {
     if (i > line - 1 && next.test(code[i])) break;
     lines.push(code[i]);
     const text = lines.join('\n');
-    const body = /:=|\bwhere\b|^\s*\|/m.exec(text);
-    if (body) return text.slice(0, body.index).replace(/\s+/g, ' ').trim();
+    const body = bodyStart(text);
+    if (body >= 0) return text.slice(0, body).replace(/\s+/g, ' ').trim();
   }
   return lines.join(' ').replace(/\s+/g, ' ').trim();
 }

@@ -1,0 +1,22 @@
+name: Lean 4 Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    # Pin to the Assay commit of lakefile.lean.
+    uses: swva-technologies/assay/.github/workflows/assay-gates.yml@c7177970860fec49499cc9cbac7764fad8b4331d
+    with:
+      roots: Example
+      source-dirs: Example scripts
+      test-command: ./scripts/fetch_kat.sh && lake build kat && lake exe kat

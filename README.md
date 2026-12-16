@@ -17,6 +17,9 @@ checks about each block.
 - **Every cited result is grounded.** A citation names a Lean declaration at a
   pinned commit of a public repository; `scripts/ground.mjs` checks it exists,
   and `scripts/ingest.mjs` reads Assay's modules, imports and CI results there.
+- **Feedback for scheme authors.** `scripts/ingest-scheme.mjs` reads a scheme
+  repository made from Assay's template and reports what it proves, under
+  which assumptions, what it tests and what is missing.
 
 ## Quick start
 

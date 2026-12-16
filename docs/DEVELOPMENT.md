@@ -60,6 +60,11 @@ writes static HTML. Everything that turns content into markup lives here:
 | `scripts/lib/map-derived.mjs` | A map joined with derived data: who owns each module and file, edges from imports and workflow calls, layers recomputed, gate results. |
 | `scripts/ingest.mjs` | Reads Assay at the pin into `content/derived/assay.json` (modules, imports, layers, the gates' results in Assay's CI, the contract); `--check` fails when it is stale. |
 | `scripts/lib/ingest.mjs` | The ingest's parsers: imports, docstrings, the layering script, the gates' steps, the contract, leading comments. |
+| `scripts/lib/github.mjs` | The public GitHub API, read only: a file at a commit, and how each gate step ended in the run at a commit. |
+| `scripts/ingest-scheme.mjs` | Reads a scheme repository made from Assay's template, at one commit, and writes the author's feedback report (and, with `--out`, a derived snapshot). See "Read a scheme repository" below. |
+| `scripts/lib/scheme-repo.mjs` | The scheme ingest's readers: the lakefile and its pins, modules and declarations, the API table, the headline freeze, `docs/PLAN.md`'s contract, parameter sets, named hypotheses; and drift between two snapshots. |
+| `scripts/lib/report.mjs` | The author's feedback report, as Markdown. |
+| `scripts/test/fixtures/` | A repository made by Assay's `scripts/new_scheme_repo.sh`, holding no scheme, and its expected report. |
 | `scripts/lib/lean.mjs` | Finds a declaration in Lean source (comments stripped, namespaces tracked). |
 | `scripts/ground.mjs` | Checks every cited declaration exists at its pinned commit, and every Assay status against Assay's API table there. |
 | `scripts/lib/api-surface.mjs` | Reads Assay's `docs/API_SURFACE.md` and cross-checks a claim's status against it. |
@@ -209,6 +214,32 @@ commit needs a finished run of Assay's gates; the ingest reads its results.
 Build and commit. A reviewed block whose cited claims changed
 needs a new review (below).
 
+### Read a scheme repository
+
+```bash
+node scripts/ingest-scheme.mjs OWNER/REPO COMMIT                 # the report, to standard output
+node scripts/ingest-scheme.mjs OWNER/REPO COMMIT --out snap.json --report report.md
+node scripts/ingest-scheme.mjs OWNER/REPO NEWCOMMIT --previous snap.json   # with what changed
+node scripts/ingest-scheme.mjs --dir PATH --repository OWNER/REPO          # a local copy, offline
+```
+
+The repository is fetched anonymously, so only a public one can be read; no
+Lean is built and none of its code runs. The report lists, at that commit:
+what to fix first (pins that disagree between `lakefile.lean`,
+`lake-manifest.json` and the gates workflow, a toolchain other than Assay's,
+a declaration the API table lists that is not declared, a frozen headline the
+table omits, a gate that failed in the run at the commit, a recomputed check
+that fails); the scheme contract as `docs/PLAN.md` states it; each headline
+declaration with its status and the hypotheses its statement names; what is
+missing (no proved theorem, *Statement only* rows, functions tested only,
+no parameter sets, no differential tests); the gates' results; and, with
+`--previous`, a moved pin, removed declarations, weakened statuses and
+changed statements. It never says a scheme is secure, and a missing proof is
+missing, never a failure. In GitHub Actions it is also written to the job
+summary. Reading Lean as text is approximate (plan §5, decision D1):
+hypotheses are the statement's `h`-named binders, and a statement is its text
+up to the body.
+
 ### Review a block, record a correction
 
 Review a written block against the checklist in
@@ -329,6 +360,7 @@ node scripts/smoke.mjs        # browser probe, against the local server
 | `concepts.test.mjs` | Every concept page passes its checks; its refusals (unknown claim, unlisted reference, missing source); `concept` only in manifest 1.1 and only for a page that exists; the links both ways in the built pages. |
 | `gf2n.test.mjs` | FIPS 197's examples, the whole `F_{2^8}` table against a slow reference, inverses, the steps the figure shows. |
 | `nist-drbg.test.mjs` | AES-256 against FIPS 197's appendices A.3 and C.3; the harness's seed and message of test 0, which every NIST signature file shares and Assay's self-test checks; the toy scheme's keys, signatures and refusals. |
+| `scheme-ingest.test.mjs` | The scheme ingest on the template fixture (its pins, modules, table, contract), the committed report, and in-memory variants: disagreeing pins and toolchain, statuses with named hypotheses and the freeze, missing declarations, failing gates and checks, drift, parameter sets, the parsers alone. |
 | `security-level.test.mjs` | `Term.Within` at its boundary, `Term.bits`, `Bound.Meets` and its slack, `Category.bits`, the quantity parser, and each LESS set's challenge term against its category. |
 | `site.test.mjs` | Every built page: the CSP, no inline code, links and anchors resolve (the 404 page's from the site root, every other page's relative), unique ids, no private repository names, claim statuses, no stale output, runtime scripts free of sinks, every asset URL carrying its current version, the sitemap, social metadata, the published file list. |
 | `assets.test.mjs` | Version stamps on every specifier form; versions following the import graph; cycles refused. |
@@ -352,8 +384,9 @@ Assay map, a link into a block's layer and the gates' results),
 the reading-level switch, the theme toggle and every interactive figure: the
 seed tree (complete and truncated), the identification round (an honest prover
 always passes, a cheater about half the time), Fiat–Shamir (a flipped bit
-changes the digest; a LESS preset's count) and the binary field (FIPS 197's
-examples).
+changes the digest; a LESS preset's count), the binary field (FIPS 197's
+examples), the known-answer test record (test 0 matches the NIST files) and
+the security-level check (a term added and removed).
 
 ## 7. Continuous integration
 
