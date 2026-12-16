@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir, stat } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { join, dirname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildSite, buildOutputs } from '../build.mjs';
@@ -105,7 +106,7 @@ test('runtime scripts have no HTML sink and no eval', async () => {
 });
 
 test('LESS: the challenge-space column is recomputed, not typed', () => {
-  const less = manifests.find((m) => m.id === 'less');
+  const less = JSON.parse(readFileSync(join(ROOT, 'content/maps/less.json'), 'utf8'));
   const log2Choose = (n, k) => { let s = 0; for (let i = 0; i < k; i += 1) s += Math.log2(n - i) - Math.log2(i + 1); return s; };
   for (const r of less.parameters.rows) {
     const bits = log2Choose(r.t, r.w) + r.w * Math.log2(r.s - 1);

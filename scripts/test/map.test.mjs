@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { checkMap, joinMap, mapOutline, MAP_SCHEMA_ID, BUDGETS } from '../../scripts/lib/map.mjs';
 
 const library = JSON.parse(await readFile(new URL('../../content/assay.json', import.meta.url), 'utf8'));
-const less = JSON.parse(await readFile(new URL('../../content/schemes/less.json', import.meta.url), 'utf8'));
+const less = JSON.parse(await readFile(new URL('../../content/maps/less.json', import.meta.url), 'utf8'));
 
 /* A small map on LESS's published structure, citing real library claims. */
 function fixture() {
@@ -13,6 +13,9 @@ function fixture() {
     id: 'fixture',
     title: 'A fixture',
     subject: 'scheme',
+    family: 'Code-based signature',
+    standardisation: 'A test fixture.',
+    contentStatus: 'outline',
     summary: 'A signature from code equivalence, as a map of its blocks.',
     specification: { ...less.specification },
     provenance: { author: 'Test' },

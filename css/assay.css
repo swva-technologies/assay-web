@@ -356,6 +356,73 @@ th { font-weight: 600; background: var(--surface-2); }
 .bit-table tr.section th { background: var(--surface-2); font-weight: 600; }
 .builds-on { font-size: var(--step--1); margin-top: 0; }
 
+/* ---------- Maps (schemes drawn as their building blocks) ----------
+   Two layouts are drawn; one shows. Both are 1:1 and scroll rather than
+   shrink. Text sizes match the build's measurements (figures/common.mjs). */
+.map-section { margin: var(--space-4) 0 var(--space-5); }
+.map-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--dg-fill); padding: var(--space-2) 0; }
+.map-svg { display: block; max-width: none; margin: 0 auto; }
+.map-scroll .map-large, .map-scroll .map-narrow { display: none; }
+@media (min-width: 70rem) {
+  .map-scroll .map-wide { display: none; }
+  .map-scroll .map-large { display: block; }
+}
+@media (max-width: 47.99rem) {
+  .map-scroll .map-wide { display: none; }
+  .map-scroll .map-narrow { display: block; }
+}
+.map-lane rect { fill: var(--surface-2); stroke: none; }
+.map-lane-title { font-size: 12px; font-weight: 600; fill: var(--ink-muted); }
+.map-edge { fill: none; stroke: var(--ink-muted); stroke-width: 1.25; }
+.map-edge-reduces-to { stroke-width: 2.5; }
+.map-edge-instantiates { stroke-dasharray: 8 3; }
+.map-edge-assumes { stroke-dasharray: 2 3; }
+.map-edge.map-edge-reading { stroke-dasharray: 5 4; }
+.map-arrow { fill: var(--ink-muted); }
+.map-node { cursor: pointer; }
+.map-node rect { fill: var(--dg-fill); stroke: var(--ink-muted); stroke-width: 1.25; }
+.map-node:focus { outline: none; }
+.map-node:hover rect, .map-node:focus-visible rect { stroke: var(--accent); stroke-width: 2.5; }
+.map-title { font-size: 14px; font-weight: 700; fill: var(--ink); }
+.map-kind, .map-summary { font-size: 12px; fill: var(--ink-muted); }
+/* A selection keeps every label legible: what is not near it loses only its
+   outline and its edges' weight, never contrast. */
+.map-svg.has-selection .map-edge { stroke: var(--line); }
+.map-svg.has-selection .map-edge.is-lit { stroke: var(--accent); stroke-width: 2.5; }
+.map-svg.has-selection .map-node rect { stroke: var(--line); }
+.map-svg.has-selection .map-node.is-near rect { stroke: var(--accent); stroke-width: 1.5; }
+.map-svg.has-selection .map-node.is-selected rect { stroke: var(--accent); stroke-width: 3; fill: var(--dg-fill-2); }
+.map-legend { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); padding: 0; margin: var(--space-2) 0; font-size: var(--step--1); color: var(--ink-muted); }
+.map-legend li { display: flex; align-items: center; gap: var(--space-2); }
+.map-legend-line { flex: none; }
+.map-meta { font-size: var(--step--1); color: var(--ink-muted); }
+.map-hint { display: none; font-size: var(--step--1); color: var(--ink-muted); margin: 0 0 var(--space-2); }
+.map-outline summary, .map-panel .layer > summary, .map-more .layer > summary, .goal .evidence > summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
+.map-block { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-3) var(--space-4); margin: 0 0 var(--space-3); background: var(--surface); }
+.map-block h3 { margin: 0 0 var(--space-1); }
+.map-block h3:focus { outline: none; }
+.map-block .eyebrow { margin: 0; }
+.map-block .purpose { margin: 0 0 var(--space-1); }
+.map-block .verdict-line { margin: 0 0 var(--space-2); font-size: var(--step--1); color: var(--ink-muted); }
+.map-block .layer { border-top: 1px solid var(--line); }
+.map-back { margin: var(--space-2) 0 0; font-size: var(--step--1); }
+.goals { list-style: none; padding: 0; margin: 0; }
+.goal { border-left: 3px solid var(--line); padding-left: var(--space-3); margin: 0 0 var(--space-3); }
+.goal > p { margin: 0 0 var(--space-1); }
+.vchip { display: inline-block; font-size: var(--step--1); font-weight: 600; border: 1px solid currentColor; border-radius: 999px; padding: 0 var(--space-2); margin-right: var(--space-1); white-space: nowrap; }
+.vchip-proved, .vchip-checked { color: var(--st-proved); }
+.vchip-assumption { color: var(--st-assume); }
+.vchip-tested { color: var(--st-tested); }
+.vchip-stated { color: var(--st-statement); }
+.vchip-none { color: var(--st-planned); border-style: dashed; }
+.vchip-fails { color: var(--st-statement); border-width: 2px; }
+table.compact { font-size: var(--step--1); }
+/* With script, the panel shows the selected block only, below the map. */
+.map-js .map-hint { display: block; }
+.map-js .map-panel .map-block { display: none; }
+.map-js .map-panel .map-block.is-selected { display: block; border-color: var(--accent); }
+.map-js .map-panel:not(.has-selection) { display: none; }
+
 /* ---------- States ---------- */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
@@ -374,6 +441,12 @@ th { font-weight: 600; background: var(--surface-2); }
   /* A role is a colour; without colours a box with a role keeps its thicker
      outline, and the legend's words name the roles. */
   .diagram .dg-thick { stroke: Highlight; }
+  .map-svg text { fill: CanvasText; }
+  .map-node rect, .map-lane rect { fill: Canvas; stroke: CanvasText; }
+  .map-edge { stroke: CanvasText; }
+  .map-arrow { fill: CanvasText; }
+  .map-svg.has-selection .map-edge.is-lit, .map-svg.has-selection .map-node.is-selected rect, .map-node:focus-visible rect { stroke: Highlight; }
+  .vchip { forced-color-adjust: none; color: CanvasText; border-color: CanvasText; background: Canvas; }
 }
 @media print {
   .site-header, .header-tools, .toc, .skip-link, .interactive .controls { display: none !important; }

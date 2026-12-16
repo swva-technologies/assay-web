@@ -16,7 +16,7 @@ const NAV = [
   { key: 'concepts', href: 'concepts/index.html', label: 'Concepts' },
 ];
 
-const githubTree = (repo, commit) => `https://github.com/${repo}/tree/${commit}`;
+export const githubTree = (repo, commit) => `https://github.com/${repo}/tree/${commit}`;
 const githubBlob = (repo, commit, path, line) => `https://github.com/${repo}/blob/${commit}/${path}${line ? `#L${line}` : ''}`;
 
 /** The address a page is published at: a folder's index.html is the folder. */
@@ -150,22 +150,22 @@ ${renderFigure(spec, id)}
           </figure>`;
 }
 
-function interactiveHtml(name) {
+export function interactiveHtml(name) {
   return `<figure class="interactive" data-figure="${esc(name)}">
             <p class="readout">Interactive figure: ${esc(INTERACTIVE[name])}. It needs JavaScript; the text below explains the same thing.</p>
           </figure>`;
 }
 
-const commitLink = (commit) => `<a href="https://github.com/swva-technologies/assay-web/tree/${esc(commit)}" rel="noopener noreferrer"><code>${esc(commit.slice(0, 7))}</code></a>`;
+export const commitLink = (commit) => `<a href="https://github.com/swva-technologies/assay-web/tree/${esc(commit)}" rel="noopener noreferrer"><code>${esc(commit.slice(0, 7))}</code></a>`;
 
 /** Who reviewed a written block, and the text they read; or that nobody has. */
-function reviewLine(r) {
+export function reviewLine(r) {
   return r
     ? `<p class="provenance review">Reviewed by ${esc(r.by)} on ${esc(r.date)}, as of ${commitLink(r.commit)}.</p>`
     : '<p class="provenance review">Not yet reviewed.</p>';
 }
 
-function errataHtml(m) {
+export function errataHtml(m) {
   const items = m.errata.map((e) => `<li><time datetime="${esc(e.date)}">${esc(e.date)}</time>${e.block ? ` (<a href="#${esc(e.block)}">${inline(m.blocks.find((b) => b.id === e.block).title)}</a>)` : ''}: ${inline(e.text)}</li>`).join('\n');
   return `<section aria-labelledby="corrections">
           <h2 id="corrections">Corrections</h2>
@@ -218,20 +218,21 @@ function blockHtml(m, b, index, library, concepts) {
   });
 }
 
-function parametersHtml(t) {
+export function parametersHtml(t, heading = true) {
   const head = t.columns.map((c) => `<th scope="col">${esc(c.label)}</th>`).join('');
   const rows = t.rows.map((r) => `<tr>${t.columns.map((c, i) => (i === 0 ? `<th scope="row">${esc(r[c.key])}</th>` : `<td>${esc(r[c.key])}</td>`)).join('')}</tr>`).join('\n');
-  return `<section aria-labelledby="parameters">
-          <h2 id="parameters">Parameter sets</h2>
-          <div class="table-wrap"><table>
+  const table = `<div class="table-wrap"><table>
             <caption class="visually-hidden">${inline(t.caption)}</caption>
             <thead><tr>${head}</tr></thead>
             <tbody>
 ${rows}
             </tbody>
           </table></div>
-          <p class="provenance">${inline(t.caption)}</p>
-        </section>`;
+          <p class="provenance">${inline(t.caption)}</p>`;
+  return heading ? `<section aria-labelledby="parameters">
+          <h2 id="parameters">Parameter sets</h2>
+          ${table}
+        </section>` : table;
 }
 
 function provenanceHtml(m) {
@@ -299,9 +300,16 @@ export function schemePage(m, library, concepts = new Map()) {
   return body;
 }
 
+/** A map's evidence in one line: "13 blocks; 10 goals: 8 proved, 1 checked, 1 no evidence". */
+export function mapCountsText(c) {
+  const parts = [['proved', 'proved'], ['assumption', 'proved under assumption'], ['checked', 'checked'], ['tested', 'tested'], ['stated', 'stated, not proved'], ['none', 'no evidence'], ['fails', 'fail']]
+    .map(([v, w]) => [c.by(v), w]).filter(([n]) => n > 0).map(([n, w]) => `${n} ${w}`);
+  return `${c.blocks} blocks; ${c.goals} goals${parts.length ? `: ${parts.join(', ')}` : ''}`;
+}
+
 export function schemeCards(manifests, prefix) {
   return `<div class="grid grid-3">
-${manifests.map((m) => `          <a class="card-link" href="${prefix}${m.id}.html"><div class="card"><h3>${esc(m.name)}</h3><p>${inline(m.summary)}</p><p><span class="status status-planned">${CONTENT_STATUSES[m.contentStatus]}</span></p></div></a>`).join('\n')}
+${manifests.map((m) => `          <a class="card-link" href="${prefix}${m.id}.html"><div class="card"><h3>${esc(m.name)}</h3><p>${inline(m.summary)}</p><p><span class="status status-planned">${CONTENT_STATUSES[m.contentStatus]}</span></p>${m.counts ? `<p class="provenance">${mapCountsText(m.counts)}</p>` : ''}</div></a>`).join('\n')}
         </div>`;
 }
 

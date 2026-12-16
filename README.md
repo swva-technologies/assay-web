@@ -54,11 +54,10 @@ docs/                 development guide, manifest and map formats, plan
 
 ## Status
 
-The LESS page is a worked example, SDitH and FAEST are outlines, and four
+The LESS page is a map of its building blocks, each with its goals and the
+verdict their evidence supports; SDitH and FAEST are outlines; and four
 shared concepts (group actions, Fiat–Shamir, seed trees, binary fields) have
-pages with interactive figures. The map format, the verdict engine and the
-recomputed checks are in place; the map pages that draw them come next. The
-plan for the full app is
+pages with interactive figures. The plan for the full app is
 [`docs/planning/PLAN_2026-12_ASSAY_WEB.md`](docs/planning/PLAN_2026-12_ASSAY_WEB.md).
 
 ## License

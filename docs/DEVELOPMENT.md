@@ -55,6 +55,8 @@ writes static HTML. Everything that turns content into markup lives here:
 | `scripts/lib/map.mjs` | The map format (`assay-web/map@1`, [`MAP_FORMAT.md`](MAP_FORMAT.md)): its checks, and the join with the evidence that refuses contradictions. |
 | `scripts/lib/verdict.mjs` | The verdict model: from a goal's evidence to what it establishes, in Assay's vocabulary. |
 | `scripts/lib/checks.mjs` | Recomputed checks over a map's parameters, compared exactly. |
+| `scripts/lib/map-layout.mjs` | A map's layout, at build time: lanes, rows, three widths, edges routed around boxes. |
+| `scripts/lib/map-render.mjs` | A map's page: the SVG layouts, the text outline, each block with its layers. |
 | `scripts/lib/lean.mjs` | Finds a declaration in Lean source (comments stripped, namespaces tracked). |
 | `scripts/ground.mjs` | Checks every cited declaration exists at its pinned commit, and every Assay status against Assay's API table there. |
 | `scripts/lib/api-surface.mjs` | Reads Assay's `docs/API_SURFACE.md` and cross-checks a claim's status against it. |
@@ -75,6 +77,7 @@ complete without script.
 | `js/theme.js` | Classic script in `<head>`: applies the theme before first paint; the toggle. |
 | `js/app.js` | Module: the Plain/Precise switch, opening a linked precise layer, mounting interactive figures from a fixed table. |
 | `js/lib/svg.js` | Builds DOM and SVG node by node; refuses `on*` and `style` attributes. |
+| `js/map.js` | A map's focus: selection by click, keyboard or `#block` link, neighbours lit, the block shown alone, Escape and the back button return. Logic in `js/lib/map.js` (unit-tested). |
 | `js/lib/*.js` | Pure logic of the interactive figures, no DOM (unit-tested): `seed-tree.js` (covers of complete and truncated trees), `monomial.js` (the toy identification round over `F_7`), `keccak.js` (SHA-3 and SHAKE), `challenge.js` (fixed-weight challenges), `gf2n.js` (binary-field multiplication). |
 | `js/figures/*.js` | Each interactive figure's drawing and input, exporting `mount(figure)`. |
 
@@ -130,8 +133,10 @@ Edit `content/maps/<id>.json`, or add one. The format is in
 [`MAP_FORMAT.md`](MAP_FORMAT.md). The build joins the map with its evidence
 and refuses it if a goal or edge cites a claim that does not exist or is not
 grounded, or if the map states more than the evidence supports. Each verdict
-comes from the evidence; never write one in the text. Maps are checked but
-not rendered until the renderer lands.
+comes from the evidence; never write one in the text. A scheme map is drawn
+as the scheme's page (`schemes/<id>.html`); keep box titles short, since the
+build refuses a word wider than a box on a phone. Run the browser probe after
+changing a map.
 
 ### Edit or add a concept page
 
@@ -302,7 +307,11 @@ node scripts/smoke.mjs        # browser probe, against the local server
 | `seed-tree.test.mjs` | The seed-tree cover, against Assay's three facts, on every leaf set of every tree of 1 to 12 rounds, complete and truncated; the cover sizes the concept page quotes. |
 | `monomial.test.mjs` | The toy identification round: completeness for every secret and nonce on small codes, special soundness for every pair of accepted answers (a sample of secrets), uniform responses, the toy's orbit and stabiliser sizes, the figure's provers. |
 | `keccak.test.mjs` | SHA3-256, SHAKE-128 and SHAKE-256 against Node's, at every length around the block boundaries, and FIPS 202's empty-input values. |
-| `challenge.test.mjs` | `C(t, w) · n^w` against enumeration; the figure's LESS presets against the LESS manifest; the expansion's weight and range. |
+| `challenge.test.mjs` | `C(t, w) · n^w` against enumeration; the figure's LESS presets against the LESS map; the expansion's weight and range. |
+| `verdict.test.mjs` | Every combination of evidence against the verdict rules; qualifiers, assumptions, warnings. |
+| `checks.test.mjs` | Recomputed checks: LESS's figures, the exact boundary at `2^λ`, refusals. |
+| `map.test.mjs` | The map format and its join: each contradiction refused, verdicts and outline on a fixture. |
+| `map-layout.test.mjs` | Every layout of the LESS map: boxes inside and apart, text inside boxes, edges from box to box and never under a box between; the page's starting state; focus logic. |
 | `concepts.test.mjs` | Every concept page passes its checks; its refusals (unknown claim, unlisted reference, missing source); `concept` only in manifest 1.1 and only for a page that exists; the links both ways in the built pages. |
 | `gf2n.test.mjs` | FIPS 197's examples, the whole `F_{2^8}` table against a slow reference, inverses, the steps the figure shows. |
 | `site.test.mjs` | Every built page: the CSP, no inline code, links and anchors resolve (the 404 page's from the site root, every other page's relative), unique ids, no private repository names, claim statuses, no stale output, runtime scripts free of sinks, every asset URL carrying its current version, the sitemap, social metadata, the published file list. |
@@ -317,8 +326,12 @@ themes and without JavaScript, for console errors, requests leaving the
 origin, sideways overflow (with every *Precisely* layer open), diagram text
 outside its box or its drawing or on top of other text, and any
 asset requested without its version or answered
-with an error, then loads two missing pages (one nested) to check the 404 page
-is styled and links back into the site, and exercises
+with an error, a map's layout wider than its frame or its text outside its
+boxes, then loads two missing pages (one nested) to check the 404 page
+is styled and links back into the site, and exercises the map (a box selects
+its block alone and lights its neighbours; the block's purpose fits two lines
+and its layers start closed; Escape, the arrow keys, a link to a goal and the
+back button),
 the reading-level switch, the theme toggle and every interactive figure: the
 seed tree (complete and truncated), the identification round (an honest prover
 always passes, a cheater about half the time), Fiat–Shamir (a flipped bit

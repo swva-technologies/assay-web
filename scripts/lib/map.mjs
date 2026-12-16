@@ -12,7 +12,7 @@
 
 import { inline, checkHref } from './markup.mjs';
 import { checkFigure } from './figure.mjs';
-import { ID, DATE, REPO, COMMIT, isText, checkText, checkReview, BLOCK_STATUSES, INTERACTIVE } from './schema.mjs';
+import { ID, DATE, REPO, COMMIT, isText, checkText, checkReview, BLOCK_STATUSES, INTERACTIVE, CONTENT_STATUSES } from './schema.mjs';
 import { CHECKS, runCheck } from './checks.mjs';
 import { goalVerdict, blockSummary, summaryText, CONTEXT_STATUSES } from './verdict.mjs';
 
@@ -74,9 +74,18 @@ export function checkMap(m, { concepts = [] } = {}) {
   if (typeof m.id !== 'string' || !ID.test(m.id)) errors.push('id must match [a-z][a-z0-9-]{0,39}');
   if (!isText(m.title)) errors.push('title is required');
   checkLine(m.summary, 'summary', BUDGETS.summary, errors);
+  // What the evidence is about, said where the map starts (plan §1.0).
+  if (m.scope !== undefined) checkLine(m.scope, 'scope', BUDGETS.summary, errors);
   if (!['scheme', 'assay'].includes(m.subject)) errors.push('subject must be "scheme" or "assay"');
 
+  if (m.order !== undefined && !Number.isInteger(m.order)) errors.push('order is an integer');
   if (m.subject === 'scheme') {
+    // A scheme map is the scheme's page: what the schemes list shows of it.
+    for (const k of ['family', 'standardisation']) {
+      if (!isText(m[k])) errors.push(`${k} is required`);
+      else checkText(m[k], k, errors);
+    }
+    if (!has(CONTENT_STATUSES, m.contentStatus)) errors.push(`contentStatus must be one of ${Object.keys(CONTENT_STATUSES).join(', ')}`);
     const spec = m.specification;
     if (!spec || !isText(spec.title) || !isText(spec.version) || !DATE.test(spec.date ?? '') || checkHref(spec.url) || !String(spec.url).startsWith('https://')) {
       errors.push('specification needs title, version, date (YYYY-MM-DD) and an https url');
@@ -90,6 +99,20 @@ export function checkMap(m, { concepts = [] } = {}) {
   if (!p || !isText(p.author)) errors.push('provenance.author is required');
   if (p && p.reviewed !== undefined) checkReview(p.reviewed, 'provenance.reviewed', errors);
 
+  if (m.overview !== undefined) {
+    if (!Array.isArray(m.overview?.text)) errors.push('overview.text is a list of text blocks');
+    else checkText(m.overview.text, 'overview.text', errors);
+    if (m.overview?.figure) errors.push(...checkFigure(m.overview.figure, 'overview.figure'));
+    if (m.overview?.figureCaption !== undefined) checkText(m.overview.figureCaption, 'overview.figureCaption', errors);
+  }
+  if (m.errata !== undefined) {
+    if (!Array.isArray(m.errata)) errors.push('errata is a list');
+    for (const [i, e] of (Array.isArray(m.errata) ? m.errata : []).entries()) {
+      if (!DATE.test(e?.date ?? '') || !isText(e?.text)) errors.push(`errata[${i}]: date (YYYY-MM-DD) and text are required`);
+      else checkText(e.text, `errata[${i}].text`, errors);
+      if (e?.block !== undefined && !(Array.isArray(m.blocks) && m.blocks.some((b) => b?.id === e.block))) errors.push(`errata[${i}]: block ${e.block} is not a block of this map`);
+    }
+  }
   if (m.parameters !== undefined) {
     const t = m.parameters;
     if (!isText(t?.caption) || !Array.isArray(t.columns) || !Array.isArray(t.rows)) errors.push('parameters needs caption, columns and rows');
@@ -135,6 +158,7 @@ export function checkMap(m, { concepts = [] } = {}) {
     if (b.status === 'written' && !isText(b.specRef)) errors.push(`${at}: a written block names the specification sections it follows (specRef)`);
     if (b.specRef !== undefined && !isText(b.specRef)) errors.push(`${at}: specRef must be text`);
     if (b.figure) errors.push(...checkFigure(b.figure, `${at}.figure`));
+    if (b.figureCaption !== undefined) checkText(b.figureCaption, `${at}.figureCaption`, errors);
     if (b.interactive !== undefined && !has(INTERACTIVE, b.interactive)) errors.push(`${at}: interactive must be one of ${Object.keys(INTERACTIVE).join(', ')}`);
     if (b.concept !== undefined && !concepts.includes(b.concept)) errors.push(`${at}: concept ${JSON.stringify(b.concept)} is not a concept page (content/concepts/)`);
     if (b.reviewed !== undefined) {

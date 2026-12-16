@@ -14,8 +14,13 @@ checks this site recomputes (`scripts/lib/checks.mjs`). A map never states a
 status. The verdict engine (`scripts/lib/verdict.mjs`) gives the status from
 the evidence.
 
-The build checks maps but does not render them yet; the renderer is the next
-workstream (R2).
+A scheme map is that scheme's page, `schemes/<id>.html`, in place of a
+manifest (`content/maps/less.json` is the example). The page starts small:
+the scheme's name, one line, and the map, whose boxes are links to the
+blocks. Selecting a box shows that block alone, with its purpose and its
+goals' verdicts; its layers (how it works, goals and evidence, connections)
+open from there. Without JavaScript every block is listed below the map,
+each with its layers closed.
 
 ## Top level
 
@@ -26,6 +31,10 @@ workstream (R2).
 | `title` | yes | The scheme's name, or "How Assay works" |
 | `subject` | yes | `"scheme"` or `"assay"` |
 | `summary` | yes | The one line above the map, at most 160 characters (markup) |
+| `scope` | no | One line, shown with the map, on what the cited evidence is about (at most 160 characters) |
+| `family`, `standardisation`, `contentStatus`, `order` | for a scheme (`order` optional) | As in a manifest: what the schemes list and home page show |
+| `overview` | no | `{ text, figure?, figureCaption? }`, shown closed under the map |
+| `errata` | no | As in a manifest |
 | `specification` | for a scheme | `{ title, version, date, url }`, as in a manifest |
 | `sources` | no | Repositories beyond Assay, as in a manifest |
 | `provenance` | yes | `{ author, reviewed? }`, as in a manifest |
@@ -57,7 +66,8 @@ workstream (R2).
   `property`.
 - `lane`: one of the map's lanes. `order` (an integer) places the block within
   its lane, as a hint to the layout.
-- `title`: the node's label, at most 32 characters.
+- `title`: the node's label, at most 32 characters, with no word wider than
+  a box on a phone (about 14 characters); the build refuses one that is.
 - `purpose`: what the block is for, in plain words, at most 140 characters.
   This is the first thing a focused block shows (plan §1.0).
 - The *How* layer uses the same fields as a manifest's block: `status`
