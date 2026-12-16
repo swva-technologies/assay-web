@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { binomial, challengeCount, log2Big, expandChallenge, digestOf, flipBit } from '../../js/lib/challenge.js';
-import { LESS_SETS } from '../../js/figures/fiat-shamir.js';
+import { LESS_SETS } from '../../js/lib/challenge.js';
 
 /* Counting fixed-weight challenges, checked against enumeration: the count
    Assay proves (SparseChallenge.card, C(t, w) · n^w) is the number of
@@ -36,7 +36,7 @@ test('binomials and logarithms', () => {
 
 test('the LESS presets are the map’s parameter sets, and their counts its column', async () => {
   const less = JSON.parse(await readFile(new URL('../../content/maps/less.json', import.meta.url), 'utf8'));
-  assert.deepEqual(LESS_SETS, less.parameters.rows.map((r) => ({ set: r.set, t: r.t, w: r.w, n: r.s - 1 })));
+  assert.deepEqual(LESS_SETS, less.parameters.rows.map((r) => ({ set: r.set, category: r.category, t: r.t, w: r.w, n: r.s - 1 })));
   for (const r of less.parameters.rows) assert.equal(log2Big(challengeCount(r.t, r.w, r.s - 1)).toFixed(2), r.challengeBits, r.set);
 });
 

@@ -11,6 +11,18 @@
 
 import { shake128, sha3_256 } from './keccak.js?v=91bacdae7643';
 
+/** LESS's parameter sets (n = s − 1 keys to open against) and their NIST
+    categories; the unit tests hold this list to content/maps/less.json. */
+export const LESS_SETS = [
+  { set: 'LESS-252-192', category: 1, t: 192, w: 36, n: 1 },
+  { set: 'LESS-252-68', category: 1, t: 68, w: 42, n: 3 },
+  { set: 'LESS-252-45', category: 1, t: 45, w: 34, n: 7 },
+  { set: 'LESS-400-220', category: 3, t: 220, w: 68, n: 1 },
+  { set: 'LESS-400-102', category: 3, t: 102, w: 61, n: 3 },
+  { set: 'LESS-548-345', category: 5, t: 345, w: 75, n: 1 },
+  { set: 'LESS-548-137', category: 5, t: 137, w: 79, n: 3 },
+];
+
 /** C(n, k) exactly. */
 export function binomial(n, k) {
   if (!Number.isInteger(n) || !Number.isInteger(k) || n < 0) throw new RangeError('binomial needs integers, n ≥ 0');
