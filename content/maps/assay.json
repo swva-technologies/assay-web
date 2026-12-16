@@ -46,7 +46,7 @@
         "Its plan lists the contract a scheme meets to join Assay. The list below is read from the template at the pinned commit."
       ],
       "precise": [
-        "The first seven items make a *checked* reference: a pinned target, the pinned chain, parameters as data, executable algorithms, every official known answer reproduced, quirks recorded and the shared gates. The rest make it a *verified* one: bridge theorems, correctness and a security bound under named assumptions, and differential tests against the reference.",
+        "Items 1–5, 10 and 11 make a *checked* reference: a pinned target and chain, parameters as data, executable algorithms, every official known answer reproduced, the shared gates and differential tests against the reference. Items 6–9 make it a *verified* one: recorded specification quirks, bridge theorems, correctness, and a security bound under named assumptions.",
         "Assay's CI makes a repository from the template and runs its build, tests and gates (`scripts/test_template.sh`), so a change to Assay that breaks a scheme repository fails here first."
       ],
       "goals": [
@@ -77,7 +77,7 @@
         "Assay replays the seeds and messages itself, so every one in a file is checked without running the reference's C code. The runner then checks, test by test: the layout and sizes, the harness's draws, the keys, the signed messages, that each signature verifies, and that modified inputs are refused. Algorithms that NIST validates through ACVP vector sets (JSON) are checked the same way."
       ],
       "precise": [
-        "A model implements `Assay.Kat.SignatureScheme`: its sizes, how it draws randomness, key generation, signing, verification and the rejection cases to try. `Assay.Kat.Runner.run` reads a `.rsp` file and checks every record against it; `KAT_*` environment variables choose how many tests of each kind run.",
+        "A model implements `Assay.Kat.SignatureScheme`: its sizes, how it draws randomness, key generation, signing, verification and the rejection cases to try. `Assay.Kat.Runner.run` checks each selected parameter set against its `.rsp` file: the layout and the harness's seeds and messages of every test, and the keys, signatures, verification and rejection cases of as many tests as the `KAT_*` environment variables ask for.",
         "The harness imports no Mathlib, so a scheme's test executable stays small; the layering check holds it to that."
       ],
       "goals": [
@@ -335,7 +335,7 @@
         "QuickSilver checks polynomial constraints on the committed witness through that correlation: a false constraint of degree $d$ passes for at most $d$ values of $Δ$."
       ],
       "precise": [
-        "`Assay.Vole.Convert` gives the verifier's row as $v − [bit of δ] · u$; `Assay.Vole.Correlation` reads the rows as field elements; `Assay.Vole.Consistency` shows linear hashing keeps the correlation and catches inconsistent rows; `Assay.Vole.QuickSilver` is the degree check; `Assay.Vole.Protocol` is the whole proof in the ideal-VOLE model. The layer imports only Mathlib."
+        "`Assay.Vole.Convert` gives the verifier's row as $v − [bit of δ] · u$; `Assay.Vole.Correlation` reads the rows as field elements; `Assay.Vole.Consistency` shows linear hashing keeps the correlation, and that a random hash sends a nonzero vector to a given value only rarely; `Assay.Vole.QuickSilver` is the degree check; `Assay.Vole.Protocol` is the whole proof in the ideal-VOLE model. The layer imports only Mathlib."
       ],
       "goals": [
         {
@@ -392,7 +392,7 @@
         "AES, FAEST and SDitH compute in fields of $2^k$ elements. A model computes there on machine words, with carry-less multiplication and reduction modulo a fixed polynomial; theorems tie that arithmetic to the field Mathlib defines, so a proof about the field holds for the code that runs."
       ],
       "precise": [
-        "`Assay.BinaryField.Basic` is the executable arithmetic and imports only Lean's core; `Assay.BinaryField.Algebra` proves it is polynomial arithmetic and, for an irreducible modulus, `GaloisField 2 bits`; `Assay.BinaryField.Moduli` proves the moduli irreducible, with Rabin's test and certificates."
+        "`Assay.BinaryField.Basic` is the executable arithmetic and imports only Lean's core; `Assay.BinaryField.Algebra` proves it is polynomial arithmetic and, for an irreducible modulus, `GaloisField 2 bits`; `Assay.BinaryField.Moduli` proves the moduli of AES, FAEST and SDitH irreducible by Rabin's test, with certificates the kernel checks."
       ],
       "goals": [
         {
@@ -486,7 +486,7 @@
         "These relate the problems behind code-based and tensor-based schemes to graph isomorphism. They are worst-case reductions: they say an algorithm solving every instance of code equivalence would solve graph isomorphism. They are not evidence that random instances, the ones keys are drawn from, are hard."
       ],
       "precise": [
-        "Each reduction is a uniform projection: every output entry is one input bit, at a position given by an arithmetic term. Graph isomorphism reduces to permutation and monomial equivalence of linear codes over every field, and to tensor isomorphism over ℚ (Grochow–Qiao). The reductions import only Mathlib, so they build without VCVio."
+        "Each reduction is a uniform projection: every output entry is a fixed function of at most one adjacency bit, and the output's size, the bit an entry reads and its two values are arithmetic terms in the number of vertices and the entry's position. Graph isomorphism reduces to permutation and monomial equivalence of linear codes over every field, and to tensor isomorphism over ℚ (Grochow–Qiao). The reductions import only Mathlib, so they build without VCVio."
       ],
       "goals": [
         {
@@ -523,7 +523,7 @@
         "A scheme's bound is a sum of terms, each a count over the size of a space: a challenge space, a soundness error, an assumption's advantage times a reduction's loss. A parameter set meets $λ$ bits when the whole sum is at most $2^{−λ}$. The check is stated once, here; each scheme states its terms per parameter set, and Lean's kernel decides it."
       ],
       "precise": [
-        "`Term.Within λ t` is `t.count * 2^λ ≤ t.space`, a statement on natural numbers that `decide +kernel` settles for real parameter sets. `Bound.Meets λ slack` asks it of every term, with slack for their number, and `Bound.value_le_of_meets` turns it into the bound in `ℝ≥0∞`."
+        "`Term.Within λ t` is `t.count * 2^λ ≤ t.space`, a statement on natural numbers that `decide +kernel` settles for real parameter sets. `Bound.Meets λ s` asks for at most `2^s` terms, each within `λ + s` bits, and `Bound.value_le_of_meets` turns it into the bound, at most `2^-λ`, in `ℝ≥0∞`."
       ],
       "goals": [
         {
