@@ -11,7 +11,7 @@ import { parseContentJson, forbiddenCharacter, LIMITS } from '../lib/content-jso
 import { checkSubmission, submissionProblems, checkSchemeSnapshot, SUBMISSION_SCHEMA_ID } from '../lib/submission.mjs';
 import { deriveScheme } from '../lib/scheme-repo.mjs';
 import { draftMap } from '../lib/draft-map.mjs';
-import { checkMap, joinMap, TO_WRITE } from '../lib/map.mjs';
+import { checkMap, joinMap, TO_WRITE, reservedId } from '../lib/map.mjs';
 import { mapPage } from '../lib/map-render.mjs';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
@@ -206,8 +206,20 @@ test('the draft gives every block a free id, never one the page uses, and always
 
 test('a map refuses a block id the page itself uses', () => {
   const map = finished();
-  for (const id of ['parameters', 'map', 'overview', 'limits', 'blocks']) {
+  // Exact ids, prefixes of them, and ids inside the namespaces the page
+  // generates ids in (the layouts' arrow markers, the overview figure).
+  for (const id of ['parameters', 'map', 'overview', 'limits', 'blocks', 'theme', 'large', 'large-arrow-c0', 'narrow-arrow-c7', 'wide-x', 'overview-figure-title']) {
     const m = { ...map, blocks: map.blocks.map((b, i) => (i ? b : { ...b, id })) };
     assert.match(checkMap(m).join('\n'), new RegExp(`id ${id} meets an id the page itself uses`));
   }
+});
+
+test('a drafted part named after a layout moves out of its namespace, and the draft ends', () => {
+  const mod = (name) => ({ name, path: `${name.split('.').join('/')}.lean`, imports: [], title: null, summary: null, declarations: [{ name: 'x', line: 1 }] });
+  const named = { ...snapshot, libraries: [{ name: 'L', roots: ['A', 'B', 'C', 'D'] }], surface: [], paramSets: { sets: [] },
+    modules: [mod('A.Large'), mod('B.Large'), mod('C.WideArrow'), mod('D.OverviewFigure')] };
+  const { map } = draftMap(named, { id: 'example', contact: '@someone', title: 'Example', specification: SPEC });
+  const ids = map.blocks.map((b) => b.id);
+  assert.equal(new Set(ids).size, ids.length, ids.join());
+  for (const id of ids) assert.ok(!reservedId(id), `${id} is free`);
 });

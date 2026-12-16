@@ -7,7 +7,7 @@
    cite. Nothing here says what a block achieves: that is the verdict's,
    once goals cite evidence. */
 
-import { BUDGETS, BLOCK_KINDS, STATUS_WORDS, MAP_SCHEMA_ID, TO_WRITE, reservedId } from './map.mjs';
+import { BUDGETS, BLOCK_KINDS, STATUS_WORDS, MAP_SCHEMA_ID, TO_WRITE, reservedId, inReservedNamespace } from './map.mjs';
 import { SUBMISSION_SCHEMA_ID } from './submission.mjs';
 
 const LANES = {
@@ -68,7 +68,9 @@ export function draftMap(snapshot, { id, contact, title, specification }) {
     // An id from the part's name, unless that is taken or the page's own:
     // then the base with a counter that grows until the id is free.
     let base = kebab(p.segment) || 'part';
-    if (!/^[a-z]/.test(base)) base = `part-${base}`;
+    // A base in a namespace the page makes ids in stays there whatever the
+    // counter, so it moves out first.
+    if (!/^[a-z]/.test(base) || inReservedNamespace(base)) base = `part-${base}`;
     base = base.slice(0, 34).replace(/-+$/, '');
     let bid = base;
     for (let n = 2; used.has(bid) || reservedId(bid); n += 1) bid = `${base}-${n}`;

@@ -22,7 +22,12 @@ export const MAP_SCHEMA_ID = 'assay-web/map@1';
    panels, the layouts' markers). A block's id, and the ids made from it
    (<id>-how, <id>-goals, …), must not meet them. */
 export const RESERVED_IDS = ['main', 'theme-toggle', 'reading-level', 'map', 'map-heading', 'blocks', 'blocks-heading', 'overview', 'overview-figure', 'parameters', 'limits', 'provenance', 'large', 'wide', 'narrow'];
-export const reservedId = (id) => RESERVED_IDS.some((r) => r === id || r.startsWith(`${id}-`));
+/* Namespaces the page makes ids in: each layout's arrow markers
+   (large-arrow-c0, …) and the overview figure's title and description. A
+   block id may not lie in one. */
+export const RESERVED_NAMESPACES = ['large', 'wide', 'narrow', 'overview-figure'];
+export const inReservedNamespace = (id) => RESERVED_NAMESPACES.some((n) => id === n || id.startsWith(`${n}-`));
+export const reservedId = (id) => inReservedNamespace(id) || RESERVED_IDS.some((r) => r === id || r.startsWith(`${id}-`));
 
 /** What scripts/draft-map.mjs writes where a person has to write. */
 export const TO_WRITE = 'To write:';
@@ -166,7 +171,7 @@ export function checkMap(m, { concepts = [] } = {}) {
     if (!b || typeof b !== 'object') { errors.push(`${at}: a block is an object`); continue; }
     if (!ID.test(b.id ?? '')) errors.push(`${at}: id must match [a-z][a-z0-9-]*`);
     else if (ids.has(b.id)) errors.push(`${at}: duplicate id ${b.id}`);
-    else if (reservedId(b.id)) errors.push(`${at}: id ${b.id} meets an id the page itself uses (${RESERVED_IDS.join(', ')}); choose another`);
+    else if (reservedId(b.id)) errors.push(`${at}: id ${b.id} meets an id the page itself uses (${RESERVED_IDS.join(', ')}, or an id beginning ${RESERVED_NAMESPACES.map((n) => `${n}-`).join(', ')}); choose another`);
     ids.add(b.id);
     checkLine(b.title, `${at}.title`, BUDGETS.blockTitle, errors);
     if (!has(BLOCK_KINDS, b.kind)) errors.push(`${at}: kind must be one of ${Object.keys(BLOCK_KINDS).join(', ')}`);

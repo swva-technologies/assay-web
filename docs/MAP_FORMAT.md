@@ -226,8 +226,9 @@ The join refuses a map when any of these holds:
   reading;
 - an edge is duplicated or ends nowhere;
 - a block's id is one the page itself uses (`overview`, `parameters`,
-  `limits`, `map`, `blocks` and the others in `RESERVED_IDS`), or begins
-  one of them;
+  `limits`, `map`, `blocks` and the others in `RESERVED_IDS`), begins
+  one of them, or lies in a namespace the page makes ids in (`large-`,
+  `wide-`, `narrow-` for the arrow markers, `overview-figure-`);
 - a text goes past its budget;
 - with derived data: a pattern that matches nothing, a module or file two
   blocks own equally, a module that declares something and no block owns, a
