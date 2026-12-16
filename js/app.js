@@ -11,8 +11,10 @@ const LEVELS = ['plain', 'precise'];
 const FIGURES = {
   'seed-tree': () => import('./figures/seed-tree.js?v=07a0334f8fae'),
   'identification-round': () => import('./figures/identification-round.js?v=4cb6b9a10e1f'),
-  'fiat-shamir': () => import('./figures/fiat-shamir.js?v=e642d8b83967'),
+  'fiat-shamir': () => import('./figures/fiat-shamir.js?v=2c495d208f68'),
   'binary-field': () => import('./figures/binary-field.js?v=4fe764389e4c'),
+  'kat-record': () => import('./figures/kat-record.js?v=5800357dbee6'),
+  'security-level': () => import('./figures/security-level.js?v=564093929f53'),
 };
 
 function storedLevel() {

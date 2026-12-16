@@ -34,6 +34,8 @@ export const INTERACTIVE = {
   'identification-round': 'one identification round on a toy code over F_7, honest or cheating',
   'fiat-shamir': 'a message hashed to a fixed-weight challenge, and the challenges counted',
   'binary-field': 'one multiplication in F_2^8, the AES field, step by step',
+  'kat-record': 'one known-answer test, from the NIST harness’s generator to each field of its .rsp record and the runner’s check on it',
+  'security-level': 'a bound’s terms checked against a NIST category, as Assay’s security-level check does it',
 };
 
 export const ID = /^[a-z][a-z0-9-]{0,39}$/;

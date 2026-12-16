@@ -354,6 +354,27 @@ th { font-weight: 600; background: var(--surface-2); }
 .bit-table td.bits, .bit-table td.hex { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: 0.05em; }
 .bit-table tr.total td, .bit-table tr.total th { font-weight: 600; border-bottom: 2px solid var(--ink-muted); }
 .bit-table tr.section th { background: var(--surface-2); font-weight: 600; }
+/* A known-answer test record, field by field: values wrap, so the table
+   fits a phone without scrolling sideways. */
+.rsp-table { border-collapse: collapse; font-size: var(--step--1); width: 100%; }
+.rsp-table caption { text-align: left; font-weight: 600; padding: var(--space-2) var(--space-3); }
+.rsp-table th, .rsp-table td { padding: var(--space-1) var(--space-3); text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.rsp-table .hex-value { font-family: var(--mono); overflow-wrap: anywhere; word-break: break-all; }
+/* On a phone each field is a row of its own: name and value, then what the
+   runner checks beneath them, so a value is not squeezed into a column of
+   four characters. */
+@media (max-width: 40rem) {
+  .rsp-table thead tr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .rsp-table tbody tr { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); border-bottom: 1px solid var(--line); }
+  .rsp-table tbody th, .rsp-table tbody td { border-bottom: 0; }
+  .rsp-table tbody td:last-child { grid-column: 1 / -1; color: var(--ink-muted); padding-bottom: var(--space-2); }
+}
+.rsp-table mark { background: var(--surface-2); color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; }
+.bit-table caption { text-align: left; font-weight: 600; padding: var(--space-2) var(--space-3); white-space: normal; }
+/* The security-level check's terms: count / space, one line each. */
+.sl-terms { padding-left: var(--space-5); margin: 0 0 var(--space-3); }
+.sl-terms li { margin-bottom: var(--space-2); }
+.interactive input[type="text"].quantity { width: 11rem; font-family: var(--mono); }
 .builds-on { font-size: var(--step--1); margin-top: 0; }
 
 /* ---------- Maps (schemes drawn as their building blocks) ----------

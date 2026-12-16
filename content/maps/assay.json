@@ -124,7 +124,8 @@
       ],
       "context": [
         "kat-scheme"
-      ]
+      ],
+      "interactive": "kat-record"
     },
     {
       "id": "differential",
@@ -538,7 +539,8 @@
           "text": "It imports only Mathlib.",
           "layer": "the security-level check"
         }
-      ]
+      ],
+      "interactive": "security-level"
     }
   ],
   "edges": [],

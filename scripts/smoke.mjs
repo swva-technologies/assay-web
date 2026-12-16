@@ -252,6 +252,27 @@ await visit({ width: 390, height: 900, scheme: 'light', js: false });
     await page.goto(`${BASE}/how-it-works.html`, { waitUntil: 'networkidle' });
     const nodes = await page.$$eval('svg.map-large .map-node', (ns) => ns.length);
     if (nodes < 8) fail(`assay map: the parts of Assay are drawn (got ${nodes})`);
+
+    // The live known-answer test: the browser's generator reproduces test 0
+    // of the NIST files, and the record follows the chosen test.
+    await page.goto(`${BASE}/how-it-works.html#kat-how`, { waitUntil: 'networkidle' });
+    const kat = page.locator('[data-figure="kat-record"]');
+    if (!(await kat.textContent()).includes('Same seed and message as test 0 of every NIST signature file')) fail('kat figure: test 0 matches the NIST files');
+    if (await kat.locator('.rsp-table tbody tr').count() !== 8) fail('kat figure: the record has its eight fields');
+    if (!(await kat.textContent()).includes('accepted')) fail('kat figure: the toy signature verifies');
+    await page.fill('#kat-test', '99');
+    if (!(await kat.textContent()).includes('3300')) fail('kat figure: test 99 has a 3300-byte message');
+
+    // The security-level check: LESS-252-192's challenge term meets category
+    // 1 alone; with a third term of 2^-128 the slack rises and it does not.
+    await page.goto(`${BASE}/how-it-works.html#security-level-how`, { waitUntil: 'networkidle' });
+    const sl = page.locator('[data-figure="security-level"]');
+    if (!(await sl.locator('.readout[aria-live]').textContent()).includes('Meets 128 bits')) fail('security level: LESS-252-192 challenge term meets 128 bits');
+    await sl.getByRole('button', { name: 'Add a term' }).click();
+    await sl.getByRole('textbox', { name: 'Term 2: space' }).fill('2^128');
+    if (!(await sl.locator('.readout[aria-live]').textContent()).includes('Does not meet 128 bits')) fail('security level: a 2^-128 term with slack 1 fails the check');
+    await sl.getByRole('button', { name: 'Remove term 2' }).click();
+    if (!(await sl.locator('.readout[aria-live]').textContent()).includes('Meets 128 bits')) fail('security level: removing the term restores the check');
   }
 
   await page.goto(`${BASE}/schemes/less.html#seed-tree-how`, { waitUntil: 'networkidle' });
