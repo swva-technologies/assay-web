@@ -18,6 +18,12 @@ import { goalVerdict, blockSummary, summaryText, CONTEXT_STATUSES } from './verd
 import { checkPattern, ownership, derivedEdges, layerEvidence, gateEvidence, failingGates, joinable } from './map-derived.mjs';
 
 export const MAP_SCHEMA_ID = 'assay-web/map@1';
+/* Ids the page around a map uses itself (the shell, the map's sections and
+   panels, the layouts' markers). A block's id, and the ids made from it
+   (<id>-how, <id>-goals, …), must not meet them. */
+export const RESERVED_IDS = ['main', 'theme-toggle', 'reading-level', 'map', 'map-heading', 'blocks', 'blocks-heading', 'overview', 'overview-figure', 'parameters', 'limits', 'provenance', 'large', 'wide', 'narrow'];
+export const reservedId = (id) => RESERVED_IDS.some((r) => r === id || r.startsWith(`${id}-`));
+
 /** What scripts/draft-map.mjs writes where a person has to write. */
 export const TO_WRITE = 'To write:';
 
@@ -160,6 +166,7 @@ export function checkMap(m, { concepts = [] } = {}) {
     if (!b || typeof b !== 'object') { errors.push(`${at}: a block is an object`); continue; }
     if (!ID.test(b.id ?? '')) errors.push(`${at}: id must match [a-z][a-z0-9-]*`);
     else if (ids.has(b.id)) errors.push(`${at}: duplicate id ${b.id}`);
+    else if (reservedId(b.id)) errors.push(`${at}: id ${b.id} meets an id the page itself uses (${RESERVED_IDS.join(', ')}); choose another`);
     ids.add(b.id);
     checkLine(b.title, `${at}.title`, BUDGETS.blockTitle, errors);
     if (!has(BLOCK_KINDS, b.kind)) errors.push(`${at}: kind must be one of ${Object.keys(BLOCK_KINDS).join(', ')}`);

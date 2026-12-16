@@ -127,7 +127,7 @@ test('the draft: a block per part, owning its modules, and the API table’s the
   const { map, submission, notes } = draftMap(snapshot, { id: 'example', contact: '@someone', title: 'Example', specification: SPEC });
   assert.deepEqual(submission, pointer);
   assert.deepEqual(map.blocks.map((b) => [b.id, b.kind, b.owns, b.status]), [
-    ['parameters', 'data', ['Example.Parameters'], 'outline'],
+    ['parameters-2', 'data', ['Example.Parameters'], 'outline'],
     ['security', 'property', ['Example.Security'], 'outline'],
   ]);
   assert.equal(map.blocks[1].title, 'Security bounds');
@@ -160,7 +160,7 @@ test('the join: a finished draft joins its repository’s snapshot, and the page
   const sec = model.blocks.find((b) => b.id === 'security');
   assert.deepEqual(sec.made.modules.map((m) => [m.name, m.declarations]), [['Example.Security', 1]]);
   // The edge comes from the import, not from the overlay.
-  assert.ok(model.edges.some((e) => e.from === 'security' && e.to === 'parameters' && e.type === 'uses' && e.shown?.length));
+  assert.ok(model.edges.some((e) => e.from === 'security' && e.to === 'parameters-2' && e.type === 'uses' && e.shown?.length));
   const html = mapPage(model, library);
   assert.ok(html.includes(`<dt>Reference</dt><dd><a href="https://github.com/${REPO}/tree/${C1}"`));
   assert.ok(html.includes(`>${REPO} at <code>1111111</code></a>.</p></details>`), 'what a block is made of says where it was read');
@@ -182,4 +182,32 @@ test('the join refuses a scheme snapshot that is not its submission’s', () => 
   assert.match(joinMap(withLayer, { library, derived: snapshot, submission: pointer }).errors.join('\n'), /layer and gates are read from Assay's own snapshot/);
   const loose = { ...map, blocks: map.blocks.filter((b) => b.id !== 'security') };
   assert.match(joinMap(loose, { library, derived: snapshot, submission: pointer }).errors.join('\n'), /no block owns Example\.Security/);
+});
+
+test('the draft gives every block a free id, never one the page uses, and always ends', () => {
+  const S = 'Abcdefghijklmnopqrstuvwxyzabcdefghij'; // 36 characters
+  const mod = (name) => ({ name, path: `${name.split('.').join('/')}.lean`, imports: [], title: null, summary: null, declarations: [{ name: 'x', line: 1 }] });
+  const colliding = { ...snapshot, libraries: [{ name: 'L', roots: ['A', 'B', 'C', 'D'] }], surface: [], paramSets: { sets: [] },
+    modules: [mod(`A.${S}_3`), mod(`B.${S}`), mod(`C.${S}`), mod('D.Map')] };
+  const { map } = draftMap(colliding, { id: 'example', contact: '@someone', title: 'Example', specification: SPEC });
+  const ids = map.blocks.map((b) => b.id);
+  assert.equal(new Set(ids).size, ids.length, ids.join());
+  assert.ok(!ids.includes('map'), 'the page’s own id is not a block’s');
+  // With parameter sets, the parameter table and its block both appear on the page, once each.
+  const withSets = { ...snapshot, paramSets: { sets: [{ name: 'Set-1', publicKeyBytes: 32 }], unread: 0, found: true } };
+  const { map: drafted } = draftMap(withSets, { id: 'example', contact: '@someone', title: 'Example', specification: SPEC });
+  const fill = (v) => (typeof v === 'string' ? (v.includes(TO_WRITE) ? 'Written by the author.' : v)
+    : Array.isArray(v) ? v.map(fill) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x)])) : v);
+  const { errors, model } = joinMap(fill(drafted), { library, derived: snapshot, submission: pointer });
+  assert.deepEqual(errors, []);
+  const pageIds = [...mapPage(model, library).matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(pageIds).size, pageIds.length, 'ids on the page are unique');
+});
+
+test('a map refuses a block id the page itself uses', () => {
+  const map = finished();
+  for (const id of ['parameters', 'map', 'overview', 'limits', 'blocks']) {
+    const m = { ...map, blocks: map.blocks.map((b, i) => (i ? b : { ...b, id })) };
+    assert.match(checkMap(m).join('\n'), new RegExp(`id ${id} meets an id the page itself uses`));
+  }
 });

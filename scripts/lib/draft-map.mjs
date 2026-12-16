@@ -7,7 +7,7 @@
    cite. Nothing here says what a block achieves: that is the verdict's,
    once goals cite evidence. */
 
-import { BUDGETS, BLOCK_KINDS, STATUS_WORDS, MAP_SCHEMA_ID, TO_WRITE } from './map.mjs';
+import { BUDGETS, BLOCK_KINDS, STATUS_WORDS, MAP_SCHEMA_ID, TO_WRITE, reservedId } from './map.mjs';
 import { SUBMISSION_SCHEMA_ID } from './submission.mjs';
 
 const LANES = {
@@ -65,9 +65,13 @@ export function draftMap(snapshot, { id, contact, title, specification }) {
   }
   const used = new Set();
   const blocks = [...parts.values()].map((p, i) => {
-    let bid = kebab(p.segment).slice(0, 40).replace(/-+$/, '') || `part-${i + 1}`;
-    if (!/^[a-z]/.test(bid)) bid = `part-${bid}`.slice(0, 40);
-    while (used.has(bid)) bid = `${bid.slice(0, 36)}-${i + 1}`;
+    // An id from the part's name, unless that is taken or the page's own:
+    // then the base with a counter that grows until the id is free.
+    let base = kebab(p.segment) || 'part';
+    if (!/^[a-z]/.test(base)) base = `part-${base}`;
+    base = base.slice(0, 34).replace(/-+$/, '');
+    let bid = base;
+    for (let n = 2; used.has(bid) || reservedId(bid); n += 1) bid = `${base}-${n}`;
     used.add(bid);
     const head = p.modules.find((m) => m.name === p.prefix) ?? p.modules[0];
     const owns = [];
