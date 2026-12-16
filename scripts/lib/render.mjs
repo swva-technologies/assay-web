@@ -99,13 +99,31 @@ export function statusChip(status) {
   return `<span class="status status-${status}">${STATUSES[status]}</span>`;
 }
 
+/** Text from Assay's API table: escaped, with its code spans as code. */
+const tableText = (t) => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>');
+
+/** What Assay's own table says, when it says more than the chip: its
+    qualifier ("Proved (worst case)"), or that a cited name is a definition. */
+function surfaceNote(claim) {
+  const entries = Object.entries(claim.surface ?? {}).filter(([d, text]) => text !== STATUSES[claim.status] && !(claim.definitions ?? []).includes(d));
+  if (!entries.length) return '';
+  const texts = [...new Set(entries.map(([, t]) => t))];
+  const short = (d) => d.split('.').pop();
+  const body = texts.length === 1 && entries.length === Object.keys(claim.surface).length - (claim.definitions ?? []).length
+    ? tableText(texts[0])
+    : texts.map((t) => `${tableText(t)} (${entries.filter(([, x]) => x === t).map(([d]) => `<code>${esc(short(d))}</code>`).join(', ')})`).join('; ');
+  return `<br><span class="table-status">Assay’s table: ${body}</span>`;
+}
+
 /** One claim as a list item. `source` is { repository, commit }. */
 export function claimItem(key, claim, source) {
   const decls = claim.declarations.map((d) => {
     const line = claim.lines?.[d];
-    return `<a class="decl" href="${esc(githubBlob(source.repository, source.commit, claim.module, line))}" rel="noopener noreferrer">${esc(d)}</a>`;
+    const kind = (claim.definitions ?? []).includes(d) ? ' <span class="decl-kind">(definition)</span>'
+      : (claim.supporting ?? []).includes(d) ? ' <span class="decl-kind">(supporting)</span>' : '';
+    return `<a class="decl" href="${esc(githubBlob(source.repository, source.commit, claim.module, line))}" rel="noopener noreferrer">${esc(d)}</a>${kind}`;
   }).join(', ');
-  return `<li data-claim="${esc(key)}">${statusChip(claim.status)}<div><span class="decl-list">${decls}</span> <span class="decl-module">(<code>${esc(claim.module)}</code>)</span><br>${inline(claim.statement)}</div></li>`;
+  return `<li data-claim="${esc(key)}">${statusChip(claim.status)}<div><span class="decl-list">${decls}</span> <span class="decl-module">(<code>${esc(claim.module)}</code>)</span><br>${inline(claim.statement)}${surfaceNote(claim)}</div></li>`;
 }
 
 /** Fill every <li data-claim="id"></li> of a hand-written page from the library. */
@@ -137,6 +155,26 @@ function interactiveHtml(name) {
           </figure>`;
 }
 
+const commitLink = (commit) => `<a href="https://github.com/swva-technologies/assay-web/tree/${esc(commit)}" rel="noopener noreferrer"><code>${esc(commit.slice(0, 7))}</code></a>`;
+
+/** Who reviewed a written block, and the text they read; or that nobody has. */
+function reviewLine(r) {
+  return r
+    ? `<p class="provenance review">Reviewed by ${esc(r.by)} on ${esc(r.date)}, as of ${commitLink(r.commit)}.</p>`
+    : '<p class="provenance review">Not yet reviewed.</p>';
+}
+
+function errataHtml(m) {
+  const items = m.errata.map((e) => `<li><time datetime="${esc(e.date)}">${esc(e.date)}</time>${e.block ? ` (<a href="#${esc(e.block)}">${inline(m.blocks.find((b) => b.id === e.block).title)}</a>)` : ''}: ${inline(e.text)}</li>`).join('\n');
+  return `<section aria-labelledby="corrections">
+          <h2 id="corrections">Corrections</h2>
+          <p>Errors found after this page was published, and what was changed.</p>
+          <ul>
+${items}
+          </ul>
+        </section>`;
+}
+
 function blockHtml(m, b, index, library) {
   const sources = { assay: library.assay, ...(m.sources ?? {}) };
   const claims = (b.claims ?? []).map((c, j) => (typeof c === 'string'
@@ -153,6 +191,7 @@ function blockHtml(m, b, index, library) {
           <h3 id="${b.id}-title"><span class="block-number">${String(index + 1).padStart(2, '0')}</span> ${inline(b.title)}${b.status === 'outline' ? ' <span class="status status-planned">Outline</span>' : ''}</h3>
           ${b.figure ? figureHtml(b.figure, `${b.id}-figure`, b.figureCaption) : ''}
           ${b.interactive ? interactiveHtml(b.interactive) : ''}
+          ${b.status === 'written' ? reviewLine(b.reviewed ?? m.provenance.reviewed) : ''}
           <div class="plain">${blocks(b.plain)}</div>
           ${precise}
           <div class="in-assay">
@@ -180,9 +219,11 @@ ${rows}
 
 function provenanceHtml(m) {
   const sources = Object.entries(m.sources ?? {}).map(([k, s]) => `<dd><code>${esc(k)}</code>: <a href="${esc(githubTree(s.repository, s.commit))}" rel="noopener noreferrer">${esc(s.repository)} at <code>${s.commit.slice(0, 7)}</code></a></dd>`).join('');
+  const written = m.blocks.filter((b) => b.status === 'written');
+  const reviewedBlocks = written.filter((b) => b.reviewed).length;
   const reviewed = m.provenance.reviewed
-    ? `<dd>${esc(m.provenance.reviewed.by)}, ${esc(m.provenance.reviewed.date)}</dd>`
-    : '<dd>Not yet reviewed</dd>';
+    ? `<dd>The whole page: ${esc(m.provenance.reviewed.by)}, ${esc(m.provenance.reviewed.date)}, as of ${commitLink(m.provenance.reviewed.commit)}</dd>`
+    : `<dd>${written.length ? `${reviewedBlocks} of ${written.length} written blocks` : 'Not yet reviewed'}</dd>`;
   return `<section aria-labelledby="provenance" class="provenance">
           <h2 id="provenance">Where this page comes from</h2>
           <dl>
@@ -201,6 +242,7 @@ export function schemePage(m, library) {
     ...(m.parameters ? [['parameters', 'Parameter sets']] : []),
     ['blocks', 'Building blocks'],
     ...(m.limits ? [['limits', 'What this page does not claim']] : []),
+    ...(m.errata?.length ? [['corrections', 'Corrections']] : []),
     ['provenance', 'Where this page comes from'],
   ];
   const blockToc = m.blocks.map((b) => `<li><a href="#${b.id}">${inline(b.title)}</a></li>`).join('');
@@ -231,6 +273,7 @@ export function schemePage(m, library) {
           ${m.blocks.map((b, i) => blockHtml(m, b, i, library)).join('\n')}
         </section>
         ${m.limits ? `<section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn">${blocks(m.limits)}</div></section>` : ''}
+        ${m.errata?.length ? errataHtml(m) : ''}
         ${provenanceHtml(m)}
         </div>
       </div>

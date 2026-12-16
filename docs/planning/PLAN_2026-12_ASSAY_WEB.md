@@ -163,6 +163,14 @@ overlap.
 Done when: a deliberately overstated chip and a renamed declaration each fail
 CI, and the scheduled check produces a readable report.
 
+Status (2026-12-16): built in the W2 pull request. `ground.mjs` cross-checks
+every Assay chip against the API table and records the table's wording, which
+pages show; `pin-report.yml` files the weekly report as an issue;
+`reviewed` records name the commit read and `check-reviews.mjs` fails when the
+text changed since; `errata` and the pull-request checklist are in place. The
+first run found two claims whose chip called a definition (`mceGenerable`,
+`cipherOwfGenerable`) proved; they now list it under `definitions`.
+
 ### W3. Shared concepts
 
 Ideas used by several schemes get one page each, and scheme blocks link to

@@ -41,6 +41,15 @@ function checkText(value, at, errors) {
   for (const e of local) errors.push(`${at}: ${e}`);
 }
 
+/** A review record: who reviewed, when, and the commit of this repository
+    whose text they read. scripts/check-reviews.mjs holds the record to that
+    commit: a reviewed text that has changed since is no longer reviewed. */
+function checkReview(r, at, errors) {
+  if (!r || typeof r !== 'object' || !isText(r.by) || !DATE.test(r.date ?? '') || !COMMIT.test(r.commit ?? '')) {
+    errors.push(`${at} needs by, date (YYYY-MM-DD) and the 40-hex commit of this repository that was reviewed`);
+  }
+}
+
 /** A claim, inline in a manifest or in content/assay.json. */
 export function checkClaim(claim, at, sources, errors) {
   if (!claim || typeof claim !== 'object') { errors.push(`${at}: a claim is an object`); return; }
@@ -50,6 +59,17 @@ export function checkClaim(claim, at, sources, errors) {
   if (!Array.isArray(claim.declarations) || claim.declarations.length === 0 || !claim.declarations.every((d) => DECL.test(d))) errors.push(`${at}: declarations must be Lean names`);
   if (!isText(claim.statement)) errors.push(`${at}: statement is required`);
   else checkText(claim.statement, `${at}.statement`, errors);
+  // definitions: cited names Assay's table calls definitions; supporting:
+  // cited names that are not headline results (not in the table). Both are
+  // checked against the table by scripts/ground.mjs; here, only their shape.
+  for (const k of ['definitions', 'supporting']) {
+    const v = claim[k];
+    if (v !== undefined && (!Array.isArray(v) || !v.every((d) => Array.isArray(claim.declarations) && claim.declarations.includes(d)))) errors.push(`${at}: ${k} lists some of the claim's own declarations`);
+  }
+  // surface: the table's status words per declaration, written by ground.mjs --write.
+  if (claim.surface !== undefined && (typeof claim.surface !== 'object' || !Object.entries(claim.surface).every(([d, t]) => claim.declarations?.includes(d) && typeof t === 'string' && t.length <= 600))) {
+    errors.push(`${at}: surface maps declarations to the status text of Assay's table`);
+  }
 }
 
 /** Problems with a manifest; empty when it can be published. `library` is
@@ -76,7 +96,15 @@ export function checkManifest(m, library) {
 
   const p = m.provenance;
   if (!p || !isText(p.author)) errors.push('provenance.author is required');
-  if (p && p.reviewed !== undefined && (!DATE.test(p.reviewed.date ?? '') || !isText(p.reviewed.by))) errors.push('provenance.reviewed needs by and date');
+  if (p && p.reviewed !== undefined) checkReview(p.reviewed, 'provenance.reviewed', errors);
+  if (m.errata !== undefined) {
+    if (!Array.isArray(m.errata)) errors.push('errata is a list');
+    for (const [i, e] of (Array.isArray(m.errata) ? m.errata : []).entries()) {
+      if (!DATE.test(e?.date ?? '') || !isText(e?.text)) errors.push(`errata[${i}]: date (YYYY-MM-DD) and text are required`);
+      else checkText(e.text, `errata[${i}].text`, errors);
+      if (e?.block !== undefined && !(m.blocks ?? []).some((b) => b.id === e.block)) errors.push(`errata[${i}]: block ${e.block} is not a block of this page`);
+    }
+  }
 
   if (!m.overview || !Array.isArray(m.overview.text)) errors.push('overview.text is required');
   else checkText(m.overview.text, 'overview.text', errors);
@@ -113,6 +141,10 @@ export function checkManifest(m, library) {
     if (b.figure) errors.push(...checkFigure(b.figure, `${at}.figure`));
     if (b.interactive !== undefined && !(b.interactive in INTERACTIVE)) errors.push(`${at}: interactive must be one of ${Object.keys(INTERACTIVE).join(', ')}`);
     if (b.specRef !== undefined && !isText(b.specRef)) errors.push(`${at}: specRef must be text`);
+    if (b.reviewed !== undefined) {
+      checkReview(b.reviewed, `${at}.reviewed`, errors);
+      if (b.status !== 'written') errors.push(`${at}: only a written block is reviewed`);
+    }
     for (const [j, c] of (b.claims ?? []).entries()) {
       if (typeof c === 'string') {
         if (!library?.claims?.[c]) errors.push(`${at}.claims[${j}]: no Assay library claim ${c}`);
