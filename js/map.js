@@ -18,6 +18,19 @@ export function mount(section) {
 
   let selected = null;
 
+  /* The map is one Tab stop (a roving tabindex): Tab reaches one box, the
+     selected one or the last one visited, the arrow keys move between boxes,
+     and Tab again leaves the map. The hint says so to a screen reader. */
+  function rove(id) {
+    for (const svg of svgs) {
+      const nodes = [...svg.querySelectorAll('.map-node')];
+      const current = nodes.find((n) => n.dataset.block === id) ?? nodes[0];
+      for (const n of nodes) n.setAttribute('tabindex', n === current ? '0' : '-1');
+    }
+  }
+  if (document.getElementById('map-hint')) for (const svg of svgs) svg.setAttribute('aria-describedby', 'map-hint');
+  rove(null);
+
   /* Lights a block, its lines and its neighbours on every layout, and fades
      the other lines: for the selected block, and, while the pointer or the
      keyboard is on a box, for that box (a preview; leaving it returns to the
@@ -45,6 +58,7 @@ export function mount(section) {
         else node.removeAttribute('aria-current');
       }
     }
+    if (selected) rove(selected);
     for (const [key, a] of articles) a.classList.toggle('is-selected', key === id);
     panel.classList.toggle('has-selection', Boolean(article));
     if (article && focus) {
@@ -71,6 +85,10 @@ export function mount(section) {
     const node = event.target.closest?.('.map-node');
     if (node) light(node.dataset.block);
   };
+  section.addEventListener('focusin', (event) => {
+    const node = event.target.closest?.('.map-node');
+    if (node) rove(node.dataset.block);
+  });
   const restore = (event) => {
     // Moving from one box straight onto another keeps the new preview.
     if (event.relatedTarget?.closest?.('.map-node')) return;

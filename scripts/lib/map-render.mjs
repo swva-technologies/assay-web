@@ -48,7 +48,10 @@ export function mapSvg(model, name) {
     const summary = `<text class="map-summary" x="${cx}">${text.summary.map((line, i) => `<tspan x="${cx}" y="${ty + i * 14}">${esc(line)}</tspan>`).join('')}</text>`;
     const label = `${plain(b.title)}, ${BLOCK_KINDS[b.kind].toLowerCase()}: ${b.summaryText}`;
     const stripe = colour.has(b.id) ? `<path class="map-stripe map-c${colour.get(b.id)}" d="M${x + 1.5} ${y + 6} V${y + h - 6}"/>` : '';
-    return `<a class="map-node" href="#${b.id}" data-block="${b.id}" data-row="${box.row}" data-x="${x}" aria-label="${esc(label)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>${stripe}<text class="map-title">${title}</text>${kind}${summary}</a>`;
+    // A screen reader hears the block's connections after its name: the
+    // list in its Connections layer, which exists when an edge touches it.
+    const linked = model.edges.some((e) => e.from === b.id || e.to === b.id) ? ` aria-describedby="${b.id}-links"` : '';
+    return `<a class="map-node" href="#${b.id}" data-block="${b.id}" data-row="${box.row}" data-x="${x}" aria-label="${esc(label)}"${linked}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>${stripe}<text class="map-title">${title}</text>${kind}${summary}</a>`;
   }).join('');
   return `<svg class="map-svg map-${name}" viewBox="0 0 ${L.width} ${L.height}" width="${L.width}" height="${L.height}" role="group" aria-label="${esc(`Map of ${plain(model.title)}: its building blocks, lane by lane`)}"><defs>${used.map((c) => `<marker id="${arrow}-c${c}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="map-arrow map-c${c}" d="M0 0 10 5 0 10z"/></marker>`).join('')}</defs>${lanes}${edges}${boxes}</svg>`;
 }
@@ -128,7 +131,7 @@ function connectionsHtml(model, b) {
     notes.push(`<p class="provenance">${title(e.from)} uses ${title(e.to)}: ${e.shown.slice(0, 3).map((w) => `<code>${esc(w)}</code>`).join('; ')}${more}.</p>`);
   }
   if (!lines.length) return '';
-  return `<details class="layer"><summary>Connections</summary><ul>${lines.join('')}</ul>${notes.join('')}</details>`;
+  return `<details class="layer"><summary>Connections</summary><ul id="${b.id}-links">${lines.join('')}</ul>${notes.join('')}</details>`;
 }
 
 function howHtml(model, b, library, concepts) {
@@ -227,7 +230,7 @@ export function mapPage(map, library, concepts = new Map(), root = '../') {
       ${head}
       <section class="map-section" id="map" aria-labelledby="map-heading" data-map>
         <h2 id="map-heading" class="visually-hidden">The map</h2>
-        <p class="map-hint">Select a block to see what it is for, how it works and what supports it.</p>
+        <p class="map-hint" id="map-hint">Select a block to see what it is for, how it works and what supports it. On a keyboard, Tab reaches the map, the arrow keys move between blocks, Enter opens one and Escape returns to the map.</p>
         <div class="map-scroll">
           ${mapSvg(model, 'large')}
           ${mapSvg(model, 'wide')}
