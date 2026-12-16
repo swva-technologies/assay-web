@@ -43,10 +43,12 @@ test('moving the pin a cited claim resolves at is a change to the reviewed text'
 
 test('a whole-page review labels every written block as reviewed', async () => {
   const { readFile } = await import('node:fs/promises');
-  const { schemePage } = await import('../lib/render.mjs');
-  const less = JSON.parse(await readFile(new URL('../../content/schemes/less.json', import.meta.url), 'utf8'));
+  const { mapPage } = await import('../lib/map-render.mjs');
+  const { joinMap } = await import('../lib/map.mjs');
+  const less = JSON.parse(await readFile(new URL('../../content/maps/less.json', import.meta.url), 'utf8'));
   const lib = JSON.parse(await readFile(new URL('../../content/assay.json', import.meta.url), 'utf8'));
-  const html = schemePage({ ...less, provenance: { ...less.provenance, reviewed: { by: 'R', date: '2026-12-16', commit: C1 } } }, lib);
+  const { model } = joinMap({ ...less, provenance: { ...less.provenance, reviewed: { by: 'R', date: '2026-12-16', commit: C1 } } }, { library: lib, concepts: ['group-actions', 'fiat-shamir', 'seed-trees', 'binary-fields'] });
+  const html = mapPage(model, lib);
   assert.doesNotMatch(html, /Not yet reviewed/);
   assert.equal([...html.matchAll(/Reviewed by R on 2026-12-16/g)].length, less.blocks.filter((b) => b.status === 'written').length);
 });

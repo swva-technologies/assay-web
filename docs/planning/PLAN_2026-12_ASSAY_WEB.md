@@ -90,8 +90,10 @@ say how blocks use each other.
   as SVG at 1:1. On a narrow screen it scrolls rather than shrinking.
 
 **Focus.** Selecting a block (click, tap, keyboard, or a `#block` link)
-zooms the map to the block and its neighbours. Their edges stay lit and the
-rest of the map fades. A panel opens with five layers, each closed or open
+lights the block and its neighbours. Their edges stay lit, and the rest of
+the map loses only its outlines, never its text's contrast. (R2 dropped the
+zoom: changing the `viewBox` would draw labels below or above 1:1.) A panel
+opens with five layers, each closed or open
 as the Plain/Precise switch says:
 
 1. **Purpose**: what the block is for, in plain words (human-written).
@@ -324,11 +326,12 @@ template), so it is Adam's call: see §10.
   map works without JavaScript and in print.
 - **Focus at run time.** `js/map.js` (the logic in `js/lib/map.js`, no DOM,
   tested):
-  - selection changes the SVG `viewBox` to the block's neighbourhood. The
-    transition runs only under `prefers-reduced-motion: no-preference`.
+  - three layouts are drawn at build time (from 70rem, from 48rem, and one
+    that fits a 320-pixel phone), and the stylesheet shows one. Each is 1:1,
+    so selection lights the neighbourhood rather than zooming;
   - the neighbourhood is lit by class, not by inline style;
-  - the panel is a region labelled by the block. On a phone it is a bottom
-    sheet and the map stays scrollable at 1:1 behind it.
+  - the panel is a region labelled by the block, right below the map, at
+    every width.
   - the URL hash carries the selection, so a block can be linked;
   - the keyboard can do everything: Tab to the map, arrow keys along edges,
     Enter to focus, Escape back to the whole map. Each node has an accessible
@@ -337,7 +340,7 @@ template), so it is Adam's call: see §10.
   state (§1.0) is what paints first; deeper levels are closed `<details>` or
   panel sections. The probe loads each page at 320, 390 and 1280 pixels and
   checks the budgets of §1.0: no paragraph inside the starting map view, at
-  most two lines of prose in a panel's first view, every node named with a
+  most two lines of prose in a panel's first view on a desktop, every node named with a
   verdict in words, and that each deeper level opens from a visible control
   and its URL restores it.
 - **One map component for both maps.** The scheme maps and the Assay map

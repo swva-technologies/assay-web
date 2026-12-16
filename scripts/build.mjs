@@ -13,8 +13,9 @@
      schemes/index.html     the list of schemes
      concepts/<id>.html     each concept page content/concepts/<id>.json
      concepts/index.html    the list of concepts
-   and it checks each map content/maps/<id>.json against its evidence
-   (scripts/lib/map.mjs); maps are not rendered yet.
+     schemes/<id>.html      also from a map content/maps/<id>.json, checked
+                            against its evidence (scripts/lib/map.mjs) and
+                            drawn by scripts/lib/map-render.mjs
      404.html               content/pages/404.html with links from the site
                             root, so it works at any depth
      sitemap.xml, robots.txt  from the pages and content/site.json
@@ -30,6 +31,7 @@ import { checkManifest, checkClaim, checkConcept } from './lib/schema.mjs';
 import { page, pageUrl, stampClaims, schemePage, schemesIndex, schemeCards, figureHtml, conceptPage, conceptsIndex, conceptCards } from './lib/render.mjs';
 import { checkFigure } from './lib/figure.mjs';
 import { joinMap } from './lib/map.mjs';
+import { mapPage, mapCounts } from './lib/map-render.mjs';
 import { assetVersions, fileVersion } from './lib/assets.mjs';
 import { escapeHtml } from './lib/markup.mjs';
 
@@ -103,8 +105,8 @@ async function build() {
   }
   manifests.sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.name.localeCompare(b.name));
 
-  // Maps (assay-web/map@1) are checked and joined with their evidence; the
-  // map pages that render them come with the renderer.
+  // Maps (assay-web/map@1) are checked and joined with their evidence. A
+  // scheme map is that scheme's page, in place of a manifest.
   const maps = [];
   const mapNames = await readdir(join(ROOT, 'content/maps')).catch((e) => (e.code === 'ENOENT' ? [] : Promise.reject(e)));
   for (const name of mapNames.filter((n) => n.endsWith('.json')).sort()) {
@@ -113,14 +115,24 @@ async function build() {
     if (m.id !== name.replace(/\.json$/, '')) problems.push(`id ${m.id} does not match the file name`);
     errors.push(...problems.map((p) => `content/maps/${name}: ${p}`));
     if (model) maps.push(model);
+    if (manifests.some((x) => x.id === m.id)) errors.push(`content/maps/${name}: scheme ${m.id} has both a manifest and a map; a map replaces the manifest`);
   }
+  // What the schemes list, the home page and the concept pages read of a
+  // scheme, whether it is a manifest or a map.
+  const schemes = [
+    ...manifests,
+    ...maps.filter((x) => x.subject === 'scheme').map((x) => ({
+      id: x.id, order: x.order, name: x.title, family: x.family, summary: x.summary,
+      standardisation: x.standardisation, contentStatus: x.contentStatus, blocks: x.blocks, map: x, counts: mapCounts(x),
+    })),
+  ].sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.name.localeCompare(b.name));
   if (errors.length) throw new Error(`content does not pass its checks:\n  ${errors.join('\n  ')}`);
 
   const out = [];
   for (const name of (await readdir(join(ROOT, 'content/pages'))).filter((n) => n.endsWith('.html')).sort()) {
     const fm = frontMatter(await readFile(join(ROOT, 'content/pages', name), 'utf8'), name);
     let body = stampClaims(fm.body, library)
-      .replace('<!-- schemes:cards -->', schemeCards(manifests, 'schemes/'))
+      .replace('<!-- schemes:cards -->', schemeCards(schemes, 'schemes/'))
       .replace('<!-- concepts:cards -->', conceptCards(concepts, 'concepts/'));
     // <!-- figure:NAME caption --> draws content/figures/NAME.json, and
     // <!-- figure-source:NAME --> shows that JSON (the figure gallery).
@@ -151,13 +163,24 @@ async function build() {
       library, site, versions,
     })]);
   }
+  for (const x of maps.filter((y) => y.subject === 'scheme')) {
+    out.push([`schemes/${x.id}.html`, page({
+      root: '../',
+      path: `schemes/${x.id}.html`,
+      title: `${x.title}, explained — Assay`,
+      description: x.summary.replace(/[`*$[\]]/g, '').replace(/\(https?:[^)]*\)/g, ''),
+      current: 'schemes',
+      body: mapPage(x, library, conceptMap),
+      library, site, versions,
+    })]);
+  }
   out.push(['schemes/index.html', page({
     root: '../',
     path: 'schemes/index.html',
     title: 'Schemes — Assay, explained',
     description: 'The signature schemes explained on this site, each drawn whole and block by block.',
     current: 'schemes',
-    body: schemesIndex(manifests),
+    body: schemesIndex(schemes),
     library, site, versions,
   })]);
   for (const c of concepts) {
@@ -167,7 +190,7 @@ async function build() {
       title: `${c.title.replace(/[`*$]/g, '')} — Assay, explained`,
       description: c.summary.replace(/[`*$[\]]/g, '').replace(/\(https?:[^)]*\)/g, ''),
       current: 'concepts',
-      body: conceptPage(c, library, manifests),
+      body: conceptPage(c, library, schemes),
       library, site, versions,
     })]);
   }
@@ -177,7 +200,7 @@ async function build() {
     title: 'Concepts — Assay, explained',
     description: 'Ideas several post-quantum signature schemes share, each on its own page with a figure to try and what Assay proves about it.',
     current: 'concepts',
-    body: conceptsIndex(concepts, manifests),
+    body: conceptsIndex(concepts, schemes),
     library, site, versions,
   })]);
   out.sort(([a], [b]) => a.localeCompare(b));

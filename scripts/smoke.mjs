@@ -91,6 +91,24 @@ async function visit({ width, height, scheme, js }) {
           }
         }
       }
+      // A map: one layout shows, it fits its frame without scrolling, and
+      // every label stays inside its box.
+      const maps = [...document.querySelectorAll('svg.map-svg')];
+      if (maps.length) {
+        const shown = maps.filter((s) => s.getBoundingClientRect().width > 0);
+        if (shown.length !== 1) out.push(`map: ${shown.length} layouts show, not one`);
+        for (const svg of shown) {
+          const frame = svg.closest('.map-scroll');
+          if (svg.getBoundingClientRect().width > frame.clientWidth + 0.5) out.push(`map: the ${svg.getAttribute('class')} layout is wider than its frame (${Math.round(svg.getBoundingClientRect().width)} > ${frame.clientWidth})`);
+          for (const node of svg.querySelectorAll('.map-node')) {
+            const box = node.querySelector('rect').getBoundingClientRect();
+            for (const t of node.querySelectorAll('tspan, text.map-kind')) {
+              const r = t.getBoundingClientRect();
+              if (r.left < box.left - 0.5 || r.right > box.right + 0.5 || r.top < box.top - 0.5 || r.bottom > box.bottom + 0.5) out.push(`map text "${t.textContent}" leaves its box`);
+            }
+          }
+        }
+      }
       for (const node of document.querySelectorAll('.dg-node')) {
         const box = node.querySelector('rect').getBoundingClientRect();
         for (const t of node.querySelectorAll('text')) {
@@ -159,6 +177,55 @@ await visit({ width: 390, height: 900, scheme: 'light', js: false });
   await page.reload({ waitUntil: 'networkidle' });
   if (await theme() === before) fail('theme toggle: the choice survives a reload');
 
+  // The map: a starting state with no block shown; a box selects its block
+  // and lights its neighbours; Escape returns; the arrow keys move between
+  // boxes; the back button climbs back to the whole map.
+  {
+    const shownBlocks = () => page.$$eval('article.map-block', (as) => as.filter((a) => a.getBoundingClientRect().height > 0).map((a) => a.id));
+    if ((await shownBlocks()).length !== 0) fail('map: the starting state shows no block');
+    const map = page.locator('svg.map-large');
+    await map.locator('.map-node[data-block="round"]').click();
+    await page.waitForFunction(() => document.getElementById('blocks').classList.contains('has-selection')).catch(() => {});
+    if (!page.url().endsWith('#round')) fail('map: a box links its block');
+    if ((await shownBlocks()).join() !== 'round') fail(`map: selecting a box shows its block alone (got ${await shownBlocks()})`);
+    if (await page.evaluate(() => document.activeElement?.id) !== 'round-title') fail('map: focus moves to the block');
+    const near = await map.locator('.map-node.is-near').count();
+    const expected = await page.$$eval('svg.map-large .map-edge', (es) => new Set(es.filter((e) => e.dataset.from === 'round' || e.dataset.to === 'round').map((e) => (e.dataset.from === 'round' ? e.dataset.to : e.dataset.from))).size);
+    if (near !== expected || near === 0) fail(`map: the block's ${expected} neighbours are lit (got ${near})`);
+    const lines = await page.$eval('#round .purpose', (p) => Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight)));
+    if (lines > 2) fail(`map: a block's purpose takes ${lines} lines on a desktop; the starting state allows 2`);
+    if (await page.$$eval('#round details', (ds) => ds.filter((d) => d.open).length) !== 0) fail('map: a block opens with its layers closed');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.getElementById('blocks').classList.contains('has-selection')).catch(() => {});
+    if ((await shownBlocks()).length !== 0) fail('map: Escape returns to the whole map');
+    if (await page.evaluate(() => document.activeElement?.dataset?.block) !== 'round') fail('map: Escape puts focus back on the block\'s box');
+    await page.keyboard.press('ArrowLeft');
+    const moved = await page.evaluate(() => document.activeElement?.dataset?.block);
+    if (!moved || moved === 'round') fail('map: the arrow keys move between boxes');
+    // Keyboard focus stays visible on a box the selection also marks: select a
+    // block, then walk its box and a neighbour with the keyboard.
+    await page.goto(`${BASE}/schemes/less.html#round`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('.map-svg.has-selection');
+    await page.keyboard.press('Shift');
+    for (const kind of ['is-selected', 'is-near']) {
+      const dash = await page.evaluate((k) => {
+        const svg = [...document.querySelectorAll('.map-svg')].find((x) => x.getBoundingClientRect().width > 0);
+        const node = svg.querySelector(`.map-node.${k}`);
+        node.focus();
+        return node.matches(':focus-visible') ? getComputedStyle(node.querySelector('rect')).strokeDasharray : 'not focus-visible';
+      }, kind);
+      if (dash === 'none' || dash === 'not focus-visible') fail(`map: a focused box that is ${kind.slice(3)} shows no focus mark (${dash})`);
+    }
+    await page.goto(`${BASE}/schemes/less.html`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE}/schemes/less.html#challenge-goal-size`, { waitUntil: 'networkidle' });
+    if ((await shownBlocks()).join() !== 'challenge') fail('map: a link to a goal selects its block');
+    if (!(await page.$eval('#challenge-goals', (d) => d.open))) fail('map: a link to a goal opens its layer');
+    await page.goBack({ waitUntil: 'networkidle' });
+    await page.waitForFunction(() => !document.getElementById('blocks').classList.contains('has-selection')).catch(() => {});
+    if ((await shownBlocks()).length !== 0) fail('map: the back button returns to the whole map');
+  }
+
+  await page.goto(`${BASE}/schemes/less.html#seed-tree-how`, { waitUntil: 'networkidle' });
   const leaf = page.locator('[data-figure="seed-tree"] [data-leaf="0"]');
   if (await leaf.count() !== 1) fail('seed tree: the figure mounts');
   else {

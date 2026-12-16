@@ -7,7 +7,7 @@
    and record the new commit.
 
    Concept pages (content/concepts/) are checked the same way, section by
-   section.
+   section, and maps (content/maps/) block by block.
 
      node scripts/check-reviews.mjs     needs the repository's history
                                         (CI checks out with fetch-depth 0)
@@ -70,6 +70,13 @@ function pageText(m, library) {
     does, so a new reference version is a change to every reviewed section. */
 export const conceptAsManifest = ({ sections, references, ...rest }) => ({ ...rest, blocks: sections ?? [], specification: references ?? null });
 
+/** A map read as a manifest: a block's claims are those its goals and its
+    context cite, so a change to a cited claim is a change to the block. */
+export const mapAsManifest = (m) => ({
+  ...m,
+  blocks: (m.blocks ?? []).map((b) => ({ ...b, claims: [...(b.context ?? []), ...(b.goals ?? []).flatMap((g) => g.establishedBy ?? [])] })),
+});
+
 /** Problems with the review records of one manifest (or, with `adapt`, of a
     page read as one), given a way to read a file at a commit (null when it
     does not exist there). */
@@ -111,6 +118,13 @@ if (isMain) {
   for (const name of (await readdir(join(ROOT, 'content/concepts'))).filter((n) => n.endsWith('.json')).sort()) {
     const path = `content/concepts/${name}`;
     const r = checkManifestReviews(path, JSON.parse(await readFile(join(ROOT, path), 'utf8')), library, at, conceptAsManifest);
+    problems.push(...r.problems);
+    records += r.records;
+  }
+  const maps = await readdir(join(ROOT, 'content/maps')).catch(() => []);
+  for (const name of maps.filter((n) => n.endsWith('.json')).sort()) {
+    const path = `content/maps/${name}`;
+    const r = checkManifestReviews(path, JSON.parse(await readFile(join(ROOT, path), 'utf8')), library, at, mapAsManifest);
     problems.push(...r.problems);
     records += r.records;
   }

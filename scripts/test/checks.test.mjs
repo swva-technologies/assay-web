@@ -5,8 +5,8 @@ import { runCheck, CHECKS } from '../../scripts/lib/checks.mjs';
 
 const table = (rows) => ({ caption: 'x', columns: ['set', 'category', 't', 'w', 's'].map((key) => ({ key, label: key })), rows });
 
-test('challenge space: LESS’s parameter sets reach 2^λ, with the manifest’s figures', async () => {
-  const less = JSON.parse(await readFile(new URL('../../content/schemes/less.json', import.meta.url), 'utf8'));
+test('challenge space: LESS’s parameter sets reach 2^λ, with the map’s figures', async () => {
+  const less = JSON.parse(await readFile(new URL('../../content/maps/less.json', import.meta.url), 'utf8'));
   const r = runCheck('challenge-space', less.parameters);
   assert.equal(r.meets, true);
   assert.deepEqual(r.rows.map((x) => x.value), less.parameters.rows.map((x) => x.challengeBits));

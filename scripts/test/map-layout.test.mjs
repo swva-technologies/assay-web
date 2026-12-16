@@ -1,0 +1,121 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { joinMap } from '../../scripts/lib/map.mjs';
+import { layoutMap, LAYOUTS, wrap } from '../../scripts/lib/map-layout.mjs';
+import { mapSvg, mapPage } from '../../scripts/lib/map-render.mjs';
+import { textWidth } from '../../scripts/lib/figures/common.mjs';
+import { neighbourhood, moveFrom } from '../../js/lib/map.js';
+
+const read = async (p) => JSON.parse(await readFile(new URL(`../../${p}`, import.meta.url), 'utf8'));
+const library = await read('content/assay.json');
+const CONCEPTS = ['group-actions', 'fiat-shamir', 'seed-trees', 'binary-fields'];
+const { errors, model } = joinMap(await read('content/maps/less.json'), { library, concepts: CONCEPTS });
+
+test('the LESS map joins with its evidence', () => {
+  assert.deepEqual(errors, []);
+});
+
+/* The numbers of an SVG path, as [x, y] points (M, L, C and Q alike). */
+const points = (d) => [...d.matchAll(/-?\d+(?:\.\d+)?/g)].map(Number).reduce((ps, n, i, all) => (i % 2 ? ps : [...ps, [n, all[i + 1]]]), []);
+
+for (const name of Object.keys(LAYOUTS)) {
+  test(`${name} layout: boxes inside the drawing, apart, their text inside them`, () => {
+    const L = layoutMap(model, name);
+    assert.equal(L.width, LAYOUTS[name].width);
+    const boxes = [...L.boxes.entries()];
+    assert.equal(boxes.length, model.blocks.length);
+    for (const [id, b] of boxes) {
+      assert.ok(b.x >= 0 && b.x + b.w <= L.width && b.y >= 0 && b.y + b.h <= L.height, `${id} inside`);
+      for (const line of b.text.title) assert.ok(textWidth(line, 'title') <= b.w - 16, `${id}: "${line}"`);
+      for (const line of [b.text.kind, ...b.text.summary]) assert.ok(textWidth(line, 'small') <= b.w - 16, `${id}: "${line}"`);
+    }
+    for (let i = 0; i < boxes.length; i += 1) {
+      for (let j = i + 1; j < boxes.length; j += 1) {
+        const [p, a] = boxes[i];
+        const [q, b] = boxes[j];
+        const apart = a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y;
+        assert.ok(apart, `${p} and ${q} overlap`);
+      }
+    }
+    // Every block sits in its own lane's band.
+    for (const [id, b] of boxes) {
+      const lane = L.lanes.find((l) => l.id === model.blocks.find((x) => x.id === id).lane);
+      assert.ok(b.y >= lane.y && b.y + b.h <= lane.y + lane.height, `${id} in its lane`);
+    }
+  });
+
+  test(`${name} layout: edges run from box to box, and long ones pass no box in between`, () => {
+    const L = layoutMap(model, name);
+    for (const e of L.edges) {
+      const [a, b] = [L.boxes.get(e.from), L.boxes.get(e.to)];
+      const ps = points(e.d);
+      const [first, last] = [ps[0], ps[ps.length - 1]];
+      const onEdge = (box, [x, y]) => x >= box.x && x <= box.x + box.w && (Math.abs(y - box.y) < 0.01 || Math.abs(y - (box.y + box.h)) < 0.01);
+      assert.ok(onEdge(a, first), `${e.from} → ${e.to} starts on ${e.from}`);
+      assert.ok(onEdge(b, last), `${e.from} → ${e.to} ends on ${e.to}`);
+      if (Math.abs(a.row - b.row) > 1) {
+        const lo = Math.min(a.row, b.row);
+        const hi = Math.max(a.row, b.row);
+        const between = [...L.boxes.values()].filter((x) => x.row > lo && x.row < hi);
+        for (const [x, y] of ps) {
+          for (const box of between) assert.ok(!(x > box.x && x < box.x + box.w && y > box.y && y < box.y + box.h), `${e.from} → ${e.to} passes under a box`);
+        }
+        // Every straight run between two points misses every box between.
+        for (let i = 1; i < ps.length; i += 1) {
+          const [[x1, y1], [x2, y2]] = [ps[i - 1], ps[i]];
+          for (const box of between) {
+            const crossesX = Math.max(x1, x2) > box.x && Math.min(x1, x2) < box.x + box.w;
+            const crossesY = Math.max(y1, y2) > box.y && Math.min(y1, y2) < box.y + box.h;
+            assert.ok(!(crossesX && crossesY), `${e.from} → ${e.to} runs through the box at ${box.x}, ${box.y}`);
+          }
+        }
+      }
+    }
+  });
+}
+
+test('layouts are deterministic', () => {
+  for (const name of Object.keys(LAYOUTS)) assert.deepEqual(layoutMap(model, name), layoutMap(model, name));
+});
+
+test('wrapping keeps words whole and refuses one wider than a box', () => {
+  assert.deepEqual(wrap('Fixed-weight challenge', 116, 'title'), ['Fixed-weight', 'challenge']);
+  assert.deepEqual(wrap('$2^λ$ *bits*', 200, 'small'), ['2^λ bits']);
+  assert.throws(() => wrap('Supercalifragilisticexpialidocious', 100, 'title'), /shorten the title/);
+});
+
+test('the SVG: one link per block with its verdicts in its name, edges with their ends', () => {
+  const svg = mapSvg(model, 'wide');
+  for (const b of model.blocks) assert.match(svg, new RegExp(`<a class="map-node" href="#${b.id}" data-block="${b.id}"[^>]*aria-label="[^"]*${b.summaryText}"`));
+  assert.equal([...svg.matchAll(/class="map-edge /g)].length, model.edges.length);
+  assert.match(svg, /map-edge-reduces-to map-edge-reading/);
+  assert.doesNotMatch(svg, /<script|on\w+=|style=/);
+});
+
+test('the page: a concise start, every block one step away, every layer one more', () => {
+  const html = mapPage(model, library, new Map());
+  assert.match(html, /class="map-hint"/);
+  for (const b of model.blocks) assert.match(html, new RegExp(`<article class="map-block[^"]*" id="${b.id}"`));
+  assert.doesNotMatch(html, /<details[^>]* open/);
+  // The no-evidence verdict is said in words, and never as a failure.
+  assert.match(html, /vchip-none">No evidence</);
+  assert.doesNotMatch(html, /vchip-fails/);
+  // The qualifier of a bound is kept as Assay's table words it.
+  assert.match(html, /Assay’s table: Proved \(a bound on the multi-target problem modulo <code>H<\/code>\)/);
+  assert.match(html, /Checked: meets/);
+});
+
+test('focus: neighbourhoods and arrow keys', () => {
+  const edges = [{ from: 'a', to: 'b' }, { from: 'c', to: 'a' }, { from: 'b', to: 'c' }];
+  assert.deepEqual(neighbourhood(edges, 'a'), { near: new Set(['b', 'c']), edges: new Set([0, 1]) });
+  assert.deepEqual(neighbourhood(edges, 'z'), { near: new Set(), edges: new Set() });
+  const boxes = [{ id: 'a', row: 0, x: 0 }, { id: 'b', row: 0, x: 100 }, { id: 'c', row: 1, x: 90 }, { id: 'd', row: 1, x: 10 }];
+  assert.equal(moveFrom(boxes, 'a', 'ArrowRight'), 'b');
+  assert.equal(moveFrom(boxes, 'b', 'ArrowRight'), null);
+  assert.equal(moveFrom(boxes, 'b', 'ArrowDown'), 'c');
+  assert.equal(moveFrom(boxes, 'a', 'ArrowDown'), 'd');
+  assert.equal(moveFrom(boxes, 'd', 'ArrowUp'), 'a');
+  assert.equal(moveFrom(boxes, 'a', 'ArrowUp'), null);
+  assert.equal(moveFrom(boxes, 'a', 'Enter'), null);
+});

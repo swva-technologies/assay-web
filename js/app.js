@@ -11,7 +11,7 @@ const LEVELS = ['plain', 'precise'];
 const FIGURES = {
   'seed-tree': () => import('./figures/seed-tree.js?v=07a0334f8fae'),
   'identification-round': () => import('./figures/identification-round.js?v=4cb6b9a10e1f'),
-  'fiat-shamir': () => import('./figures/fiat-shamir.js?v=ae743001cc47'),
+  'fiat-shamir': () => import('./figures/fiat-shamir.js?v=e642d8b83967'),
   'binary-field': () => import('./figures/binary-field.js?v=4fe764389e4c'),
 };
 
@@ -46,14 +46,25 @@ function setupReadingLevel() {
   apply(storedLevel() ?? 'plain');
 }
 
-/* A link into a closed precise layer opens it, so a deep link lands on text
-   the reader can see. */
+/* A link into closed layers opens every one around its target, so a deep
+   link lands on text the reader can see. */
 function openTargetLayer() {
   const id = decodeURIComponent(location.hash.slice(1));
   if (!id) return;
   const target = document.getElementById(id);
-  const layer = target?.closest('details');
-  if (layer) layer.open = true;
+  for (let d = target?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+}
+
+/* A map (schemes drawn as their building blocks) gains focus and keyboard
+   movement; without it, the map's boxes are links to the blocks. */
+async function mountMap() {
+  const section = document.querySelector('[data-map]');
+  if (!section) return;
+  try {
+    (await import('./map.js?v=4c9a5cf0732c')).mount(section);
+  } catch (error) {
+    console.error('the map failed to mount', error);
+  }
 }
 
 async function mountFigures() {
@@ -74,3 +85,4 @@ setupReadingLevel();
 openTargetLayer();
 window.addEventListener('hashchange', openTargetLayer);
 mountFigures();
+mountMap();

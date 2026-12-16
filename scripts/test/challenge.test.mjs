@@ -34,8 +34,8 @@ test('binomials and logarithms', () => {
   assert.ok(Math.abs(log2Big(3n ** 100n) - 100 * Math.log2(3)) < 1e-9);
 });
 
-test('the LESS presets are the manifest’s parameter sets, and their counts its column', async () => {
-  const less = JSON.parse(await readFile(new URL('../../content/schemes/less.json', import.meta.url), 'utf8'));
+test('the LESS presets are the map’s parameter sets, and their counts its column', async () => {
+  const less = JSON.parse(await readFile(new URL('../../content/maps/less.json', import.meta.url), 'utf8'));
   assert.deepEqual(LESS_SETS, less.parameters.rows.map((r) => ({ set: r.set, t: r.t, w: r.w, n: r.s - 1 })));
   for (const r of less.parameters.rows) assert.equal(log2Big(challengeCount(r.t, r.w, r.s - 1)).toFixed(2), r.challengeBits, r.set);
 });

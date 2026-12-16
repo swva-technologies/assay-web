@@ -10,7 +10,7 @@ import { challengeCount, log2Big, expandChallenge, digestOf, flipBit } from '../
 import { toHex } from '../lib/keccak.js?v=91bacdae7643';
 
 /** LESS's parameter sets (n = s − 1 keys to open against); the unit tests
-    hold this list to content/schemes/less.json. */
+    hold this list to content/maps/less.json. */
 export const LESS_SETS = [
   { set: 'LESS-252-192', t: 192, w: 36, n: 1 },
   { set: 'LESS-252-68', t: 68, w: 42, n: 3 },
