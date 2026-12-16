@@ -30,7 +30,14 @@
   // Module scripts will run (js/map.js among them): the map's panel shows
   // only the selected block from the first paint, instead of listing every
   // block until js/map.js loads and then hiding them, which moved the page.
-  if ('noModule' in document.createElement('script')) root.classList.add('js');
+  if ('noModule' in document.createElement('script')) {
+    root.classList.add('js');
+    // A script that fails to load (the app, the map, an import of theirs)
+    // takes the mark back, so the page reads as it does without script.
+    window.addEventListener('error', function (e) {
+      if (e.target && e.target.tagName === 'SCRIPT') root.classList.remove('js');
+    }, true);
+  }
 
   function wire() {
     apply(root.getAttribute('data-theme'));

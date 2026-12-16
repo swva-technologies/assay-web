@@ -65,21 +65,42 @@ async function mountMap() {
   try {
     (await import('./map.js?v=7571edced58d')).mount(section);
   } catch (error) {
+    // Without its script the map's panel would stay hidden: show every
+    // block again, as the page reads without script.
+    document.documentElement.classList.remove('js');
     console.error('the map failed to mount', error);
   }
 }
 
-async function mountFigures() {
+/* Runs once every layer around an element is open: at once if they are,
+   else when the reader (or the reading level, or a link) opens the last. */
+function whenShown(element, run) {
+  const layers = [];
+  for (let d = element.closest('details'); d; d = d.parentElement?.closest('details')) layers.push(d);
+  const shown = () => layers.every((d) => d.open);
+  if (shown()) { run(); return; }
+  const onToggle = () => {
+    if (!shown()) return;
+    for (const d of layers) d.removeEventListener('toggle', onToggle);
+    run();
+  };
+  for (const d of layers) d.addEventListener('toggle', onToggle);
+}
+
+/* A figure's module loads when its layer first opens, so a page loads only
+   the figures a reader can see (scripts/test/weight.test.mjs budgets it). */
+function mountFigures() {
   for (const figure of document.querySelectorAll('[data-figure]')) {
     const load = FIGURES[figure.dataset.figure];
     if (!load) continue;
-    try {
-      const module = await load();
-      module.mount(figure);
-    } catch (error) {
-      // The static fallback stays; say so to the console, not the reader.
-      console.error(`figure ${figure.dataset.figure} failed to mount`, error);
-    }
+    whenShown(figure, async () => {
+      try {
+        (await load()).mount(figure);
+      } catch (error) {
+        // The static fallback stays; say so to the console, not the reader.
+        console.error(`figure ${figure.dataset.figure} failed to mount`, error);
+      }
+    });
   }
 }
 

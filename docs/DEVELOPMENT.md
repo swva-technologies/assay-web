@@ -404,7 +404,7 @@ node scripts/smoke.mjs        # browser probe, against the local server
 | `submission.test.mjs` | The strict reader on every content file and its refusals; the pointer and its links to its map and snapshot; the draft of a fixture repository with a module added (blocks, ownership, suggested goals, no status word, budgets); the join of a scheme map with its snapshot and each mismatch it refuses; module titles shown without links. |
 | `fuzz.test.mjs` | Seeded fuzzing: the inline markup and text blocks on hostile text (no element, attribute or link it did not earn), the map renderer on overlays with hostile text (refused, or drawn safely), and the strict reader against `JSON.parse` on mutated content. |
 | `contrast.test.mjs` | Token contrast in both themes. |
-| `weight.test.mjs` | Script budgets, counting each module with its static imports: the first load (theme, app and the map's focus) under 16 KiB, the map's focus under 8 KiB, each interactive figure under 24 KiB. |
+| `weight.test.mjs` | Script budgets, counting each module with its static imports: the pages' own scripts (theme, app, the map's focus) under 16 KiB; each built page's first load, with the figures it shows outside any layer, under 32 KiB (a figure inside a layer loads when the layer opens); the map's focus under 8 KiB; each interactive figure under 24 KiB. |
 
 The browser probe needs Playwright: `npm install --no-save playwright-core`
 and set `SMOKE_CHANNEL=chrome` to use an installed Chrome, or use a global

@@ -29,19 +29,62 @@ const total = (m) => [...m.values()].reduce((a, b) => a + b, 0);
 const KiB = 1024;
 
 export const BUDGETS = {
-  // Before any interaction, on any page: theme, app and, with a map, the map's focus.
-  firstLoad: 16 * KiB,
+  // Every page's own scripts: theme, app and the map's focus.
+  chrome: 16 * KiB,
+  // Before any click, on any page: those, and the figures shown with no
+  // layer around them (a concept page shows its figure from the start).
+  firstLoad: 32 * KiB,
   // The map's focus with its logic.
   map: 8 * KiB,
   // One interactive figure, with what it imports.
   figure: 24 * KiB,
 };
 
-test('the first load stays within its budget', async () => {
+/** The figures a built page shows before any layer is opened: those with
+    no <details> around them. js/app.js loads a figure's module only when
+    every layer around it is open. */
+export function eagerFigures(html) {
+  const out = [];
+  let depth = 0;
+  for (const m of html.matchAll(/<(\/?)details\b|data-figure="([a-z-]+)"/g)) {
+    if (m[2]) { if (depth === 0) out.push(m[2]); }
+    else depth += m[1] ? -1 : 1;
+  }
+  return out;
+}
+
+async function builtPages() {
+  const pages = [];
+  for (const dir of ['', 'concepts/', 'schemes/']) {
+    for (const f of await readdir(join(ROOT, dir))) if (f.endsWith('.html')) pages.push(`${dir}${f}`);
+  }
+  return pages;
+}
+
+test('each page\'s first load stays within its budget', async () => {
+  const pages = await builtPages();
+  assert.ok(pages.length > 10);
+  for (const page of pages) {
+    const html = await readFile(join(ROOT, page), 'utf8');
+    const seen = new Map();
+    const entries = ['js/theme.js', 'js/app.js'];
+    if (html.includes('data-map')) entries.push('js/map.js');
+    for (const f of eagerFigures(html)) entries.push(`js/figures/${f}.js`);
+    for (const entry of entries) await closure(entry, seen);
+    const size = total(seen);
+    assert.ok(size <= BUDGETS.firstLoad, `${page}: first load is ${size} bytes (${[...seen.keys()].join(', ')}); budget ${BUDGETS.firstLoad}`);
+  }
+});
+
+test('the pages\' own scripts stay within their budget', async () => {
   const seen = new Map();
   for (const entry of ['js/theme.js', 'js/app.js', 'js/map.js']) await closure(entry, seen);
   const size = total(seen);
-  assert.ok(size <= BUDGETS.firstLoad, `first load is ${size} bytes (${[...seen.keys()].join(', ')}); budget ${BUDGETS.firstLoad}`);
+  assert.ok(size <= BUDGETS.chrome, `theme, app and map are ${size} bytes; budget ${BUDGETS.chrome}`);
+});
+
+test('a figure inside a layer is not part of the first load', () => {
+  assert.deepEqual(eagerFigures('<div data-figure="a"></div><details><summary>x</summary><div data-figure="b"></div><details><div data-figure="c"></div></details></details><div data-figure="d"></div>'), ['a', 'd']);
 });
 
 test('the map\'s script stays within its budget', async () => {

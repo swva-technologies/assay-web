@@ -228,6 +228,18 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
   await context.close();
 }
 
+// A map whose script fails to load reads as it does without script: every
+// block shows below the map.
+{
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  await page.route(/\/js\/map\.js/, (route) => route.abort());
+  await page.goto(`${BASE}/schemes/less.html`, { waitUntil: 'networkidle' });
+  const shown = await page.$$eval('article.map-block', (as) => [as.length, as.filter((a) => a.getBoundingClientRect().height > 0).length]);
+  if (shown[0] === 0 || shown[0] !== shown[1]) fail(`failed map script: ${shown[1]} of ${shown[0]} blocks show`);
+  await context.close();
+}
+
 // Behaviour, on the LESS page.
 {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -327,6 +339,8 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
     // of the NIST files, and the record follows the chosen test.
     await page.goto(`${BASE}/how-it-works.html#kat-how`, { waitUntil: 'networkidle' });
     const kat = page.locator('[data-figure="kat-record"]');
+    // Its module loads once its layer is open; wait for it to draw.
+    await kat.locator('.rsp-table').waitFor({ timeout: 5000 }).catch(() => {});
     if (!(await kat.textContent()).includes('Same seed and message as test 0 of every NIST signature file')) fail('kat figure: test 0 matches the NIST files');
     if (await kat.locator('.rsp-table tbody tr').count() !== 8) fail('kat figure: the record has its eight fields');
     if (!(await kat.textContent()).includes('accepted')) fail('kat figure: the toy signature verifies');
@@ -407,4 +421,4 @@ if (failures.length) {
   console.error(`\n${failures.length} smoke failure(s)`);
   process.exit(1);
 }
-console.log(`smoke: ${PAGES.length} pages, 7 configurations, the 404 page at depth, behaviour checks passed`);
+console.log(`smoke: ${PAGES.length} pages, 9 configurations, print, a failed map script, the 404 page at depth, behaviour checks passed`);
