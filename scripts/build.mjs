@@ -26,6 +26,7 @@ import { checkManifest, checkClaim } from './lib/schema.mjs';
 import { page, pageUrl, stampClaims, schemePage, schemesIndex, schemeCards, figureHtml } from './lib/render.mjs';
 import { checkFigure } from './lib/figure.mjs';
 import { assetVersions, fileVersion } from './lib/assets.mjs';
+import { escapeHtml } from './lib/markup.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK = process.argv.includes('--check');
@@ -91,12 +92,17 @@ async function build() {
   for (const name of (await readdir(join(ROOT, 'content/pages'))).filter((n) => n.endsWith('.html')).sort()) {
     const fm = frontMatter(await readFile(join(ROOT, 'content/pages', name), 'utf8'), name);
     let body = stampClaims(fm.body, library).replace('<!-- schemes:cards -->', schemeCards(manifests, 'schemes/'));
-    // <!-- figure:NAME caption --> draws content/figures/NAME.json.
-    for (const [mark, figName, caption] of [...body.matchAll(/<!-- figure:([a-z][\w-]*) ([^]*?) -->/g)]) {
+    // <!-- figure:NAME caption --> draws content/figures/NAME.json, and
+    // <!-- figure-source:NAME --> shows that JSON (the figure gallery).
+    for (const [mark, figName] of [...body.matchAll(/<!-- figure-source:([a-z][\w-]*(?:\/[a-z][\w-]*)?) -->/g)]) {
+      const json = JSON.stringify(await readJson(`content/figures/${figName}.json`), null, 2);
+      body = body.replace(mark, `<details class="figure-source"><summary>The JSON for this figure</summary><pre><code>${escapeHtml(json)}</code></pre></details>`);
+    }
+    for (const [mark, figName, caption] of [...body.matchAll(/<!-- figure:([a-z][\w-]*(?:\/[a-z][\w-]*)?) ([^]*?) -->/g)]) {
       const spec = await readJson(`content/figures/${figName}.json`);
       const problems = checkFigure(spec, `content/figures/${figName}.json`);
       if (problems.length) throw new Error(problems.join('\n'));
-      body = body.replace(mark, figureHtml(spec, `figure-${figName}`, caption));
+      body = body.replace(mark, figureHtml(spec, `figure-${figName.replace('/', '-')}`, caption));
     }
     const anywhere = name === '404.html';
     out.push([name, page({

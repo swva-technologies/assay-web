@@ -1,0 +1,17 @@
+{
+  "type": "sequence",
+  "title": "An identification round",
+  "description": "The prover sends a commitment to the verifier. The verifier draws a random challenge and sends it back. The prover answers with a response computed from its secret, the commitment's randomness and the challenge. The verifier checks the response against the public key, the commitment and the challenge.",
+  "parties": [
+    { "id": "prover", "label": "Prover", "role": "secret" },
+    { "id": "verifier", "label": "Verifier", "role": "public" }
+  ],
+  "steps": [
+    { "at": "prover", "label": "pick fresh randomness", "lines": ["compute the commitment"], "role": "hash" },
+    { "from": "prover", "to": "verifier", "label": "commitment" },
+    { "at": "verifier", "label": "draw a challenge", "role": "hash" },
+    { "from": "verifier", "to": "prover", "label": "challenge" },
+    { "from": "prover", "to": "verifier", "label": "response", "lines": ["uses the secret key"] },
+    { "at": "verifier", "label": "check the response", "lines": ["accept or reject"], "role": "proof" }
+  ]
+}

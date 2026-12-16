@@ -140,6 +140,13 @@ the fast first check).
 Done when: each type has a gallery entry, unit tests for its checks and
 escaping, and probe coverage.
 
+Status (2026-12-16): built in the W1 pull request. The five types are laid out
+from their content (only `flow` takes coordinates), every figure is drawn at
+1:1 and scrolls rather than shrinks, the legend under each figure names the
+roles it uses, the gallery is `figures.html`, and the probe measures every
+diagram's text against its box and the drawing and checks no two labels
+overlap.
+
 ### W2. Correctness tooling
 
 - **Status cross-check**: parse the API table of Assay at the pinned commit;

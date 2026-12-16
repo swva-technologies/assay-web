@@ -1,0 +1,9 @@
+{
+  "type": "tree",
+  "title": "Revealing every leaf but one",
+  "description": "A binary tree of depth 3 truncated to six leaves, numbered 0 to 5. Leaf 2 stays hidden. Three nodes are published: leaf 3, the parent of leaves 0 and 1, and the root's right child, above leaves 4 and 5. From them every leaf except leaf 2 can be recomputed, and leaf 2 cannot.",
+  "depth": 3,
+  "leaves": 6,
+  "roles": { "10": "secret", "11": "proof", "4": "proof", "3": "proof" },
+  "leafLabels": true
+}

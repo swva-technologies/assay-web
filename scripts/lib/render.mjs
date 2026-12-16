@@ -4,7 +4,7 @@
    all diagrams through figure.mjs. */
 
 import { escapeHtml as esc, inline, blocks } from './markup.mjs';
-import { renderFigure } from './figure.mjs';
+import { renderFigure, legendHtml } from './figure.mjs';
 import { STATUSES, CONTENT_STATUSES, INTERACTIVE } from './schema.mjs';
 
 export const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests";
@@ -118,21 +118,15 @@ export function stampClaims(html, library) {
   });
 }
 
-function legend() {
-  return `<ul class="legend" aria-label="Colours in the diagrams">
-            <li><span class="swatch swatch-secret"></span>secret</li>
-            <li><span class="swatch swatch-public"></span>public</li>
-            <li><span class="swatch swatch-hash"></span>hashing and randomness</li>
-            <li><span class="swatch swatch-proof"></span>checks</li>
-          </ul>`;
-}
-
+/** A declarative figure: drawn at 1:1 inside a frame that scrolls sideways
+    when the figure is wider than the column, then the legend of the roles it
+    uses, then the caption. */
 export function figureHtml(spec, id, caption) {
-  const minClass = spec.width > 700 ? ' dg-wide' : '';
-  return `<figure class="figure${minClass}" id="${id}">
+  return `<figure class="figure" id="${id}">
             <div class="figure-scroll">
 ${renderFigure(spec, id)}
             </div>
+            ${legendHtml(spec)}
             ${caption ? `<figcaption>${inline(caption)}</figcaption>` : ''}
           </figure>`;
 }
@@ -229,7 +223,6 @@ export function schemePage(m, library) {
           <h2 id="overview">Overview</h2>
           ${blocks(m.overview.text)}
           ${m.overview.figure ? figureHtml(m.overview.figure, 'overview-figure', m.overview.figureCaption) : ''}
-          ${m.overview.figure ? legend() : ''}
         </section>
         ${m.parameters ? parametersHtml(m.parameters) : ''}
         <section aria-labelledby="blocks">
@@ -267,6 +260,6 @@ ${rows}
         </tbody>
       </table></div>
       <h2>Submitting a scheme</h2>
-      <p>A scheme page is a JSON manifest under <code>content/schemes/</code>, checked by the build and reviewed before it is published. Its text is plain text with a few marks, its diagrams are boxes and arrows the site draws itself, and every result it cites names a declaration in a public repository at a fixed commit, which the build checks. See <a href="https://github.com/swva-technologies/assay-web/blob/main/docs/SCHEME_MANIFEST.md" rel="noopener noreferrer">the manifest format</a>.</p>
+      <p>A scheme page is a JSON manifest under <code>content/schemes/</code>, checked by the build and reviewed before it is published. Its text is plain text with a few marks, its diagrams are boxes and arrows the site draws itself, and every result it cites names a declaration in a public repository at a fixed commit, which the build checks. See <a href="https://github.com/swva-technologies/assay-web/blob/main/docs/SCHEME_MANIFEST.md" rel="noopener noreferrer">the manifest format</a> and <a href="../figures.html">the figure gallery</a>.</p>
     </div>`;
 }

@@ -48,7 +48,8 @@ writes static HTML. Everything that turns content into markup lives here:
 | `scripts/lib/publish.mjs` | The list of published files. |
 | `scripts/lib/render.mjs` | The page shell (head, header, footer) and the scheme pages. |
 | `scripts/lib/markup.mjs` | The inline text markup: the only way content text becomes HTML. Escapes everything else. |
-| `scripts/lib/figure.mjs` | Declarative diagrams: boxes and arrows in JSON, drawn as SVG. |
+| `scripts/lib/figure.mjs` | Declarative diagrams: checks a figure and draws it as SVG, with its legend. |
+| `scripts/lib/figures/` | One module per figure type (`flow`, `sequence`, `matrix`, `bits`, `tree`, `stack`) and their shared helpers. |
 | `scripts/lib/schema.mjs` | The scheme manifest format and its checks. |
 | `scripts/lib/lean.mjs` | Finds a declaration in Lean source (comments stripped, namespaces tracked). |
 | `scripts/ground.mjs` | Checks every cited declaration exists at its pinned commit. |
@@ -136,10 +137,26 @@ even when the name still resolves. Build and commit.
 ### Add a diagram
 
 Prefer a declarative figure (`content/figures/*.json` for pages, `figure` in a
-manifest block): the renderer gives it a text alternative, theme colours and
-a sideways-scrolling frame on phones, and the checks catch text too wide for
-its box. Roles colour the boxes: `secret`, `public`, `hash`, `proof`,
-`neutral`. Coordinates are in the figure's own `width × height` space.
+manifest block): the renderer gives it a text alternative, theme colours, a
+legend of the roles it uses and a sideways-scrolling frame on phones, and the
+checks catch text too wide for its box. Pick the type from the figure gallery
+(`content/pages/figures.html`; the types are listed in
+[`SCHEME_MANIFEST.md`](SCHEME_MANIFEST.md#diagrams)); only `flow` needs
+coordinates. Roles colour the boxes: `secret`, `public`, `hash`, `proof`,
+`neutral`. A page shows a figure with `<!-- figure:NAME caption -->` and its
+JSON with `<!-- figure-source:NAME -->`; `NAME` may include one folder
+(`gallery/tree`).
+
+### Add a figure type
+
+Write `scripts/lib/figures/<type>.mjs` exporting `check(spec, where)` (a list
+of problems), `size(spec)` and `draw(spec, id)`, using the helpers in
+`figures/common.mjs`; register it in `FIGURE_TYPES` in `figure.mjs`. Put every
+box with text in a `<g class="dg-node">` whose first child is its `<rect>`, so
+the probe can measure the text against it. Add a gallery example
+(`content/figures/gallery/<type>.json` and a section of `figures.html`), its
+tests in `figure.test.mjs` (refusals, escaping of every string), its CSS
+classes with a `forced-colors` rule, and the type to `SCHEME_MANIFEST.md`.
 
 ### Add an interactive figure
 
@@ -200,7 +217,7 @@ node scripts/smoke.mjs        # browser probe, against the local server
 | Test | Holds |
 | --- | --- |
 | `markup.test.mjs` | Escaping; the markup constructs; refused link schemes. |
-| `figure.test.mjs` | Diagram checks (text fits, boxes in bounds, roles) and escaping. |
+| `figure.test.mjs` | Every figure type: its gallery example passes and draws inside its size, its refusals (fit, ranges, truncation, upward imports), legends from the roles used, escaping of every string. |
 | `lean.test.mjs` | Namespace-aware declaration lookup. |
 | `seed-tree.test.mjs` | The seed-tree cover, against Assay's three facts, on every leaf set up to 16 leaves. |
 | `site.test.mjs` | Every built page: the CSP, no inline code, links and anchors resolve (the 404 page's from the site root, every other page's relative), unique ids, no private repository names, claim statuses, no stale output, runtime scripts free of sinks, every asset URL carrying its current version, the sitemap, social metadata, the published file list. |
@@ -212,8 +229,9 @@ The browser probe needs Playwright: `npm install --no-save playwright-core`
 and set `SMOKE_CHANNEL=chrome` to use an installed Chrome, or use a global
 `playwright` install. It checks each page at 320, 390 and 1280 pixels, in both
 themes and without JavaScript, for console errors, requests leaving the
-origin, sideways overflow (with every *Precisely* layer open) and diagram
-text outside its box, any asset requested without its version or answered
+origin, sideways overflow (with every *Precisely* layer open), diagram text
+outside its box or its drawing or on top of other text, and any
+asset requested without its version or answered
 with an error, then loads two missing pages (one nested) to check the 404 page
 is styled and links back into the site, and exercises
 the reading-level switch, the theme toggle and the seed-tree figure.

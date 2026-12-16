@@ -1,0 +1,53 @@
+<!-- title: Figure gallery — Assay, explained -->
+<!-- description: Every kind of diagram a scheme page can use, with the JSON that draws it. -->
+<!-- nav: none -->
+<div class="container">
+      <header class="page-head">
+        <p class="eyebrow">For authors</p>
+        <h1>Figure gallery</h1>
+        <p class="lede">Every kind of diagram a scheme page can use, drawn from the JSON under it. A manifest describes a figure as data and the site draws it, so every figure follows the theme, has a text alternative and reads as one system. The figures here are examples of the format, not statements about any scheme.</p>
+      </header>
+      <p>Every figure has a <code>type</code>, a <code>title</code> and a <code>description</code>; the title and description are what a screen reader announces, so the description says in sentences what the figure shows. Boxes take a <code>role</code>, which colours them and adds the role to the legend under the figure: <code>secret</code>, <code>public</code>, <code>hash</code> (hashing and randomness), <code>proof</code> (checks), or <code>neutral</code>. Figures are drawn at their own size and scroll sideways on a narrow screen rather than shrink. The build refuses a figure whose text does not fit its boxes. The full format is in <a href="https://github.com/swva-technologies/assay-web/blob/main/docs/SCHEME_MANIFEST.md" rel="noopener noreferrer">the manifest format</a>.</p>
+
+      <section aria-labelledby="sequence">
+        <h2 id="sequence">Sequence: messages in time order</h2>
+        <p>Two to four parties as columns, and steps as rows: a message goes <code>from</code> one party <code>to</code> another, and a step <code>at</code> one party is something it computes. The layout is computed from the text.</p>
+        <!-- figure:gallery/sequence A three-move identification round, in general form. -->
+        <!-- figure-source:gallery/sequence -->
+      </section>
+
+      <section aria-labelledby="matrix">
+        <h2 id="matrix">Matrix: entries, regions and brackets</h2>
+        <p>Rows of short entries (up to eight characters), optional row and column labels, <code>regions</code> outlined by role, and <code>brackets</code> naming a range of columns (drawn under the matrix) or rows (drawn to its right). Ranges are inclusive and count from 0.</p>
+        <!-- figure:gallery/matrix A generator matrix in systematic form, G = (I₃ | M). -->
+        <!-- figure-source:gallery/matrix -->
+      </section>
+
+      <section aria-labelledby="bits">
+        <h2 id="bits">Bits: a string as fields, to scale</h2>
+        <p>Fields of a bit or byte string, each as wide as its <code>length</code> times the <code>scale</code>, so the widths compare honestly; offsets are marked under the boundaries. A <code>size</code> replaces the length shown (for example <code>λ/8 bytes</code>). A label too wide for its field is an error, not a squeeze: raise the scale.</p>
+        <!-- figure:gallery/bits A regular vector of weight four: four blocks of eight bits, one 1 in each block. -->
+        <!-- figure-source:gallery/bits -->
+      </section>
+
+      <section aria-labelledby="tree">
+        <h2 id="tree">Tree: a binary tree in heap order</h2>
+        <p>A tree of <code>depth</code> 1 to 6, its nodes numbered as in Assay’s <code>Assay.Vole.HeapOrder</code>: the root is 1 and node <var>i</var> has children 2<var>i</var> and 2<var>i</var> + 1. <code>leaves</code> truncates it to the first leaves; <code>roles</code> and <code>labels</code> are keyed by node number.</p>
+        <!-- figure:gallery/tree The seeds published so that every leaf but leaf 2 can be recomputed: the siblings of the nodes on leaf 2’s path to the root. -->
+        <!-- figure-source:gallery/tree -->
+      </section>
+
+      <section aria-labelledby="stack">
+        <h2 id="stack">Stack: layers and the imports between them</h2>
+        <p>Layers listed top first, each a row of boxes sharing the width, and <code>imports</code> from a box to a box in a lower layer. An import that skips a layer runs down a gutter on the right instead of crossing a box.</p>
+        <!-- figure:gallery/stack A generic layered library: each layer may import only the layers below it. -->
+        <!-- figure-source:gallery/stack -->
+      </section>
+
+      <section aria-labelledby="flow">
+        <h2 id="flow">Flow: boxes and arrows at your coordinates</h2>
+        <p>The one type laid out by hand: <code>nodes</code> with <code>x</code>, <code>y</code>, <code>w</code>, <code>h</code> in the figure’s <code>width</code> × <code>height</code>, <code>edges</code> between them, and optional background <code>lanes</code>. Use it when no other type fits; the overview of Assay on the home page is one.</p>
+        <!-- figure:pipeline How Assay checks a model, from the home page. -->
+        <!-- figure-source:pipeline -->
+      </section>
+    </div>

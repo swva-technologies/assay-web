@@ -20,7 +20,7 @@
   <meta property="og:image:alt" content="Assay, explained: post-quantum signature schemes drawn block by block, with what has been checked by machine about each block.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg?v=016219ec4ab1" type="image/svg+xml">
-  <link rel="stylesheet" href="../css/assay.css?v=0ad13f4274f3">
+  <link rel="stylesheet" href="../css/assay.css?v=0cb34faeef68">
   <script src="../js/theme.js?v=5893b624b35c"></script>
   <script type="module" src="../js/app.js?v=7d03fdb81550"></script>
 </head>
@@ -68,9 +68,9 @@
           <h2 id="overview">Overview</h2>
           <p>FAEST needs no new hardness assumption: the secret key is a key <span class="math">k</span> of AES (or of Rijndael, in the FAEST-EM variants), and the public key is an input <span class="math">x</span> with its encryption <span class="math">y = E_k(x)</span>. Forging means, in effect, recovering <span class="math">k</span> from <span class="math">(x, y)</span>.</p>
 <p>To sign, the signer proves it knows a key that encrypts <span class="math">x</span> to <span class="math">y</span> by committing to every intermediate value of the encryption through VOLE in the head, then showing that the S-box equations hold at a point it cannot predict.</p>
-          <figure class="figure dg-wide" id="overview-figure">
+          <figure class="figure" id="overview-figure">
             <div class="figure-scroll">
-<svg class="diagram" viewBox="0 0 880 250" role="img" aria-labelledby="overview-figure-title overview-figure-desc">
+<svg class="diagram dg-flow" width="880" height="250" viewBox="0 0 880 250" role="img" aria-labelledby="overview-figure-title overview-figure-desc">
 <title id="overview-figure-title">FAEST at a glance</title><desc id="overview-figure-desc">The secret AES key k encrypts the public input x to the public output y. Signing commits to the key and the intermediate states of the encryption through VOLE built from a GGM seed tree, checks consistency with a universal hash, checks the AES constraints at a hidden point, and derives challenges by hashing.</desc>
 <defs><marker id="overview-figure-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
 <path class="dg-arrow" d="M115 100C115 125 115 125 115 146" marker-end="url(#overview-figure-arrow)"/>
@@ -112,14 +112,9 @@
 </g>
 </svg>
             </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-hash"></span>hashing and randomness</li><li><span class="swatch swatch-proof"></span>checks</li></ul>
             
           </figure>
-          <ul class="legend" aria-label="Colours in the diagrams">
-            <li><span class="swatch swatch-secret"></span>secret</li>
-            <li><span class="swatch swatch-public"></span>public</li>
-            <li><span class="swatch swatch-hash"></span>hashing and randomness</li>
-            <li><span class="swatch swatch-proof"></span>checks</li>
-          </ul>
         </section>
         
         <section aria-labelledby="blocks">

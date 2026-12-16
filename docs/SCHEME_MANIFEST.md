@@ -79,6 +79,35 @@ Everything else is text. `<`, `>` and `&` are escaped; no other scheme than
 
 ## Diagrams
 
+A figure (`overview.figure`, or `figure` in a block) is data that the site
+draws. Every figure has a `type`, a `title` and a `description`; the title
+and description are its text alternative, so the description says in
+sentences what the figure shows. The figure gallery (`figures.html` on the
+site) draws an example of each type with its JSON.
+
+| Type | Draws | Laid out |
+| --- | --- | --- |
+| `sequence` | 2–4 `parties` and `steps`: a message `from` one party `to` another, or a step `at` one party | from the text |
+| `matrix` | `rows` of entries (≤ 8 characters), optional `rowLabels` and `colLabels`, `regions` (inclusive `rows`/`cols` ranges, from 0) and `brackets` naming column or row ranges | from the entries |
+| `bits` | `fields` of a `bit` or `byte` string, each `length` × `scale` pixels wide; optional `value` and `size` | to scale |
+| `tree` | a binary tree of `depth` 1–6 in heap order (root 1, children 2i and 2i + 1), optionally truncated to its first `leaves`; `roles`, `labels` by node | from the depth |
+| `stack` | `layers`, top first, of boxes, and `imports` from a box to a box in a lower layer | from the layers |
+| `flow` | `nodes` and `edges` at your coordinates, optional `lanes` | by hand |
+
+```json
+{
+  "type": "sequence",
+  "title": "An identification round",
+  "description": "The prover sends a commitment; the verifier answers with a challenge; …",
+  "parties": [{ "id": "prover", "label": "Prover", "role": "secret" },
+              { "id": "verifier", "label": "Verifier", "role": "public" }],
+  "steps": [{ "from": "prover", "to": "verifier", "label": "commitment" },
+            { "at": "verifier", "label": "draw a challenge", "role": "hash" }]
+}
+```
+
+Use `flow` only when no other type fits:
+
 ```json
 {
   "type": "flow",
@@ -93,9 +122,12 @@ Everything else is text. `<`, `>` and `&` are escaped; no other scheme than
 ```
 
 Roles: `secret`, `public`, `hash` (hashing and randomness), `proof` (checks),
-`neutral`. The checker refuses a box outside the view box and text it
-estimates too wide or too tall for its box; the browser probe measures the
-drawn text as well.
+`neutral`. The legend under a figure names the roles it uses. Figures are
+drawn at 1:1 and scroll sideways on a narrow screen rather than shrink, up to
+1600 × 2000 pixels. The checker refuses text it estimates too wide for its
+box or field, a box outside a flow's view box, ranges outside a matrix and
+imports that go upwards; the browser probe then measures the drawn text:
+inside its box, inside the drawing, and never on top of other text.
 
 ## Submitting a scheme
 

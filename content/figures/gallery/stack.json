@@ -1,0 +1,16 @@
+{
+  "type": "stack",
+  "title": "A layered library",
+  "description": "Three layers. The protocols layer may import the primitives and the arithmetic layer; the primitives may import the arithmetic. Nothing imports upwards.",
+  "width": 560,
+  "layers": [
+    [{ "id": "protocols", "label": "Protocols", "lines": ["signatures, proofs"], "role": "proof" }],
+    [{ "id": "primitives", "label": "Primitives", "lines": ["hashes, seed trees"], "role": "hash" }],
+    [{ "id": "arithmetic", "label": "Arithmetic", "lines": ["fields, matrices"] }]
+  ],
+  "imports": [
+    { "from": "protocols", "to": "primitives" },
+    { "from": "protocols", "to": "arithmetic" },
+    { "from": "primitives", "to": "arithmetic" }
+  ]
+}
