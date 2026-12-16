@@ -37,6 +37,15 @@ jobs:
       - name: Ground cited results and cross-check their status
         run: node scripts/ground.mjs
 
+      # The snapshot of Assay the how-it-works map is drawn from (its modules,
+      # imports, layers, and the gates' results at the pin) is what Assay's
+      # source and CI say at the pinned commit. The token reads public data
+      # only: the ingest asks the API for Assay's check runs.
+      - name: Derived snapshot of Assay is current
+        run: node scripts/ingest.mjs --check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
       - name: Review records match the reviewed text
         run: node scripts/check-reviews.mjs
 

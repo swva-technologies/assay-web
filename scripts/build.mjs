@@ -109,9 +109,14 @@ async function build() {
   // scheme map is that scheme's page, in place of a manifest.
   const maps = [];
   const mapNames = await readdir(join(ROOT, 'content/maps')).catch((e) => (e.code === 'ENOENT' ? [] : Promise.reject(e)));
+  // Derived snapshots (scripts/ingest.mjs), by id; a map names its own.
+  const derived = new Map();
+  for (const name of (await readdir(join(ROOT, 'content/derived')).catch(() => [])).filter((n) => n.endsWith('.json')).sort()) {
+    derived.set(name.replace(/\.json$/, ''), { ...await readJson(`content/derived/${name}`), id: name.replace(/\.json$/, '') });
+  }
   for (const name of mapNames.filter((n) => n.endsWith('.json')).sort()) {
     const m = await readJson(`content/maps/${name}`);
-    const { errors: problems, model } = joinMap(m, { library, concepts: [...conceptMap.keys()] });
+    const { errors: problems, model } = joinMap(m, { library, concepts: [...conceptMap.keys()], derived: m.derived ? derived.get(m.derived) ?? null : null });
     if (m.id !== name.replace(/\.json$/, '')) problems.push(`id ${m.id} does not match the file name`);
     errors.push(...problems.map((p) => `content/maps/${name}: ${p}`));
     if (model) maps.push(model);
@@ -174,6 +179,20 @@ async function build() {
       library, site, versions,
     })]);
   }
+  // The map of Assay itself is the how-it-works page.
+  const assayMap = maps.find((y) => y.subject === 'assay');
+  if (assayMap) {
+    out.push(['how-it-works.html', page({
+      root: '',
+      path: 'how-it-works.html',
+      title: 'How Assay works — Assay, explained',
+      description: assayMap.summary.replace(/[`*$[\]]/g, '').replace(/\(https?:[^)]*\)/g, ''),
+      current: 'how',
+      body: mapPage(assayMap, library, conceptMap, ''),
+      library, site, versions,
+    })]);
+  }
+  if (maps.filter((y) => y.subject === 'assay').length > 1) throw new Error('content/maps: one map of Assay at most');
   out.push(['schemes/index.html', page({
     root: '../',
     path: 'schemes/index.html',

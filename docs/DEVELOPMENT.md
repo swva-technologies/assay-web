@@ -57,6 +57,9 @@ writes static HTML. Everything that turns content into markup lives here:
 | `scripts/lib/checks.mjs` | Recomputed checks over a map's parameters, compared exactly. |
 | `scripts/lib/map-layout.mjs` | A map's layout, at build time: lanes, rows, three widths, edges routed around boxes. |
 | `scripts/lib/map-render.mjs` | A map's page: the SVG layouts, the text outline, each block with its layers. |
+| `scripts/lib/map-derived.mjs` | A map joined with derived data: who owns each module and file, edges from imports and workflow calls, layers recomputed, gate results. |
+| `scripts/ingest.mjs` | Reads Assay at the pin into `content/derived/assay.json` (modules, imports, layers, the gates' results in Assay's CI, the contract); `--check` fails when it is stale. |
+| `scripts/lib/ingest.mjs` | The ingest's parsers: imports, docstrings, the layering script, the gates' steps, the contract, leading comments. |
 | `scripts/lib/lean.mjs` | Finds a declaration in Lean source (comments stripped, namespaces tracked). |
 | `scripts/ground.mjs` | Checks every cited declaration exists at its pinned commit, and every Assay status against Assay's API table there. |
 | `scripts/lib/api-surface.mjs` | Reads Assay's `docs/API_SURFACE.md` and cross-checks a claim's status against it. |
@@ -138,6 +141,12 @@ as the scheme's page (`schemes/<id>.html`); keep box titles short, since the
 build refuses a word wider than a box on a phone. Run the browser probe after
 changing a map.
 
+The map of Assay (`content/maps/assay.json`) is drawn as `how-it-works.html`.
+Its blocks own Assay's modules and files (`owns`), so the build also refuses
+a module that declares something and no block owns, and a `uses` edge the
+imports do not show. Its edges come from `content/derived/assay.json`: to
+change them, change the blocks' ownership, not the edges.
+
 ### Edit or add a concept page
 
 A concept page (`content/concepts/<id>.json`, format `assay-web/concept@1`)
@@ -192,7 +201,12 @@ and keeps one open issue, *Assay pin report*, up to date; it never pushes.
 Then change `assay.commit` in `content/assay.json`, run
 `scripts/ground.mjs --write` against the new commit, and re-read every claim
 the report lists against the new statement and Assay's `docs/API_SURFACE.md`
-at that commit. Build and commit. A reviewed block whose cited claims changed
+at that commit. Run `node scripts/ingest.mjs` too: it rewrites
+`content/derived/assay.json` from the new commit, and the build then refuses
+the Assay map if a new module belongs to no block, an import crosses blocks
+the map does not expect, or a gate step the map cites did not run. The new
+commit needs a finished run of Assay's gates; the ingest reads its results.
+Build and commit. A reviewed block whose cited claims changed
 needs a new review (below).
 
 ### Review a block, record a correction
@@ -331,7 +345,8 @@ boxes, then loads two missing pages (one nested) to check the 404 page
 is styled and links back into the site, and exercises the map (a box selects
 its block alone and lights its neighbours; the block's purpose fits two lines
 and its layers start closed; Escape, the arrow keys, a link to a goal and the
-back button),
+back button; every edge inside the drawing and off the lanes' titles; on the
+Assay map, a link into a block's layer and the gates' results),
 the reading-level switch, the theme toggle and every interactive figure: the
 seed tree (complete and truncated), the identification round (an honest prover
 always passes, a cheater about half the time), Fiat–Shamir (a flipped bit
@@ -341,8 +356,9 @@ examples).
 ## 7. Continuous integration
 
 `.github/workflows/ci.yml` runs `check.sh`, `ground.mjs` (with the status
-cross-check), `check-reviews.mjs` and the browser probe on every push and pull
-request. `.github/workflows/pin-report.yml` files the weekly pin report. Actions are pinned by commit, the checkout
+cross-check), `ingest.mjs --check` (with the workflow's read-only token, for
+the GitHub API), `check-reviews.mjs` and the browser probe on every push and
+pull request. `.github/workflows/pin-report.yml` files the weekly pin report. Actions are pinned by commit, the checkout
 keeps no token, and Playwright is downloaded at test time, not committed.
 `.github/CODEOWNERS` asks a maintainer to review changes to `content/`,
 `scripts/`, `js/`, `css/` and `.github/`.

@@ -107,6 +107,21 @@ async function visit({ width, height, scheme, js }) {
               if (r.left < box.left - 0.5 || r.right > box.right + 0.5 || r.top < box.top - 0.5 || r.bottom > box.bottom + 0.5) out.push(`map text "${t.textContent}" leaves its box`);
             }
           }
+          // Edges stay inside the drawing and off the lanes' titles.
+          const area = svg.getBoundingClientRect();
+          const titles = [...svg.querySelectorAll('.map-lane-title')].map((t) => t.getBoundingClientRect());
+          for (const e of svg.querySelectorAll('.map-edge')) {
+            const r = e.getBoundingClientRect();
+            if (r.left < area.left - 0.5 || r.right > area.right + 0.5 || r.top < area.top - 0.5 || r.bottom > area.bottom + 0.5) out.push(`map edge ${e.dataset.from} → ${e.dataset.to} leaves the drawing`);
+            const len = e.getTotalLength();
+            for (let k = 0; k <= 40; k += 1) {
+              const p = e.getPointAtLength((len * k) / 40);
+              const m = e.getScreenCTM();
+              const x = m.a * p.x + m.c * p.y + m.e;
+              const y = m.b * p.x + m.d * p.y + m.f;
+              if (titles.some((t) => x >= t.left && x <= t.right && y >= t.top && y <= t.bottom)) { out.push(`map edge ${e.dataset.from} → ${e.dataset.to} crosses a lane title`); break; }
+            }
+          }
         }
       }
       for (const node of document.querySelectorAll('.dg-node')) {
@@ -223,6 +238,20 @@ await visit({ width: 390, height: 900, scheme: 'light', js: false });
     await page.goBack({ waitUntil: 'networkidle' });
     await page.waitForFunction(() => !document.getElementById('blocks').classList.contains('has-selection')).catch(() => {});
     if ((await shownBlocks()).length !== 0) fail('map: the back button returns to the whole map');
+  }
+
+  // The map of Assay: the same component, with layers read from Assay's
+  // source; a link to one opens it.
+  await page.goto(`${BASE}/how-it-works.html#gates-made`, { waitUntil: 'networkidle' });
+  {
+    const shown = await page.$$eval('article.map-block', (as) => as.filter((a) => a.getBoundingClientRect().height > 0).map((a) => a.id));
+    if (shown.join() !== 'gates') fail(`assay map: a link into a block selects it alone (got ${shown})`);
+    if (!(await page.$eval('#gates-made', (d) => d.open))) fail('assay map: a link to a layer opens it');
+    const rows = await page.$$eval('#gates-made tbody tr', (rs) => rs.length);
+    if (rows < 5) fail(`assay map: the gates' results at the pin are listed (got ${rows} rows)`);
+    await page.goto(`${BASE}/how-it-works.html`, { waitUntil: 'networkidle' });
+    const nodes = await page.$$eval('svg.map-large .map-node', (ns) => ns.length);
+    if (nodes < 8) fail(`assay map: the parts of Assay are drawn (got ${nodes})`);
   }
 
   await page.goto(`${BASE}/schemes/less.html#seed-tree-how`, { waitUntil: 'networkidle' });

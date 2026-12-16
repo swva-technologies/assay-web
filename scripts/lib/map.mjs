@@ -15,6 +15,7 @@ import { checkFigure } from './figure.mjs';
 import { ID, DATE, REPO, COMMIT, isText, checkText, checkReview, BLOCK_STATUSES, INTERACTIVE, CONTENT_STATUSES } from './schema.mjs';
 import { CHECKS, runCheck } from './checks.mjs';
 import { goalVerdict, blockSummary, summaryText, CONTEXT_STATUSES } from './verdict.mjs';
+import { checkPattern, ownership, derivedEdges, layerEvidence, gateEvidence, failingGates } from './map-derived.mjs';
 
 export const MAP_SCHEMA_ID = 'assay-web/map@1';
 
@@ -25,7 +26,12 @@ export const BLOCK_KINDS = {
   construction: 'Construction',
   problem: 'Problem',
   property: 'Property',
+  // The kinds of a map of Assay itself: its tools, and the parts of its
+  // library.
+  tool: 'Tool',
+  library: 'Library part',
 };
+const ASSAY_KINDS = new Set(['tool', 'library']);
 
 /* Edge types (plan §1.1). `target` is the kind the edge must end on, when it
    has one; `basis` says whether the edge must cite a claim or be marked as
@@ -79,6 +85,8 @@ export function checkMap(m, { concepts = [] } = {}) {
   if (!['scheme', 'assay'].includes(m.subject)) errors.push('subject must be "scheme" or "assay"');
 
   if (m.order !== undefined && !Number.isInteger(m.order)) errors.push('order is an integer');
+  // The derived snapshot the map is joined with (content/derived/<id>.json).
+  if (m.derived !== undefined && !ID.test(m.derived ?? '')) errors.push('derived names a snapshot in content/derived/');
   if (m.subject === 'scheme') {
     // A scheme map is the scheme's page: what the schemes list shows of it.
     for (const k of ['family', 'standardisation']) {
@@ -146,6 +154,12 @@ export function checkMap(m, { concepts = [] } = {}) {
     ids.add(b.id);
     checkLine(b.title, `${at}.title`, BUDGETS.blockTitle, errors);
     if (!has(BLOCK_KINDS, b.kind)) errors.push(`${at}: kind must be one of ${Object.keys(BLOCK_KINDS).join(', ')}`);
+    else if (ASSAY_KINDS.has(b.kind) && m.subject !== 'assay') errors.push(`${at}: kind ${b.kind} is for a map of Assay`);
+    if (b.owns !== undefined) {
+      if (!Array.isArray(b.owns) || b.owns.length === 0) errors.push(`${at}.owns lists module and file patterns`);
+      else for (const [k, p] of b.owns.entries()) { const e = checkPattern(p); if (e) errors.push(`${at}.owns[${k}]: ${e}`); }
+      if (m.derived === undefined) errors.push(`${at}: owns needs the map's derived snapshot (derived)`);
+    }
     if (!lanes.has(b.lane)) errors.push(`${at}: lane ${JSON.stringify(b.lane)} is not one of the map's lanes`);
     if (b.order !== undefined && !Number.isInteger(b.order)) errors.push(`${at}: order is an integer`);
     checkLine(b.purpose, `${at}.purpose`, BUDGETS.purpose, errors);
@@ -178,6 +192,11 @@ export function checkMap(m, { concepts = [] } = {}) {
       if (isText(g.text) && STATUS_WORDS.test(g.text)) errors.push(`${gat}.text says "${STATUS_WORDS.exec(g.text)[0]}"; state the property, and let the evidence give its status`);
       if (g.establishedBy !== undefined && (!Array.isArray(g.establishedBy) || !g.establishedBy.every((c) => typeof c === 'string'))) errors.push(`${gat}.establishedBy lists claim ids`);
       if (g.check !== undefined && !has(CHECKS, g.check)) errors.push(`${gat}: check must be one of ${Object.keys(CHECKS).join(', ') || '(none)'}`);
+      // Evidence read from the derived snapshot: a layer of the layering
+      // check, recomputed here, and steps of the gates at the pin.
+      if (g.layer !== undefined && !isText(g.layer)) errors.push(`${gat}.layer names a layer of the layering check`);
+      if (g.gates !== undefined && (!Array.isArray(g.gates) || !g.gates.every(isText))) errors.push(`${gat}.gates lists steps of the gates`);
+      if ((g.layer !== undefined || g.gates !== undefined) && m.derived === undefined) errors.push(`${gat}: layer and gates need the map's derived snapshot (derived)`);
       if (g.refutedBy !== undefined) {
         if (!Array.isArray(g.refutedBy)) errors.push(`${gat}.refutedBy is a list`);
         for (const [k, r] of (Array.isArray(g.refutedBy) ? g.refutedBy : []).entries()) {
@@ -241,11 +260,27 @@ function groundingProblems(id, claim) {
     and verdict and the block's summary; per edge, its basis. The join fails
     (errors is not empty) on any contradiction between the overlay and the
     evidence. */
-export function joinMap(m, { library, concepts = [] }) {
+export function joinMap(m, { library, concepts = [], derived = null }) {
   const errors = checkMap(m, { concepts });
   if (errors.length) return { errors, model: null };
   const claims = library?.claims ?? {};
   const assay = library?.assay ?? {};
+  // The derived snapshot must be the one the map names, read at the commit
+  // the claims are grounded at: two pins on one page would disagree.
+  let owner = new Map();
+  let shownEdges = [];
+  let failing = [];
+  if (m.derived !== undefined) {
+    if (!derived || derived.id !== m.derived) return { errors: [`derived snapshot ${m.derived} is missing; run node scripts/ingest.mjs`], model: null };
+    if (derived.repository !== assay.repository || derived.commit !== assay.commit) {
+      return { errors: [`derived snapshot ${m.derived} is of ${derived.repository}@${derived.commit}, not the pinned ${assay.repository}@${assay.commit}; run node scripts/ingest.mjs`], model: null };
+    }
+    const own = ownership(m.blocks, derived);
+    errors.push(...own.errors);
+    owner = own.owner;
+    shownEdges = derivedEdges(derived, owner);
+    failing = failingGates(derived);
+  }
   const blocksById = new Map(m.blocks.map((b) => [b.id, b]));
   const checkResults = new Map();
   const cite = (id, at) => {
@@ -275,12 +310,22 @@ export function joinMap(m, { library, concepts = [] }) {
       if (g.check) {
         try {
           if (!checkResults.has(g.check)) checkResults.set(g.check, runCheck(g.check, m.parameters));
-          evidence.push({ kind: 'check', ref: g.check, ...checkResults.get(g.check), formula: CHECKS[g.check].formula });
+          const r = checkResults.get(g.check);
+          evidence.push({ kind: 'check', ref: g.check, meets: r.meets, rows: r.rows.map((x) => ({ ...x, display: `2^${x.value}` })), source: 'the parameter table', formula: CHECKS[g.check].formula });
         } catch (e) {
           errors.push(`${gat}: check ${g.check}: ${e.message}`);
         }
       }
+      if (g.layer !== undefined) {
+        try { evidence.push(layerEvidence(derived, g.layer)); } catch (e) { errors.push(`${gat}: ${e.message}`); }
+      }
+      for (const step of g.gates ?? []) {
+        try { evidence.push(gateEvidence(derived, step)); } catch (e) { errors.push(`${gat}: ${e.message}`); }
+      }
       for (const r of g.refutedBy ?? []) evidence.push({ kind: 'refutation', ref: r.url, text: r.text, url: r.url, date: r.date });
+      // Rule 8: a gate failing at the pin qualifies every verdict on the
+      // repository's theorems (verdict.mjs decides which).
+      evidence.push(...failing);
       let verdict;
       try {
         verdict = goalVerdict(evidence);
@@ -292,7 +337,12 @@ export function joinMap(m, { library, concepts = [] }) {
     });
     const verdicts = goals.map((g) => g.verdict).filter(Boolean);
     const summary = blockSummary(verdicts);
-    return { ...b, goals, summary, summaryText: summaryText(summary) };
+    // What the block is made of, from the snapshot.
+    const made = derived && b.owns ? {
+      modules: derived.modules.filter((x) => owner.get(x.name) === b.id),
+      files: derived.files.filter((x) => owner.get(x.path) === b.id),
+    } : null;
+    return { ...b, goals, summary, summaryText: summaryText(summary), made };
   });
 
   const edges = (m.edges ?? []).map((e, i) => {
@@ -309,10 +359,23 @@ export function joinMap(m, { library, concepts = [] }) {
         basis = theoremEvidence(e.basis, claim, assay);
       }
     }
-    return { ...e, label: spec.label, basis };
+    // An edge between two blocks that own source must be one the source
+    // shows, unless it is marked as the page's reading.
+    let shown = null;
+    if (m.derived !== undefined && e.type === 'uses') {
+      const both = blocksById.get(e.from).owns && to.owns;
+      shown = shownEdges.find((d) => d.from === e.from && d.to === e.to)?.shown ?? null;
+      if (both && !shown && !e.reading) errors.push(`${at}: ${e.from} uses ${e.to}, but no import or workflow call in the source shows it; remove it, or mark it as the page's reading (reading: true)`);
+    }
+    return { ...e, label: spec.label, basis, shown };
   });
+  // The edges the source shows and the overlay does not state are drawn too:
+  // a map never hides a dependency.
+  for (const d of shownEdges) {
+    if (!edges.some((e) => e.from === d.from && e.to === d.to && e.type === 'uses')) edges.push({ ...d, label: EDGE_TYPES.uses.label, basis: null });
+  }
 
-  return errors.length ? { errors, model: null } : { errors, model: { ...m, blocks, edges, checks: Object.fromEntries(checkResults) } };
+  return errors.length ? { errors, model: null } : { errors, model: { ...m, blocks, edges, checks: Object.fromEntries(checkResults), derivedData: m.derived !== undefined ? derived : null } };
 }
 
 /** The text alternative of a map (plan §1.1): one sentence per lane

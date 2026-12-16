@@ -17,7 +17,7 @@ const NAV = [
 ];
 
 export const githubTree = (repo, commit) => `https://github.com/${repo}/tree/${commit}`;
-const githubBlob = (repo, commit, path, line) => `https://github.com/${repo}/blob/${commit}/${path}${line ? `#L${line}` : ''}`;
+export const githubBlob = (repo, commit, path, line) => `https://github.com/${repo}/blob/${commit}/${path}${line ? `#L${line}` : ''}`;
 
 /** The address a page is published at: a folder's index.html is the folder. */
 export function pageUrl(site, path) {

@@ -75,32 +75,75 @@ function orderLanes(model) {
   return lanes;
 }
 
+/* Edges between two boxes of one row run in a channel above that row, one
+   track each, so they never cross the lane's title or leave the drawing.
+   Tracks are assigned shortest span first, each to the lowest track where
+   it overlaps no other. */
+const TRACK = 8;
+const CHANNEL_PAD = 6;
+
+function assignTracks(spans) {
+  const order = spans.map((s, i) => ({ ...s, i })).sort((p, q) => (p.b - p.a) - (q.b - q.a) || p.a - q.a || p.i - q.i);
+  const tracks = [];
+  const out = new Array(spans.length);
+  for (const s of order) {
+    let t = 0;
+    while ((tracks[t] ?? []).some(([a, b]) => s.a <= b + 6 && a <= s.b + 6)) t += 1;
+    (tracks[t] ??= []).push([s.a, s.b]);
+    out[s.i] = t;
+  }
+  return { tracks: tracks.length, of: out };
+}
+
 /** The layout of a joined map (map.mjs joinMap's model) for one of LAYOUTS:
     { width, height, lanes: [{ id, title, y, height }], boxes: Map(id →
     { x, y, w, h, row, text }), edges: [{ from, to, type, d }] }. */
 export function layoutMap(model, name) {
   const L = LAYOUTS[name];
   const perRow = Math.max(1, Math.floor((L.width - 2 * L.pad + L.gap) / (L.node + L.gap)));
-  const boxes = new Map();
-  const lanes = [];
-  let y = L.pad;
-  let row = 0;
+  // Rows first, with each box's x; the heights follow once the channels
+  // above each row are known.
+  const rowList = [];
+  const laneRows = [];
   for (const { lane, blocks } of orderLanes(model)) {
     if (!blocks.length) continue;
-    const top = y;
-    y += LANE_HEAD;
+    const first = rowList.length;
     for (let start = 0; start < blocks.length; start += perRow) {
       const slice = blocks.slice(start, start + perRow);
       const texts = slice.map((b) => boxText(b, L.node));
-      const h = Math.max(...texts.map(boxHeight));
       const used = slice.length * L.node + (slice.length - 1) * L.gap;
-      let x = Math.round((L.width - used) / 2);
-      slice.forEach((b, i) => {
-        boxes.set(b.id, { x, y, w: L.node, h, row, text: texts[i] });
-        x += L.node + L.gap;
-      });
-      y += h + ROW_GAP;
-      row += 1;
+      const x0 = Math.round((L.width - used) / 2);
+      rowList.push({ blocks: slice, texts, h: Math.max(...texts.map(boxHeight)), xs: slice.map((_, i) => x0 + i * (L.node + L.gap)) });
+    }
+    laneRows.push({ lane, first, last: rowList.length - 1 });
+  }
+  const where = new Map();
+  rowList.forEach((r, ri) => r.blocks.forEach((b, i) => where.set(b.id, { row: ri, x: r.xs[i] })));
+  const shiftOf = (i) => ((i % 5) - 2) * 3;
+  const sameRow = model.edges.map((e, i) => {
+    const a = where.get(e.from);
+    const b = where.get(e.to);
+    if (a.row !== b.row) return null;
+    const ax = a.x + L.node / 2 + shiftOf(i);
+    const bx = b.x + L.node / 2 + shiftOf(i);
+    return { row: a.row, a: Math.min(ax, bx), b: Math.max(ax, bx), i };
+  }).filter(Boolean);
+  const channels = rowList.map((_, ri) => assignTracks(sameRow.filter((s) => s.row === ri)));
+  const trackOf = new Map();
+  for (const [ri, c] of channels.entries()) sameRow.filter((s) => s.row === ri).forEach((s, k) => trackOf.set(s.i, c.of[k]));
+  const channelHeight = (ri) => (channels[ri].tracks ? CHANNEL_PAD + channels[ri].tracks * TRACK : 0);
+
+  const boxes = new Map();
+  const lanes = [];
+  let y = L.pad;
+  for (const { lane, first, last } of laneRows) {
+    const top = y;
+    y += LANE_HEAD;
+    for (let ri = first; ri <= last; ri += 1) {
+      const r = rowList[ri];
+      y += channelHeight(ri);
+      r.blocks.forEach((b, i) => boxes.set(b.id, { x: r.xs[i], y, w: L.node, h: r.h, row: ri, text: r.texts[i] }));
+      y += r.h + ROW_GAP;
     }
     y -= ROW_GAP;
     lanes.push({ id: lane.id, title: lane.title, y: top, height: y - top + 6 });
@@ -108,11 +151,24 @@ export function layoutMap(model, name) {
   }
   const height = y - LANE_GAP - ROW_GAP + L.pad;
   const rows = rowsOf(boxes);
-  const edges = model.edges.map((e, i) => ({
-    from: e.from, to: e.to, type: e.type, reading: Boolean(e.reading),
-    d: edgePath(boxes.get(e.from), boxes.get(e.to), rows, L.width, ((i % 5) - 2) * 3),
-  }));
+  const edges = model.edges.map((e, i) => {
+    const a = boxes.get(e.from);
+    const b = boxes.get(e.to);
+    const d = a.row === b.row
+      ? channelPath(a, b, shiftOf(i), trackOf.get(i))
+      : edgePath(a, b, rows, L.width, shiftOf(i));
+    return { from: e.from, to: e.to, type: e.type, reading: Boolean(e.reading), d };
+  });
   return { width: L.width, height, lanes, boxes, edges };
+}
+
+/** An edge within a row: up from the top of one box into its track of the
+    channel above the row, along it, and down into the other. */
+function channelPath(a, b, shift, track) {
+  const ax = a.x + a.w / 2 + shift;
+  const bx = b.x + b.w / 2 + shift;
+  const y = a.y - CHANNEL_PAD / 2 - track * TRACK - TRACK / 2;
+  return rounded([[ax, a.y], [ax, y], [bx, y], [bx, b.y]]);
 }
 
 /** Rows by index: { top, bottom, spans: [[x0, x1]] } of their boxes. */
@@ -148,19 +204,14 @@ function freeColumn(rows, width, want, clear = 4) {
   return best ?? (want < width / 2 ? 3 : width - 3);
 }
 
-/** A path from one box to another. Between neighbouring rows, a curve from
-    the bottom edge of the upper box to the top edge of the lower; within a
-    row, an arc above it; across rows further apart, down the gap below the
+/** A path between boxes of two rows. Between neighbouring rows, a curve from
+    the bottom edge of the upper box to the top edge of the lower; across rows further apart, down the gap below the
     first row, along a column that misses every box in between, and in
     through the gap above the last, so no line passes under a box it does
     not join. `shift` separates edges that share a gap. */
 function edgePath(a, b, rows, width, shift) {
   const ax = a.x + a.w / 2 + shift;
   const bx = b.x + b.w / 2 + shift;
-  if (a.row === b.row) {
-    const lift = 18 + Math.min(40, Math.abs(bx - ax) / 6);
-    return `M${ax} ${a.y} C${ax} ${a.y - lift} ${bx} ${b.y - lift} ${bx} ${b.y}`;
-  }
   const down = b.row > a.row;
   const [upper, lower] = down ? [a, b] : [b, a];
   const [ux, lx] = down ? [ax, bx] : [bx, ax];

@@ -15,7 +15,8 @@ checks about each block.
   (`content/schemes/<id>.json`) through an escaping text markup and a
   declarative diagram renderer, so scheme authors can submit pages safely.
 - **Every cited result is grounded.** A citation names a Lean declaration at a
-  pinned commit of a public repository; `scripts/ground.mjs` checks it exists.
+  pinned commit of a public repository; `scripts/ground.mjs` checks it exists,
+  and `scripts/ingest.mjs` reads Assay's modules, imports and CI results there.
 
 ## Quick start
 
@@ -44,6 +45,8 @@ content/pages/        hand-written page bodies
 content/schemes/      one manifest per scheme
 content/concepts/     one page per idea several schemes share
 content/figures/      diagrams for hand-written pages, and the gallery examples
+content/maps/         maps: LESS, and Assay itself (the how-it-works page)
+content/derived/      Assay's source and CI at the pin, read by scripts/ingest.mjs (generated)
 content/assay.json    the Assay commit pinned and the results cited from it
 content/site.json     the published address and the social preview
 css/assay.css         the one stylesheet (tokens, layout, components, diagrams)
@@ -55,7 +58,9 @@ docs/                 development guide, manifest and map formats, plan
 ## Status
 
 The LESS page is a map of its building blocks, each with its goals and the
-verdict their evidence supports; SDitH and FAEST are outlines; and four
+verdict their evidence supports. The how-it-works page is a map of Assay
+itself, whose parts, edges and layering checks are read from Assay's source
+and CI at the pinned commit. SDitH and FAEST are outlines; and four
 shared concepts (group actions, Fiat–Shamir, seed trees, binary fields) have
 pages with interactive figures. The plan for the full app is
 [`docs/planning/PLAN_2026-12_ASSAY_WEB.md`](docs/planning/PLAN_2026-12_ASSAY_WEB.md).
