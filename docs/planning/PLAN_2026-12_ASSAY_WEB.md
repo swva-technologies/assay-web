@@ -176,14 +176,17 @@ person and reviewed, or shown as missing.
 | "This block does not achieve its goal" | — | **Only with a cited source** | A recomputed check that fails, a gate that fails at the pin, or a published refutation (a proved negation in the repository, or a disclosed finding linked as such). **The absence of a proof is never shown as a failure**: it is *No evidence* or *Statement only*. |
 | Hardness of the problems | — | **No** | Assay assumes no problem is hard. A security goal's verdict always names the problem and the assumption. A worst-case reduction is shown as what it is, never as evidence of average-case hardness. |
 
-What this means for the three schemes on the site today: their Assay models
-are in private repositories and must not appear (standing rule). Their maps
-are therefore drawn from their published specifications. The evidence layer
-can show only Assay's public, generic results: the group-action signature
-bounds for LESS's shape, the VOLE layer for SDitH and FAEST, binary fields,
-problems. Every block that would need the model says *Model not public*. The
-automated pipeline shows its full value on a public scheme repository, and on
-Assay itself, which is public and is the first full example (R3).
+What this means for the three schemes on the site today: no public
+repository models them, so the site cites no scheme-specific Lean evidence
+for them. Their maps are drawn from their published specifications. The
+evidence layer can show only Assay's public, generic results (the
+group-action signature bounds for LESS's shape, the VOLE layer for SDitH and
+FAEST, binary fields, problems) and the site's own recomputed checks. A block
+with nothing public behind it shows *No evidence*, the same verdict as any
+other block without evidence; the site says nothing about work that is not
+published. The automated pipeline shows its full value on a public scheme
+repository, and on Assay itself, which is public and is the first full
+example (R3).
 
 ## 3. The verdict model
 
@@ -213,11 +216,14 @@ verdict line says what remains open. Rules (pure functions in
    qualifier is part of the verdict, never dropped.
 3. Otherwise, *Proved under assumption* gives **Proved under assumption:**
    followed by the named assumption.
-4. Otherwise, a passing test gives **Tested**. It is never shown as proved,
+4. Otherwise, a passing recomputed check gives **Checked: meets**, with the
+   numbers and the formula. It is a computation over the published
+   parameters, not a theorem, and is never shown as *Proved*.
+5. Otherwise, a passing test gives **Tested**. It is never shown as proved,
    and it shows the inputs it covered.
-5. Otherwise, *Statement only* gives **Stated, not proved**.
-6. Otherwise, **No evidence**.
-7. A failing gate at the pin adds a warning to every verdict that rests on
+6. Otherwise, *Statement only* gives **Stated, not proved**.
+7. Otherwise, **No evidence**.
+8. A failing gate at the pin adds a warning to every verdict that rests on
    that repository's theorems. A theorem whose build failed, or that depends
    on `sorryAx`, is not evidence.
 
@@ -383,7 +389,7 @@ goals. The machine proposes and a person decides.
 | R1 | **Verdict engine and map format**: `verdict.mjs` with the rules of §3.2 tested on every combination; `assay-web/map@1` and its checks; the join of derived and overlay data and the contradictions it refuses | R0 |
 | R2 | **Map renderer and focus**: build-time layout, static SVG and text outline, `js/map.js` focus, panel and keyboard, the starting states and drill-down of §1.0 (home, scheme, block, layer) with the probe's budget checks | R1 |
 | R3 | **Assay ingested, and the Assay map**: ingest of Assay at the pin (modules, layers, API table, gates, contract); the Assay map with the W4 live pieces as focus content; replaces `how-it-works` | R1, R2 |
-| R4 | **LESS as a map**: overlay migrated and completed against the version 2.0 specification, recomputed size checks, concepts embedded, *Model not public* where it applies | R2 |
+| R4 | **LESS as a map**: overlay migrated and completed against the version 2.0 specification, recomputed size checks, concepts embedded, Assay's generic results as the only Lean evidence | R2 |
 | R5 | **Ingest of scheme repositories and the feedback report**, tested on a scheme repository made from Assay's template (public test fixture made by `new_scheme_repo.sh`, holding no scheme) | R1, R3 |
 | R6 | **Submissions**: pointer format, `draft-map.mjs`, CI preview and report, trust model, fuzz tests, size limits | R5 |
 | R7 | **SDitH and FAEST as maps**, including the remaining concepts (VOLE from seeds, QuickSilver, syndrome decoding) as their blocks' focus content | R2, R4 |
