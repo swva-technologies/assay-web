@@ -404,16 +404,17 @@ node scripts/smoke.mjs        # browser probe, against the local server
 | `submission.test.mjs` | The strict reader on every content file and its refusals; the pointer and its links to its map and snapshot; the draft of a fixture repository with a module added (blocks, ownership, suggested goals, no status word, budgets); the join of a scheme map with its snapshot and each mismatch it refuses; module titles shown without links. |
 | `fuzz.test.mjs` | Seeded fuzzing: the inline markup and text blocks on hostile text (no element, attribute or link it did not earn), the map renderer on overlays with hostile text (refused, or drawn safely), and the strict reader against `JSON.parse` on mutated content. |
 | `contrast.test.mjs` | Token contrast in both themes. |
+| `weight.test.mjs` | Script budgets, counting each module with its static imports: the first load (theme, app and the map's focus) under 16 KiB, the map's focus under 8 KiB, each interactive figure under 24 KiB. |
 
 The browser probe needs Playwright: `npm install --no-save playwright-core`
 and set `SMOKE_CHANNEL=chrome` to use an installed Chrome, or use a global
 `playwright` install. It checks each page at 320, 390 and 1280 pixels, in both
-themes and without JavaScript, for console errors, requests leaving the
+themes, without JavaScript and in forced colours (390 and 1280), for a first-paint layout shift under 0.02, console errors, requests leaving the
 origin, sideways overflow (with every *Precisely* layer open), diagram text
 outside its box or its drawing or on top of other text, and any
 asset requested without its version or answered
 with an error, a map's layout wider than its frame or its text outside its
-boxes, then loads two missing pages (one nested) to check the 404 page
+boxes, in forced colours that an expandable section keeps its outline and a selected box stands out, prints two map pages with a block selected (every block and every layer prints, the header and hint do not, no line faded), then loads two missing pages (one nested) to check the 404 page
 is styled and links back into the site, and exercises the map (a box selects
 its block alone and lights its neighbours; pointing at a box lights only its lines; a collapsible shows its chevron and "Show"; the block's purpose fits two lines
 and its layers start closed; Escape, the arrow keys, a link to a goal and the

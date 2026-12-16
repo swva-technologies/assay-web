@@ -204,6 +204,30 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
   await context.close();
 }
 
+// Print, from a page with a block selected: every block prints, with every
+// layer's content, and the site's controls do not.
+{
+  const context = await browser.newContext({ viewport: { width: 800, height: 1100 } });
+  const page = await context.newPage();
+  page.on('pageerror', (e) => fail(`print: ${e.message}`));
+  for (const path of ['schemes/less.html#round', 'how-it-works.html#kat']) {
+    await page.goto(`${BASE}/${path}`, { waitUntil: 'networkidle' });
+    await page.emulateMedia({ media: 'print' });
+    const r = await page.evaluate(() => ({
+      hidden: [...document.querySelectorAll('article.map-block')].filter((a) => a.getBoundingClientRect().height === 0).map((a) => a.id),
+      closed: [...document.querySelectorAll('details > :not(summary)')].filter((e) => e.getBoundingClientRect().height === 0).length,
+      controls: [...document.querySelectorAll('.site-header, .map-hint')].filter((e) => e.getBoundingClientRect().height > 0).length,
+      dimmed: [...document.querySelectorAll('.map-edge')].filter((e) => e.getBoundingClientRect().width > 0 && getComputedStyle(e).opacity !== '1').length,
+    }));
+    if (r.hidden.length) fail(`print ${path}: blocks ${r.hidden.join(', ')} do not print`);
+    if (r.closed) fail(`print ${path}: ${r.closed} layers print closed`);
+    if (r.controls) fail(`print ${path}: the header or the map's hint prints`);
+    if (r.dimmed) fail(`print ${path}: ${r.dimmed} map lines print faded`);
+    await page.emulateMedia({ media: 'screen' });
+  }
+  await context.close();
+}
+
 // Behaviour, on the LESS page.
 {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
