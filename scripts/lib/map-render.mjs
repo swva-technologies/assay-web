@@ -7,7 +7,7 @@ import { escapeHtml as esc, inline, blocks, plainText as plain } from './markup.
 import { CONTENT_STATUSES } from './schema.mjs';
 import { BLOCK_KINDS, EDGE_TYPES } from './map.mjs';
 import { layoutMap, LAYOUTS } from './map-layout.mjs';
-import { claimItem, figureHtml, interactiveHtml, reviewLine, parametersHtml, errataHtml, commitLink, githubTree } from './render.mjs';
+import { claimItem, figureHtml, interactiveHtml, reviewLine, parametersHtml, errataHtml, commitLink, githubTree, githubBlob } from './render.mjs';
 
 const verdictChip = (v) => `<span class="vchip vchip-${v.verdict}">${esc(v.label)}</span>`;
 const tableText = (t) => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>');
@@ -60,9 +60,13 @@ function legendHtml(model) {
 function evidenceItem(e, library) {
   if (e.kind === 'theorem') return claimItem(`assay:${e.ref}`, library.claims[e.ref], library.assay);
   if (e.kind === 'check') {
-    const rows = e.rows.map((r) => `<tr><th scope="row">${esc(r.set)}</th><td>2^${esc(r.value)}</td><td>${esc(r.target)}</td><td>${r.meets ? 'meets' : '<strong>fails</strong>'}</td></tr>`).join('');
-    return `<li>${verdictChip({ verdict: e.meets ? 'checked' : 'fails', label: e.meets ? 'Checked: meets' : 'Checked: fails' })}<div>Computed by this site from the parameter table: ${esc(e.formula)}.
-              <div class="table-wrap"><table class="compact"><thead><tr><th scope="col">Set</th><th scope="col">Value</th><th scope="col">Target</th><th scope="col">Result</th></tr></thead><tbody>${rows}</tbody></table></div></div></li>`;
+    const rows = e.rows.map((r) => `<tr><th scope="row">${esc(r.set)}</th><td>${esc(r.display ?? r.value)}</td><td>${esc(r.target)}</td><td>${r.meets ? 'meets' : '<strong>fails</strong>'}</td></tr>`).join('');
+    const offending = e.rows.flatMap((r) => r.detail ?? []);
+    return `<li>${verdictChip({ verdict: e.meets ? 'checked' : 'fails', label: e.meets ? 'Checked: meets' : 'Checked: fails' })}<div>Computed by this site from ${esc(e.source)}: ${esc(e.formula)}.
+              <div class="table-wrap"><table class="compact"><thead><tr><th scope="col">${esc(e.of ?? 'Set')}</th><th scope="col">Value</th><th scope="col">Target</th><th scope="col">Result</th></tr></thead><tbody>${rows}</tbody></table></div>${offending.length ? `<ul>${offending.map((o) => `<li><code>${esc(o)}</code></li>`).join('')}</ul>` : ''}</div></li>`;
+  }
+  if (e.kind === 'test') {
+    return `<li>${verdictChip({ verdict: e.passes ? 'tested' : 'fails', label: e.passes ? 'Tested' : 'Fails' })}<div>The gates’ step “${esc(e.step)}” ${e.passes ? 'passed' : '<strong>failed</strong>'} in <a href="${esc(e.url)}" rel="noopener noreferrer">${esc(e.repository)}’s CI run</a> at the pinned commit.</div></li>`;
   }
   if (e.kind === 'refutation') return `<li>${verdictChip({ verdict: 'fails', label: 'Refuted' })}<div>${inline(e.text)} <a href="${esc(e.url)}" rel="noopener noreferrer">Source</a>, ${esc(e.date)}.</div></li>`;
   return '';
@@ -76,8 +80,11 @@ function goalHtml(g, library) {
     ...(v.open.length ? [`Also cited, weaker: ${v.open.map((e) => esc(e.ref)).join(', ')}`] : []),
     ...v.warnings.map((w) => `<strong>Warning:</strong> ${esc(w)}`),
   ];
-  const evidence = g.evidence.length
-    ? `<details class="evidence"><summary>Evidence (${g.evidence.length})</summary><ul class="claims">${g.evidence.map((e) => evidenceItem(e, library)).join('')}</ul></details>`
+  // A failing gate is not cited by the goal; it shows as the verdict's
+  // warning (rule 8).
+  const shown = g.evidence.filter((e) => e.kind !== 'gate');
+  const evidence = shown.length
+    ? `<details class="evidence"><summary>Evidence (${shown.length})</summary><ul class="claims">${shown.map((e) => evidenceItem(e, library)).join('')}</ul></details>`
     : '<p class="provenance">No cited result, check or test bears on this goal yet.</p>';
   return `<li class="goal" id="${g.blockId}-goal-${g.id}"><p>${verdictChip(v)} ${inline(g.text)}</p>${notes.length ? `<p class="provenance">${notes.join('<br>')}</p>` : ''}${evidence}</li>`;
 }
@@ -98,6 +105,11 @@ function connectionsHtml(model, b) {
     if (is.length) lines.push(`<li>${is.map((e) => title(e.from)).join(', ')} ${esc(is.length > 1 ? PLURAL[type] : EDGE_TYPES[type].label)} it.</li>`);
   }
   const notes = [...out, ...into].filter((e) => e.note).map((e) => `<p class="provenance">${title(e.from)} ${esc(e.label)} ${title(e.to)}: ${inline(e.note)}</p>`);
+  // An edge the source shows says where: the imports and workflow calls.
+  for (const e of out.filter((x) => x.shown)) {
+    const more = e.shown.length > 3 ? `, and ${e.shown.length - 3} more` : '';
+    notes.push(`<p class="provenance">${title(e.from)} uses ${title(e.to)}: ${e.shown.slice(0, 3).map((w) => `<code>${esc(w)}</code>`).join('; ')}${more}.</p>`);
+  }
   if (!lines.length) return '';
   return `<details class="layer"><summary>Connections</summary><ul>${lines.join('')}</ul>${notes.join('')}</details>`;
 }
@@ -110,7 +122,32 @@ function howHtml(model, b, library, concepts) {
   const body = b.plain
     ? `${b.figure ? figureHtml(b.figure, `${b.id}-figure`, b.figureCaption) : ''}${b.interactive ? interactiveHtml(b.interactive) : ''}${b.status === 'written' ? reviewLine(b.reviewed ?? model.provenance.reviewed) : ''}<div class="plain">${blocks(b.plain)}</div>${precise}`
     : '<p class="provenance">Not written yet: this block is an outline.</p>';
-  return `<details class="layer" id="${b.id}-how"><summary>How it works</summary>${concept ? `<p class="builds-on">Builds on <a href="../concepts/${esc(concept.id)}.html">${inline(concept.title)}</a>, explained on its own page.</p>` : ''}${body}</details>`;
+  return `<details class="layer" id="${b.id}-how"><summary>How it works</summary>${concept ? `<p class="builds-on">Builds on <a href="${model.root ?? '../'}concepts/${esc(concept.id)}.html">${inline(concept.title)}</a>, explained on its own page.</p>` : ''}${body}</details>`;
+}
+
+/** What a block is made of, read from the derived snapshot: its modules
+    and files at the pin, and, for the block that owns them, the gates'
+    results and the template's contract. */
+function madeHtml(model, b) {
+  const d = model.derivedData;
+  if (!d || !b.made) return '';
+  const blob = (path) => githubBlob(d.repository, d.commit, path);
+  const mods = b.made.modules.map((x) => `<li><a href="${esc(blob(x.path))}" rel="noopener noreferrer"><code>${esc(x.name)}</code></a>${x.declarations === 0 ? ' (import file)' : `${x.title ? `: ${inline(x.title)}` : ''} <span class="decl-kind">(${x.declarations} declaration${x.declarations === 1 ? '' : 's'})</span>`}</li>`).join('');
+  const files = b.made.files.map((x) => `<li><a href="${esc(blob(x.path))}" rel="noopener noreferrer"><code>${esc(x.path)}</code></a>${x.summary ? `: <q>${inline(x.summary)}</q>` : ''}</li>`).join('');
+  const parts = [];
+  if (mods) parts.push(`<h4>Modules</h4><ul class="made">${mods}</ul>`);
+  if (files) parts.push(`<h4>Files</h4><ul class="made">${files}</ul>`);
+  const owned = new Set(b.made.files.map((x) => x.path));
+  if (owned.has(d.sources.gates)) {
+    const word = { success: 'passed', failure: '<strong>failed</strong>', skipped: 'skipped', 'not run': 'not run' };
+    const rows = d.gates.ci.steps.map((st) => `<tr><th scope="row">${esc(st.name)}</th><td>${word[st.conclusion] ?? esc(st.conclusion)}</td></tr>`).join('');
+    const tests = b.made.files.find((x) => x.testCommand && (x.uses ?? []).includes(d.sources.gates) && !x.path.startsWith('template/'));
+    parts.push(`<h4>The gates at the pinned commit</h4><div class="table-wrap"><table class="compact"><thead><tr><th scope="col">Step of <code>${esc(d.sources.gates)}</code></th><th scope="col">In <a href="${esc(d.gates.ci.url)}" rel="noopener noreferrer">Assay’s run</a></th></tr></thead><tbody>${rows}</tbody></table></div>${tests ? `<p>In Assay, “Tests” runs ${tests.testCommand.map((c) => `<code>${esc(c)}</code>`).join(', then ')} (<code>${esc(tests.path)}</code>).</p>` : ''}`);
+  }
+  if (owned.has(d.sources.contract)) {
+    parts.push(`<h4>The scheme contract</h4><ol class="contract">${d.contract.map((r) => `<li value="${r.n}">${inline(r.item)}</li>`).join('')}</ol><p class="provenance">Read from <a href="${esc(blob(d.sources.contract))}" rel="noopener noreferrer"><code>${esc(d.sources.contract)}</code></a>.</p>`);
+  }
+  return `<details class="layer" id="${b.id}-made"><summary>What it is made of</summary>${parts.join('')}<p class="provenance">Read from <a href="${esc(githubTree(d.repository, d.commit))}" rel="noopener noreferrer">Assay at <code>${esc(d.commit.slice(0, 7))}</code></a>.</p></details>`;
 }
 
 function blockArticle(model, b, library, concepts) {
@@ -125,9 +162,7 @@ function blockArticle(model, b, library, concepts) {
           <h3 id="${b.id}-title" tabindex="-1">${inline(b.title)}</h3>
           <p class="purpose">${inline(b.purpose)}</p>
           <p class="verdict-line">${goals.length ? `Goals: ${esc(b.summaryText)}.` : 'No goals stated for this block.'}</p>
-          ${howHtml(model, b, library, concepts)}
-          ${goalLayer}
-          ${connectionsHtml(model, b)}
+          ${[howHtml(model, b, library, concepts), goalLayer, madeHtml(model, b), connectionsHtml(model, b)].filter(Boolean).join('\n          ')}
           <p class="map-back"><a href="#map">Back to the map</a></p>
         </article>`;
 }
@@ -139,23 +174,39 @@ export function mapCounts(model) {
   return { blocks: model.blocks.length, goals: goals.length, by };
 }
 
-/** A scheme map's page body. */
-export function mapPage(model, library, concepts = new Map()) {
+/** A map's page body: a scheme's page, or Assay's own (how-it-works). */
+export function mapPage(map, library, concepts = new Map(), root = '../') {
+  // Links inside the page are relative to where it is published.
+  const model = { ...map, root };
   const spec = model.specification;
+  const scheme = model.subject === 'scheme';
   const { repository, commit } = library.assay;
+  const tree = `<a href="${esc(githubTree(repository, commit))}" rel="noopener noreferrer">Assay at <code>${esc(commit.slice(0, 7))}</code></a>`;
   const details = [
-    model.overview ? `<details class="layer" id="overview"><summary>Overview</summary>${blocks(model.overview.text)}${model.overview.figure ? figureHtml(model.overview.figure, 'overview-figure', model.overview.figureCaption) : ''}<p class="provenance">${inline(model.standardisation)}</p></details>` : '',
+    model.overview ? `<details class="layer" id="overview"><summary>Overview</summary>${blocks(model.overview.text)}${model.overview.figure ? figureHtml(model.overview.figure, 'overview-figure', model.overview.figureCaption) : ''}${scheme ? `<p class="provenance">${inline(model.standardisation)}</p>` : ''}</details>` : '',
     model.parameters ? `<details class="layer" id="parameters"><summary>Parameter sets</summary>${parametersHtml(model.parameters, false)}</details>` : '',
     model.limits ? `<details class="layer" id="limits"><summary>What this page does not claim</summary><div class="callout callout-warn">${blocks(model.limits)}</div></details>` : '',
   ].join('\n        ');
-  return `    <div class="container">
-      <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Schemes</a></li><li aria-current="page">${esc(plain(model.title))}</li></ol></nav>
+  const head = scheme
+    ? `<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Schemes</a></li><li aria-current="page">${esc(plain(model.title))}</li></ol></nav>
       <header class="page-head">
         <p class="eyebrow">${inline(model.family)}</p>
         <h1>${inline(model.title)}</h1>
         <p class="lede">${inline(model.summary)}</p>
-        <p class="map-meta"><span class="status status-planned">${CONTENT_STATUSES[model.contentStatus]}</span> Follows <a href="${esc(spec.url)}" rel="noopener noreferrer">${esc(spec.title)}</a>, version ${esc(spec.version)}. Evidence from <a href="${esc(githubTree(repository, commit))}" rel="noopener noreferrer">Assay at <code>${esc(commit.slice(0, 7))}</code></a>.${model.scope ? ` ${inline(model.scope)}` : ''}</p>
-      </header>
+        <p class="map-meta"><span class="status status-planned">${CONTENT_STATUSES[model.contentStatus]}</span> Follows <a href="${esc(spec.url)}" rel="noopener noreferrer">${esc(spec.title)}</a>, version ${esc(spec.version)}. Evidence from ${tree}.${model.scope ? ` ${inline(model.scope)}` : ''}</p>
+      </header>`
+    : `<header class="page-head">
+        <p class="eyebrow">Assay</p>
+        <h1>${inline(model.title)}</h1>
+        <p class="lede">${inline(model.summary)}</p>
+        <p class="map-meta">${model.scope ? `${inline(model.scope)} ` : ''}Pinned: ${tree}.</p>
+      </header>`;
+  const d = model.derivedData;
+  const sourceRows = scheme
+    ? `<dt>Specification</dt><dd><a href="${esc(spec.url)}" rel="noopener noreferrer">${esc(spec.title)}</a>, version ${esc(spec.version)}, ${esc(spec.date)}</dd>`
+    : `<dt>Source</dt><dd>${tree}${d ? `: ${d.modules.length} modules and ${d.files.length} other files, read by <code>scripts/ingest.mjs</code> into <a href="https://github.com/swva-technologies/assay-web/blob/main/content/derived/${esc(model.derived)}.json" rel="noopener noreferrer"><code>content/derived/${esc(model.derived)}.json</code></a>; the gates as they ended in <a href="${esc(d.gates.ci.url)}" rel="noopener noreferrer">Assay’s CI run</a> at that commit` : ''}</dd>`;
+  return `    <div class="container">
+      ${head}
       <section class="map-section" id="map" aria-labelledby="map-heading" data-map>
         <h2 id="map-heading" class="visually-hidden">The map</h2>
         <p class="map-hint">Select a block to see what it is for, how it works and what supports it.</p>
@@ -168,7 +219,7 @@ export function mapPage(model, library, concepts = new Map()) {
         ${outlineHtml(model)}
       </section>
       <section class="map-panel" id="blocks" aria-labelledby="blocks-heading">
-        <h2 id="blocks-heading">Building blocks</h2>
+        <h2 id="blocks-heading">${scheme ? 'Building blocks' : 'Parts of Assay'}</h2>
         ${model.blocks.map((b) => blockArticle(model, b, library, concepts)).join('\n        ')}
       </section>
       <section class="map-more" aria-label="More about ${esc(plain(model.title))}">
@@ -178,7 +229,7 @@ export function mapPage(model, library, concepts = new Map()) {
       <section aria-labelledby="provenance" class="provenance">
         <h2 id="provenance">Where this page comes from</h2>
         <dl>
-          <dt>Specification</dt><dd><a href="${esc(spec.url)}" rel="noopener noreferrer">${esc(spec.title)}</a>, version ${esc(spec.version)}, ${esc(spec.date)}</dd>
+          ${sourceRows}
           <dt>Written by</dt><dd>${esc(model.provenance.author)}</dd>
           <dt>Reviewed</dt><dd>${model.provenance.reviewed ? `The whole page: ${esc(model.provenance.reviewed.by)}, ${esc(model.provenance.reviewed.date)}, as of ${commitLink(model.provenance.reviewed.commit)}` : `${model.blocks.filter((b) => b.reviewed).length} of ${model.blocks.filter((b) => b.status === 'written').length} written blocks`}</dd>
           <dt>Map</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/maps/${esc(model.id)}.json" rel="noopener noreferrer"><code>content/maps/${esc(model.id)}.json</code></a></dd>

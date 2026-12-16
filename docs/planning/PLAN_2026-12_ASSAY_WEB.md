@@ -391,7 +391,7 @@ goals. The machine proposes and a person decides.
 | R0 | This plan | — |
 | R1 | **Verdict engine and map format**: `verdict.mjs` with the rules of §3.2 tested on every combination; `assay-web/map@1` and its checks; the join of derived and overlay data and the contradictions it refuses | R0 |
 | R2 | **Map renderer and focus**: build-time layout, static SVG and text outline, `js/map.js` focus, panel and keyboard, the starting states and drill-down of §1.0 (home, scheme, block, layer) with the probe's budget checks | R1 |
-| R3 | **Assay ingested, and the Assay map**: ingest of Assay at the pin (modules, layers, API table, gates, contract); the Assay map with the W4 live pieces as focus content; replaces `how-it-works` | R1, R2 |
+| R3 | **Assay ingested, and the Assay map**: ingest of Assay at the pin (modules, layers, API table, gates, contract); the Assay map with the W4 live pieces as focus content; replaces `how-it-works`. In two parts: first the ingest and the map (done); then the live pieces (the NIST harness in the browser, `.rsp` anatomy, the security-level check) | R1, R2 |
 | R4 | **LESS as a map**: overlay migrated and completed against the version 2.0 specification, recomputed size checks, concepts embedded, Assay's generic results as the only Lean evidence | R2 |
 | R5 | **Ingest of scheme repositories and the feedback report**, tested on a scheme repository made from Assay's template (public test fixture made by `new_scheme_repo.sh`, holding no scheme) | R1, R3 |
 | R6 | **Submissions**: pointer format, `draft-map.mjs`, CI preview and report, trust model, fuzz tests, size limits | R5 |

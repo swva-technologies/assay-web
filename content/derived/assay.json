@@ -1,0 +1,1415 @@
+{
+  "schema": "assay-web/derived@1",
+  "repository": "swva-technologies/assay",
+  "commit": "c7177970860fec49499cc9cbac7764fad8b4331d",
+  "sources": {
+    "layering": "scripts/check_layering.sh",
+    "gates": ".github/workflows/assay-gates.yml",
+    "contract": "template/docs/PLAN.md"
+  },
+  "modules": [
+    {
+      "name": "Assay",
+      "path": "Assay.lean",
+      "imports": [
+        "Assay.Reductions",
+        "Assay.Signatures",
+        "Assay.Problems",
+        "Assay.Kat",
+        "Assay.Vole",
+        "Assay.BinaryField",
+        "Assay.SecurityLevel"
+      ],
+      "title": "Assay",
+      "summary": "Root import file. Assay is a framework for machine-checking cryptographic reference specifications: executable models of schemes checked against their known-answer tests, with theorems on the same definitions. The library has seven parts so far:",
+      "declarations": 0
+    },
+    {
+      "name": "Assay.BinaryField",
+      "path": "Assay/BinaryField.lean",
+      "imports": [
+        "Assay.BinaryField.Basic",
+        "Assay.BinaryField.Algebra",
+        "Assay.BinaryField.Moduli",
+        "Assay.BinaryField.Words"
+      ],
+      "title": "Binary fields",
+      "summary": "Import file of the binary-field layer: executable arithmetic in `F_2[x] / (modulus)` on natural numbers (`Assay.BinaryField.Basic`, no Mathlib), its identification with polynomial arithmetic and with `GaloisField 2 bits` (`Assay.BinaryField.Algebra`), and the fields in use with their moduli proved irreducible (`Assay.BinaryField.Moduli`), and lemmas about the words and arrays of executable bit code (`Assay.BinaryField.Words`).",
+      "declarations": 0
+    },
+    {
+      "name": "Assay.BinaryField.Algebra",
+      "path": "Assay/BinaryField/Algebra.lean",
+      "imports": [
+        "Assay.BinaryField.Basic",
+        "Mathlib.Algebra.Polynomial.Div",
+        "Mathlib.Data.ZMod.Basic",
+        "Mathlib.RingTheory.AdjoinRoot",
+        "Mathlib.FieldTheory.Finite.Extension",
+        "Mathlib.FieldTheory.Finite.GaloisField",
+        "Mathlib.Tactic.Ring"
+      ],
+      "title": "The executable field arithmetic is polynomial arithmetic over `F₂`",
+      "summary": "A natural number `a` stands for the polynomial `toPoly a` over `F₂` whose coefficient of `x^i` is bit `i` of `a`. Under this reading XOR is addition, a left shift by `k` is multiplication by `x^k`, `Assay.clmul` is the product of polynomials, and `Assay.BinaryField.reduce` is the remainder modulo the field's modulus, so `Assay.BinaryField.mul` is the product in `F₂[x] / (modulus)`.",
+      "declarations": 60
+    },
+    {
+      "name": "Assay.BinaryField.Basic",
+      "path": "Assay/BinaryField/Basic.lean",
+      "imports": [],
+      "title": "Binary fields, executable",
+      "summary": "A binary field `F_2[x] / (x^bits + low)`, with elements as natural numbers below `2^bits`: bit `i` is the coefficient of `x^i`. Byte strings encode elements little-endian over `bits / 8` bytes. `Assay.BinaryField.Moduli` names the fields that the schemes use and proves their moduli irreducible; `Assay.BinaryField.Algebra` proves that this arithmetic is that of `F₂[x] / (modulus)`. This file imports no Mathlib, so a known-answer-test executable can use it.",
+      "declarations": 16
+    },
+    {
+      "name": "Assay.BinaryField.Moduli",
+      "path": "Assay/BinaryField/Moduli.lean",
+      "imports": [
+        "Assay.BinaryField.Algebra"
+      ],
+      "title": "The binary fields in use",
+      "summary": "`F_{2^8}` (AES) and `F_{2^128}`, `F_{2^192}`, `F_{2^256}` (FAEST, SDitH), each with its modulus proved irreducible, so that `Assay.BinaryField.nonempty_algEquiv_galoisField` identifies the executable arithmetic with `GaloisField 2 bits`.",
+      "declarations": 17
+    },
+    {
+      "name": "Assay.BinaryField.Words",
+      "path": "Assay/BinaryField/Words.lean",
+      "imports": [
+        "Mathlib.Algebra.BigOperators.Group.Finset.Basic",
+        "Mathlib.Algebra.Order.BigOperators.Group.Finset"
+      ],
+      "title": "Words and arrays in executable bit code",
+      "summary": "Lemmas about the core data that executable models of bit-oriented references use: XOR and shifts of `UInt64` words, reading the low bit of a word, and arrays built by folds (appending one array per step, pushing one value per step) or changed by `Array.modify`. Scheme models use them to prove what their word-level helpers compute.",
+      "declarations": 10
+    },
+    {
+      "name": "Assay.GroupAction.Basic",
+      "path": "Assay/GroupAction/Basic.lean",
+      "imports": [
+        "Mathlib.GroupTheory.GroupAction.Defs",
+        "Mathlib.GroupTheory.GroupAction.Quotient"
+      ],
+      "title": "Assay.GroupAction.Basic",
+      "summary": "Orbit, stabilizer, orbit partition, and orbit-stabilizer theorem wrappers around Mathlib's `MulAction` framework. Provides the foundational group action API used throughout the library.",
+      "declarations": 6
+    },
+    {
+      "name": "Assay.GroupAction.Canonical",
+      "path": "Assay/GroupAction/Canonical.lean",
+      "imports": [
+        "Assay.GroupAction.Basic"
+      ],
+      "title": "Assay.GroupAction.Canonical",
+      "summary": "Canonical forms under group actions: definition of the `CanonicalForm` structure, uniqueness (orbit equality from canon equality), and idempotence.",
+      "declarations": 5
+    },
+    {
+      "name": "Assay.GroupAction.CanonicalLexMin",
+      "path": "Assay/GroupAction/CanonicalLexMin.lean",
+      "imports": [
+        "Assay.GroupAction.Canonical",
+        "Mathlib.Data.Set.Finite.Range",
+        "Mathlib.Data.Finset.Max",
+        "Mathlib.Data.Fintype.Sets"
+      ],
+      "title": "Assay.GroupAction.CanonicalLexMin",
+      "summary": "A concrete `CanonicalForm` constructor: the minimum element of a finite orbit under a `LinearOrder`. Given a group action with finite group and decidable- equality target space equipped with any linear order, every element's orbit is a finite `Set`, convertible to a `Finset` via `Set.toFinset`, and nonempty (it contains the representative). `Finset.min'` of the orbit is therefore a well-defined element of `X`, lies in the orbit, and uniquely identifies the orbit among all orbits. This discharges all three `CanonicalForm` fields.",
+      "declarations": 6
+    },
+    {
+      "name": "Assay.GroupAction.Invariant",
+      "path": "Assay/GroupAction/Invariant.lean",
+      "imports": [
+        "Assay.GroupAction.Basic",
+        "Assay.GroupAction.Canonical"
+      ],
+      "title": "Assay.GroupAction.Invariant",
+      "summary": "G-invariant functions and their properties: `IsGInvariant`, `IsSeparating`, the orbit constancy lemma, and proof that canonical forms are G-invariant.",
+      "declarations": 8
+    },
+    {
+      "name": "Assay.Hardness.CodeEquivalence",
+      "path": "Assay/Hardness/CodeEquivalence.lean",
+      "imports": [
+        "Mathlib.GroupTheory.Perm.Basic",
+        "Mathlib.Data.Finset.Defs",
+        "Mathlib.Data.Fintype.Card",
+        "Mathlib.Data.Fintype.EquivFin",
+        "Mathlib.Data.Fintype.Sets",
+        "Mathlib.Algebra.Group.Subgroup.Defs",
+        "Mathlib.Data.Fintype.Perm",
+        "Mathlib.Combinatorics.SimpleGraph.Maps",
+        "Assay.Hardness.Uniform"
+      ],
+      "title": "Assay.Hardness.CodeEquivalence",
+      "summary": "Permutation equivalence of codeword sets, permutation automorphism groups, and the statement of the GI reduction target.",
+      "declarations": 26
+    },
+    {
+      "name": "Assay.Hardness.CodePadding",
+      "path": "Assay/Hardness/CodePadding.lean",
+      "imports": [
+        "Mathlib.Logic.Equiv.Fintype",
+        "Assay.Hardness.LinearCode"
+      ],
+      "title": "Padding codes with zero coordinates",
+      "summary": "`padCode f` lays a code out along an injection `f : ι ↪ κ` of coordinates: coordinate `f i` carries coordinate `i`, every other coordinate is `0`. Padding preserves and reflects permutation and monomial equivalence, so a reduction may emit a code with coordinates that are always zero, such as the private coordinates of the unused rows of a uniform layout.",
+      "declarations": 12
+    },
+    {
+      "name": "Assay.Hardness.DiagonalCode",
+      "path": "Assay/Hardness/DiagonalCode.lean",
+      "imports": [
+        "Assay.Hardness.MacWilliams",
+        "Assay.Hardness.MatrixCode",
+        "Assay.Hardness.GraphCode",
+        "Mathlib.LinearAlgebra.Matrix.Permutation",
+        "Mathlib.LinearAlgebra.Matrix.Rank",
+        "Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs"
+      ],
+      "title": "Hamming-metric code equivalence reduces to matrix code equivalence",
+      "summary": "A linear code `C ⊆ F^n` gives the matrix code `diagCode C` of the diagonal matrices `diagonal c` for `c ∈ C`. The rank of `diagonal c` is the Hamming weight of `c`, so the rank metric on `diagCode C` is the Hamming metric on `C`.",
+      "declarations": 6
+    },
+    {
+      "name": "Assay.Hardness.GraphCode",
+      "path": "Assay/Hardness/GraphCode.lean",
+      "imports": [
+        "Mathlib.Algebra.BigOperators.Pi",
+        "Mathlib.Data.Fintype.Sum",
+        "Mathlib.Data.Fintype.Prod",
+        "Mathlib.Data.Fintype.Option",
+        "Mathlib.Data.Sym.Card",
+        "Mathlib.Algebra.Module.Basic",
+        "Assay.Hardness.CodePadding",
+        "Mathlib.Order.Sym2"
+      ],
+      "title": "GI ≤ linear permutation code equivalence",
+      "summary": "An encoder from simple graphs on `Fin m` to linear codes over any field `F`, and a proof that two graphs are isomorphic iff their codes are permutation equivalent. It is a variant of the incidence code of Petrank and Roth.",
+      "declarations": 64
+    },
+    {
+      "name": "Assay.Hardness.GraphIso",
+      "path": "Assay/Hardness/GraphIso.lean",
+      "imports": [
+        "Mathlib.Combinatorics.SimpleGraph.Maps"
+      ],
+      "title": "Graph isomorphism vocabulary",
+      "summary": "The two notions of graph isomorphism the reductions use, and the bridge between them.",
+      "declarations": 4
+    },
+    {
+      "name": "Assay.Hardness.GrochowQiao",
+      "path": "Assay/Hardness/GrochowQiao.lean",
+      "imports": [
+        "Assay.Hardness.GrochowQiao.PermMatrix",
+        "Assay.Hardness.GrochowQiao.EncoderAlgebra",
+        "Assay.Hardness.TensorAction"
+      ],
+      "title": "Grochow–Qiao: GI ≤ TI over `ℚ`",
+      "summary": "The Grochow–Qiao encoder `grochowQiaoEncode m adj : Tensor3 (m + m²) ℚ` is the structure tensor of `ℚ[Q_adj]/J² × ℚ^p`, the radical-square-zero path algebra of the quiver of `adj` times one copy of `ℚ` per padding slot. Two digraphs (self-loops allowed) are isomorphic exactly when their encodings are `GL³`-isomorphic.",
+      "declarations": 18
+    },
+    {
+      "name": "Assay.Hardness.GrochowQiao.AlgebraWrapper",
+      "path": "Assay/Hardness/GrochowQiao/AlgebraWrapper.lean",
+      "imports": [
+        "Mathlib.Algebra.Algebra.Basic",
+        "Mathlib.Algebra.Algebra.Pi",
+        "Mathlib.Algebra.Ring.Idempotent",
+        "Mathlib.RingTheory.Idempotents",
+        "Mathlib.LinearAlgebra.Basis.Basic",
+        "Mathlib.LinearAlgebra.Basis.Defs",
+        "Mathlib.Algebra.BigOperators.Pi",
+        "Mathlib.Tactic.Linarith",
+        "Mathlib.Tactic.LinearCombination",
+        "Assay.Hardness.GrochowQiao.PathAlgebra"
+      ],
+      "title": "Path-algebra Mathlib `Algebra ℚ` instance (Layer T4.8)",
+      "summary": "This module wraps the basis-element-level path-algebra structure from `PathAlgebra.lean` as a Mathlib `Algebra ℚ`, threading through all standard typeclass fields (`Ring`, `Module ℚ`, `Algebra ℚ`).",
+      "declarations": 55
+    },
+    {
+      "name": "Assay.Hardness.GrochowQiao.EncoderAlgebra",
+      "path": "Assay/Hardness/GrochowQiao/EncoderAlgebra.lean",
+      "imports": [
+        "Assay.Hardness.TensorIsotopy",
+        "Assay.Hardness.SquareZeroSplitting",
+        "Assay.Hardness.GrochowQiao.PathOnlyAlgebra"
+      ],
+      "title": "The Grochow–Qiao encoder is a structure tensor",
+      "summary": "`grochowQiaoEncode m adj` is the structure tensor of the algebra `ℚ[Q]/J² × ℚ^p`, where `ℚ[Q]/J²` is the radical-square-zero path algebra of the quiver of `adj` and `p` is the number of padding slots (`structureTensor_encoderBasis`). That algebra carries a `SquareZeroSplitting` whose link relation is the adjacency relation of `adj` on vertices and is empty on the padding factors.",
+      "declarations": 35
+    },
+    {
+      "name": "Assay.Hardness.GrochowQiao.Forward",
+      "path": "Assay/Hardness/GrochowQiao/Forward.lean",
+      "imports": [
+        "Assay.Hardness.GrochowQiao.StructureTensor",
+        "Mathlib.Logic.Equiv.Basic"
+      ],
+      "title": "Grochow–Qiao forward direction (Layer T3)",
+      "summary": "This module establishes the forward direction of the Grochow–Qiao GI ≤ TI Karp reduction at the *slot-permutation* level. The GL³ form, `(P_σ, P_σ, P_σ) • T_{adj₁} = T_{adj₂}`, is `grochowQiaoEncode_gl_isomorphic` in `PermMatrix.lean`, and `grochowQiaoEncode_forward` in `GrochowQiao.lean` packages it.",
+      "declarations": 14
+    },
+    {
+      "name": "Assay.Hardness.GrochowQiao.Manin.StructureTensor",
+      "path": "Assay/Hardness/GrochowQiao/Manin/StructureTensor.lean",
+      "imports": [
+        "Mathlib.LinearAlgebra.Basis.Defs",
+        "Mathlib.Algebra.Algebra.Basic",
+        "Mathlib.Algebra.BigOperators.Group.Finset.Basic",
+        "Mathlib.Data.Fintype.BigOperators"
+      ],
+      "title": "Abstract algebra structure tensor (Sub-task A.5.1)",
+      "summary": "## Mathematical content",
+      "declarations": 3
+    },
+    {
+      "name": "Assay.Hardness.GrochowQiao.PathAlgebra",
+      "path": "Assay/Hardness/GrochowQiao/PathAlgebra.lean",
+      "imports": [
+        "Mathlib.Data.Fin.Basic",
+        "Mathlib.Data.Fintype.Basic",
+        "Mathlib.Data.Fintype.Prod",
+        "Mathlib.Data.Finset.Basic",
+        "Mathlib.Data.Finset.Image",
+        "Mathlib.Data.Finset.Card",
+        "Mathlib.Logic.Equiv.Basic",
+        "Mathlib.GroupTheory.Perm.Basic"
+      ],
+      "title": "Grochow–Qiao path algebra `F[Q_G] / J²` (Layer T1)",
+      "summary": "This module formalises the **radical-2 truncated path algebra** of the directed-double quiver `Q_G` of an adjacency predicate `adj : Fin m → Fin m → Bool`. It is the encoder algebra for the Grochow–Qiao GI ≤ TI Karp reduction (Decision GQ-A in the audit plan).",
+      "declarations": 20
+    },
+    {
+      "name": "Assay.Hardness.GrochowQiao.PathOnlyAlgebra",
+      "path": "Assay/Hardness/GrochowQiao/PathOnlyAlgebra.lean",
+      "imports": [
+        "Assay.Hardness.GrochowQiao.AlgebraWrapper",
+        "Assay.Hardness.GrochowQiao.PresentArrows",
+        "Assay.Hardness.GrochowQiao.Manin.StructureTensor"
+      ],
+      "title": "Path-only Subalgebra (Sub-tasks A.5.5 + A.6.1 + A.6.2)",
+      "summary": "## Mathematical content",
+      "declarations": 20
+    },
+    {
+      "name": "Assay.Hardness.GrochowQiao.PermMatrix",
+      "path": "Assay/Hardness/GrochowQiao/PermMatrix.lean",
+      "imports": [
+        "Mathlib.LinearAlgebra.Matrix.Permutation",
+        "Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs",
+        "Mathlib.Data.Matrix.PEquiv",
+        "Assay.Hardness.GrochowQiao.PathAlgebra",
+        "Assay.Hardness.GrochowQiao.StructureTensor",
+        "Assay.Hardness.GrochowQiao.Forward",
+        "Assay.Hardness.TensorAction"
+      ],
+      "title": "Grochow–Qiao GL³ matrix-action verification (Layer T3.6)",
+      "summary": "This module lifts the slot permutation `liftedSigma m σ` to a GL³ triple of permutation matrices and proves that the GL³ action on the encoder collapses to coordinate permutation, matching the encoder-equivariance lemma `grochowQiaoEncode_equivariant` from `Forward.lean`.",
+      "declarations": 11
+    },
+    {
+      "name": "Assay.Hardness.GrochowQiao.PresentArrows",
+      "path": "Assay/Hardness/GrochowQiao/PresentArrows.lean",
+      "imports": [
+        "Assay.Hardness.GrochowQiao.StructureTensor",
+        "Assay.Hardness.GrochowQiao.AlgebraWrapper",
+        "Mathlib.Algebra.BigOperators.Group.Finset.Basic",
+        "Mathlib.Data.Fintype.BigOperators"
+      ],
+      "title": "Present arrows and path-algebra slots",
+      "summary": "Bookkeeping that connects the encoder's slot indices (`Fin (dimGQ m)`) to the basis `QuiverArrow m` of the path algebra:",
+      "declarations": 23
+    },
+    {
+      "name": "Assay.Hardness.GrochowQiao.StructureTensor",
+      "path": "Assay/Hardness/GrochowQiao/StructureTensor.lean",
+      "imports": [
+        "Mathlib.Data.Fin.Basic",
+        "Mathlib.Logic.Equiv.Basic",
+        "Mathlib.Data.Rat.Defs",
+        "Assay.Hardness.GrochowQiao.PathAlgebra",
+        "Assay.Hardness.TensorAction"
+      ],
+      "title": "Grochow–Qiao structure tensor encoder (Layer T2)",
+      "summary": "This module fixes the **dimension** and **slot taxonomy** for the Grochow–Qiao GI ≤ TI Karp reduction's encoder, then defines the encoder itself at type `Tensor3 (dimGQ m) ℚ`.",
+      "declarations": 15
+    },
+    {
+      "name": "Assay.Hardness.Hull",
+      "path": "Assay/Hardness/Hull.lean",
+      "imports": [
+        "Mathlib.LinearAlgebra.BilinearForm.Orthogonal",
+        "Mathlib.LinearAlgebra.Matrix.NonsingularInverse",
+        "Mathlib.LinearAlgebra.Matrix.ToLin",
+        "Mathlib.LinearAlgebra.Projection",
+        "Assay.Hardness.LinearCode"
+      ],
+      "title": "Weak keys for code equivalence: codes with a trivial hull",
+      "summary": "The *hull* of a linear code `C ⊆ F^ι` is `C ∩ C^⊥`, its intersection with its dual for the standard dot product. When the hull is trivial, `C` and `C^⊥` are complementary, and the projection `P_C` onto `C` along `C^⊥` depends only on the code. Coordinate permutations preserve the dot product, so they carry `P_C` to `P_{π C} = π P_C π⁻¹`. Conversely the code is the range of its projection. So for codes with trivial hulls, permutation equivalence is exactly conjugacy of the projection matrices by a permutation (`hullProjection`, `arePermEquivalentLinear_iff_of_hull_eq_bot`): an isomorphism problem for complete edge-weighted digraphs on the coordinates, where invariant refinement (the idea behind Sendrier's support-splitting algorithm) is effective in practice. Such codes are *weak keys* for permutation code equivalence; random codes have a trivial hull with probability about `1 - 1/q`.",
+      "declarations": 32
+    },
+    {
+      "name": "Assay.Hardness.Isotopy",
+      "path": "Assay/Hardness/Isotopy.lean",
+      "imports": [
+        "Mathlib.Algebra.Algebra.Equiv"
+      ],
+      "title": "Isotopic unital algebras are isomorphic",
+      "summary": "An *isotopy* between `K`-algebras `A` and `B` is a triple of linear bijections `f g h : A ≃ₗ[K] B` with `f x * g y = h (x * y)` for all `x, y`. For unital associative algebras an isotopy yields an algebra isomorphism (Albert): with `u = f 1` and `v = g 1`, both units, `φ x = u⁻¹ * h x * v⁻¹` is multiplicative and unital.",
+      "declarations": 8
+    },
+    {
+      "name": "Assay.Hardness.LinearCode",
+      "path": "Assay/Hardness/LinearCode.lean",
+      "imports": [
+        "Mathlib.Algebra.Module.Equiv.Basic",
+        "Mathlib.Combinatorics.SimpleGraph.Maps",
+        "Mathlib.Data.Fintype.Card",
+        "Mathlib.Data.Set.Card",
+        "Mathlib.LinearAlgebra.Span.Basic",
+        "Assay.Hardness.Uniform"
+      ],
+      "title": "Linear codes and permutation code equivalence",
+      "summary": "A linear code of length indexed by a finite type `ι` over a field `F` is a `Submodule F (ι → F)`. Two codes are *permutation equivalent* when some coordinate permutation carries one onto the other. This is the code equivalence problem of the cryptographic literature (LESS uses its monomial variant), as opposed to the codeword-set equivalence of `Assay/Hardness/CodeEquivalence.lean`.",
+      "declarations": 31
+    },
+    {
+      "name": "Assay.Hardness.MacWilliams",
+      "path": "Assay/Hardness/MacWilliams.lean",
+      "imports": [
+        "Mathlib.LinearAlgebra.Dual.Lemmas",
+        "Mathlib.LinearAlgebra.Quotient.Card",
+        "Mathlib.InformationTheory.Hamming",
+        "Mathlib.Logic.Equiv.Fintype",
+        "Assay.Hardness.LinearCode"
+      ],
+      "title": "The MacWilliams extension theorem",
+      "summary": "Over a finite field, a linear map on a linear code that preserves Hamming weight is the restriction of a monomial map (MacWilliams, 1962). So two codes are monomially equivalent exactly when some linear bijection between them preserves Hamming weight (`areMonomialEquivalentLinear_iff_exists_isometry`).",
+      "declarations": 8
+    },
+    {
+      "name": "Assay.Hardness.MatrixCode",
+      "path": "Assay/Hardness/MatrixCode.lean",
+      "imports": [
+        "Assay.Hardness.TensorAction",
+        "Mathlib.LinearAlgebra.LinearIndependent.Defs",
+        "Mathlib.LinearAlgebra.Finsupp.LinearCombination"
+      ],
+      "title": "Matrix codes and tensor isomorphism",
+      "summary": "A *matrix code* is a subspace of `n × n` matrices. Two matrix codes are *equivalent* when `M ↦ A M Bᵀ` carries one onto the other for invertible `A` and `B`: the rank-metric code equivalence problem behind MEDS-style signatures. A 3-tensor `T` gives the matrix code spanned by its slices `j k ↦ T i j k`.",
+      "declarations": 13
+    },
+    {
+      "name": "Assay.Hardness.PetrankRoth",
+      "path": "Assay/Hardness/PetrankRoth.lean",
+      "imports": [
+        "Mathlib.Data.Finset.Basic",
+        "Mathlib.Data.Finset.Card",
+        "Mathlib.Data.Finset.Image",
+        "Mathlib.Data.Fintype.Prod",
+        "Mathlib.GroupTheory.Perm.Basic",
+        "Mathlib.Tactic.Ring",
+        "Assay.Hardness.PetrankRoth.BitLayout",
+        "Assay.Hardness.CodeEquivalence"
+      ],
+      "title": "Petrank–Roth (1997) Karp reduction GI ≤ CE — encoder, forward direction, iff",
+      "summary": "This module is the top-level home of the Petrank–Roth Karp reduction. The bit-layout primitives that the encoder consumes live in `Assay/Hardness/PetrankRoth/BitLayout.lean` (Layer 0); the column-weight invariant and marker-forcing reverse direction live in `Assay/Hardness/PetrankRoth/MarkerForcing.lean` (Layers 3 and 4).",
+      "declarations": 66
+    },
+    {
+      "name": "Assay.Hardness.PetrankRoth.BitLayout",
+      "path": "Assay/Hardness/PetrankRoth/BitLayout.lean",
+      "imports": [
+        "Mathlib.Data.Fin.Basic",
+        "Mathlib.Data.Fintype.Basic",
+        "Mathlib.Data.Fintype.Prod",
+        "Mathlib.Data.Fintype.Sum",
+        "Mathlib.Logic.Equiv.Basic",
+        "Mathlib.Logic.Equiv.Fin.Basic"
+      ],
+      "title": "Petrank–Roth bit-layout primitives (Layer 0)",
+      "summary": "This module fixes the coordinate layout for the Petrank–Roth (1997) encoder. The encoded code lives in `(Fin (dimPR m) → Bool)` where `dimPR m = m + 4 * numEdges m + 1`:",
+      "declarations": 41
+    },
+    {
+      "name": "Assay.Hardness.PetrankRoth.MarkerForcing",
+      "path": "Assay/Hardness/PetrankRoth/MarkerForcing.lean",
+      "imports": [
+        "Assay.Hardness.PetrankRoth"
+      ],
+      "title": "Column-weight invariant for the Petrank–Roth encoder (Layer 3)",
+      "summary": "The Petrank–Roth Karp reduction's reverse direction proves that any permutation π : Equiv.Perm (Fin (dimPR m)) witnessing `ArePermEquivalent (prEncode m adj₁) (prEncode m adj₂)` must respect the four-family column partition (vertex / incidence / marker / sentinel) — which then lets us extract a vertex permutation σ that witnesses GI between adj₁ and adj₂.",
+      "declarations": 12
+    },
+    {
+      "name": "Assay.Hardness.PetrankRoth.Reverse",
+      "path": "Assay/Hardness/PetrankRoth/Reverse.lean",
+      "imports": [
+        "Assay.Hardness.GraphIso",
+        "Mathlib.Logic.Equiv.Fintype",
+        "Assay.Hardness.PetrankRoth.MarkerForcing"
+      ],
+      "title": "Petrank–Roth reverse direction for simple graphs",
+      "summary": "If the encodings `prEncode m adj₁` and `prEncode m adj₂` of two simple graphs (symmetric, loopless adjacency) are permutation-equivalent codeword sets, then the graphs are isomorphic. Together with `prEncode_forward` this gives a hypothesis-free reduction from simple-graph isomorphism to codeword-set permutation equivalence, `petrankRoth_reducesToCodewordSetEquiv`. Each codeword bit is a constant or the adjacency bit of its edge slot, at positions given by arithmetic terms, so the encoder is a uniform projection (`prUniform`, `prUniform_boolRows`).",
+      "declarations": 45
+    },
+    {
+      "name": "Assay.Hardness.Projection",
+      "path": "Assay/Hardness/Projection.lean",
+      "imports": [
+        "Assay.Hardness.GraphIso"
+      ],
+      "title": "Projection reductions from graph isomorphism",
+      "summary": "The reduction statements of `Assay.Hardness` ask for an encoder that is a *projection* of the input adjacency matrix in the sense of Skyum and Valiant: every entry of the output (a codeword bit, a generator-matrix entry, a tensor coefficient) is a fixed function of at most one adjacency bit, and the output has polynomially many entries. Projections are the finest of the usual reduction notions: each output entry is a constant, an input bit or a fixed function of one input bit, so any uniform family of them is computable in logarithmic space, in `AC⁰` and in polynomial time. The statements quantify over uniform families, given by arithmetic terms (`Assay/Hardness/Uniform.lean`); this file holds the projection at one `m`.",
+      "declarations": 14
+    },
+    {
+      "name": "Assay.Hardness.SquareZeroSplitting",
+      "path": "Assay/Hardness/SquareZeroSplitting.lean",
+      "imports": [
+        "Mathlib.Algebra.Algebra.Equiv",
+        "Mathlib.Algebra.BigOperators.Ring.Finset",
+        "Mathlib.Algebra.Module.Submodule.Basic",
+        "Mathlib.Data.Fintype.Card",
+        "Mathlib.Algebra.Module.BigOperators",
+        "Mathlib.Tactic.Abel"
+      ],
+      "title": "Algebras split by orthogonal idempotents over a square-zero ideal",
+      "summary": "A `SquareZeroSplitting` of an `F`-algebra `A` is a family `e : ι → A` of non-zero orthogonal idempotents with sum `1`, together with a two-sided ideal `J` (a submodule closed under multiplication on both sides) with `J * J = 0`, such that every element of `A` is a linear combination of the `e i` modulo `J`. Radical-square-zero path algebras `F[Q]/J²` and their products with `F^p` carry such a splitting, with `ι` the vertices and `J` the span of the arrows.",
+      "declarations": 17
+    },
+    {
+      "name": "Assay.Hardness.SyndromeDecoding",
+      "path": "Assay/Hardness/SyndromeDecoding.lean",
+      "imports": [
+        "Mathlib.InformationTheory.Hamming",
+        "Mathlib.GroupTheory.GroupAction.SubMulAction.Combination",
+        "Mathlib.Data.Set.PowersetCard",
+        "Mathlib.Logic.Equiv.Fin.Basic",
+        "Mathlib.SetTheory.Cardinal.Finite",
+        "Mathlib.LinearAlgebra.Matrix.Notation",
+        "Assay.Hardness.LinearCode",
+        "Mathlib.Tactic.Ring"
+      ],
+      "title": "Syndrome decoding and regular syndrome decoding",
+      "summary": "The combinatorics of the syndrome decoding problem (SD) and of its regular variant (RSD). Given a parity-check matrix `H` and a syndrome `y`, SD asks for `x` of Hamming weight `w` with `H x = y`. In RSD the `n = w m` positions are split into `w` blocks of `m` consecutive positions (block `i` holds the positions `finProdFinEquiv (i, j)`, `j < m`), and `x` must have exactly one nonzero position in each block. A regular vector has weight `w`, so an RSD solution is an SD solution; the converse reduction, from SD to RSD, permutes the columns at random, and a weight-`w` support becomes regular with probability `m^w / (w m choose w)`. This file proves the counting behind that reduction; the probabilistic statement is `Assay.sdReduction_bound` (`Assay/Problem/SyndromeDecoding.lean`).",
+      "declarations": 21
+    },
+    {
+      "name": "Assay.Hardness.TensorAction",
+      "path": "Assay/Hardness/TensorAction.lean",
+      "imports": [
+        "Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs",
+        "Mathlib.Data.Matrix.Basic",
+        "Assay.Hardness.GraphIso",
+        "Assay.Hardness.Uniform"
+      ],
+      "title": "Assay.Hardness.TensorAction",
+      "summary": "The action of `GL(n,F)³` on 3-tensors by trilinear contraction, its `MulAction` laws, and the Tensor Isomorphism (TI) relation.",
+      "declarations": 19
+    },
+    {
+      "name": "Assay.Hardness.TensorIsotopy",
+      "path": "Assay/Hardness/TensorIsotopy.lean",
+      "imports": [
+        "Mathlib.LinearAlgebra.Basis.Bilinear",
+        "Mathlib.LinearAlgebra.Matrix.ToLinearEquiv",
+        "Assay.Hardness.Isotopy",
+        "Assay.Hardness.TensorAction",
+        "Assay.Hardness.GrochowQiao.Manin.StructureTensor"
+      ],
+      "title": "Isomorphic structure tensors give isotopic algebras",
+      "summary": "Let `A₁`, `A₂` be `F`-algebras with bases `b₁`, `b₂` indexed by `Fin n`, and let `T₁`, `T₂` be their structure tensors. If `(P, Q, R) • T₁ = T₂` for some `(P, Q, R) ∈ GL(n, F)³`, then with `p, q : A₂ → A₁` given by `Pᵀ`, `Qᵀ` and `ρ : A₁ → A₂` given by `R`,",
+      "declarations": 8
+    },
+    {
+      "name": "Assay.Hardness.Uniform",
+      "path": "Assay/Hardness/Uniform.lean",
+      "imports": [
+        "Assay.Hardness.Projection",
+        "Mathlib.Data.Fin.VecNotation",
+        "Mathlib.Data.Nat.Cast.Defs",
+        "Mathlib.Tactic.Ring"
+      ],
+      "title": "Uniform projections: quantifier-free arithmetic terms",
+      "summary": "A *uniform projection* describes a family of projections, one for every number of vertices `m`, by finitely many arithmetic terms. The terms are built from `m`, the coordinates `x₀, …, x_{k-1}` of an output entry, numerals, `+`, truncated `-`, `*`, `/`, `%` and the conditional `if a < b then c else d` (`ArithTerm`). The side lengths of the output are terms in `m`; for each entry, terms say whether it reads an adjacency bit, which one (`src`, `dst`), and its value when the bit is `false` and when it is `true`.",
+      "declarations": 27
+    },
+    {
+      "name": "Assay.Hardness.UniformCost",
+      "path": "Assay/Hardness/UniformCost.lean",
+      "imports": [
+        "Assay.Hardness.Uniform",
+        "Mathlib.Algebra.BigOperators.Group.Finset.Basic",
+        "Mathlib.Data.Nat.Log",
+        "Mathlib.Tactic.Ring",
+        "Mathlib.Tactic.Linarith",
+        "Mathlib.Algebra.Order.BigOperators.Group.Finset"
+      ],
+      "title": "A register-machine cost model for uniform projections",
+      "summary": "`Assay/Hardness/Uniform.lean` describes the graph-isomorphism encoders by arithmetic terms and cites the textbook fact that such terms are evaluated in logarithmic space. This file makes the machine explicit and proves its resource bounds, leaving only the bit-level step.",
+      "declarations": 43
+    },
+    {
+      "name": "Assay.Kat",
+      "path": "Assay/Kat.lean",
+      "imports": [
+        "Assay.Kat.Hex",
+        "Assay.Kat.Rsp",
+        "Assay.Kat.Harness",
+        "Assay.Kat.Scheme",
+        "Assay.Kat.Runner",
+        "Assay.Kat.Acvp",
+        "Assay.Kat.Differential"
+      ],
+      "title": "The known-answer-test harness",
+      "summary": "Checks an executable signature scheme against the `.rsp` files of the NIST `PQCgenKAT_sign` harness: hexadecimal and `.rsp` parsing (`Assay.Kat.Hex`, `Assay.Kat.Rsp`), the harness's AES-256 counter-mode generator and per-test randomness (`Assay.Kat.Harness`), the interface a scheme implements (`Assay.Kat.SignatureScheme`), and the runner that replays key generation, signing, verification and rejection cases (`Assay.Kat.Runner`), and the runner of NIST ACVP vector sets (`Assay.Kat.Acvp`), and the differential runner that compares the scheme with its C reference on fresh and modified inputs (`Assay.Kat.Differential`). It imports no Mathlib, so a scheme's test executable stays small; `lake build Assay.Kat` builds it alone.",
+      "declarations": 0
+    },
+    {
+      "name": "Assay.Kat.Acvp",
+      "path": "Assay/Kat/Acvp.lean",
+      "imports": [
+        "Assay.Kat.Hex",
+        "Lean.Data.Json.Parser",
+        "Lean.Data.Json.FromToJson.Basic"
+      ],
+      "title": "NIST ACVP test vectors",
+      "summary": "The NIST Automated Cryptographic Validation Protocol publishes, for each algorithm and mode, a vector set in `gen-val/json-files/<name>/` of the ACVP-Server repository. Its `internalProjection.json` holds the header (`algorithm`, `mode`, `revision`) and the test groups; each group carries attributes shared by its tests (a parameter set, an interface, a public key) and a list of tests, each with a `tcId` and the inputs and expected outputs as fields. Byte strings are upper-case hexadecimal.",
+      "declarations": 21
+    },
+    {
+      "name": "Assay.Kat.Differential",
+      "path": "Assay/Kat/Differential.lean",
+      "imports": [
+        "Assay.Kat.Hex",
+        "Assay.Kat.Scheme"
+      ],
+      "title": "Differential testing against a reference implementation",
+      "summary": "The known-answer tests fix a model's outputs on the 100 inputs of each `.rsp` file. This module compares an executable model (`Assay.Kat.SignatureScheme`) with the reference implementation itself on as many fresh inputs as wanted, the reference running beside it as a separate process:",
+      "declarations": 19
+    },
+    {
+      "name": "Assay.Kat.Harness",
+      "path": "Assay/Kat/Harness.lean",
+      "imports": [
+        "VCVio.Algorithms.NistDrbg"
+      ],
+      "title": "The NIST known-answer-test harness",
+      "summary": "Every submission to the NIST post-quantum processes ships the same generator of known-answer tests, `PQCgenKAT_sign.c` for signatures. It seeds the AES-256 counter-mode generator (`VCVio.Algorithms.NistDrbg`) with the bytes `0, 1, …, 47` and draws, for test `i`, a 48-byte seed and then a message of `33 (i + 1)` bytes (`Assay.Kat.Harness.draws`). Before key generation of test `i` it reseeds `randombytes` with that test's seed, so the scheme's key generation and then its signing consume one stream of random bytes.",
+      "declarations": 7
+    },
+    {
+      "name": "Assay.Kat.Hex",
+      "path": "Assay/Kat/Hex.lean",
+      "imports": [],
+      "title": "Hexadecimal encoding",
+      "summary": "Known-answer-test files write every byte string as hexadecimal digits, two per byte, high nibble first. `Assay.Kat.Hex.decode` reads such digits (either case) into bytes and `Assay.Kat.Hex.encode` writes bytes as upper-case digits, the case the NIST harness prints. `Assay.Kat.Hex.decode_encode` proves that decoding an encoding returns the bytes, so the harness's own rendering of a test file (`Assay.Kat.Rsp.render`) can be read back exactly.",
+      "declarations": 11
+    },
+    {
+      "name": "Assay.Kat.Rsp",
+      "path": "Assay/Kat/Rsp.lean",
+      "imports": [
+        "Assay.Kat.Hex"
+      ],
+      "title": "Known-answer-test files",
+      "summary": "The NIST harnesses (`PQCgenKAT_sign`, `PQCgenKAT_kem`) write their known-answer tests as `.rsp` files: a header line naming the scheme, then one record per test, each record a run of `key = value` lines that begins with `count = <i>`. Signature files carry the fields `count`, `seed`, `mlen`, `msg`, `pk`, `sk`, `smlen` and `sm`, where `sm` is the message followed by its signature; key-encapsulation files carry `count`, `seed`, `pk`, `sk`, `ct` and `ss`.",
+      "declarations": 13
+    },
+    {
+      "name": "Assay.Kat.Runner",
+      "path": "Assay/Kat/Runner.lean",
+      "imports": [
+        "Assay.Kat.Rsp",
+        "Assay.Kat.Scheme"
+      ],
+      "title": "The known-answer-test runner",
+      "summary": "`Assay.Kat.Runner.checkScheme` checks one parameter set of an executable model against the reference's `.rsp` file:",
+      "declarations": 7
+    },
+    {
+      "name": "Assay.Kat.Scheme",
+      "path": "Assay/Kat/Scheme.lean",
+      "imports": [
+        "Assay.Kat.Harness"
+      ],
+      "title": "The signature-scheme interface",
+      "summary": "A scheme repository describes each parameter set of its executable model as an `Assay.SignatureScheme`: where its known-answer tests live, its key and signature sizes, the `randombytes` stream its harness used, and its key generation, signing and verification on byte strings. `Assay.Kat.Runner` checks such a description against the reference's known-answer tests.",
+      "declarations": 6
+    },
+    {
+      "name": "Assay.MultiRound",
+      "path": "Assay/MultiRound.lean",
+      "imports": [
+        "VCVio.CryptoFoundations.FiatShamir.RoundByRound.Signature",
+        "VCVio.CryptoFoundations.FiatShamir.RoundByRound.ChainedSignature",
+        "Assay.Problem.Basic",
+        "VCVio.EvalDist.Monad.Disagreement.Measure"
+      ],
+      "title": "Multi-round Fiat–Shamir signatures without signing queries",
+      "summary": "A multi-round public-coin protocol, given as VCVio's `RoundByRound.KnowledgeExtractionFamily`, becomes a signature scheme by Fiat–Shamir: the statement proved is the public key together with the message, and every challenge is the random oracle's answer at the round, the context before it (which contains the statement) and the prover's message. This is the shape of VOLE-in-the-head and MPC-in-the-head signatures.",
+      "declarations": 10
+    },
+    {
+      "name": "Assay.MultiRound.Vole",
+      "path": "Assay/MultiRound/Vole.lean",
+      "imports": [
+        "VCVio.CryptoFoundations.RoundByRound",
+        "VCVio.OracleComp.Constructions.SampleableType.Measure",
+        "Assay.Vole.Protocol",
+        "Assay.MultiRound"
+      ],
+      "title": "Round-by-round knowledge of the VOLE-in-the-head proof",
+      "summary": "`Assay.Vole.Protocol` states the VOLE-in-the-head proof of polynomial constraints in the ideal-VOLE model and counts its accepting challenges. This file packages it as VCVio's `RoundByRound.KnowledgeExtractionFamily` with three rounds, so that the Fiat–Shamir bounds of `Assay.MultiRound` apply to any scheme of this shape once it supplies its constraints.",
+      "declarations": 17
+    },
+    {
+      "name": "Assay.MultiTarget",
+      "path": "Assay/MultiTarget.lean",
+      "imports": [
+        "Assay.Signature",
+        "Assay.Problem.Basic"
+      ],
+      "title": "From the two-key problem to the multi-target problem",
+      "summary": "The multi-key signatures (`mkSignature_euf_cma_bound`) bound forgery by the multi-target problem: given `s` keys `x_i = g_i • x₀`, find `i ≠ j` and an element carrying `x_i` to `x_j` (`mkCollision`). This file reduces the two-key problem of `gaGenerable` (given `(x₀, g • x₀)`, find `g'` with `g' • x₀ = g • x₀`) to it, losing a factor `2`.",
+      "declarations": 18
+    },
+    {
+      "name": "Assay.Problem.Basic",
+      "path": "Assay/Problem/Basic.lean",
+      "imports": [
+        "VCVio.CryptoFoundations.HardnessAssumptions.HardRelation",
+        "VCVio.OracleComp.EvalDist.Measure",
+        "VCVio.EvalDist.ProbabilityNotation"
+      ],
+      "title": "Search problems and reductions between them",
+      "summary": "The problem library states each hardness assumption as a search problem: a VCVio `GenerableRelation`, which draws an instance with a witness, and a relation that an answer must satisfy. `hardRelationExperiment hr adv` runs a solver `adv` on a drawn instance; its success probability is the quantity a security theorem bounds. No problem is assumed hard: a theorem names the solver whose success bounds the adversary's, and a hardness assumption is the reader's judgement that this success is small.",
+      "declarations": 4
+    },
+    {
+      "name": "Assay.Problem.CodeEquivalence",
+      "path": "Assay/Problem/CodeEquivalence.lean",
+      "imports": [
+        "Assay.Hardness.LinearCode",
+        "Assay.Problem.Basic",
+        "VCVio.OracleComp.Constructions.SampleableType.Basic"
+      ],
+      "title": "The monomial code equivalence problem",
+      "summary": "The search problem behind LESS-style signatures, as a `GenerableRelation`: given generator matrices `M₀` and `M₁` of two monomially equivalent codes, find a monomial map (a permutation `π` of the coordinates and units `d`) carrying the code of `M₀` onto the code of `M₁`.",
+      "declarations": 8
+    },
+    {
+      "name": "Assay.Problem.GroupAction",
+      "path": "Assay/Problem/GroupAction.lean",
+      "imports": [
+        "Assay.MultiTarget"
+      ],
+      "title": "Random self-reducibility of group-action problems",
+      "summary": "Group-action problems are *randomly self-reducible within an orbit*: an instance `(x₀, x₁)` with `x₁` in the orbit of `x₀` can be turned into a uniformly random instance with the same base point, by acting on `x₁` with a uniform `h`, and a solution of the random instance gives one of the original. So for a fixed base point, worst case and average case over the orbit coincide: a solver that succeeds with probability `ε` on random instances succeeds with probability `ε` on *every* instance of the orbit (`prEvent_gaRerandomise`). This is the one place where worst-case and average-case hardness meet for these problems; it says nothing about the choice of the base point, which is the scheme's key distribution.",
+      "declarations": 12
+    },
+    {
+      "name": "Assay.Problem.Leakage",
+      "path": "Assay/Problem/Leakage.lean",
+      "imports": [
+        "Assay.Problem.Basic",
+        "Assay.Problem.CodeEquivalence",
+        "Assay.Signature"
+      ],
+      "title": "What a public key reveals: orbit invariants and leaky publications",
+      "summary": "A key generator for a group-action problem modulo a second action `H` draws a base point `x₀` and a secret `g`, and publishes something about `g • x₀`. Only the `H`-orbit of `g • x₀` is meant to be public. This file proves both sides of that statement.",
+      "declarations": 10
+    },
+    {
+      "name": "Assay.Problem.OneWay",
+      "path": "Assay/Problem/OneWay.lean",
+      "imports": [
+        "Assay.Problem.Basic",
+        "VCVio.CryptoFoundations.HardnessAssumptions.OneWay"
+      ],
+      "title": "Key recovery for a keyed one-way function",
+      "summary": "Signatures in the head of a one-way function (FAEST on AES or Rijndael) publish an input `x` and the output `E k x` of a block cipher under the secret key `k`. Key recovery is finding a key `k'` with `E k' x = E k x`: any such key signs, so this is the problem the scheme's security rests on, on the scheme's own key and input distributions.",
+      "declarations": 4
+    },
+    {
+      "name": "Assay.Problem.SyndromeDecoding",
+      "path": "Assay/Problem/SyndromeDecoding.lean",
+      "imports": [
+        "Assay.Hardness.SyndromeDecoding",
+        "Assay.MultiTarget"
+      ],
+      "title": "Syndrome decoding problems and the reduction from SD to regular SD",
+      "summary": "The syndrome decoding problem (SD) and its regular variant (RSD) as `GenerableRelation`s, the search problems of VCVio's `hardRelationExperiment`: a parity-check matrix `H` drawn from a distribution `μ`, a secret `x` uniform among the vectors of weight `w` (SD) or among the regular vectors (RSD), the instance `(H, H x)`, and the relation \"`H x' = y` and `x'` has weight `w`\" (SD), respectively \"`H x' = y` and `x'` is regular\" (RSD).",
+      "declarations": 12
+    },
+    {
+      "name": "Assay.Problem.Systematic",
+      "path": "Assay/Problem/Systematic.lean",
+      "imports": [
+        "Assay.Problem.SyndromeDecoding",
+        "Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card"
+      ],
+      "title": "Syndrome decoding with a systematic parity-check matrix",
+      "summary": "Schemes publish parity-check matrices in systematic form `H = [I | H']` (SDitH draws `H'` uniformly), not uniform matrices. Such a distribution is not invariant under column permutations, so `sdReduction_bound` does not apply to it directly. This file bridges the gap.",
+      "declarations": 21
+    },
+    {
+      "name": "Assay.Problem.Truncation",
+      "path": "Assay/Problem/Truncation.lean",
+      "imports": [
+        "Assay.Problem.Systematic",
+        "Mathlib.LinearAlgebra.Matrix.Notation",
+        "Mathlib.LinearAlgebra.Quotient.Card"
+      ],
+      "title": "Truncated instances: the reduction of the SDitH specification's Theorem 5.1",
+      "summary": "Theorem 5.1 of the SDitH specification reduces syndrome decoding with `c + r` parity checks (near the Gilbert–Varshamov bound) to regular syndrome decoding with only `c` of them: permute the columns at random, drop the last `r` rows, run the RSD solver, and keep its answer if it satisfies the dropped rows too. The answer satisfies them when it is the planted secret. The specification then argues that the RSD solution is unique with probability about `e^{-1/θ}` and multiplies, a step it calls heuristic: a solver's success may depend on how many solutions an instance has, so the two events need not be independent.",
+      "declarations": 17
+    },
+    {
+      "name": "Assay.Problems",
+      "path": "Assay/Problems.lean",
+      "imports": [
+        "Assay.Problem.Basic",
+        "Assay.Problem.CodeEquivalence",
+        "Assay.Problem.SyndromeDecoding",
+        "Assay.Problem.Systematic",
+        "Assay.Problem.Truncation",
+        "Assay.Problem.GroupAction",
+        "Assay.Problem.Leakage",
+        "Assay.Problem.OneWay"
+      ],
+      "title": "The problem library",
+      "summary": "The hardness assumptions of the schemes modelled on Assay, stated as search problems on their key distributions (VCVio `GenerableRelation`s, solved in `hardRelationExperiment`), with the reductions proved between them. The deterministic definitions they use (linear codes, monomial maps, regular supports) are in `Assay.Hardness`, which builds without VCVio.",
+      "declarations": 0
+    },
+    {
+      "name": "Assay.Reductions",
+      "path": "Assay/Reductions.lean",
+      "imports": [
+        "Assay.GroupAction.Basic",
+        "Assay.GroupAction.Canonical",
+        "Assay.GroupAction.CanonicalLexMin",
+        "Assay.GroupAction.Invariant",
+        "Assay.Hardness.GraphIso",
+        "Assay.Hardness.Projection",
+        "Assay.Hardness.Uniform",
+        "Assay.Hardness.UniformCost",
+        "Assay.Hardness.CodeEquivalence",
+        "Assay.Hardness.LinearCode",
+        "Assay.Hardness.SyndromeDecoding",
+        "Assay.Hardness.Hull",
+        "Assay.Hardness.CodePadding",
+        "Assay.Hardness.GraphCode",
+        "Assay.Hardness.TensorAction",
+        "Assay.Hardness.MatrixCode",
+        "Assay.Hardness.MacWilliams",
+        "Assay.Hardness.DiagonalCode",
+        "Assay.Hardness.Isotopy",
+        "Assay.Hardness.TensorIsotopy",
+        "Assay.Hardness.SquareZeroSplitting",
+        "Assay.Hardness.PetrankRoth.BitLayout",
+        "Assay.Hardness.PetrankRoth",
+        "Assay.Hardness.PetrankRoth.MarkerForcing",
+        "Assay.Hardness.PetrankRoth.Reverse",
+        "Assay.Hardness.GrochowQiao.PathAlgebra",
+        "Assay.Hardness.GrochowQiao.AlgebraWrapper",
+        "Assay.Hardness.GrochowQiao.StructureTensor",
+        "Assay.Hardness.GrochowQiao.Forward",
+        "Assay.Hardness.GrochowQiao.PermMatrix",
+        "Assay.Hardness.GrochowQiao.Manin.StructureTensor",
+        "Assay.Hardness.GrochowQiao.PresentArrows",
+        "Assay.Hardness.GrochowQiao.PathOnlyAlgebra",
+        "Assay.Hardness.GrochowQiao.EncoderAlgebra",
+        "Assay.Hardness.GrochowQiao"
+      ],
+      "title": "The isomorphism reductions",
+      "summary": "Import file of the group-action and hardness part of `Assay`, which imports no VCVio module, so `lake build Assay.Reductions` builds the reductions alone. It contains:",
+      "declarations": 0
+    },
+    {
+      "name": "Assay.SecurityLevel",
+      "path": "Assay/SecurityLevel.lean",
+      "imports": [
+        "Mathlib.Basic.ENNReal.Inv",
+        "Mathlib.Data.Nat.Log",
+        "Mathlib.Algebra.BigOperators.Group.List.Basic",
+        "Mathlib.Algebra.BigOperators.Fin",
+        "Mathlib.Algebra.Order.BigOperators.Group.Finset"
+      ],
+      "title": "Security levels of parameter sets",
+      "summary": "A scheme's proved bound is a sum of terms, each a count over the size of a space: a challenge space (`1 / C(t, w) r^w` in LESS), a soundness error (`d / 2^(κτ)` in VOLE-in-the-head), or an assumption's advantage times a reduction's loss (`m^w / C(n, w) · ε` for SDitH's SD-to-RSD step, read as `1 / 2^λ'` for a `λ'`-bit assumption). A parameter set meets `λ` bits when the whole sum is at most `2^-λ`. This file states that check once, so that each scheme states its terms per parameter set and decides the check by kernel evaluation.",
+      "declarations": 15
+    },
+    {
+      "name": "Assay.SeedTree",
+      "path": "Assay/SeedTree.lean",
+      "imports": [
+        "Mathlib.Data.List.Infix",
+        "Mathlib.Data.List.TakeDrop",
+        "Mathlib.Data.Nat.Find"
+      ],
+      "title": "GGM seed trees",
+      "summary": "The fixed-weight Fiat–Shamir signatures of `Assay` open only `w` of their `t` rounds against the public key; the other `t - w` rounds are revealed by disclosing their commitment seeds. Sending `t - w` seeds individually is wasteful, so LESS-style schemes derive the per-round seeds from a binary *GGM tree*: the root seed expands into two child seeds, each child into two grandchildren, and so on, with the round seeds at the leaves. To reveal a set of leaves the signer publishes, for each maximal subtree all of whose leaves are revealed, only that subtree's root seed; the verifier re-expands it to recover every leaf below. This file formalises that construction and proves it recovers exactly the intended leaf seeds.",
+      "declarations": 15
+    },
+    {
+      "name": "Assay.Sigma.Basic",
+      "path": "Assay/Sigma/Basic.lean",
+      "imports": [
+        "VCVio.CryptoFoundations.SigmaProtocol",
+        "VCVio.EvalDist.Monad.Branch",
+        "VCVio.OracleComp.Constructions.SampleableType.Measure",
+        "VCVio.ProgramLogic.Tactics.Unary",
+        "VCVio.ProgramLogic.Tactics.Relational",
+        "VCVio.CryptoFoundations.SigmaProtocol.SpecialHVZK"
+      ],
+      "title": "The group-action Σ-protocol",
+      "summary": "A finite group `G` acts on a set `X`. A statement is a pair `(x₀, x₁)` and a witness is a group element `g` with `g • x₀ = x₁`. This is the identification protocol behind LESS (monomial action on linear codes), MEDS (matrix-code action) and CSI-FiSh (class-group action), stated once for every action.",
+      "declarations": 12
+    },
+    {
+      "name": "Assay.Sigma.Canonical",
+      "path": "Assay/Sigma/Canonical.lean",
+      "imports": [
+        "Assay.Sigma.Basic",
+        "Assay.GroupAction.Canonical"
+      ],
+      "title": "The group-action Σ-protocol modulo a second action",
+      "summary": "LESS commits to a code up to a change of basis: the group `G` (monomial matrices) acts on generator matrices `X`, a second group `H` (invertible matrices) acts on `X` too, the two actions commute, and the prover sends the canonical form of its commitment under `H` (the reduced row echelon form). This file states that protocol for any commuting actions and any canonical form `cf : CanonicalForm H X`.",
+      "declarations": 15
+    },
+    {
+      "name": "Assay.Sigma.CanonicalMultiKey",
+      "path": "Assay/Sigma/CanonicalMultiKey.lean",
+      "imports": [
+        "Assay.Sigma.MultiKey",
+        "Assay.Sigma.Canonical"
+      ],
+      "title": "The multi-key Σ-protocol modulo a second action",
+      "summary": "This is the shape of LESS: `s` public keys, commitments sent as canonical forms under a second, commuting action `H`, and an index challenge. It combines `Assay.mkSigma` (several keys) with `Assay.canonSigma` (canonical commitments).",
+      "declarations": 15
+    },
+    {
+      "name": "Assay.Sigma.FixedWeight",
+      "path": "Assay/Sigma/FixedWeight.lean",
+      "imports": [
+        "VCVio.OracleComp.Constructions.SampleableType.Basic",
+        "Mathlib.Data.Fintype.Powerset",
+        "Mathlib.Data.FinEnum"
+      ],
+      "title": "Fixed-weight challenge sets",
+      "summary": "LESS draws the challenge of its `t`-round repetition from strings of a fixed weight `w`: exactly `w` rounds are opened against the public key and the other `t - w` against the base point. The opened rounds cost a full group element each, the others only a seed, so fixing `w` bounds the signature size while the challenge space keeps `C(t, w)` elements.",
+      "declarations": 8
+    },
+    {
+      "name": "Assay.Sigma.MultiKey",
+      "path": "Assay/Sigma/MultiKey.lean",
+      "imports": [
+        "Assay.Sigma.Basic",
+        "Assay.Sigma.Parallel",
+        "VCVio.CryptoFoundations.HardnessAssumptions.HardRelation"
+      ],
+      "title": "The multi-key group-action Σ-protocol",
+      "summary": "LESS and MEDS publish `s` keys `x₀, x₁, …, x_{s-1}` with `x_i = g_i • x₀` (and `g₀ = 1`), and challenge with an index `c ∈ Fin s`:",
+      "declarations": 21
+    },
+    {
+      "name": "Assay.Sigma.Parallel",
+      "path": "Assay/Sigma/Parallel.lean",
+      "imports": [
+        "VCVio.CryptoFoundations.SigmaProtocol.SpecialHVZK"
+      ],
+      "title": "Parallel repetition of Σ-protocols, stated on the Σ-protocol",
+      "summary": "VCVio (`VCVio.CryptoFoundations.SigmaProtocol.Parallel` and `.SpecialHVZK`) proves that `t`-fold parallel repetition preserves perfect completeness, perfect HVZK, special HVZK and the predictability bounds, for the interaction `ChallengeVerifyProtocol.parallel`. The Fiat–Shamir theorems take the Σ-protocol `SigmaProtocol.parallel σ t`, whose interaction is that one only up to `SigmaProtocol.toChallengeVerifyProtocol_parallel` (an induction on `t`). This file restates the five results for `SigmaProtocol.parallel σ t`.",
+      "declarations": 5
+    },
+    {
+      "name": "Assay.Signature",
+      "path": "Assay/Signature.lean",
+      "imports": [
+        "Assay.Sigma.Basic",
+        "Assay.Sigma.Parallel",
+        "Assay.Sigma.FixedWeight",
+        "Assay.Sigma.MultiKey",
+        "Assay.Sigma.Canonical",
+        "Assay.Sigma.CanonicalMultiKey",
+        "VCVio.CryptoFoundations.FiatShamir.Sigma.Security"
+      ],
+      "title": "The group-action Fiat–Shamir signature",
+      "summary": "Key generation draws a base point `x₀` from a sampler `base`, a secret `g ← G`, and publishes `(x₀, g • x₀)`. Signing and verification are VCVio's Fiat–Shamir transform (`FiatShamir.inROM`) of `t` parallel copies of `Assay.gaSigma` (`Assay.sigmaParallel`), with the `t` challenge bits read from a random oracle.",
+      "declarations": 31
+    },
+    {
+      "name": "Assay.Signatures",
+      "path": "Assay/Signatures.lean",
+      "imports": [
+        "Assay.SeedTree",
+        "Assay.Sigma.Basic",
+        "Assay.Sigma.Parallel",
+        "Assay.Sigma.FixedWeight",
+        "Assay.Sigma.MultiKey",
+        "Assay.Sigma.Canonical",
+        "Assay.Sigma.CanonicalMultiKey",
+        "Assay.Signature",
+        "Assay.MultiTarget",
+        "Assay.MultiRound",
+        "Assay.MultiRound.Vole"
+      ],
+      "title": "Group-action signatures",
+      "summary": "Import file of the group-action identification and signature schemes of `Assay`, on VCVio. They are kept apart from `Assay.Reductions`, which builds without VCVio.",
+      "declarations": 0
+    },
+    {
+      "name": "Assay.Vole",
+      "path": "Assay/Vole.lean",
+      "imports": [
+        "Assay.Vole.HeapOrder",
+        "Assay.Vole.Convert",
+        "Assay.Vole.Halving",
+        "Assay.Vole.Correlation",
+        "Assay.Vole.Consistency",
+        "Assay.Vole.QuickSilver",
+        "Assay.Vole.Rounds",
+        "Assay.Vole.Protocol"
+      ],
+      "title": "VOLE in the head",
+      "summary": "Import file of the generic VOLE-in-the-head layer, shared by the FAEST and SDitH models. It imports only Mathlib.",
+      "declarations": 0
+    },
+    {
+      "name": "Assay.Vole.Consistency",
+      "path": "Assay/Vole/Consistency.lean",
+      "imports": [
+        "Assay.Vole.Correlation",
+        "Mathlib.Algebra.Module.BigOperators",
+        "Mathlib.Algebra.BigOperators.Fin",
+        "Mathlib.Data.Fintype.BigOperators",
+        "Mathlib.Data.Fintype.Pi",
+        "Mathlib.Algebra.Order.BigOperators.Ring.Finset"
+      ],
+      "title": "Linear maps of VOLE correlations",
+      "summary": "The VOLE consistency check of FAEST and SDitH hashes the prover's bits and tags with a matrix `H` over the bits, drawn by Fiat–Shamir, and the verifier hashes its keys with the same matrix. The check works because the correlation `Q i = V i - u i • Δ` is linear: the hashed keys are the hashed tags minus the hashed bits times `Δ`. This file proves that, for any matrix over `A`, and the same for any `A`-linear combination of the positions, which is how the schemes open a linear function of the committed bits.",
+      "declarations": 11
+    },
+    {
+      "name": "Assay.Vole.Convert",
+      "path": "Assay/Vole/Convert.lean",
+      "imports": [
+        "Mathlib.Algebra.BigOperators.Group.Finset.Basic",
+        "Mathlib.Algebra.Module.Defs",
+        "Mathlib.Algebra.BigOperators.GroupWithZero.Action",
+        "Mathlib.Data.Fintype.BigOperators"
+      ],
+      "title": "VOLE from seeds",
+      "summary": "VOLE-in-the-head signatures (FAEST, SDitH round 3) commit to a witness with a vector oblivious linear evaluation built from the leaves of a GGM tree. The prover expands each of the `N` leaf seeds of a repetition into a string `r x` and combines them: `u` is the sum of all the strings, and the `j`-th row `v j` is the sum of the strings whose leaf label has bit `j` set. The verifier learns every leaf seed except the one at a hidden leaf `δ`, which the Fiat–Shamir challenge picks, and computes its own rows `q j` from the strings it can expand.",
+      "declarations": 7
+    },
+    {
+      "name": "Assay.Vole.Correlation",
+      "path": "Assay/Vole/Correlation.lean",
+      "imports": [
+        "Assay.Vole.Convert",
+        "Mathlib.Algebra.Algebra.Basic"
+      ],
+      "title": "The VOLE correlation",
+      "summary": "`Assay.Vole.Convert` gives, row by row, the identity `q j = v j - [bit j of δ] • u` between the verifier's and the prover's rows. VOLE-in-the-head schemes read the `κ` rows column by column, as elements of an extension field: position `i` of the rows, weighted by a family `β` of field elements (a basis of `F_{2^κ}` over `F₂` in the references), gives the prover's tag `V i`, the verifier's key `Q i` and the global key `Δ`, the hidden leaf's label read the same way. This file proves the VOLE correlation `Q i = V i - u i • Δ`: the prover holds the bit `u i` and its tag `V i`, the verifier the key `Q i` and `Δ`. In characteristic two this is the references' `Q = V + u Δ`.",
+      "declarations": 6
+    },
+    {
+      "name": "Assay.Vole.Halving",
+      "path": "Assay/Vole/Halving.lean",
+      "imports": [
+        "Assay.Vole.Convert",
+        "Mathlib.Algebra.BigOperators.Fin",
+        "Mathlib.Algebra.BigOperators.Intervals",
+        "Mathlib.Data.ZMod.Defs",
+        "Mathlib.Tactic.FinCases",
+        "Mathlib.Tactic.Positivity",
+        "Mathlib.Tactic.Ring"
+      ],
+      "title": "VOLE rows by halving, and bit strings as vectors",
+      "summary": "References that label leaf `x` of a seed tree by the bits of `x` (FAEST) compute the VOLE rows by halving: at level `j` they add the strings of each pair of neighbours, `2 · idx` and `2 · idx + 1`, and the row `v j` is the sum of the odd neighbours. After `j` levels entry `idx` is the sum of the block of `2 ^ j` leaves starting at `2 ^ j · idx` (`blockSum_succ`), so the sum of the odd blocks is the sum of the leaves whose bit `j` is set (`sum_blockSum_odd`): the row `Assay.Vole.voleV` with the labels `leafLabel`.",
+      "declarations": 23
+    },
+    {
+      "name": "Assay.Vole.HeapOrder",
+      "path": "Assay/Vole/HeapOrder.lean",
+      "imports": [
+        "Mathlib.Data.Nat.Bitwise",
+        "Mathlib.Data.Nat.Log"
+      ],
+      "title": "Seed-tree nodes in heap order",
+      "summary": "Seed trees stored as arrays number their nodes in heap order: node `1` is the root and node `i` has children `2i` and `2i + 1`, so the parent of `c` is `c / 2`, its sibling is `c ^^^ 1`, and the ancestors of `a` are the numbers `a / 2^k` that are at least `1`. This file gives the ancestor relation in that numbering and the nodes on the paths from a set of nodes to the root, the vocabulary of openings that reveal the siblings of a set of hidden paths. (`Assay.SeedTree` numbers nodes by their paths from the root instead.)",
+      "declarations": 27
+    },
+    {
+      "name": "Assay.Vole.Protocol",
+      "path": "Assay/Vole/Protocol.lean",
+      "imports": [
+        "Assay.Vole.Consistency",
+        "Assay.Vole.QuickSilver",
+        "Mathlib.RingTheory.MvPolynomial.Basic",
+        "Mathlib.Tactic.LinearCombination"
+      ],
+      "title": "A VOLE-in-the-head proof of polynomial constraints",
+      "summary": "VOLE-in-the-head signatures (FAEST, SDitH) prove that committed bits satisfy polynomial constraints with the same three challenges. This file states that proof once, in the ideal-VOLE model, and counts its accepting challenges.",
+      "declarations": 28
+    },
+    {
+      "name": "Assay.Vole.QuickSilver",
+      "path": "Assay/Vole/QuickSilver.lean",
+      "imports": [
+        "Mathlib.Algebra.Polynomial.BigOperators",
+        "Mathlib.Algebra.Polynomial.Roots",
+        "Mathlib.RingTheory.MvPolynomial.Homogeneous"
+      ],
+      "title": "The QuickSilver degree check",
+      "summary": "VOLE-in-the-head proofs check polynomial constraints on committed values with QuickSilver. The prover holds values `w i` with tags `V i`; the verifier holds the keys `Q i = V i + w i * Δ` and the global key `Δ`. For a constraint `f` of total degree at most `d`, write `f_k` for its homogeneous part of degree `k`. The verifier computes `∑ k ≤ d, f_k (Q) * Δ ^ (d - k)`. As a function of `Δ` this is the value at `Δ` of a polynomial `P` of degree at most `d` whose coefficients the prover can compute from `w` and `V` (`Assay.Vole.checkPoly`), and the coefficient of `Δ ^ d` is `f (w)`.",
+      "declarations": 14
+    },
+    {
+      "name": "Assay.Vole.Rounds",
+      "path": "Assay/Vole/Rounds.lean",
+      "imports": [
+        "Mathlib.Data.Fintype.Prod",
+        "Mathlib.Algebra.Order.BigOperators.Ring.Finset",
+        "Mathlib.Data.Fintype.BigOperators"
+      ],
+      "title": "Counting accepting transcripts round by round",
+      "summary": "The soundness of a public-coin protocol with uniform challenges is a count: of all challenge tuples, few make the verifier accept a false statement. The count goes round by round. After a challenge `a`, either `a` is bad (few challenges are), or the next rounds are left with a false statement, and few later challenges let it through. This file states that step for a product of two finite challenge spaces.",
+      "declarations": 4
+    }
+  ],
+  "files": [
+    {
+      "path": "template/.github/workflows/lean4-build.yml",
+      "uses": [
+        ".github/workflows/assay-gates.yml"
+      ],
+      "testCommand": [
+        "./scripts/fetch_kat.sh",
+        "lake build kat",
+        "lake exe kat"
+      ],
+      "summary": ""
+    },
+    {
+      "path": "template/AGENTS.md"
+    },
+    {
+      "path": "template/CLAUDE.md"
+    },
+    {
+      "path": "template/README.md"
+    },
+    {
+      "path": "template/SCHEMENAME.lean",
+      "imports": [
+        "SCHEMENAME.Parameters"
+      ],
+      "summary": "Root import file of the SCHEMENAME model: executable key generation, signing and verification checked against the reference's known-answer tests, with theorems on the same definitions."
+    },
+    {
+      "path": "template/SCHEMENAME/Parameters.lean",
+      "imports": [],
+      "summary": "The parameter sets of SCHEMENAME, as data. Each record carries the sizes the known-answer-test runner checks; prove them equal to the specification's tables as the model grows."
+    },
+    {
+      "path": "template/docs/API_SURFACE.md"
+    },
+    {
+      "path": "template/docs/DEVELOPMENT.md"
+    },
+    {
+      "path": "template/docs/PLAN.md"
+    },
+    {
+      "path": "template/lakefile.lean",
+      "imports": [
+        "Lake"
+      ],
+      "summary": ""
+    },
+    {
+      "path": "template/scripts/HeadlineStatements.lean",
+      "imports": [
+        "SCHEMENAME"
+      ],
+      "summary": "Each `example` restates a headline theorem of `SCHEMENAME` and proves it by the theorem itself. If a pull request changes what a headline theorem claims, this file stops compiling, and the edit to it is where reviewers see the change of claim. CI runs `lake env lean scripts/HeadlineStatements.lean`. List each theorem of `docs/API_SURFACE.md` here as it is proved."
+    },
+    {
+      "path": "template/scripts/KnownAnswerTests.lean",
+      "imports": [
+        "Assay.Kat",
+        "SCHEMENAME"
+      ],
+      "summary": "`lake exe kat` checks each parameter set against the reference's `.rsp` file in `kat/reference/` (fetched by `scripts/fetch_kat.sh`) with `Assay.Kat.Runner`: the layout, the harness's seeds and messages, the keys, the signed messages, verification and rejection cases. The environment variables `KAT_KEYGEN_TESTS`, `KAT_SIGN_TESTS`, `KAT_VERIFY_TESTS`, `KAT_REJECT_TESTS`, `KAT_FIRST` and `KAT_FILES` choose how much to run."
+    },
+    {
+      "path": "template/scripts/fetch_kat.sh",
+      "summary": "Fetch the reference's known-answer tests into kat/reference/ (data only; nothing from the reference is built or run). Pin the reference by commit, never by branch."
+    },
+    {
+      "path": "gates/audit_hypothesis_consumption.py",
+      "summary": "Flag theorems that ignore a hypothesis."
+    },
+    {
+      "path": "gates/axiom_audit.sh",
+      "summary": "Axiom audit: every constant defined in a module under one of the given roots may depend only on `propext`, `Classical.choice` and `Quot.sound`. A `sorry` anywhere in a dependency chain shows up as `sorryAx`, and `native_decide` as a `._native` axiom, so both fail the audit."
+    },
+    {
+      "path": "gates/check_manifest_drift.py",
+      "summary": "The lakefile's pins and the manifest agree."
+    },
+    {
+      "path": "gates/check_naming.sh",
+      "summary": "Names describe content, never provenance: a declaration added since BASE may not carry a process marker (workstream, phase, audit finding, step or session number, temporary marker) in its identifier."
+    },
+    {
+      "path": "gates/check_no_axiom_decls.sh",
+      "summary": "No `axiom` declarations: hardness and cryptographic assumptions are Prop-valued hypotheses. Matches a declaration (an identifier followed by binders or a type), so the word in a docstring does not count."
+    },
+    {
+      "path": "gates/check_no_sorry.sh",
+      "summary": "Fast pre-filter for `sorry` outside comments and docstrings: strips nested block comments and line comments, then looks for `sorry` as a whole word. The axiom audit is the definitive check."
+    },
+    {
+      "path": "differential/nist_sign_driver.c",
+      "summary": "A driver that serves a reference implementation's NIST signature API (`crypto_sign_keypair`, `crypto_sign`, `crypto_sign_open` from its `api.h`) to `Assay.Kat.Differential`, one request per line on standard input and one answer per line on standard output, bytes in upper-case hexadecimal and the empty string as `-` …"
+    },
+    {
+      "path": "differential/toy/api.h",
+      "summary": "The NIST signature API of the self-test's toy scheme (scripts/KatSelfTest.lean), insecure by design."
+    },
+    {
+      "path": "differential/toy/toy.c",
+      "summary": "The self-test's toy scheme in C, the reference that `KatSelfTest` checks its Lean model against through the driver: an 8-byte secret key drawn from randombytes, its byte reversal as public key, and as signature an 8-byte nonce r drawn after it followed by r_j xor sk_j xor digest(m), where digest(m) is the byte sum of m plus its length, modulo 256. Its randombytes hands out the 48-byte seed in order."
+    },
+    {
+      "path": ".github/workflows/assay-gates.yml",
+      "uses": [],
+      "summary": "The shared gates of every repository built on Assay, as a reusable workflow. A scheme repository calls it from its own workflow, pinned to the same Assay commit as its lakefile …"
+    },
+    {
+      "path": ".github/workflows/lean4-build.yml",
+      "uses": [
+        ".github/workflows/assay-gates.yml"
+      ],
+      "testCommand": [
+        "scripts/check_layering.sh",
+        "lake build kat_selftest 2>&1 | tee selftest-build.log",
+        "! grep -E '^warning:' selftest-build.log",
+        "lake exe kat_selftest",
+        "scripts/test_template.sh"
+      ],
+      "summary": "Assay's own CI runs the shared gates (`assay-gates.yml`, the same workflow scheme repositories call) on the `Assay` library, then the layering check, the harness self-test and the template test."
+    }
+  ],
+  "layers": [
+    {
+      "name": "the reductions",
+      "allowed": "Mathlib(\\.|$)|Assay\\.(GroupAction|Hardness)\\.",
+      "paths": [
+        "Assay/GroupAction",
+        "Assay/Hardness",
+        "Assay/Reductions.lean"
+      ]
+    },
+    {
+      "name": "the known-answer-test harness",
+      "allowed": "(Init|Std)(\\.|$)|Lean\\.Data\\.Json(\\.|$)|VCVio\\.Algorithms\\.|Assay\\.Kat\\.",
+      "paths": [
+        "Assay/Kat",
+        "Assay/Kat.lean"
+      ]
+    },
+    {
+      "name": "the VOLE-in-the-head layer",
+      "allowed": "Mathlib(\\.|$)|Assay\\.Vole\\.",
+      "paths": [
+        "Assay/Vole",
+        "Assay/Vole.lean"
+      ]
+    },
+    {
+      "name": "the binary-field arithmetic",
+      "allowed": "(Init|Std)(\\.|$)",
+      "paths": [
+        "Assay/BinaryField/Basic.lean"
+      ]
+    },
+    {
+      "name": "the binary-field layer",
+      "allowed": "Mathlib(\\.|$)|Assay\\.BinaryField\\.",
+      "paths": [
+        "Assay/BinaryField",
+        "Assay/BinaryField.lean"
+      ]
+    },
+    {
+      "name": "the security-level check",
+      "allowed": "Mathlib(\\.|$)",
+      "paths": [
+        "Assay/SecurityLevel.lean"
+      ]
+    }
+  ],
+  "gates": {
+    "steps": [
+      {
+        "name": "Install elan (SHA-256 verified)"
+      },
+      {
+        "name": "Cache toolchain and packages"
+      },
+      {
+        "name": "Fetch dependencies"
+      },
+      {
+        "name": "Build"
+      },
+      {
+        "name": "No warnings"
+      },
+      {
+        "name": "No sorry"
+      },
+      {
+        "name": "No axiom declarations"
+      },
+      {
+        "name": "Manifest drift"
+      },
+      {
+        "name": "Hypothesis consumption"
+      },
+      {
+        "name": "Axiom audit"
+      },
+      {
+        "name": "Headline statement freeze"
+      },
+      {
+        "name": "Naming rule on added declarations"
+      },
+      {
+        "name": "Tests"
+      },
+      {
+        "name": "Differential tests against the reference"
+      }
+    ],
+    "ci": {
+      "job": "gates / gates",
+      "url": "https://github.com/swva-technologies/assay/actions/runs/49668084439/job/152984657028",
+      "steps": [
+        {
+          "name": "Install elan (SHA-256 verified)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Cache toolchain and packages",
+          "conclusion": "success"
+        },
+        {
+          "name": "Fetch dependencies",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build",
+          "conclusion": "success"
+        },
+        {
+          "name": "No warnings",
+          "conclusion": "success"
+        },
+        {
+          "name": "No sorry",
+          "conclusion": "success"
+        },
+        {
+          "name": "No axiom declarations",
+          "conclusion": "success"
+        },
+        {
+          "name": "Manifest drift",
+          "conclusion": "success"
+        },
+        {
+          "name": "Hypothesis consumption",
+          "conclusion": "success"
+        },
+        {
+          "name": "Axiom audit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Headline statement freeze",
+          "conclusion": "success"
+        },
+        {
+          "name": "Naming rule on added declarations",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Tests",
+          "conclusion": "success"
+        },
+        {
+          "name": "Differential tests against the reference",
+          "conclusion": "skipped"
+        }
+      ]
+    }
+  },
+  "contract": [
+    {
+      "n": 1,
+      "item": "A pinned target (above)"
+    },
+    {
+      "n": 2,
+      "item": "The pinned chain: Assay at a commit, `lean-toolchain` equal to Assay's"
+    },
+    {
+      "n": 3,
+      "item": "Parameter sets as data, sizes proved equal to the specification's tables"
+    },
+    {
+      "n": 4,
+      "item": "Executable key generation, signing and verification on byte arrays"
+    },
+    {
+      "n": 5,
+      "item": "All official known-answer tests reproduced through `Assay.Kat.Runner`"
+    },
+    {
+      "n": 6,
+      "item": "Specification quirks recorded (`docs/DEVELOPMENT.md`)"
+    },
+    {
+      "n": 7,
+      "item": "Bridge theorems, or each executable function listed as tested only"
+    },
+    {
+      "n": 8,
+      "item": "Correctness: honest signatures verify, for every parameter set"
+    },
+    {
+      "n": 9,
+      "item": "Security: the scheme's notion as a bound on a named reduction under named assumptions"
+    },
+    {
+      "n": 10,
+      "item": "The shared gates in CI (`assay-gates.yml`)"
+    },
+    {
+      "n": 11,
+      "item": "Differential tests against the reference (`Assay.Kat.Differential`, the `differential-command` of the gates)"
+    }
+  ]
+}

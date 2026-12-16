@@ -22,6 +22,14 @@ goals' verdicts; its layers (how it works, goals and evidence, connections)
 open from there. Without JavaScript every block is listed below the map,
 each with its layers closed.
 
+The map of Assay itself, `content/maps/assay.json`, is the how-it-works page.
+It is joined with a third source as well: a snapshot of Assay's source and CI
+at the pin, `content/derived/assay.json`, written by `scripts/ingest.mjs` and
+never edited by hand (see [Derived data](#derived-data)). Its blocks own
+modules and files, the edges between them are the imports and workflow calls
+the snapshot shows, and some goals are decided by recomputing a layer of
+Assay's layering check or by the gates' results in Assay's own CI run.
+
 ## Top level
 
 | Field | Required | Meaning |
@@ -43,6 +51,7 @@ each with its layers closed.
 | `blocks` | yes | The building blocks (below) |
 | `edges` | no | How blocks relate (below) |
 | `limits` | no | What the map does not claim (text blocks) |
+| `derived` | no | The derived snapshot the map is joined with, `content/derived/<derived>.json`; needed by `owns`, `layer` and `gates` |
 
 ## Blocks
 
@@ -63,7 +72,8 @@ each with its layers closed.
 ```
 
 - `kind`: `data`, `algorithm`, `primitive`, `construction`, `problem` or
-  `property`.
+  `property`; in a map of Assay also `tool` and `library` (a part of its
+  library).
 - `lane`: one of the map's lanes. `order` (an integer) places the block within
   its lane, as a hint to the layout.
 - `title`: the node's label, at most 32 characters, with no word wider than
@@ -81,12 +91,21 @@ each with its layers closed.
   - `establishedBy` lists the library claims that would establish it.
   - `check` names a recomputed check.
   - `refutedBy` lists publications that refute it: `[{ text, date, url }]`.
+  - `layer` names a layer of the layering check, recomputed over the
+    snapshot's imports (derived data only).
+  - `gates` lists steps of the gates, as they ended in the repository's CI
+    run at the pin (derived data only).
 
   A goal with none of these is allowed. Its verdict is *No evidence*.
 
 **No status words.** A `purpose` or a goal's `text` may not say *proved*,
 *proven*, *verified*, *machine-checked*, *tested* or *formally checked*. The
 status belongs to the verdict, which comes from the evidence.
+
+- `owns` (derived data only): the modules and files the block is made of.
+  `Assay.Kat` is one module, `Assay.Kat.*` every module below it, `template/`
+  every tracked file under a directory, and `gates/axiom_audit.sh` one file.
+  The most specific pattern wins.
 
 ## Edges
 
@@ -105,6 +124,11 @@ status belongs to the verdict, which comes from the evidence.
 rather than a definition. `reading: true` instead marks the edge as the
 author's reading, and the page says so. An edge cannot have both. `note` is
 optional text.
+
+With derived data, a `uses` edge between two blocks that own source must be
+one the source shows; every such edge the source shows is drawn whether or
+not the map states it, and the block's Connections layer names the imports
+behind it.
 
 ## Verdicts
 
@@ -139,6 +163,40 @@ by verdict, such as "1 proved, 1 checked". It never gets a single mark.
 To add a check, give it an entry in `CHECKS` (`scripts/lib/checks.mjs`) and
 tests that confirm it against an independent count (`scripts/test/checks.test.mjs`).
 
+## Derived data
+
+`node scripts/ingest.mjs` reads Assay at the commit `content/assay.json` pins
+and writes `content/derived/assay.json` (`assay-web/derived@1`):
+
+| Field | From |
+| --- | --- |
+| `modules` | every `.lean` file under `Assay/` and `Assay.lean`: name, path, imports, the docstring's heading and first paragraph, how many declarations it has |
+| `files` | the tracked files under `template/`, `gates/`, `differential/` and `.github/workflows/`: Lean imports, the repository's own workflows a workflow calls, a workflow's `test-command`, each file's leading comment |
+| `layers` | `scripts/check_layering.sh`: each layer's name, the pattern its imports must match, the paths it covers |
+| `gates` | the steps of `.github/workflows/assay-gates.yml`, and how each ended in Assay's CI run at the commit (the public GitHub API) |
+| `contract` | the scheme contract of `template/docs/PLAN.md` |
+
+Lean is read as text, as grounding reads it. Nothing reads a proof, so an
+edge means "imports", never "uses in a proof".
+
+How the join reads it:
+
+- **Ownership.** Every module that declares something belongs to a block. An
+  import file (one that declares nothing) only groups modules: it may stay
+  unowned, and its imports are not dependencies.
+- **Edges.** An import from a module or file of one block into one of
+  another, or a workflow call, is a `uses` edge between them.
+- **Layers.** A goal's `layer` recomputes that layer as `grep -E` applies the
+  script's pattern: every import of every file it covers must match. A broken
+  layer makes the goal **Fails**, with the offending imports.
+- **Gates.** A goal's `gates` are test evidence: a step that passed gives
+  **Tested**, one that failed gives **Fails**. A step that was skipped or did
+  not run is no evidence, and citing it is an error. Any step that failed at
+  the pin also warns every theorem verdict on the map (rule 8).
+
+CI runs `ingest.mjs --check`, which fails when the snapshot is not what
+Assay's source and CI say at the pin.
+
 ## What the join refuses
 
 The join refuses a map when any of these holds:
@@ -152,6 +210,12 @@ The join refuses a map when any of these holds:
 - an `instantiates`, `reduces-to` or `assumes` edge has neither a basis nor a
   reading;
 - an edge is duplicated or ends nowhere;
-- a text goes past its budget.
+- a text goes past its budget;
+- with derived data: a pattern that matches nothing, a module or file two
+  blocks own equally, a module that declares something and no block owns, a
+  `uses` edge between owning blocks the source does not show (unless it is a
+  reading), a layer or gate step that does not exist, a gate step that did not
+  run, or a snapshot of another commit than the pin.
 
-`scripts/test/map.test.mjs` has one test for each of these.
+`scripts/test/map.test.mjs` and `scripts/test/map-derived.test.mjs` have one
+test for each of these.

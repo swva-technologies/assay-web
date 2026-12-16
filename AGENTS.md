@@ -15,6 +15,7 @@ manifest format is `docs/SCHEME_MANIFEST.md`, the map format
 node scripts/build.mjs        # content/ → HTML; commit source and output together
 ./scripts/check.sh            # unit tests, build drift, syntax
 node scripts/ground.mjs       # when content/assay.json or a manifest's claims changed
+node scripts/ingest.mjs       # when the Assay pin moves: content/derived/assay.json
 ```
 
 Run the browser probe (`scripts/smoke.mjs`, see `docs/DEVELOPMENT.md` §6) when
@@ -43,6 +44,7 @@ touching CSS, `js/`, figures or page structure.
   script, inline style or event-handler attributes. The CSP forbids them.
 - **Generated pages are not edited by hand.** `index.html`, `how-it-works.html`,
   `schemes/*.html` and `concepts/*.html` come from `content/`; `site.test.mjs`
-  fails on drift.
+  fails on drift. `content/derived/` comes from `scripts/ingest.mjs` and is
+  not edited by hand either; the map of Assay takes its edges from it.
 - **Mobile first, accessible.** Pages work without JavaScript; figures have
   text alternatives; text tokens keep 4.5:1 contrast in both themes.

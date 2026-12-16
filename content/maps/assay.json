@@ -1,0 +1,550 @@
+{
+  "schema": "assay-web/map@1",
+  "id": "assay",
+  "title": "How Assay works",
+  "subject": "assay",
+  "derived": "assay",
+  "summary": "One executable Lean model of a scheme, checked three ways: against the official test files, against the reference C code, and by theorems.",
+  "scope": "Read from Assay at the pinned commit: its source, its API table and its own CI run. Each part below is what a scheme repository builds on.",
+  "provenance": {
+    "author": "assay-web maintainers"
+  },
+  "overview": {
+    "text": [
+      "A specification is usually three artefacts that can disagree: a document, a reference implementation and files of known answers. When they disagree, which one is the scheme? Assay writes one more artefact, an executable model in Lean, and makes the other three answer to it: the known answers are reproduced byte for byte, the C code is run side by side with it, and the document's claims become theorems about it.",
+      "Because the tested code and the proved code are the same definitions, a theorem cannot be about a cleaner version of the scheme than the one that passes the tests.",
+      {
+        "note": "Each scheme gets its own repository, which pins a commit of Assay. Assay holds what the schemes share: the test harness, the CI gates, the template and the generic theorems. The map draws those parts; the arrows between them are the imports and workflow calls in Assay's source."
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "check",
+      "title": "Checking a model"
+    },
+    {
+      "id": "prove",
+      "title": "Theory schemes build on"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "template",
+      "lane": "check",
+      "order": 2,
+      "kind": "tool",
+      "title": "Scheme repository template",
+      "purpose": "A new scheme repository starts from it, with the pins, the test runner and the gates already wired.",
+      "owns": [
+        "template/"
+      ],
+      "status": "written",
+      "specRef": "Assay `docs/DEVELOPMENT.md` §4.5 and §4.6",
+      "plain": [
+        "`scripts/new_scheme_repo.sh` copies the template into a new repository and fills in the scheme's name and the Assay commit it pins. The copy already runs the known-answer tests through Assay's runner and calls Assay's gates from its CI; the scheme's own work is the model, its parameter sets and its theorems.",
+        "Its plan lists the contract a scheme meets to join Assay. The list below is read from the template at the pinned commit."
+      ],
+      "precise": [
+        "Items 1–5, 10 and 11 make a *checked* reference: a pinned target and chain, parameters as data, executable algorithms, every official known answer reproduced, the shared gates and differential tests against the reference. Items 6–9 make it a *verified* one: recorded specification quirks, bridge theorems, correctness, and a security bound under named assumptions.",
+        "Assay's CI makes a repository from the template and runs its build, tests and gates (`scripts/test_template.sh`), so a change to Assay that breaks a scheme repository fails here first."
+      ],
+      "goals": [
+        {
+          "id": "builds",
+          "text": "A repository made from the template builds and passes its tests and the gates.",
+          "gates": [
+            "Tests"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kat",
+      "lane": "check",
+      "order": 3,
+      "kind": "tool",
+      "title": "Known-answer tests",
+      "purpose": "Replays NIST's test harness and checks a model against the official test files, field by field, byte for byte.",
+      "owns": [
+        "Assay.Kat",
+        "Assay.Kat.*"
+      ],
+      "status": "written",
+      "specRef": "Assay `docs/DEVELOPMENT.md` §4.2, §4.3 and §4.3a",
+      "plain": [
+        "Every signature submission to NIST's post-quantum process ships the same harness, `PQCgenKAT_sign.c`, and the files of answers it printed. The harness seeds an AES-256 counter-mode generator with the bytes 0, 1, …, 47; for test $i$ it draws a 48-byte seed and a message of $33 (i + 1)$ bytes; it reseeds the scheme's randomness with the test's seed, generates a key pair and signs the message; and it writes `count`, `seed`, `mlen`, `msg`, `pk`, `sk`, `smlen` and `sm` to the `.rsp` file.",
+        "Assay replays the seeds and messages itself, so every one in a file is checked without running the reference's C code. The runner then checks, test by test: the layout and sizes, the harness's draws, the keys, the signed messages, that each signature verifies, and that modified inputs are refused. Algorithms that NIST validates through ACVP vector sets (JSON) are checked the same way."
+      ],
+      "precise": [
+        "A model implements `Assay.Kat.SignatureScheme`: its sizes, how it draws randomness, key generation, signing, verification and the rejection cases to try. `Assay.Kat.Runner.run` checks each selected parameter set against its `.rsp` file: the layout and the harness's seeds and messages of every test, and the keys, signatures, verification and rejection cases of as many tests as the `KAT_*` environment variables ask for.",
+        "The harness imports no Mathlib, so a scheme's test executable stays small; the layering check holds it to that."
+      ],
+      "goals": [
+        {
+          "id": "draws",
+          "text": "The harness draws the same seeds and messages as NIST's generator, without the reference's C code.",
+          "establishedBy": [
+            "kat-harness"
+          ]
+        },
+        {
+          "id": "slices",
+          "text": "Draws from a seed's expansion are consecutive slices of it.",
+          "establishedBy": [
+            "kat-draws"
+          ]
+        },
+        {
+          "id": "hex",
+          "text": "Decoding the hexadecimal encoding of any bytes returns those bytes.",
+          "establishedBy": [
+            "kat-hex"
+          ]
+        },
+        {
+          "id": "faults",
+          "text": "On a toy scheme, the runner passes it and reports a wrong key, a wrong signature, an accept-all verifier, a wrong size and a tampered seed.",
+          "establishedBy": [
+            "kat-runner"
+          ]
+        },
+        {
+          "id": "acvp",
+          "text": "On a toy vector set, the ACVP checks pass it and report each fault injected in its header, counts or fields.",
+          "establishedBy": [
+            "kat-acvp"
+          ]
+        },
+        {
+          "id": "small",
+          "text": "It imports only Lean's core, Lean's JSON parser, VCVio's pure algorithms and itself, so test executables do not link Mathlib.",
+          "layer": "the known-answer-test harness"
+        }
+      ],
+      "context": [
+        "kat-scheme"
+      ]
+    },
+    {
+      "id": "differential",
+      "lane": "check",
+      "order": 4,
+      "kind": "tool",
+      "title": "Differential tests",
+      "purpose": "Runs a model and the reference C code side by side on fresh inputs, with the C built under sanitizers.",
+      "owns": [
+        "Assay.Kat.Differential",
+        "differential/"
+      ],
+      "status": "written",
+      "specRef": "Assay `docs/DEVELOPMENT.md` §4.3b",
+      "plain": [
+        "A file of known answers fixes a model's output on about a hundred inputs, all drawn the same way. Differential tests compare the model with the reference implementation itself, on as many fresh inputs as a run asks for. A small C driver links the reference through NIST's signature API and answers one request per line; the reference is built with AddressSanitizer and UBSan.",
+        "Keys and signed messages must be equal, or both sides must fail. Verification must give the same verdict on the honest signature and on modified ones: a flipped bit of the signature, the message or the public key, a replaced byte, a truncated or extended signature, a random signature.",
+        "A disagreement or a crash is a finding about the reference. It goes to the scheme's authors privately and is not published until it is disclosed."
+      ],
+      "precise": [
+        "`Assay.Kat.Differential.checkScheme` drives the model and the driver (`differential/nist_sign_driver.c`) with the same requests. Assay checks the runner itself on a toy scheme in C (`differential/toy/`); a scheme repository passes its own driver command to the gates as `differential-command`."
+      ],
+      "goals": [
+        {
+          "id": "faults",
+          "text": "On a toy scheme and its C version, the runner finds agreement, and reports a wrong key, a wrong signature, an accept-all side and a crash.",
+          "establishedBy": [
+            "kat-differential"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gates",
+      "lane": "check",
+      "order": 1,
+      "kind": "tool",
+      "title": "The gates",
+      "purpose": "The checks every repository's CI runs, from one shared workflow: the build, no sorry, the axiom audit and more.",
+      "owns": [
+        "gates/",
+        ".github/workflows/"
+      ],
+      "status": "written",
+      "specRef": "Assay `docs/DEVELOPMENT.md` §4.4",
+      "plain": [
+        "Assay and every scheme repository run the same checks in CI, from one reusable workflow, `assay-gates.yml`. A scheme repository calls it pinned to the same Assay commit as its lakefile, so the rules a model is held to change only when its pin does.",
+        "The goals below are the gates as they ended in Assay's own run at the pinned commit. A gate that passes there says Assay's library meets it at that commit; it says nothing about a scheme's code."
+      ],
+      "precise": [
+        "The axiom audit is the definitive check behind *no sorry*: a `sorry` anywhere in a dependency chain shows up as `sorryAx`, and `native_decide` as a `._native` axiom, so both fail it. The hypothesis-consumption gate flags a theorem whose proof ignores a hypothesis it names, which would make a security statement weaker than it reads. The naming rule runs on pull requests only, on the declarations they add."
+      ],
+      "goals": [
+        {
+          "id": "build",
+          "text": "The library builds, and the build log has no warning.",
+          "gates": [
+            "Build",
+            "No warnings"
+          ]
+        },
+        {
+          "id": "complete",
+          "text": "No proof is left unfinished, and no axiom is declared.",
+          "gates": [
+            "No sorry",
+            "No axiom declarations"
+          ]
+        },
+        {
+          "id": "axioms",
+          "text": "Every constant depends only on `propext`, `Classical.choice` and `Quot.sound`.",
+          "gates": [
+            "Axiom audit"
+          ]
+        },
+        {
+          "id": "hypotheses",
+          "text": "No theorem ignores a hypothesis it names.",
+          "gates": [
+            "Hypothesis consumption"
+          ]
+        },
+        {
+          "id": "freeze",
+          "text": "Every headline theorem still states what its frozen copy says.",
+          "gates": [
+            "Headline statement freeze"
+          ]
+        },
+        {
+          "id": "pins",
+          "text": "The lakefile's pins and the lock file agree.",
+          "gates": [
+            "Manifest drift"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "signatures",
+      "lane": "prove",
+      "order": 4,
+      "kind": "library",
+      "title": "Group-action signatures",
+      "purpose": "Identification on a group action, made a signature by Fiat–Shamir, with bounds for one key and for several: the shape of LESS.",
+      "owns": [
+        "Assay.Signatures",
+        "Assay.Sigma.*",
+        "Assay.Signature",
+        "Assay.MultiTarget",
+        "Assay.SeedTree"
+      ],
+      "concept": "group-actions",
+      "status": "written",
+      "specRef": "Assay `docs/DEVELOPMENT.md` §3",
+      "plain": [
+        "The prover knows a group element that maps one public point to another. A round commits to a random image, the verifier asks for one of two answers, and the prover reveals a map that answers it. Repeated rounds, several public keys, fixed-weight challenges and commitments taken modulo a second group action make the variants schemes use.",
+        "Fiat–Shamir turns the rounds into a signature. Each bound says how often any forger succeeds, at most the success of an explicit algorithm for the underlying problem plus explicit terms. It is security only under the assumption that the problem is hard for the key distribution, which Assay does not assume."
+      ],
+      "precise": [
+        "`Assay.gaSigma` is the one-bit round; `SigmaProtocol.parallel` repeats it; `Assay.Sigma.MultiKey` and `Assay.Sigma.CanonicalMultiKey` give the multi-key protocol and the version modulo a commuting action `H`, which is LESS's. The EUF-CMA bounds are in `Assay.Signature`, in the random-oracle model; `Assay.MultiTarget` reduces the two-key problem to the multi-target one. `Assay.SeedTree` is the GGM tree that compresses the revealed randomness."
+      ],
+      "goals": [
+        {
+          "id": "round",
+          "text": "The identification round is complete, specially sound and perfectly honest-verifier zero-knowledge.",
+          "establishedBy": [
+            "ga-sigma"
+          ]
+        },
+        {
+          "id": "bound",
+          "text": "A forger's success is bounded by key recovery plus the challenge term, for $t$ rounds and for fixed weight.",
+          "establishedBy": [
+            "ga-signature"
+          ]
+        },
+        {
+          "id": "less",
+          "text": "For the LESS shape, forgery is bounded by the multi-target problem modulo the second action.",
+          "establishedBy": [
+            "less-shape-bound"
+          ]
+        },
+        {
+          "id": "seeds",
+          "text": "Rebuilding from the published cover gives the seed of every revealed leaf and of no other.",
+          "establishedBy": [
+            "seed-tree"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "multiround",
+      "lane": "prove",
+      "order": 2,
+      "kind": "library",
+      "title": "Multi-round Fiat–Shamir",
+      "purpose": "Signatures from public-coin proofs with several rounds, bounded round by round: the shape of VOLE-in-the-head schemes.",
+      "owns": [
+        "Assay.MultiRound",
+        "Assay.MultiRound.*"
+      ],
+      "concept": "fiat-shamir",
+      "status": "written",
+      "specRef": "Assay `docs/DEVELOPMENT.md` §3 and §5",
+      "plain": [
+        "A proof with several rounds of challenges becomes a signature when each challenge is a hash of everything before it. Its security rests on how much a cheating prover gains in each round, its round-by-round knowledge error, rather than on the proof's soundness as a whole.",
+        "The bounds are on key recovery plus those errors and the cost of simulating the signer. They are security under the assumption that key recovery is hard, and for the VOLE instance, in the ideal-VOLE model."
+      ],
+      "precise": [
+        "`Assay.MultiRound` gives the EUF-NMA and EUF-CMA bounds through VCVio's round-by-round Fiat–Shamir theorem, with whole-context or chained hashing. `Assay.MultiRound.Vole` presents the generic VOLE-in-the-head proof as a three-round knowledge-extraction family and gives its no-message bound."
+      ],
+      "goals": [
+        {
+          "id": "cma",
+          "text": "A forger's success, with signing queries, is bounded by key recovery, the round-by-round errors and the simulation cost.",
+          "establishedBy": [
+            "multiround-cma"
+          ]
+        },
+        {
+          "id": "vole",
+          "text": "The VOLE-in-the-head proof fits it, with a no-message forgery bound by key recovery.",
+          "establishedBy": [
+            "vole-nma-bound"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vole",
+      "lane": "prove",
+      "order": 1,
+      "kind": "library",
+      "title": "VOLE in the head",
+      "purpose": "VOLE from seed-tree leaves, its correlation, linear hashing and the QuickSilver check, shared by FAEST and SDitH.",
+      "owns": [
+        "Assay.Vole",
+        "Assay.Vole.*"
+      ],
+      "status": "written",
+      "specRef": "Assay `docs/DEVELOPMENT.md` §5",
+      "plain": [
+        "The prover expands the leaves of a seed tree and combines them into a vector oblivious linear evaluation: secret vectors $u$ and $V$ for the prover, and, for the verifier, $Q = V − u · Δ$ for a challenge $Δ$ it learns only after the prover has committed. Every leaf but one is revealed, and the verifier's rows do not depend on the hidden one.",
+        "QuickSilver checks polynomial constraints on the committed witness through that correlation: a false constraint of degree $d$ passes for at most $d$ values of $Δ$."
+      ],
+      "precise": [
+        "`Assay.Vole.Convert` gives the verifier's row as $v − [bit of δ] · u$; `Assay.Vole.Correlation` reads the rows as field elements; `Assay.Vole.Consistency` shows linear hashing keeps the correlation, and that a random hash sends a nonzero vector to a given value only rarely; `Assay.Vole.QuickSilver` is the degree check; `Assay.Vole.Protocol` is the whole proof in the ideal-VOLE model. The layer imports only Mathlib."
+      ],
+      "goals": [
+        {
+          "id": "rows",
+          "text": "The verifier's rows satisfy the VOLE correlation and do not depend on the hidden leaf.",
+          "establishedBy": [
+            "vole-from-seeds",
+            "vole-correlation"
+          ]
+        },
+        {
+          "id": "hash",
+          "text": "Linear hashing keeps the correlation, and sends a nonzero vector to a given value with probability at most $|K|^{-m}$.",
+          "establishedBy": [
+            "vole-hash"
+          ]
+        },
+        {
+          "id": "quicksilver",
+          "text": "QuickSilver accepts an honest prover, and a false constraint of degree at most $d$ passes for at most $d$ values of $Δ$.",
+          "establishedBy": [
+            "quicksilver"
+          ]
+        },
+        {
+          "id": "complete",
+          "text": "The whole proof of polynomial constraints is complete in the ideal-VOLE model.",
+          "establishedBy": [
+            "vole-protocol"
+          ]
+        },
+        {
+          "id": "layer",
+          "text": "It imports only Mathlib, so it builds without VCVio.",
+          "layer": "the VOLE-in-the-head layer"
+        }
+      ]
+    },
+    {
+      "id": "binary-fields",
+      "lane": "prove",
+      "order": 5,
+      "kind": "library",
+      "title": "Binary fields",
+      "purpose": "Fast arithmetic in $F_2[x] / (f)$ on natural numbers, tied to the Galois field, with the moduli schemes use.",
+      "owns": [
+        "Assay.BinaryField",
+        "Assay.BinaryField.*"
+      ],
+      "concept": "binary-fields",
+      "status": "written",
+      "specRef": "Assay `docs/DEVELOPMENT.md` §6",
+      "plain": [
+        "AES, FAEST and SDitH compute in fields of $2^k$ elements. A model computes there on machine words, with carry-less multiplication and reduction modulo a fixed polynomial; theorems tie that arithmetic to the field Mathlib defines, so a proof about the field holds for the code that runs."
+      ],
+      "precise": [
+        "`Assay.BinaryField.Basic` is the executable arithmetic and imports only Lean's core; `Assay.BinaryField.Algebra` proves it is polynomial arithmetic and, for an irreducible modulus, `GaloisField 2 bits`; `Assay.BinaryField.Moduli` proves the moduli of AES, FAEST and SDitH irreducible by Rabin's test, with certificates the kernel checks."
+      ],
+      "goals": [
+        {
+          "id": "algebra",
+          "text": "The executable product and reduction are multiplication in $F_2[x]$ modulo the modulus, and that ring is the Galois field.",
+          "establishedBy": [
+            "binary-field-arith"
+          ]
+        },
+        {
+          "id": "moduli",
+          "text": "The moduli of $F_{2^8}$ (AES) and of $F_{2^{128}}$, $F_{2^{192}}$ and $F_{2^{256}}$ are irreducible.",
+          "establishedBy": [
+            "binary-field-moduli"
+          ]
+        },
+        {
+          "id": "core",
+          "text": "The executable arithmetic imports only Lean's core.",
+          "layer": "the binary-field arithmetic"
+        },
+        {
+          "id": "layer",
+          "text": "The rest of the layer imports only Mathlib.",
+          "layer": "the binary-field layer"
+        }
+      ]
+    },
+    {
+      "id": "problems",
+      "lane": "prove",
+      "order": 3,
+      "kind": "library",
+      "title": "Problem library",
+      "purpose": "Each scheme's hardness assumption as a search problem on its key distribution, and reductions between them.",
+      "owns": [
+        "Assay.Problems",
+        "Assay.Problem.*"
+      ],
+      "status": "written",
+      "specRef": "Assay `docs/DEVELOPMENT.md` §7",
+      "plain": [
+        "A security bound is only as meaningful as the problem it is stated on. The problem library writes each problem down exactly, on the distribution the scheme's keys come from, so a bound names a precise problem. None is assumed hard: hardness enters only when a reader takes a bound as security, and then the assumption is named."
+      ],
+      "precise": [
+        "Monomial code equivalence (LESS), syndrome decoding and its regular variant (SDitH), and key recovery for a keyed one-way function (FAEST) are search problems in `Assay.Problem.*`. The reductions translate instances and bound the loss explicitly."
+      ],
+      "goals": [
+        {
+          "id": "sd",
+          "text": "For matrix distributions invariant under column permutations, syndrome decoding reduces to its regular variant, losing $C(w m, w) / m^w$.",
+          "establishedBy": [
+            "sd-to-rsd"
+          ]
+        },
+        {
+          "id": "systematic",
+          "text": "Syndrome decoding with a uniform matrix reduces to its regular variant with a systematic matrix $[I | H']$, losing also a factor $1 / p$.",
+          "establishedBy": [
+            "sd-systematic"
+          ]
+        },
+        {
+          "id": "truncation",
+          "text": "SDitH's reduction with dropped parity checks holds with an additive collision term.",
+          "establishedBy": [
+            "sd-truncation"
+          ]
+        }
+      ],
+      "context": [
+        "mce-problem",
+        "keyed-owf"
+      ]
+    },
+    {
+      "id": "reductions",
+      "lane": "prove",
+      "order": 6,
+      "kind": "library",
+      "title": "Isomorphism reductions",
+      "purpose": "Graph isomorphism reduced to code equivalence and to tensor isomorphism, as uniform projections.",
+      "owns": [
+        "Assay.Reductions",
+        "Assay.GroupAction.*",
+        "Assay.Hardness.*"
+      ],
+      "status": "written",
+      "specRef": "Assay `docs/DEVELOPMENT.md` §2",
+      "plain": [
+        "These relate the problems behind code-based and tensor-based schemes to graph isomorphism. They are worst-case reductions: they say an algorithm solving every instance of code equivalence would solve graph isomorphism. They are not evidence that random instances, the ones keys are drawn from, are hard."
+      ],
+      "precise": [
+        "Each reduction is a uniform projection: every output entry is a fixed function of at most one adjacency bit, and the output's size, the bit an entry reads and its two values are arithmetic terms in the number of vertices and the entry's position. Graph isomorphism reduces to permutation and monomial equivalence of linear codes over every field, and to tensor isomorphism over ℚ (Grochow–Qiao). The reductions import only Mathlib, so they build without VCVio."
+      ],
+      "goals": [
+        {
+          "id": "codes",
+          "text": "Graph isomorphism reduces to monomial equivalence of linear codes over every field, by a uniform projection.",
+          "establishedBy": [
+            "gi-to-mce"
+          ]
+        },
+        {
+          "id": "layer",
+          "text": "It imports only Mathlib, so it builds without VCVio.",
+          "layer": "the reductions"
+        }
+      ],
+      "context": [
+        "linear-codes",
+        "canonical-form"
+      ]
+    },
+    {
+      "id": "security-level",
+      "lane": "prove",
+      "order": 7,
+      "kind": "library",
+      "title": "Security levels",
+      "purpose": "Turns a bound into a security level: a check, decided by Lean's kernel, that its terms add to at most $2^{−λ}$.",
+      "owns": [
+        "Assay.SecurityLevel"
+      ],
+      "status": "written",
+      "specRef": "Assay `docs/DEVELOPMENT.md` §7a",
+      "plain": [
+        "A scheme's bound is a sum of terms, each a count over the size of a space: a challenge space, a soundness error, an assumption's advantage times a reduction's loss. A parameter set meets $λ$ bits when the whole sum is at most $2^{−λ}$. The check is stated once, here; each scheme states its terms per parameter set, and Lean's kernel decides it."
+      ],
+      "precise": [
+        "`Term.Within λ t` is `t.count * 2^λ ≤ t.space`, a statement on natural numbers that `decide +kernel` settles for real parameter sets. `Bound.Meets λ s` asks for at most `2^s` terms, each within `λ + s` bits, and `Bound.value_le_of_meets` turns it into the bound, at most `2^-λ`, in `ℝ≥0∞`."
+      ],
+      "goals": [
+        {
+          "id": "sound",
+          "text": "A bound whose terms pass the check for $λ$ bits is at most $2^{−λ}$.",
+          "establishedBy": [
+            "security-level"
+          ]
+        },
+        {
+          "id": "layer",
+          "text": "It imports only Mathlib.",
+          "layer": "the security-level check"
+        }
+      ]
+    }
+  ],
+  "edges": [],
+  "limits": [
+    "*Proved* here means Assay's API table gives the theorem that status at the pinned commit; a bound is proved as a bound, and reads as security only under the assumption it names. *Tested* means a test passed, in Assay's self-test or in Assay's CI at that commit; it is not a proof. *Checked* means this site recomputed it from Assay's source.",
+    "Worst-case reductions are not evidence of average-case hardness, and no problem here is assumed hard.",
+    "This map is about Assay. A scheme's own model, tests and theorems are what its scheme page shows."
+  ]
+}
