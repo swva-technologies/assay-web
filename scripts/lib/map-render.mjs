@@ -12,13 +12,29 @@ import { claimItem, figureHtml, interactiveHtml, reviewLine, parametersHtml, err
 const verdictChip = (v) => `<span class="vchip vchip-${v.verdict}">${esc(v.label)}</span>`;
 const tableText = (t) => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>');
 
+export const EDGE_COLOURS = 8;
+
+/** The colour of each block that edges leave, by block id: blocks in map
+    order, each source the next of EDGE_COLOURS colours. A line takes its
+    source's colour, and the source's box carries it as a stripe, so the
+    lines leaving one block can be followed by colour; the edge's type stays
+    in its dash pattern, and focus lights a block's lines whatever colour. */
+export function sourceColours(model) {
+  const sources = new Set(model.edges.map((e) => e.from));
+  const out = new Map();
+  for (const b of model.blocks) if (sources.has(b.id)) out.set(b.id, out.size % EDGE_COLOURS);
+  return out;
+}
+
 /** One layout of the map as SVG. Boxes are links to their block, so the
     map works as a table of contents without script. */
 export function mapSvg(model, name) {
   const L = layoutMap(model, name);
   const arrow = `${name}-arrow`;
+  const colour = sourceColours(model);
+  const used = [...new Set(colour.values())].sort((a, b) => a - b);
   const lanes = L.lanes.map((l) => `<g class="map-lane"><rect x="2" y="${l.y}" width="${L.width - 4}" height="${l.height}" rx="10"/><text class="map-lane-title" x="${LAYOUTS[name].pad + 4}" y="${l.y + 17}">${esc(plain(l.title))}</text></g>`).join('');
-  const edges = L.edges.map((e) => `<path class="map-edge map-edge-${e.type}${e.reading ? ' map-edge-reading' : ''}" data-from="${e.from}" data-to="${e.to}" d="${e.d}" marker-end="url(#${arrow})"/>`).join('');
+  const edges = L.edges.map((e) => `<path class="map-edge map-edge-${e.type}${e.reading ? ' map-edge-reading' : ''} map-c${colour.get(e.from)}" data-from="${e.from}" data-to="${e.to}" d="${e.d}" marker-end="url(#${arrow}-c${colour.get(e.from)})"/>`).join('');
   const boxes = model.blocks.map((b) => {
     const box = L.boxes.get(b.id);
     if (!box) return '';
@@ -31,9 +47,10 @@ export function mapSvg(model, name) {
     ty += 14;
     const summary = `<text class="map-summary" x="${cx}">${text.summary.map((line, i) => `<tspan x="${cx}" y="${ty + i * 14}">${esc(line)}</tspan>`).join('')}</text>`;
     const label = `${plain(b.title)}, ${BLOCK_KINDS[b.kind].toLowerCase()}: ${b.summaryText}`;
-    return `<a class="map-node" href="#${b.id}" data-block="${b.id}" data-row="${box.row}" data-x="${x}" aria-label="${esc(label)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/><text class="map-title">${title}</text>${kind}${summary}</a>`;
+    const stripe = colour.has(b.id) ? `<path class="map-stripe map-c${colour.get(b.id)}" d="M${x + 1.5} ${y + 6} V${y + h - 6}"/>` : '';
+    return `<a class="map-node" href="#${b.id}" data-block="${b.id}" data-row="${box.row}" data-x="${x}" aria-label="${esc(label)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>${stripe}<text class="map-title">${title}</text>${kind}${summary}</a>`;
   }).join('');
-  return `<svg class="map-svg map-${name}" viewBox="0 0 ${L.width} ${L.height}" width="${L.width}" height="${L.height}" role="group" aria-label="${esc(`Map of ${plain(model.title)}: its building blocks, lane by lane`)}"><defs><marker id="${arrow}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="map-arrow" d="M0 0 10 5 0 10z"/></marker></defs>${lanes}${edges}${boxes}</svg>`;
+  return `<svg class="map-svg map-${name}" viewBox="0 0 ${L.width} ${L.height}" width="${L.width}" height="${L.height}" role="group" aria-label="${esc(`Map of ${plain(model.title)}: its building blocks, lane by lane`)}"><defs>${used.map((c) => `<marker id="${arrow}-c${c}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="map-arrow map-c${c}" d="M0 0 10 5 0 10z"/></marker>`).join('')}</defs>${lanes}${edges}${boxes}</svg>`;
 }
 
 /** The map's text alternative: lanes as sentences, then edges. */
@@ -53,7 +70,7 @@ function legendHtml(model) {
   const sample = (cls) => `<svg class="map-legend-line" viewBox="0 0 36 10" width="36" height="10" aria-hidden="true"><path class="map-edge ${cls}" d="M2 5 H34"/></svg>`;
   const items = types.map((t) => `<li>${sample(`map-edge-${t}`)} ${esc(EDGE_TYPES[t].label)}</li>`);
   if (model.edges.some((e) => e.reading)) items.push(`<li>${sample('map-edge-reading')} this page’s reading, not a cited theorem</li>`);
-  return `<ul class="map-legend">${items.join('')}<li>Each box: the block, its kind, and what its goals’ evidence establishes.</li></ul>`;
+  return `<ul class="map-legend">${items.join('')}<li>A line starts at a block and its arrow points at the block it connects to; it has the colour of the stripe on the block it starts from. Point at or focus a block to see only its lines and neighbours.</li><li>Each box: the block, its kind, and what its goals’ evidence establishes.</li></ul>`;
 }
 
 /** One evidence item of a goal. */

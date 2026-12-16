@@ -69,7 +69,7 @@ ${social}
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="container">
-      <a class="brand" href="${root}index.html"><img class="brand-logo on-light" src="${v('images/logo-light.png')}" alt="" width="77" height="120"><img class="brand-logo on-dark" src="${v('images/logo-dark.png')}" alt="" width="77" height="120">Assay, explained</a>
+      <a class="brand" href="${root}index.html"><img class="brand-logo on-light" src="${v('images/logo-light.png')}" alt="Assay, explained: overview" width="77" height="120"><img class="brand-logo on-dark" src="${v('images/logo-dark.png')}" alt="Assay, explained: overview" width="77" height="120"></a>
       <nav class="site-nav" aria-label="Main">
         <ul>
 ${nav}

@@ -17,19 +17,34 @@ export function mount(section) {
   // The visible layout: the one the stylesheet shows at this width.
   const visible = () => svgs.find((s) => s.getBoundingClientRect().width > 0) ?? svgs[0];
 
-  function select(id, { focus = true } = {}) {
-    const article = articles.get(id) ?? null;
+  let selected = null;
+
+  /* Lights a block, its lines and its neighbours on every layout, and fades
+     the other lines: for the selected block, and, while the pointer or the
+     keyboard is on a box, for that box (a preview; leaving it returns to the
+     selection). */
+  function light(id) {
     for (const svg of svgs) {
       const edges = [...svg.querySelectorAll('.map-edge')];
-      const { near, edges: lit } = article ? neighbourhood(edges.map((e) => e.dataset), id) : { near: new Set(), edges: new Set() };
-      svg.classList.toggle('has-selection', Boolean(article));
+      const { near, edges: lit } = id ? neighbourhood(edges.map((e) => e.dataset), id) : { near: new Set(), edges: new Set() };
+      svg.classList.toggle('has-selection', Boolean(id));
       for (const node of svg.querySelectorAll('.map-node')) {
         node.classList.toggle('is-selected', node.dataset.block === id);
         node.classList.toggle('is-near', near.has(node.dataset.block));
-        if (node.dataset.block === id) node.setAttribute('aria-current', 'true');
-        else node.removeAttribute('aria-current');
       }
       edges.forEach((e, i) => e.classList.toggle('is-lit', lit.has(i)));
+    }
+  }
+
+  function select(id, { focus = true } = {}) {
+    const article = articles.get(id) ?? null;
+    selected = article ? id : null;
+    light(selected);
+    for (const svg of svgs) {
+      for (const node of svg.querySelectorAll('.map-node')) {
+        if (node.dataset.block === selected) node.setAttribute('aria-current', 'true');
+        else node.removeAttribute('aria-current');
+      }
     }
     for (const [key, a] of articles) a.classList.toggle('is-selected', key === id);
     panel.classList.toggle('has-selection', Boolean(article));
@@ -52,6 +67,20 @@ export function mount(section) {
       if (target !== article) target.scrollIntoView({ block: 'start' });
     } else select(null);
   }
+
+  const preview = (event) => {
+    const node = event.target.closest?.('.map-node');
+    if (node) light(node.dataset.block);
+  };
+  const restore = (event) => {
+    // Moving from one box straight onto another keeps the new preview.
+    if (event.relatedTarget?.closest?.('.map-node')) return;
+    light(selected);
+  };
+  section.addEventListener('pointerover', preview);
+  section.addEventListener('pointerout', restore);
+  section.addEventListener('focusin', preview);
+  section.addEventListener('focusout', restore);
 
   section.addEventListener('keydown', (event) => {
     const node = event.target.closest?.('.map-node');

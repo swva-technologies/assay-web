@@ -91,7 +91,7 @@ complete without script.
 | `images/logo-{light,dark}.png`, `favicon.{svg,png}`, `apple-touch-icon.png` | Assay's logo, from Assay's `assets/` (`Assay_logo_1024.png` and `Assay_logo_1024_dark.png` at `346dace`), cropped and scaled. The header shows the black mark on the light theme and the white one on the dark theme (the toggle, else the system's). `favicon.svg` holds both and follows the system's colour scheme; `favicon.png` (light) is for browsers without SVG icons, and the touch icon is black on white. To update them, crop the new files the same way and rebuild: the build versions each file. |
 | `js/app.js` | Module: the Plain/Precise switch, opening a linked precise layer, mounting interactive figures from a fixed table. |
 | `js/lib/svg.js` | Builds DOM and SVG node by node; refuses `on*` and `style` attributes. |
-| `js/map.js` | A map's focus: selection by click, keyboard or `#block` link, neighbours lit, the block shown alone, Escape and the back button return. Logic in `js/lib/map.js` (unit-tested). |
+| `js/map.js` | A map's focus: selection by click, keyboard or `#block` link, neighbours lit, the block shown alone, Escape and the back button return; pointing at or focusing a box previews its lines and neighbours. Logic in `js/lib/map.js` (unit-tested). |
 | `js/lib/*.js` | Pure logic of the interactive figures, no DOM (unit-tested): `seed-tree.js` (covers of complete and truncated trees), `monomial.js` (the toy identification round over `F_7`), `keccak.js` (SHA-3 and SHAKE), `challenge.js` (fixed-weight challenges, LESS's parameter sets), `gf2n.js` (binary-field multiplication), `aes.js` and `nist-drbg.js` (AES-256 and the NIST harness's CTR_DRBG, its draws per test), `toy-scheme.js` (Assay's toy scheme from its harness self-test), `security-level.js` (Assay's `Term.Within` and `Bound.Meets` on exact integers). |
 | `js/figures/*.js` | Each interactive figure's drawing and input, exporting `mount(figure)`. |
 
@@ -358,6 +358,14 @@ classes with a `forced-colors` rule, and the type to `SCHEME_MANIFEST.md`.
 - A new state indicator needs a `forced-colors: active` rule.
 - Diagrams are drawn at their own size and scroll sideways on narrow screens;
   they never shrink below a legible width.
+- Maps: each line has the colour of the block it starts from (`--mc0` to
+  `--mc7`, 3:1 on the lanes and boxes in both themes); that block carries the
+  colour as a stripe. The line's type stays in its dash pattern, and focus or
+  the pointer lights a block's lines, so colour is never the only cue. Lines
+  meet a box at points spread across its side (`map-layout.mjs` `ports`).
+- Collapsibles: every `<summary>` is styled once, site-wide, as a control:
+  outline, chevron, "Show" or "Hide", hover and focus states. Do not restyle
+  one as a heading.
 
 ## 6. Tests
 
@@ -407,7 +415,7 @@ asset requested without its version or answered
 with an error, a map's layout wider than its frame or its text outside its
 boxes, then loads two missing pages (one nested) to check the 404 page
 is styled and links back into the site, and exercises the map (a box selects
-its block alone and lights its neighbours; the block's purpose fits two lines
+its block alone and lights its neighbours; pointing at a box lights only its lines; a collapsible shows its chevron and "Show"; the block's purpose fits two lines
 and its layers start closed; Escape, the arrow keys, a link to a goal and the
 back button; every edge inside the drawing and off the lanes' titles; on the
 Assay map, a link into a block's layer and the gates' results),

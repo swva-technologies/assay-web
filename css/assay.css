@@ -32,6 +32,15 @@
   --dg-proof: #1d6b3a;
   --dg-fill: #ffffff;
   --dg-fill-2: #eef2f7;
+  /* A map's edge colours: each line takes its source block's. */
+  --mc0: #2c5d8f;
+  --mc1: #b4500e;
+  --mc2: #1d6b3a;
+  --mc3: #a3263a;
+  --mc4: #6a4fa8;
+  --mc5: #7a5400;
+  --mc6: #0b6e78;
+  --mc7: #a3326f;
 
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
@@ -78,6 +87,14 @@
     --dg-proof: #7fd19b;
     --dg-fill: #181b22;
     --dg-fill-2: #222a36;
+    --mc0: #8db8e6;
+    --mc1: #f0a35e;
+    --mc2: #7fd19b;
+    --mc3: #f0919c;
+    --mc4: #bba9ec;
+    --mc5: #e3c071;
+    --mc6: #6fd0d8;
+    --mc7: #ef8fc4;
   }
 }
 :root[data-theme="dark"] {
@@ -104,6 +121,14 @@
   --dg-proof: #7fd19b;
   --dg-fill: #181b22;
   --dg-fill-2: #222a36;
+  --mc0: #8db8e6;
+  --mc1: #f0a35e;
+  --mc2: #7fd19b;
+  --mc3: #f0919c;
+  --mc4: #bba9ec;
+  --mc5: #e3c071;
+  --mc6: #6fd0d8;
+  --mc7: #ef8fc4;
 }
 
 /* ---------- Base ---------- */
@@ -147,6 +172,8 @@ pre code { background: none; padding: 0; }
 .site-header .container { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding-block: var(--space-2); }
 .brand { font-weight: 700; font-size: var(--step-1); color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: var(--space-2); }
 .brand-logo { height: 2.25rem; width: auto; }
+/* The site's name, on the overview page (the header shows the logo alone). */
+.site-title { font-size: var(--step-2); font-weight: 700; color: var(--ink); margin: 0 0 var(--space-2); }
 /* Assay's logo in two inks: black on the light theme, white on the dark one,
    following the theme the page shows (the toggle, else the system's). */
 .brand-logo.on-dark { display: none; }
@@ -245,9 +272,7 @@ th { font-weight: 600; background: var(--surface-2); }
 .block > h3 { margin-top: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); }
 .block-number { font-family: var(--mono); color: var(--ink-muted); font-size: var(--step-0); }
 .block .plain { font-size: var(--step-0); }
-.block details { border-top: 1px solid var(--line); padding-top: var(--space-2); margin-top: var(--space-3); }
-.block summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; gap: var(--space-2); }
-.block summary::marker { color: var(--accent); }
+.block details { margin-top: var(--space-3); }
 .block details > :not(summary) { margin-top: var(--space-2); }
 .in-assay { border-top: 1px solid var(--line); margin-top: var(--space-3); padding-top: var(--space-3); }
 .in-assay h4 { font-size: var(--step-0); margin-bottom: var(--space-2); }
@@ -341,7 +366,7 @@ th { font-weight: 600; background: var(--surface-2); }
 .matrix td, .matrix th { border: 1px solid var(--line); padding: var(--space-1) var(--space-2); text-align: center; min-width: 2rem; }
 .matrix th { font-family: var(--font); font-weight: 500; font-size: var(--step--1); text-align: right; color: var(--ink-muted); }
 .round-row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; }
-.round-row details summary { cursor: pointer; font-size: var(--step--1); font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
+.round-row details summary { font-size: var(--step--1); }
 .round-steps { padding-left: var(--space-5); margin: var(--space-3) 0 0; }
 .round-steps > li { margin-bottom: var(--space-3); overflow-x: auto; }
 .round-steps .label { margin-top: 0; }
@@ -408,17 +433,25 @@ th { font-weight: 600; background: var(--surface-2); }
 .map-edge-instantiates { stroke-dasharray: 8 3; }
 .map-edge-assumes { stroke-dasharray: 2 3; }
 .map-edge.map-edge-reading { stroke-dasharray: 5 4; }
-.map-arrow { fill: var(--ink-muted); }
+.map-arrow { fill: var(--mc, var(--ink-muted)); }
+/* Each line in its source block's colour (scripts/lib/map-render.mjs); the
+   block carries the same colour as a stripe on its left edge. */
+.map-c0 { --mc: var(--mc0); } .map-c1 { --mc: var(--mc1); } .map-c2 { --mc: var(--mc2); } .map-c3 { --mc: var(--mc3); }
+.map-c4 { --mc: var(--mc4); } .map-c5 { --mc: var(--mc5); } .map-c6 { --mc: var(--mc6); } .map-c7 { --mc: var(--mc7); }
+.map-svg .map-edge { stroke: var(--mc, var(--ink-muted)); }
+.map-stripe { fill: none; stroke: var(--mc); stroke-width: 4; stroke-linecap: round; }
 .map-node { cursor: pointer; }
 .map-node rect { fill: var(--dg-fill); stroke: var(--ink-muted); stroke-width: 1.25; }
 .map-node:focus { outline: none; }
 .map-node:hover rect, .map-node:focus-visible rect { stroke: var(--accent); stroke-width: 2.5; }
 .map-title { font-size: 14px; font-weight: 700; fill: var(--ink); }
 .map-kind, .map-summary { font-size: 12px; fill: var(--ink-muted); }
-/* A selection keeps every label legible: what is not near it loses only its
-   outline and its edges' weight, never contrast. */
-.map-svg.has-selection .map-edge { stroke: var(--line); }
-.map-svg.has-selection .map-edge.is-lit { stroke: var(--accent); stroke-width: 2.5; }
+/* A selection, or a box under the pointer or the keyboard, keeps every label
+   legible: what is not near it loses only its outline, and its lines fade
+   (lines only, never text), while the block's own lines thicken in their
+   colours. */
+.map-svg.has-selection .map-edge { opacity: 0.18; }
+.map-svg.has-selection .map-edge.is-lit { opacity: 1; stroke-width: 2.75; }
 .map-svg.has-selection .map-node rect { stroke: var(--line); }
 .map-svg.has-selection .map-node.is-near rect { stroke: var(--accent); stroke-width: 1.5; }
 .map-svg.has-selection .map-node.is-selected rect { stroke: var(--accent); stroke-width: 3; fill: var(--dg-fill-2); }
@@ -431,14 +464,13 @@ th { font-weight: 600; background: var(--surface-2); }
 .map-legend-line { flex: none; }
 .map-meta { font-size: var(--step--1); color: var(--ink-muted); }
 .map-hint { display: none; font-size: var(--step--1); color: var(--ink-muted); margin: 0 0 var(--space-2); }
-.map-outline summary, .map-panel .layer > summary, .map-more .layer > summary, .goal .evidence > summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
 .map-block { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-3) var(--space-4); margin: 0 0 var(--space-3); background: var(--surface); }
 .map-block h3 { margin: 0 0 var(--space-1); }
 .map-block h3:focus { outline: none; }
 .map-block .eyebrow { margin: 0; }
 .map-block .purpose { margin: 0 0 var(--space-1); }
 .map-block .verdict-line { margin: 0 0 var(--space-2); font-size: var(--step--1); color: var(--ink-muted); }
-.map-block .layer { border-top: 1px solid var(--line); }
+.map-block .layer { margin-top: var(--space-2); }
 .map-back { margin: var(--space-2) 0 0; font-size: var(--step--1); }
 .goals { list-style: none; padding: 0; margin: 0; }
 .goal { border-left: 3px solid var(--line); padding-left: var(--space-3); margin: 0 0 var(--space-3); }
@@ -460,12 +492,34 @@ table.compact { font-size: var(--step--1); }
 .map-js .map-panel .map-block.is-selected { display: block; border-color: var(--accent); }
 .map-js .map-panel:not(.has-selection) { display: none; }
 
+/* ---------- Expandable sections ----------
+   Every <details> on the site opens from a summary that looks like a
+   control, never like a heading: a bar with an outline, a chevron that
+   points down once it is open, "Show" or "Hide" at its end, a hover state
+   and the focus ring. The words are decoration (alternative text ""):
+   assistive technology announces a summary as expanded or collapsed. */
+summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; padding: var(--space-1) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); color: var(--ink); font-weight: 600; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: ""; flex: none; width: 0.45rem; height: 0.45rem; margin: 0 0.3rem 0 0.15rem; border-right: 2px solid var(--accent-ink); border-bottom: 2px solid var(--accent-ink); transform: rotate(-45deg); }
+details[open] > summary::before { transform: translateY(-0.15rem) rotate(45deg); }
+summary::after { content: "Show"; content: "Show" / ""; margin-left: auto; padding-left: var(--space-3); font-size: var(--step--1); color: var(--accent-ink); white-space: nowrap; }
+details[open] > summary::after { content: "Hide"; content: "Hide" / ""; }
+summary:hover { border-color: var(--accent); background: var(--dg-fill-2); }
+summary:hover::after { text-decoration: underline; }
+summary:focus { outline: none; }
+summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+details + details { margin-top: var(--space-2); }
+details[open] > summary { margin-bottom: var(--space-2); }
+
 /* ---------- States ---------- */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   .seed-node, .seed-leaf rect { transition: fill 120ms ease, stroke 120ms ease; }
+  summary::before { transition: transform 120ms ease; }
 }
 @media (forced-colors: active) {
+  summary { border-color: CanvasText; }
+  summary:hover { border-color: Highlight; }
   .status, .toggle[aria-pressed="true"], .site-nav a[aria-current="page"] { forced-color-adjust: none; border: 2px solid CanvasText; color: CanvasText; background: Canvas; }
   .toggle[aria-pressed="true"], .site-nav a[aria-current="page"] { border-color: Highlight; }
   .diagram text, .seed-leaf text { fill: CanvasText; }
@@ -480,7 +534,7 @@ table.compact { font-size: var(--step--1); }
   .diagram .dg-thick { stroke: Highlight; }
   .map-svg text { fill: CanvasText; }
   .map-node rect, .map-lane rect { fill: Canvas; stroke: CanvasText; }
-  .map-edge { stroke: CanvasText; }
+  .map-svg .map-edge, .map-stripe { stroke: CanvasText; }
   .map-arrow { fill: CanvasText; }
   .map-svg.has-selection .map-edge.is-lit, .map-svg.has-selection .map-node.is-selected rect, .map-node:focus-visible rect { stroke: Highlight; }
   .vchip { forced-color-adjust: none; color: CanvasText; border-color: CanvasText; background: Canvas; }
