@@ -392,6 +392,10 @@ th { font-weight: 600; background: var(--surface-2); }
 .map-svg.has-selection .map-node rect { stroke: var(--line); }
 .map-svg.has-selection .map-node.is-near rect { stroke: var(--accent); stroke-width: 1.5; }
 .map-svg.has-selection .map-node.is-selected rect { stroke: var(--accent); stroke-width: 3; fill: var(--dg-fill-2); }
+/* Keyboard focus is its own mark, never a colour the selection also uses: a
+   dashed ink outline. The second selector has the selection rules' weight and
+   comes after them, so a focused box that is selected or near stays marked. */
+.map-node:focus-visible rect, .map-svg.has-selection .map-node:focus-visible rect { stroke: var(--ink); stroke-width: 3; stroke-dasharray: 7 3; }
 .map-legend { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); padding: 0; margin: var(--space-2) 0; font-size: var(--step--1); color: var(--ink-muted); }
 .map-legend li { display: flex; align-items: center; gap: var(--space-2); }
 .map-legend-line { flex: none; }

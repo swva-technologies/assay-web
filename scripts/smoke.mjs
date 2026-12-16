@@ -202,6 +202,20 @@ await visit({ width: 390, height: 900, scheme: 'light', js: false });
     await page.keyboard.press('ArrowLeft');
     const moved = await page.evaluate(() => document.activeElement?.dataset?.block);
     if (!moved || moved === 'round') fail('map: the arrow keys move between boxes');
+    // Keyboard focus stays visible on a box the selection also marks: select a
+    // block, then walk its box and a neighbour with the keyboard.
+    await page.goto(`${BASE}/schemes/less.html#round`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('.map-svg.has-selection');
+    await page.keyboard.press('Shift');
+    for (const kind of ['is-selected', 'is-near']) {
+      const dash = await page.evaluate((k) => {
+        const svg = [...document.querySelectorAll('.map-svg')].find((x) => x.getBoundingClientRect().width > 0);
+        const node = svg.querySelector(`.map-node.${k}`);
+        node.focus();
+        return node.matches(':focus-visible') ? getComputedStyle(node.querySelector('rect')).strokeDasharray : 'not focus-visible';
+      }, kind);
+      if (dash === 'none' || dash === 'not focus-visible') fail(`map: a focused box that is ${kind.slice(3)} shows no focus mark (${dash})`);
+    }
     await page.goto(`${BASE}/schemes/less.html`, { waitUntil: 'networkidle' });
     await page.goto(`${BASE}/schemes/less.html#challenge-goal-size`, { waitUntil: 'networkidle' });
     if ((await shownBlocks()).join() !== 'challenge') fail('map: a link to a goal selects its block');
