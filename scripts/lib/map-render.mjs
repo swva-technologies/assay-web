@@ -3,13 +3,12 @@
    layer of a block one step further. Static HTML and SVG, complete without
    JavaScript; js/map.js adds focus on top of it. */
 
-import { escapeHtml as esc, inline, blocks } from './markup.mjs';
+import { escapeHtml as esc, inline, blocks, plainText as plain } from './markup.mjs';
 import { CONTENT_STATUSES } from './schema.mjs';
 import { BLOCK_KINDS, EDGE_TYPES } from './map.mjs';
 import { layoutMap, LAYOUTS } from './map-layout.mjs';
 import { claimItem, figureHtml, interactiveHtml, reviewLine, parametersHtml, errataHtml, commitLink, githubTree } from './render.mjs';
 
-const plain = (t) => inline(t).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 const verdictChip = (v) => `<span class="vchip vchip-${v.verdict}">${esc(v.label)}</span>`;
 const tableText = (t) => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>');
 

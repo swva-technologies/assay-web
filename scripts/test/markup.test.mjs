@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { inline, blocks, checkHref, escapeHtml } from '../lib/markup.mjs';
+import { inline, blocks, checkHref, escapeHtml, plainText } from '../lib/markup.mjs';
 
 test('plain text is escaped, never parsed', () => {
   assert.equal(inline('<script>alert(1)</script> & "q"'), '&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;q&quot;');
@@ -48,4 +48,15 @@ test('bidirectional overrides and invisible characters are refused', () => {
     inline(`abc${c}def`, errors);
     assert.equal(errors.length, 1, JSON.stringify(c));
   }
+});
+
+test('plain text keeps what a reader sees and emits no markup', () => {
+  assert.equal(plainText('a `x<y` b **bold** *em* $n^2$ [link `c`](https://example.org)'), 'a x<y b bold em n^2 link c');
+  // Text that looks like HTML stays text: it is escaped where it is written,
+  // never stripped by a pattern that a nested tag could survive.
+  assert.equal(plainText('<scr<script>ipt>'), '<scr<script>ipt>');
+  assert.equal(plainText('&lt; \\*'), '&lt; *');
+  const errors = [];
+  plainText('[x](javascript:alert(1))', errors);
+  assert.equal(errors.length, 1);
 });

@@ -37,11 +37,30 @@ function linkHtml(text, href, errors) {
     return escapeHtml(text);
   }
   const external = href.startsWith('https://');
-  return `<a href="${escapeHtml(href)}"${external ? ' rel="noopener noreferrer"' : ''}>${inline(text, errors, true)}</a>`;
+  return `<a href="${escapeHtml(href)}"${external ? ' rel="noopener noreferrer"' : ''}>${scan(text, errors, true, HTML_EMIT)}</a>`;
 }
 
-/** Render one string of inline markup. Pushes problems into `errors`. */
-export function inline(source, errors = [], insideLink = false) {
+const HTML_EMIT = {
+  text: (s) => escapeHtml(s),
+  code: (s) => `<code>${escapeHtml(s)}</code>`,
+  math: (s) => `<span class="math">${escapeHtml(s)}</span>`,
+  strong: (s) => `<strong>${escapeHtml(s)}</strong>`,
+  em: (s) => `<em>${escapeHtml(s)}</em>`,
+  link: (text, href, errors) => linkHtml(text, href, errors),
+};
+
+// Plain text: what a reader sees, with no markup at all. Used where text
+// goes into an attribute or an SVG <text> (escaped again by the caller).
+const TEXT_EMIT = {
+  text: (s) => s, code: (s) => s, math: (s) => s, strong: (s) => s, em: (s) => s,
+  link: (text, href, errors) => {
+    const problem = checkHref(href);
+    if (problem) errors.push(`link ${JSON.stringify(href)}: ${problem}`);
+    return scan(text, errors, true, TEXT_EMIT);
+  },
+};
+
+function scan(source, errors, insideLink, emit) {
   if (typeof source !== 'string') {
     errors.push('text must be a string');
     return '';
@@ -62,36 +81,47 @@ export function inline(source, errors = [], insideLink = false) {
   const unescape = (s) => s.replace(/\\(.)/g, '$1');
   while (i < n) {
     const c = source[i];
-    if (c === '\\' && i + 1 < n) { out += escapeHtml(source[i + 1]); i += 2; continue; }
+    if (c === '\\' && i + 1 < n) { out += emit.text(source[i + 1]); i += 2; continue; }
     if (c === '`') {
       const end = source.indexOf('`', i + 1);
-      if (end > i) { out += `<code>${escapeHtml(source.slice(i + 1, end))}</code>`; i = end + 1; continue; }
+      if (end > i) { out += emit.code(source.slice(i + 1, end)); i = end + 1; continue; }
     }
     if (c === '$') {
       const end = until('$', i + 1);
-      if (end > i + 1) { out += `<span class="math">${escapeHtml(unescape(source.slice(i + 1, end)))}</span>`; i = end + 1; continue; }
+      if (end > i + 1) { out += emit.math(unescape(source.slice(i + 1, end))); i = end + 1; continue; }
     }
     if (c === '*' && source[i + 1] === '*') {
       const end = until('**', i + 2);
-      if (end > i + 2) { out += `<strong>${escapeHtml(unescape(source.slice(i + 2, end)))}</strong>`; i = end + 2; continue; }
+      if (end > i + 2) { out += emit.strong(unescape(source.slice(i + 2, end))); i = end + 2; continue; }
     }
     if (c === '*') {
       const end = until('*', i + 1);
-      if (end > i + 1) { out += `<em>${escapeHtml(unescape(source.slice(i + 1, end)))}</em>`; i = end + 1; continue; }
+      if (end > i + 1) { out += emit.em(unescape(source.slice(i + 1, end))); i = end + 1; continue; }
     }
     if (c === '[' && !insideLink) {
       const close = until('](', i + 1);
       const end = close > 0 ? source.indexOf(')', close + 2) : -1;
       if (close > 0 && end > close) {
-        out += linkHtml(source.slice(i + 1, close), source.slice(close + 2, end), errors);
+        out += emit.link(source.slice(i + 1, close), source.slice(close + 2, end), errors);
         i = end + 1;
         continue;
       }
     }
-    out += escapeHtml(c);
+    out += emit.text(c);
     i += 1;
   }
   return out;
+}
+
+/** Render one string of inline markup. Pushes problems into `errors`. */
+export function inline(source, errors = [], insideLink = false) {
+  return scan(source, errors, insideLink, HTML_EMIT);
+}
+
+/** The same string as plain text: the constructs' text without their markup.
+    Never HTML: escape it wherever it is written. */
+export function plainText(source, errors = []) {
+  return scan(source, errors, false, TEXT_EMIT);
 }
 
 /** A block of text: a string is a paragraph; { "list": [...] } a bulleted list;
