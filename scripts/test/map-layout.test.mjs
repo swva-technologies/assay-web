@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { joinMap } from '../../scripts/lib/map.mjs';
 import { layoutMap, LAYOUTS, wrap } from '../../scripts/lib/map-layout.mjs';
-import { mapSvg, mapPage } from '../../scripts/lib/map-render.mjs';
+import { mapSvg, mapPage, sourceColours } from '../../scripts/lib/map-render.mjs';
 import { textWidth } from '../../scripts/lib/figures/common.mjs';
 import { neighbourhood, moveFrom } from '../../js/lib/map.js';
 
@@ -42,6 +42,19 @@ for (const name of Object.keys(LAYOUTS)) {
     for (const [id, b] of boxes) {
       const lane = L.lanes.find((l) => l.id === model.blocks.find((x) => x.id === id).lane);
       assert.ok(b.y >= lane.y && b.y + b.h <= lane.y + lane.height, `${id} in its lane`);
+    }
+  });
+
+  test(`${name} layout: no two lines meet a box at the same point`, () => {
+    const L = layoutMap(model, name);
+    const ends = new Map();
+    for (const e of L.edges) {
+      const ps = points(e.d);
+      for (const [id, p] of [[e.from, ps[0]], [e.to, ps[ps.length - 1]]]) {
+        const key = `${id} ${p[0]} ${p[1]}`;
+        assert.ok(!ends.has(key), `${ends.get(key)} and ${e.from} → ${e.to} meet ${id} at one point`);
+        ends.set(key, `${e.from} → ${e.to}`);
+      }
     }
   });
 
@@ -90,6 +103,12 @@ test('the SVG: one link per block with its verdicts in its name, edges with thei
   for (const b of model.blocks) assert.match(svg, new RegExp(`<a class="map-node" href="#${b.id}" data-block="${b.id}"[^>]*aria-label="[^"]*${b.summaryText}"`));
   assert.equal([...svg.matchAll(/class="map-edge /g)].length, model.edges.length);
   assert.match(svg, /map-edge-reduces-to map-edge-reading/);
+  // Each line has the colour of the block it leaves, which carries it as a stripe.
+  const colours = sourceColours(model);
+  const edges = [...svg.matchAll(/<path class="(map-edge [^"]*)" data-from="([^"]+)"/g)];
+  assert.equal(edges.length, model.edges.length);
+  for (const [, cls, from] of edges) assert.ok(cls.split(' ').includes(`map-c${colours.get(from)}`), `${from}: ${cls}`);
+  for (const id of colours.keys()) assert.match(svg, new RegExp(`data-block="${id}"[^>]*>.*?<path class="map-stripe map-c${colours.get(id)}"`));
   assert.doesNotMatch(svg, /<script|on\w+=|style=/);
 });
 

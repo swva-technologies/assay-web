@@ -63,7 +63,7 @@ async function mountMap() {
   const section = document.querySelector('[data-map]');
   if (!section) return;
   try {
-    (await import('./map.js?v=4c9a5cf0732c')).mount(section);
+    (await import('./map.js?v=2f2981dba281')).mount(section);
   } catch (error) {
     console.error('the map failed to mount', error);
   }

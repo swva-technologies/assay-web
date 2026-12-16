@@ -57,11 +57,16 @@ writes static HTML. Everything that turns content into markup lives here:
 | `scripts/lib/checks.mjs` | Recomputed checks over a map's parameters, compared exactly. |
 | `scripts/lib/map-layout.mjs` | A map's layout, at build time: lanes, rows, three widths, edges routed around boxes. |
 | `scripts/lib/map-render.mjs` | A map's page: the SVG layouts, the text outline, each block with its layers. |
-| `scripts/lib/map-derived.mjs` | A map joined with derived data: who owns each module and file, edges from imports and workflow calls, layers recomputed, gate results. |
+| `scripts/lib/map-derived.mjs` | A map joined with derived data (Assay's, or a submitted scheme repository's): who owns each module and file, edges from imports and workflow calls, layers recomputed, gate results. |
 | `scripts/ingest.mjs` | Reads Assay at the pin into `content/derived/assay.json` (modules, imports, layers, the gates' results in Assay's CI, the contract); `--check` fails when it is stale. |
 | `scripts/lib/ingest.mjs` | The ingest's parsers: imports, docstrings, the layering script, the gates' steps, the contract, leading comments. |
 | `scripts/lib/github.mjs` | The public GitHub API, read only: a file at a commit, and how each gate step ended in the run at a commit. |
 | `scripts/ingest-scheme.mjs` | Reads a scheme repository made from Assay's template, at one commit, and writes the author's feedback report (and, with `--out`, a derived snapshot). See "Read a scheme repository" below. |
+| `scripts/lib/scheme-ingest.mjs` | One ingest of a scheme repository: its files read at a commit (anonymously), the snapshot, the gates' results, the report. Shared by the three scripts that read scheme repositories. |
+| `scripts/submissions.mjs` | For each pointer in `content/submissions/`, the ingest of its repository: `--write` writes `content/derived/<id>.json`, `--check` fails when it is stale; each report goes to the job summary and, with `--reports DIR`, to a file. See [`SUBMISSIONS.md`](SUBMISSIONS.md). |
+| `scripts/lib/submission.mjs` | The pointer format (`assay-web/submission@1`), its link to its map and snapshot, and the shape of a scheme snapshot. |
+| `scripts/draft-map.mjs`, `scripts/lib/draft-map.mjs` | A first map of a scheme from its repository: pointer, snapshot and outline overlay, and notes with the goals the API table suggests. |
+| `scripts/lib/content-json.mjs` | The strict reader every JSON file under `content/` goes through: size limits, no duplicate keys, no control, bidirectional or invisible character anywhere. |
 | `scripts/lib/scheme-repo.mjs` | The scheme ingest's readers: the lakefile and its pins, modules and declarations, the API table, the headline freeze, `docs/PLAN.md`'s contract, parameter sets, named hypotheses; and drift between two snapshots. |
 | `scripts/lib/report.mjs` | The author's feedback report, as Markdown. |
 | `scripts/test/fixtures/` | A repository made by Assay's `scripts/new_scheme_repo.sh`, holding no scheme, and its expected report. |
@@ -86,7 +91,7 @@ complete without script.
 | `images/logo-{light,dark}.png`, `favicon.{svg,png}`, `apple-touch-icon.png` | Assay's logo, from Assay's `assets/` (`Assay_logo_1024.png` and `Assay_logo_1024_dark.png` at `346dace`), cropped and scaled. The header shows the black mark on the light theme and the white one on the dark theme (the toggle, else the system's). `favicon.svg` holds both and follows the system's colour scheme; `favicon.png` (light) is for browsers without SVG icons, and the touch icon is black on white. To update them, crop the new files the same way and rebuild: the build versions each file. |
 | `js/app.js` | Module: the Plain/Precise switch, opening a linked precise layer, mounting interactive figures from a fixed table. |
 | `js/lib/svg.js` | Builds DOM and SVG node by node; refuses `on*` and `style` attributes. |
-| `js/map.js` | A map's focus: selection by click, keyboard or `#block` link, neighbours lit, the block shown alone, Escape and the back button return. Logic in `js/lib/map.js` (unit-tested). |
+| `js/map.js` | A map's focus: selection by click, keyboard or `#block` link, neighbours lit, the block shown alone, Escape and the back button return; pointing at or focusing a box previews its lines and neighbours. Logic in `js/lib/map.js` (unit-tested). |
 | `js/lib/*.js` | Pure logic of the interactive figures, no DOM (unit-tested): `seed-tree.js` (covers of complete and truncated trees), `monomial.js` (the toy identification round over `F_7`), `keccak.js` (SHA-3 and SHAKE), `challenge.js` (fixed-weight challenges, LESS's parameter sets), `gf2n.js` (binary-field multiplication), `aes.js` and `nist-drbg.js` (AES-256 and the NIST harness's CTR_DRBG, its draws per test), `toy-scheme.js` (Assay's toy scheme from its harness self-test), `security-level.js` (Assay's `Term.Within` and `Bound.Meets` on exact integers). |
 | `js/figures/*.js` | Each interactive figure's drawing and input, exporting `mount(figure)`. |
 
@@ -241,6 +246,22 @@ summary. Reading Lean as text is approximate (plan §5, decision D1):
 hypotheses are the statement's `h`-named binders, and a statement is its text
 up to the body.
 
+### Review a submission
+
+A submission adds a pointer, a snapshot and a map with one id
+([`SUBMISSIONS.md`](SUBMISSIONS.md)). CI's `submissions` job fetches the
+repository anonymously, fails if the snapshot is stale, and writes the
+author's report to its summary; the reports and a preview of the built site
+are the run's `submission-preview` artifact. Read the map against the
+specification (each written block's `specRef`) and the snapshot: the blocks'
+modules, the edges the imports give, each goal's evidence. Add a review
+record only once the text is right.
+
+```bash
+node scripts/submissions.mjs --check --reports /tmp/reports   # what CI runs
+node scripts/submissions.mjs --write --only ID                # after the pointer's commit moves
+```
+
 ### Review a block, record a correction
 
 Review a written block against the checklist in
@@ -310,7 +331,13 @@ classes with a `forced-colors` rule, and the type to `SCHEME_MANIFEST.md`.
   Assay, this repository, or a source a manifest declares.
 - **Nothing about private repositories.** A page never names, links or
   describes a scheme model kept in a private repository. The test refuses any
-  `assay-<name>` other than `assay-web` and `assay-gates`.
+  `assay-<name>` other than `assay-web` and `assay-gates`, and a submitted
+  repository's own `owner/name` (public, since the ingest reads it
+  anonymously).
+- **Content is read strictly.** Every JSON file under `content/` passes the
+  strict reader (`content-json.mjs`) before any format check: 256 KiB
+  (2 MiB for a snapshot), no duplicate key, no control, bidirectional or
+  invisible character in any key or value.
 - **Status is Assay's.** A claim's status is the one Assay's API table gives,
   and a security statement names its assumption.
 - **Verdicts come from evidence.** A map's text never states a status. A goal
@@ -331,6 +358,14 @@ classes with a `forced-colors` rule, and the type to `SCHEME_MANIFEST.md`.
 - A new state indicator needs a `forced-colors: active` rule.
 - Diagrams are drawn at their own size and scroll sideways on narrow screens;
   they never shrink below a legible width.
+- Maps: each line has the colour of the block it starts from (`--mc0` to
+  `--mc7`, 3:1 on the lanes and boxes in both themes); that block carries the
+  colour as a stripe. The line's type stays in its dash pattern, and focus or
+  the pointer lights a block's lines, so colour is never the only cue. Lines
+  meet a box at points spread across its side (`map-layout.mjs` `ports`).
+- Collapsibles: every `<summary>` is styled once, site-wide, as a control:
+  outline, chevron, "Show" or "Hide", hover and focus states. Do not restyle
+  one as a heading.
 
 ## 6. Tests
 
@@ -365,7 +400,9 @@ node scripts/smoke.mjs        # browser probe, against the local server
 | `security-level.test.mjs` | `Term.Within` at its boundary, `Term.bits`, `Bound.Meets` and its slack, `Category.bits`, the quantity parser, and each LESS set's challenge term against its category. |
 | `site.test.mjs` | Every built page: the CSP, no inline code, links and anchors resolve (the 404 page's from the site root, every other page's relative), unique ids, no private repository names, claim statuses, no stale output, runtime scripts free of sinks, every asset URL carrying its current version, the sitemap, social metadata, the published file list. |
 | `assets.test.mjs` | Version stamps on every specifier form; versions following the import graph; cycles refused. |
-| `workflows.test.mjs` | Actions pinned by commit, no stored token, no `pull_request_target`, timeouts; the deploy's guards. |
+| `workflows.test.mjs` | Actions pinned by commit, no stored token, no `pull_request_target`, no secret read, timeouts; the deploy's guards; the submissions job. |
+| `submission.test.mjs` | The strict reader on every content file and its refusals; the pointer and its links to its map and snapshot; the draft of a fixture repository with a module added (blocks, ownership, suggested goals, no status word, budgets); the join of a scheme map with its snapshot and each mismatch it refuses; module titles shown without links. |
+| `fuzz.test.mjs` | Seeded fuzzing: the inline markup and text blocks on hostile text (no element, attribute or link it did not earn), the map renderer on overlays with hostile text (refused, or drawn safely), and the strict reader against `JSON.parse` on mutated content. |
 | `contrast.test.mjs` | Token contrast in both themes. |
 
 The browser probe needs Playwright: `npm install --no-save playwright-core`
@@ -378,7 +415,7 @@ asset requested without its version or answered
 with an error, a map's layout wider than its frame or its text outside its
 boxes, then loads two missing pages (one nested) to check the 404 page
 is styled and links back into the site, and exercises the map (a box selects
-its block alone and lights its neighbours; the block's purpose fits two lines
+its block alone and lights its neighbours; pointing at a box lights only its lines; a collapsible shows its chevron and "Show"; the block's purpose fits two lines
 and its layers start closed; Escape, the arrow keys, a link to a goal and the
 back button; every edge inside the drawing and off the lanes' titles; on the
 Assay map, a link into a block's layer and the gates' results),
@@ -394,7 +431,9 @@ the security-level check (a term added and removed).
 `.github/workflows/ci.yml` runs `check.sh`, `ground.mjs` (with the status
 cross-check), `ingest.mjs --check` (with the workflow's read-only token, for
 the GitHub API), `check-reviews.mjs` and the browser probe on every push and
-pull request. `.github/workflows/pin-report.yml` files the weekly pin report. Actions are pinned by commit, the checkout
+pull request; its `submissions` job runs `submissions.mjs --check` and, on a
+pull request, keeps the authors' reports and a preview of the site as an
+artifact. `.github/workflows/pin-report.yml` files the weekly pin report. Actions are pinned by commit, the checkout
 keeps no token, and Playwright is downloaded at test time, not committed.
 `.github/CODEOWNERS` asks a maintainer to review changes to `content/`,
 `scripts/`, `js/`, `css/` and `.github/`.

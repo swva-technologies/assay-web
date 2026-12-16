@@ -14,6 +14,26 @@
    and a longer prefix beats a shorter one. */
 
 import { checkLayer } from './ingest.mjs';
+import { SCHEME_DERIVED_SCHEMA_ID } from './scheme-repo.mjs';
+
+/** A snapshot in the shape the join reads. Assay's own (scripts/ingest.mjs)
+    already is; a scheme repository's (scripts/lib/scheme-repo.mjs) gives
+    its modules and their imports, and no other files, layers or gates: a
+    scheme map's blocks own modules, and its goals cite no layer or gate
+    (the join refuses them). `label` names the repository in the page. */
+export function joinable(snapshot) {
+  if (snapshot?.schema !== SCHEME_DERIVED_SCHEMA_ID) return { label: 'Assay', ...snapshot };
+  return {
+    id: snapshot.id,
+    scheme: true,
+    label: snapshot.repository,
+    repository: snapshot.repository,
+    commit: snapshot.commit,
+    modules: snapshot.modules.map((m) => ({ name: m.name, path: m.path, imports: m.imports, title: m.title, declarations: m.declarations.length })),
+    files: [],
+    sources: {},
+  };
+}
 
 const MODULE_PATTERN = /^[A-Z][\w]*(\.[A-Z][\w]*)*(\.\*)?$/;
 const FILE_PATTERN = /^[\w.-]+(\/[\w.-]+)*\/?$/;

@@ -15,9 +15,22 @@ import { checkFigure } from './figure.mjs';
 import { ID, DATE, REPO, COMMIT, isText, checkText, checkReview, BLOCK_STATUSES, INTERACTIVE, CONTENT_STATUSES } from './schema.mjs';
 import { CHECKS, runCheck } from './checks.mjs';
 import { goalVerdict, blockSummary, summaryText, CONTEXT_STATUSES } from './verdict.mjs';
-import { checkPattern, ownership, derivedEdges, layerEvidence, gateEvidence, failingGates } from './map-derived.mjs';
+import { checkPattern, ownership, derivedEdges, layerEvidence, gateEvidence, failingGates, joinable } from './map-derived.mjs';
 
 export const MAP_SCHEMA_ID = 'assay-web/map@1';
+/* Ids the page around a map uses itself (the shell, the map's sections and
+   panels, the layouts' markers). A block's id, and the ids made from it
+   (<id>-how, <id>-goals, …), must not meet them. */
+export const RESERVED_IDS = ['main', 'theme-toggle', 'reading-level', 'map', 'map-heading', 'blocks', 'blocks-heading', 'overview', 'overview-figure', 'parameters', 'limits', 'provenance', 'large', 'wide', 'narrow'];
+/* Namespaces the page makes ids in: each layout's arrow markers
+   (large-arrow-c0, …) and the overview figure's title and description. A
+   block id may not lie in one. */
+export const RESERVED_NAMESPACES = ['large', 'wide', 'narrow', 'overview-figure'];
+export const inReservedNamespace = (id) => RESERVED_NAMESPACES.some((n) => id === n || id.startsWith(`${n}-`));
+export const reservedId = (id) => inReservedNamespace(id) || RESERVED_IDS.some((r) => r === id || r.startsWith(`${id}-`));
+
+/** What scripts/draft-map.mjs writes where a person has to write. */
+export const TO_WRITE = 'To write:';
 
 export const BLOCK_KINDS = {
   data: 'Data',
@@ -56,7 +69,7 @@ export const BUDGETS = {
 
 /* Status words are the verdict's to give. A goal or a purpose that says
    "proved" or "verified" would state a status no evidence decided. */
-const STATUS_WORDS = /\b(proved|proven|verified|machine[- ]checked|tested|formally\s+checked)\b/i;
+export const STATUS_WORDS = /\b(proved|proven|verified|machine[- ]checked|tested|formally\s+checked)\b/i;
 
 const has = (registry, key) => typeof key === 'string' && Object.hasOwn(registry, key);
 
@@ -83,6 +96,13 @@ export function checkMap(m, { concepts = [] } = {}) {
   // What the evidence is about, said where the map starts (plan §1.0).
   if (m.scope !== undefined) checkLine(m.scope, 'scope', BUDGETS.summary, errors);
   if (!['scheme', 'assay'].includes(m.subject)) errors.push('subject must be "scheme" or "assay"');
+  // A draft (scripts/draft-map.mjs) marks what its author still has to write.
+  const walk = (v, at) => {
+    if (typeof v === 'string') { if (v.includes(TO_WRITE)) errors.push(`${at} still says "${TO_WRITE}"; write it`); }
+    else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}[${i}]`));
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, at ? `${at}.${k}` : k);
+  };
+  walk(m, '');
 
   if (m.order !== undefined && !Number.isInteger(m.order)) errors.push('order is an integer');
   // The derived snapshot the map is joined with (content/derived/<id>.json).
@@ -151,6 +171,7 @@ export function checkMap(m, { concepts = [] } = {}) {
     if (!b || typeof b !== 'object') { errors.push(`${at}: a block is an object`); continue; }
     if (!ID.test(b.id ?? '')) errors.push(`${at}: id must match [a-z][a-z0-9-]*`);
     else if (ids.has(b.id)) errors.push(`${at}: duplicate id ${b.id}`);
+    else if (reservedId(b.id)) errors.push(`${at}: id ${b.id} meets an id the page itself uses (${RESERVED_IDS.join(', ')}, or an id beginning ${RESERVED_NAMESPACES.map((n) => `${n}-`).join(', ')}); choose another`);
     ids.add(b.id);
     checkLine(b.title, `${at}.title`, BUDGETS.blockTitle, errors);
     if (!has(BLOCK_KINDS, b.kind)) errors.push(`${at}: kind must be one of ${Object.keys(BLOCK_KINDS).join(', ')}`);
@@ -260,26 +281,35 @@ function groundingProblems(id, claim) {
     and verdict and the block's summary; per edge, its basis. The join fails
     (errors is not empty) on any contradiction between the overlay and the
     evidence. */
-export function joinMap(m, { library, concepts = [], derived = null }) {
+export function joinMap(m, { library, concepts = [], derived: snapshot = null, submission = null }) {
   const errors = checkMap(m, { concepts });
   if (errors.length) return { errors, model: null };
   const claims = library?.claims ?? {};
   const assay = library?.assay ?? {};
-  // The derived snapshot must be the one the map names, read at the commit
-  // the claims are grounded at: two pins on one page would disagree.
+  // The derived snapshot must be the one the map names, read at the right
+  // commit: for the map of Assay, the commit the claims are grounded at (two
+  // pins on one page would disagree); for a scheme map, the commit its
+  // submission points at.
   let owner = new Map();
   let shownEdges = [];
   let failing = [];
+  let derived = null;
   if (m.derived !== undefined) {
-    if (!derived || derived.id !== m.derived) return { errors: [`derived snapshot ${m.derived} is missing; run node scripts/ingest.mjs`], model: null };
-    if (derived.repository !== assay.repository || derived.commit !== assay.commit) {
-      return { errors: [`derived snapshot ${m.derived} is of ${derived.repository}@${derived.commit}, not the pinned ${assay.repository}@${assay.commit}; run node scripts/ingest.mjs`], model: null };
+    if (!snapshot || snapshot.id !== m.derived) return { errors: [`derived snapshot ${m.derived} is missing; run ${m.subject === 'assay' ? 'node scripts/ingest.mjs' : 'node scripts/submissions.mjs --write'}`], model: null };
+    derived = joinable(snapshot);
+    const pin = m.subject === 'assay' ? assay : submission;
+    if (!pin) return { errors: [`derived snapshot ${m.derived}: a scheme map joins the snapshot of its submission (content/submissions/${m.id}.json), and there is none`], model: null };
+    if (Boolean(derived.scheme) !== (m.subject === 'scheme')) return { errors: [`derived snapshot ${m.derived} is a snapshot of ${derived.scheme ? 'a scheme repository' : 'Assay'}; this is a map of ${m.subject === 'scheme' ? 'a scheme' : 'Assay'}`], model: null };
+    if (derived.repository !== pin.repository || derived.commit !== pin.commit) {
+      return { errors: [`derived snapshot ${m.derived} is of ${derived.repository}@${derived.commit}, not the pinned ${pin.repository}@${pin.commit}; run ${m.subject === 'assay' ? 'node scripts/ingest.mjs' : 'node scripts/submissions.mjs --write'}`], model: null };
     }
     const own = ownership(m.blocks, derived);
     errors.push(...own.errors);
     owner = own.owner;
     shownEdges = derivedEdges(derived, owner);
-    failing = failingGates(derived);
+    // A scheme repository's gates qualify the verdicts that rest on its own
+    // theorems; a scheme map cites Assay's claims only, so none do yet.
+    failing = derived.scheme ? [] : failingGates(derived);
   }
   const blocksById = new Map(m.blocks.map((b) => [b.id, b]));
   const checkResults = new Map();
@@ -316,10 +346,12 @@ export function joinMap(m, { library, concepts = [], derived = null }) {
           errors.push(`${gat}: check ${g.check}: ${e.message}`);
         }
       }
-      if (g.layer !== undefined) {
+      if ((g.layer !== undefined || g.gates !== undefined) && derived?.scheme) {
+        errors.push(`${gat}: layer and gates are read from Assay's own snapshot, for the map of Assay; a scheme map's goals cite claims and checks`);
+      } else if (g.layer !== undefined) {
         try { evidence.push(layerEvidence(derived, g.layer)); } catch (e) { errors.push(`${gat}: ${e.message}`); }
       }
-      for (const step of g.gates ?? []) {
+      for (const step of derived?.scheme ? [] : g.gates ?? []) {
         try { evidence.push(gateEvidence(derived, step)); } catch (e) { errors.push(`${gat}: ${e.message}`); }
       }
       for (const r of g.refutedBy ?? []) evidence.push({ kind: 'refutation', ref: r.url, text: r.text, url: r.url, date: r.date });

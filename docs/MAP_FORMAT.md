@@ -51,7 +51,7 @@ Assay's layering check or by the gates' results in Assay's own CI run.
 | `blocks` | yes | The building blocks (below) |
 | `edges` | no | How blocks relate (below) |
 | `limits` | no | What the map does not claim (text blocks) |
-| `derived` | no | The derived snapshot the map is joined with, `content/derived/<derived>.json`; needed by `owns`, `layer` and `gates` |
+| `derived` | no | The derived snapshot the map is joined with, `content/derived/<derived>.json`; needed by `owns`, `layer` and `gates`. A scheme map joins only its own submission's snapshot (`derived` equal to its id; [`SUBMISSIONS.md`](SUBMISSIONS.md)), and its goals cite no `layer` or `gates` |
 
 ## Blocks
 
@@ -197,6 +197,19 @@ How the join reads it:
 CI runs `ingest.mjs --check`, which fails when the snapshot is not what
 Assay's source and CI say at the pin.
 
+### A submitted scheme repository
+
+A scheme map joins the snapshot of its submission
+([`SUBMISSIONS.md`](SUBMISSIONS.md)): `content/derived/<id>.json`, written by
+`node scripts/submissions.mjs --write` from the repository and commit that
+`content/submissions/<id>.json` names (`assay-web/scheme-derived@1`, the
+scheme ingest's snapshot). The join reads its modules, their imports and how
+many declarations each has, as for Assay: ownership and edges work the same
+way, and a block shows its modules with their titles (links in a title are
+shown as text). The snapshot has no other files, layers or gates to cite, so
+a scheme map's goals cite claims and recomputed checks only. CI runs
+`submissions.mjs --check`.
+
 ## What the join refuses
 
 The join refuses a map when any of these holds:
@@ -205,17 +218,27 @@ The join refuses a map when any of these holds:
   `ground.mjs --write` has not grounded;
 - a goal is established by a definition, an interface or data;
 - a goal or a purpose contains a status word;
+- any text still says `To write:` (what `scripts/draft-map.mjs` leaves for
+  the author);
 - a goal names an unknown check, or one whose columns the parameter table lacks;
 - an edge ends on a block of the wrong kind for its type;
 - an `instantiates`, `reduces-to` or `assumes` edge has neither a basis nor a
   reading;
 - an edge is duplicated or ends nowhere;
+- a block's id is one the page itself uses (`overview`, `parameters`,
+  `limits`, `map`, `blocks` and the others in `RESERVED_IDS`), begins
+  one of them, or lies in a namespace the page makes ids in (`large-`,
+  `wide-`, `narrow-` for the arrow markers, `overview-figure-`);
 - a text goes past its budget;
 - with derived data: a pattern that matches nothing, a module or file two
   blocks own equally, a module that declares something and no block owns, a
   `uses` edge between owning blocks the source does not show (unless it is a
   reading), a layer or gate step that does not exist, a gate step that did not
-  run, or a snapshot of another commit than the pin.
+  run, or a snapshot of another commit than the pin;
+- for a scheme map: a snapshot without a submission, of another repository
+  or commit than the submission's, or of Assay; a goal citing a layer or
+  gates.
 
-`scripts/test/map.test.mjs` and `scripts/test/map-derived.test.mjs` have one
+`scripts/test/map.test.mjs`, `scripts/test/map-derived.test.mjs` and
+`scripts/test/submission.test.mjs` have one
 test for each of these.

@@ -238,6 +238,16 @@ await visit({ width: 390, height: 900, scheme: 'light', js: false });
     await page.goBack({ waitUntil: 'networkidle' });
     await page.waitForFunction(() => !document.getElementById('blocks').classList.contains('has-selection')).catch(() => {});
     if ((await shownBlocks()).length !== 0) fail('map: the back button returns to the whole map');
+    // Pointing at a box lights only its lines and neighbours; pointing away
+    // returns to the whole map.
+    await map.locator('.map-node[data-block="sign"]').hover();
+    const lit = await page.$$eval('svg.map-large .map-edge.is-lit', (es) => (es.length > 0 && es.every((e) => e.dataset.from === 'sign' || e.dataset.to === 'sign')));
+    if (!lit) fail('map: pointing at a box lights its own lines');
+    await page.mouse.move(1, 1);
+    if (await page.$eval('svg.map-large', (svg) => svg.classList.contains('has-selection'))) fail('map: pointing away returns to the whole map');
+    // A collapsible looks like a control: a chevron, and "Show" or "Hide".
+    const summary = await page.$eval('#round-how > summary', (el) => ({ chevron: getComputedStyle(el, '::before').borderRightStyle, hint: getComputedStyle(el, '::after').content, border: getComputedStyle(el).borderTopStyle }));
+    if (summary.chevron !== 'solid' || !/Show/.test(summary.hint) || summary.border !== 'solid') fail(`summary: no chevron, hint or outline (${JSON.stringify(summary)})`);
   }
 
   // The map of Assay: the same component, with layers read from Assay's

@@ -40,3 +40,15 @@ for (const [name, t] of [['light', { ...light }], ['dark', { ...light, ...dark }
     assert.ok(contrast(t['--ink'], t['--dg-fill-2']) >= 4.5, `${name} ink on dg-fill-2`);
   });
 }
+
+for (const [name, t] of [['light', { ...light }], ['dark', { ...light, ...dark }]]) {
+  test(`${name}: a map's edge colours stand out on the lanes and the boxes`, () => {
+    const colours = Object.keys(t).filter((k) => /^--mc\d$/.test(k));
+    assert.equal(colours.length, 8);
+    assert.equal(new Set(colours.map((k) => t[k])).size, 8, 'eight different colours');
+    for (const fg of colours) for (const bg of ['--surface-2', '--dg-fill', '--surface']) {
+      const r = contrast(t[fg], t[bg]);
+      assert.ok(r >= 3, `${name} ${fg} ${t[fg]} on ${bg}: ${r.toFixed(2)}:1`);
+    }
+  });
+}

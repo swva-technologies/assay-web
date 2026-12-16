@@ -123,12 +123,12 @@ export function layoutMap(model, name) {
   const where = new Map();
   rowList.forEach((r, ri) => r.blocks.forEach((b, i) => where.set(b.id, { row: ri, x: r.xs[i] })));
   const shiftOf = (i) => ((i % 5) - 2) * 3;
+  const port = ports(model.edges, new Map([...where].map(([id, w]) => [id, { x: w.x, w: L.node, row: w.row }])));
   const sameRow = model.edges.map((e, i) => {
     const a = where.get(e.from);
     const b = where.get(e.to);
     if (a.row !== b.row) return null;
-    const ax = a.x + L.node / 2 + shiftOf(i);
-    const bx = b.x + L.node / 2 + shiftOf(i);
+    const [ax, bx] = port[i];
     return { row: a.row, a: Math.min(ax, bx), b: Math.max(ax, bx), i };
   }).filter(Boolean);
   const channels = rowList.map((_, ri) => assignTracks(sameRow.filter((s) => s.row === ri)));
@@ -160,19 +160,48 @@ export function layoutMap(model, name) {
   const edges = model.edges.map((e, i) => {
     const a = boxes.get(e.from);
     const b = boxes.get(e.to);
+    const [ax, bx] = port[i];
     const d = a.row === b.row
-      ? channelPath(a, b, shiftOf(i), trackOf.get(i))
-      : edgePath(a, b, rows, L.width, shiftOf(i));
+      ? channelPath(a, b, ax, bx, trackOf.get(i))
+      : edgePath(a, b, ax, bx, rows, L.width, shiftOf(i));
     return { from: e.from, to: e.to, type: e.type, reading: Boolean(e.reading), d };
   });
   return { width: L.width, height, lanes, boxes, edges };
 }
 
+/** Where each edge meets its two boxes: [x at its source, x at its target].
+    An edge leaves or enters a box on the side facing the other box (the top
+    for an edge within a row), and the ends on one side of a box are spread
+    evenly across it, ordered by where the other box lies. Edges into one
+    box then arrive side by side, each traceable, rather than at one point. */
+function ports(edges, boxes) {
+  const sides = new Map();
+  const add = (id, side, otherX, i, end) => {
+    const key = `${id} ${side}`;
+    if (!sides.has(key)) sides.set(key, []);
+    sides.get(key).push({ id, otherX, i, end });
+  };
+  edges.forEach((e, i) => {
+    const a = boxes.get(e.from);
+    const b = boxes.get(e.to);
+    const centre = (x) => x.x + x.w / 2;
+    const [sa, sb] = a.row === b.row ? ['top', 'top'] : b.row > a.row ? ['bottom', 'top'] : ['top', 'bottom'];
+    add(e.from, sa, centre(b), i, 0);
+    add(e.to, sb, centre(a), i, 1);
+  });
+  const out = edges.map(() => [0, 0]);
+  for (const list of sides.values()) {
+    const box = boxes.get(list[0].id);
+    list.sort((p, q) => p.otherX - q.otherX || p.i - q.i);
+    const inner = box.w - 4 * INSET;
+    list.forEach((p, k) => { out[p.i][p.end] = Math.round(box.x + 2 * INSET + (inner * (k + 1)) / (list.length + 1)); });
+  }
+  return out;
+}
+
 /** An edge within a row: up from the top of one box into its track of the
     channel above the row, along it, and down into the other. */
-function channelPath(a, b, shift, track) {
-  const ax = a.x + a.w / 2 + shift;
-  const bx = b.x + b.w / 2 + shift;
+function channelPath(a, b, ax, bx, track) {
   const y = a.y - CHANNEL_PAD / 2 - track * TRACK - TRACK / 2;
   return rounded([[ax, a.y], [ax, y], [bx, y], [bx, b.y]]);
 }
@@ -215,9 +244,7 @@ function freeColumn(rows, width, want, clear = 4) {
     first row, along a column that misses every box in between, and in
     through the gap above the last, so no line passes under a box it does
     not join. `shift` separates edges that share a gap. */
-function edgePath(a, b, rows, width, shift) {
-  const ax = a.x + a.w / 2 + shift;
-  const bx = b.x + b.w / 2 + shift;
+function edgePath(a, b, ax, bx, rows, width, shift) {
   const down = b.row > a.row;
   const [upper, lower] = down ? [a, b] : [b, a];
   const [ux, lx] = down ? [ax, bx] : [bx, ax];

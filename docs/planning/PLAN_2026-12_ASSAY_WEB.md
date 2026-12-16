@@ -353,8 +353,12 @@ template), so it is Adam's call: see §10.
 ## 7. Submissions (replaces W6)
 
 An author submits a pull request that adds two files: a thin pointer,
-`content/schemes/<id>.json` (repository, commit, specification, contact),
-and the map overlay, `content/maps/<id>.json`. CI runs the ingest on the
+`content/submissions/<id>.json` (repository, commit, contact; the
+specification is the map's), and the map overlay, `content/maps/<id>.json`,
+with the snapshot the ingest writes from the pointer,
+`content/derived/<id>.json` (done in R6: `docs/SUBMISSIONS.md`). The pointer
+lives apart from `content/schemes/`, which still holds the manifests R7
+migrates. CI runs the ingest on the
 pointer. It writes the derived snapshot into the build, builds a preview and
 publishes the feedback report as the job summary and an artifact. Then a
 maintainer reviews the overlay against the specification and the derived
@@ -394,7 +398,7 @@ goals. The machine proposes and a person decides.
 | R3 | **Assay ingested, and the Assay map**: ingest of Assay at the pin (modules, layers, API table, gates, contract); the Assay map with the W4 live pieces as focus content; replaces `how-it-works`. In two parts: first the ingest and the map (done); then the live pieces (the NIST harness in the browser with a whole `.rsp` record of Assay's toy scheme, field by field, and the security-level check; done) | R1, R2 |
 | R4 | **LESS as a map**: overlay migrated and completed against the version 2.0 specification, recomputed size checks, concepts embedded, Assay's generic results as the only Lean evidence | R2 |
 | R5 | **Ingest of scheme repositories and the feedback report**, tested on a scheme repository made from Assay's template (public test fixture made by `new_scheme_repo.sh`, holding no scheme). First part done: `scripts/ingest-scheme.mjs` and the report; joining a scheme's snapshot to its map comes with R6/R7, when a public scheme repository exists | R1, R3 |
-| R6 | **Submissions**: pointer format, `draft-map.mjs`, CI preview and report, trust model, fuzz tests, size limits | R5 |
+| R6 | **Submissions**: pointer format, `draft-map.mjs`, CI preview and report, trust model, fuzz tests, size limits. Done, with the join of a scheme snapshot to its map (ownership and edges; a scheme map's goals cite claims and checks, not the repository's own theorems, which comes with R7) | R5 |
 | R7 | **SDitH and FAEST as maps**, including the remaining concepts (VOLE from seeds, QuickSilver, syndrome decoding) as their blocks' focus content | R2, R4 |
 | R8 | **Accessibility and quality**: screen readers on the map and panel, keyboard, forced colours, weight and layout-shift budgets, print | R2 to R7 |
 | R9 | **Release**: author review, launch checklist, the weekly pin report per scheme | all |
