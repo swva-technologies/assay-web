@@ -269,6 +269,35 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
   // boxes; the back button climbs back to the whole map.
   {
     const shownBlocks = () => page.$$eval('article.map-block', (as) => as.filter((a) => a.getBoundingClientRect().height > 0).map((a) => a.id));
+    // For a screen reader and a keyboard: the map is one Tab stop; each box
+    // is described by its connections; the map by the keyboard hint.
+    const sr = await page.evaluate(() => {
+      const out = [];
+      const svg = [...document.querySelectorAll('.map-svg')].find((x) => x.getBoundingClientRect().width > 0);
+      const tabbable = [...svg.querySelectorAll('.map-node')].filter((n) => n.getAttribute('tabindex') !== '-1');
+      if (tabbable.length !== 1) out.push(`the map has ${tabbable.length} Tab stops, not one`);
+      const hint = document.getElementById(svg.getAttribute('aria-describedby') ?? '');
+      if (!hint || !/arrow keys/.test(hint.textContent)) out.push('the map is not described by the keyboard hint');
+      for (const n of svg.querySelectorAll('.map-node[aria-describedby]')) {
+        const d = document.getElementById(n.getAttribute('aria-describedby'));
+        if (!d || !d.textContent.trim()) out.push(`box ${n.dataset.block} is described by nothing`);
+      }
+      if (!svg.querySelector('.map-node[aria-describedby]')) out.push('no box is described by its connections');
+      if ([...svg.querySelectorAll('.map-node')].some((n) => !/: /.test(n.getAttribute('aria-label') ?? ''))) out.push('a box has no name with its evidence');
+      return out;
+    });
+    for (const r of sr) fail(`map: ${r}`);
+    await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
+    let presses = 0;
+    while (presses < 40 && !(await page.evaluate(() => document.activeElement?.classList?.contains('map-node')))) { await page.keyboard.press('Tab'); presses += 1; }
+    if (presses === 40) fail('map: Tab never reaches the map');
+    else {
+      await page.keyboard.press('ArrowRight');
+      const moved = await page.evaluate(() => [document.activeElement?.dataset?.block, document.activeElement?.getAttribute('tabindex')]);
+      if (moved[1] !== '0') fail('map: the box the arrow keys reach becomes the Tab stop');
+      await page.keyboard.press('Tab');
+      if (await page.evaluate(() => document.activeElement?.classList?.contains('map-node'))) fail('map: Tab from a box leaves the map');
+    }
     if ((await shownBlocks()).length !== 0) fail('map: the starting state shows no block');
     const map = page.locator('svg.map-large');
     await map.locator('.map-node[data-block="round"]').click();

@@ -63,7 +63,7 @@ async function mountMap() {
   const section = document.querySelector('[data-map]');
   if (!section) return;
   try {
-    (await import('./map.js?v=7571edced58d')).mount(section);
+    (await import('./map.js?v=adb2ad1dba0c')).mount(section);
   } catch (error) {
     // Without its script the map's panel would stay hidden: show every
     // block again, as the page reads without script.

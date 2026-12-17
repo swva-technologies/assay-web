@@ -415,7 +415,7 @@ outside its box or its drawing or on top of other text, and any
 asset requested without its version or answered
 with an error, a map's layout wider than its frame or its text outside its
 boxes, in forced colours that an expandable section keeps its outline and a selected box stands out, prints two map pages with a block selected (every block and every layer prints, the header and hint do not, no line faded), then loads two missing pages (one nested) to check the 404 page
-is styled and links back into the site, and exercises the map (a box selects
+is styled and links back into the site, and exercises the map (one Tab stop, the arrow keys moving it, Tab leaving the map; every box named with its evidence and described by its connections, the map by the keyboard hint; a box selects
 its block alone and lights its neighbours; pointing at a box lights only its lines; a collapsible shows its chevron and "Show"; the block's purpose fits two lines
 and its layers start closed; Escape, the arrow keys, a link to a goal and the
 back button; every edge inside the drawing and off the lanes' titles; on the

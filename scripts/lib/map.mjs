@@ -21,7 +21,7 @@ export const MAP_SCHEMA_ID = 'assay-web/map@1';
 /* Ids the page around a map uses itself (the shell, the map's sections and
    panels, the layouts' markers). A block's id, and the ids made from it
    (<id>-how, <id>-goals, …), must not meet them. */
-export const RESERVED_IDS = ['main', 'theme-toggle', 'reading-level', 'map', 'map-heading', 'blocks', 'blocks-heading', 'overview', 'overview-figure', 'parameters', 'limits', 'provenance', 'large', 'wide', 'narrow'];
+export const RESERVED_IDS = ['main', 'theme-toggle', 'reading-level', 'map', 'map-heading', 'map-hint', 'blocks', 'blocks-heading', 'overview', 'overview-figure', 'parameters', 'limits', 'provenance', 'large', 'wide', 'narrow'];
 /* Namespaces the page makes ids in: each layout's arrow markers
    (large-arrow-c0, …) and the overview figure's title and description. A
    block id may not lie in one. */
