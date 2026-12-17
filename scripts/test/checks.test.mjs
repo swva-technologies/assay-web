@@ -32,3 +32,35 @@ test('checks refuse tables they cannot read', () => {
   assert.equal(runCheck('challenge-space', table([])).meets, false);
   for (const c of Object.values(CHECKS)) assert.ok(c.title && c.formula && c.columns.length);
 });
+
+const pkTable = (rows) => ({ caption: 'x', columns: ['set', 'category', 'n', 'k', 'q', 's', 'pk'].map((key) => ({ key, label: key })), rows });
+
+test('public-key size: LESS’s parameter sets have the sizes of its Table 4', async () => {
+  const less = JSON.parse(await readFile(new URL('../../content/maps/less.json', import.meta.url), 'utf8'));
+  const r = runCheck('public-key-size', less.parameters);
+  assert.equal(r.meets, true);
+  // Table 4 of the round-2 specification, typed in independently of the map.
+  assert.deepEqual(r.rows.map((x) => x.value), ['13940 B', '41788 B', '97484 B', '35074 B', '105174 B', '65793 B', '197315 B']);
+});
+
+test('public-key size: counted by hand, and a wrong figure fails', () => {
+  // n = 10, k = 4, q = 127: 4 · 6 · 7 = 168 bits = 21 bytes, a 2-byte pivot
+  // mask, two matrices and a 16-byte seed: 2 · 23 + 16 = 62. q = 128 also
+  // takes 7 bits; q = 129 takes 8, so 24 + 2 bytes a matrix.
+  const ok = runCheck('public-key-size', pkTable([
+    { set: 'a', category: 1, n: 10, k: 4, q: 127, s: 3, pk: 62 },
+    { set: 'b', category: 1, n: 10, k: 4, q: 128, s: 3, pk: 62 },
+    { set: 'c', category: 5, n: 10, k: 4, q: 129, s: 2, pk: 58 },
+  ]));
+  assert.equal(ok.meets, true);
+  const off = runCheck('public-key-size', pkTable([{ set: 'd', category: 1, n: 10, k: 4, q: 127, s: 3, pk: 63 }]));
+  assert.equal(off.meets, false);
+  assert.deepEqual(off.rows[0], { set: 'd', value: '62 B', target: '63 B', meets: false });
+});
+
+test('public-key size: refuses tables it cannot read', () => {
+  assert.throws(() => runCheck('public-key-size', pkTable([{ set: 'a', category: 2, n: 10, k: 4, q: 127, s: 3, pk: 1 }])), /category 2/);
+  assert.throws(() => runCheck('public-key-size', pkTable([{ set: 'a', category: 1, n: 10, k: 10, q: 127, s: 3, pk: 1 }])), /below n/);
+  assert.throws(() => runCheck('public-key-size', pkTable([{ set: 'a', category: 1, n: 10, k: 4, q: 1, s: 3, pk: 1 }])), /at least 2/);
+  assert.throws(() => runCheck('public-key-size', pkTable([{ set: 'a', category: 1, n: 10, k: 4, q: 127, s: 3, pk: '62' }])), /whole number/);
+});

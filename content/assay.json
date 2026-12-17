@@ -273,6 +273,20 @@
         "Assay.mkCanonSignatureSparse_euf_cma_bound": "Proved (a bound on the multi-target problem modulo `H`)"
       }
     },
+    "less-shape-complete": {
+      "status": "proved",
+      "module": "Assay/Signature.lean",
+      "declarations": [
+        "Assay.mkCanonSignatureSparse_perfectlyComplete"
+      ],
+      "statement": "Signatures of the LESS shape (s public keys given as canonical forms, t rounds with canonical-form commitments, weight-w challenges) made with the matching secret key always verify.",
+      "surface": {
+        "Assay.mkCanonSignatureSparse_perfectlyComplete": "Proved (a bound on the multi-target problem modulo `H`)"
+      },
+      "lines": {
+        "Assay.mkCanonSignatureSparse_perfectlyComplete": 602
+      }
+    },
     "less-shape-two-key": {
       "status": "proved",
       "module": "Assay/Problem/GroupAction.lean",

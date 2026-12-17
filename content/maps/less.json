@@ -8,13 +8,29 @@
   "summary": "Signs by proving knowledge of a secret map between linear codes, without revealing it.",
   "scope": "The cited results are about LESS’s shape: its group action, keys and challenges, not its reference code or byte encodings.",
   "standardisation": "Second-round candidate in NIST’s additional signatures process; not advanced to the third round (May 2026). This page follows the round-2 specification.",
-  "contentStatus": "partial",
+  "contentStatus": "complete",
   "specification": {
     "title": "LESS: Linear Equivalence Signature Scheme",
     "version": "2.0",
     "date": "2025-02-07",
-    "url": "https://less-project.com/LESS-2025-02-07.pdf"
+    "url": "https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/round-2/spec-files/less-spec-round2-web.pdf"
   },
+  "errata": [
+    {
+      "date": "2026-12-17",
+      "text": "Section references corrected against the specification: linear codes and monomial maps are defined in §1.1, and SampleChallenge is Algorithm 8, not Algorithm 2."
+    },
+    {
+      "date": "2026-12-17",
+      "block": "canonical",
+      "text": "The canonical-form goal cited Assay’s `CanonicalForm`, which defines the property rather than showing the specification’s $CF$ has it; the goal now shows No evidence."
+    },
+    {
+      "date": "2026-12-17",
+      "block": "fiat-shamir",
+      "text": "The Fiat–Shamir block described the forgery bound as a sum of a solver’s success and further terms. Assay’s theorem is a rewinding bound; it is now stated as the theorem has it, under Forgery bound."
+    }
+  ],
   "provenance": {
     "author": "Assay web app maintainers (first draft, for review)"
   },
@@ -212,7 +228,7 @@
     "figureCaption": "Colours mark what is secret, what is public, what is hashed or random, and what is checked. On a narrow screen the figure scrolls sideways."
   },
   "parameters": {
-    "caption": "From Table 4 of the round-2 specification; q = 127 for every set. The last column is computed here: the base-2 logarithm of the number of challenges, C(t, w) · (s − 1)^w, which is one term of the security bound, not the security level.",
+    "caption": "From Table 4 of the specification; sizes in bytes, the signature’s at its worst case. The last column is computed here: the base-2 logarithm of the number of challenges, C(t, w) · (s − 1)^w, which is one term of the security bound, not the security level.",
     "columns": [
       {
         "key": "set",
@@ -231,6 +247,10 @@
         "label": "k"
       },
       {
+        "key": "q",
+        "label": "q"
+      },
+      {
         "key": "s",
         "label": "s"
       },
@@ -243,6 +263,14 @@
         "label": "w"
       },
       {
+        "key": "pk",
+        "label": "Public key (B)"
+      },
+      {
+        "key": "sig",
+        "label": "Signature (B)"
+      },
+      {
         "key": "challengeBits",
         "label": "log₂ C(t, w)(s − 1)^w"
       }
@@ -253,9 +281,12 @@
         "category": 1,
         "n": 252,
         "k": 126,
+        "q": 127,
         "s": 2,
         "t": 192,
         "w": 36,
+        "pk": 13940,
+        "sig": 2625,
         "challengeBits": "129.91"
       },
       {
@@ -263,9 +294,12 @@
         "category": 1,
         "n": 252,
         "k": 126,
+        "q": 127,
         "s": 4,
         "t": 68,
         "w": 42,
+        "pk": 41788,
+        "sig": 1825,
         "challengeBits": "128.49"
       },
       {
@@ -273,9 +307,12 @@
         "category": 1,
         "n": 252,
         "k": 126,
+        "q": 127,
         "s": 8,
         "t": 45,
         "w": 34,
+        "pk": 97484,
+        "sig": 1329,
         "challengeBits": "128.69"
       },
       {
@@ -283,9 +320,12 @@
         "category": 3,
         "n": 400,
         "k": 200,
+        "q": 127,
         "s": 2,
         "t": 220,
         "w": 68,
+        "pk": 35074,
+        "sig": 6329,
         "challengeBits": "192.16"
       },
       {
@@ -293,9 +333,12 @@
         "category": 3,
         "n": 400,
         "k": 200,
+        "q": 127,
         "s": 4,
         "t": 102,
         "w": 61,
+        "pk": 105174,
+        "sig": 4131,
         "challengeBits": "192.20"
       },
       {
@@ -303,9 +346,12 @@
         "category": 5,
         "n": 548,
         "k": 274,
+        "q": 127,
         "s": 2,
         "t": 345,
         "w": 75,
+        "pk": 65793,
+        "sig": 10680,
         "challengeBits": "256.34"
       },
       {
@@ -313,9 +359,12 @@
         "category": 5,
         "n": 548,
         "k": 274,
+        "q": 127,
         "s": 4,
         "t": 137,
         "w": 79,
+        "pk": 197315,
+        "sig": 7436,
         "challengeBits": "256.02"
       }
     ]
@@ -326,8 +375,12 @@
       "title": "Algorithms"
     },
     {
-      "id": "blocks",
-      "title": "Building blocks"
+      "id": "protocol",
+      "title": "Protocol"
+    },
+    {
+      "id": "codes",
+      "title": "Codes and maps"
     },
     {
       "id": "security",
@@ -341,8 +394,23 @@
       "kind": "algorithm",
       "lane": "algorithms",
       "order": 1,
-      "status": "outline",
-      "purpose": "Draws secret monomial maps and publishes, in a standard form, the codes they carry the base code to."
+      "status": "written",
+      "purpose": "Draws secret monomial maps from one seed and publishes, in a standard form, the codes they carry a base code to.",
+      "specRef": "§3.2, Algorithm 1; §3.1 (Monomial Inversions); §6, Table 3",
+      "plain": [
+        "Key generation starts from one secret seed. It expands a public seed, and from that a random base code $G_0$; then it draws $s − 1$ secret scrambles and publishes the base code scrambled by each, written in a standard form. The secret key is the seed alone: everything else is recomputed from it when it is needed."
+      ],
+      "precise": [
+        "An XOF state on $seed_{sk}$ yields $seed_{pk}$ and then $seed_1, …, seed_{s−1}$. $G_0 = SampleGenerator(seed_{pk})$. For each $i$, $τ_i = SampleMonomial(seed_i)$, $µ_i = τ_i^{−1}$ and $G_i = RREF(µ_i(G_0))$. The keys are $sk = seed_{sk}$ and $pk = (seed_{pk}, G_1, …, G_{s−1})$.",
+        "Signing needs $τ_i = µ_i^{−1}$, so sampling $τ_i$ and inverting it once here means signing never inverts a map. Each $G_i$ is stored as its pivot positions ($n$ bits) and its $k(n − k)$ other entries at $⌈log_2 q⌉ = 7$ bits each (Algorithm 16), so the public key has $(s − 1) · (⌈7k(n − k)/8⌉ + ⌈n/8⌉) + ℓ_{pub}$ bytes, with $ℓ_{pub}$ = 16, 24 or 32 for categories 1, 3 and 5."
+      ],
+      "goals": [
+        {
+          "id": "size",
+          "text": "The public key of every parameter set has the size Table 4 gives, by the encoding of Table 3.",
+          "check": "public-key-size"
+        }
+      ]
     },
     {
       "id": "sign",
@@ -350,8 +418,22 @@
       "kind": "algorithm",
       "lane": "algorithms",
       "order": 2,
-      "status": "outline",
-      "purpose": "Commits to t freshly scrambled codes, hashes them with the message to a challenge, and answers the opened rounds."
+      "status": "written",
+      "purpose": "Commits to t freshly scrambled codes, hashes them with the message to a challenge, and answers the opened rounds.",
+      "specRef": "§3.2, Algorithm 2",
+      "plain": [
+        "The signer recomputes its secret scrambles from its seed and draws a fresh salt. In each of $t$ rounds it scrambles the base code with a new random scramble and records the round’s canonical form. A hash of all of them, the salt and the message picks the $w$ rounds to open and, for each, a public key. An opened round gets a short answer linking that key to the round; the other rounds are covered by a few nodes of a seed tree."
+      ],
+      "precise": [
+        {
+          "steps": [
+            "Recompute $G_0$ and $τ_1, …, τ_{s−1}$ from $seed_{sk}$ (lines 1–6). Draw a $2λ$-bit $salt$; derive $seed_{tree}$ and a blinding state from $seed_{sk}$; let $seed^{(1)}, …, seed^{(t)} = BuildGGM(seed_{tree}, salt)$ (lines 7–10).",
+            "For each round $i$: $µ̃^{(i)} = SampleMonomial(seed^{(i)} ‖ salt ‖ i)$; $((I_k | A^{(i)}), π^{(i)}) = RREF^∗(µ̃^{(i)}(G_0))$; blind $A^{(i)}$; $B^{(i)} = CF(A^{(i)})$ (lines 11–15). If $CF$ fails, $seed^{(i)}$ is incremented and the round redone.",
+            "$cmt = Hash(B^{(1)} ‖ … ‖ B^{(t)} ‖ salt ‖ msg)$; $b = SampleChallenge(cmt)$; $U$ is the set of rounds where $b$ is nonzero; $path = GGMPath(seed_{tree}, salt, U)$ (lines 16–19).",
+            "For $i ∈ U$, $rsp^{(i)} = CosetRep(π^{(i)} ∘ µ̃^{(i)} ∘ τ_{b^{(i)}})$. The signature is $(cmt, salt, path, \\{rsp^{(i)}\\}_{i ∈ U})$ (lines 20–22); since $path$ varies in length, one byte giving its number of seeds is appended."
+          ]
+        }
+      ]
     },
     {
       "id": "verify",
@@ -359,12 +441,28 @@
       "kind": "algorithm",
       "lane": "algorithms",
       "order": 3,
-      "status": "outline",
+      "status": "written",
       "purpose": "Recomputes the commitments from the answers and the seeds, and checks that they hash to the same challenge.",
       "goals": [
         {
           "id": "correct",
-          "text": "Verification accepts every signature that signing makes with the matching secret key."
+          "text": "Verification accepts every signature that signing makes with the matching secret key.",
+          "establishedBy": [
+            "less-shape-complete"
+          ]
+        }
+      ],
+      "specRef": "§3.2, Algorithm 3",
+      "plain": [
+        "The verifier redoes the signer’s work. From the hash in the signature it recomputes which rounds were opened, and with which keys. It rebuilds the seeds of the other rounds from the published tree nodes and redoes those rounds exactly. For an opened round, the answer tells it how to bring the chosen public key into standard form. It hashes every round’s canonical form with the salt and the message, and accepts only if that gives the hash it started from."
+      ],
+      "precise": [
+        {
+          "steps": [
+            "$G_0 = SampleGenerator(seed_{pk})$; $b = SampleChallenge(cmt)$ and $U$ its support; $seed^{(i)}$ for $i ∉ U$ from $RebuildGGM(path, U, salt)$ (lines 1–7).",
+            "For $i ∉ U$, $A^{(i)}$ is recomputed as in signing, without blinding. For $i ∈ U$, reject unless $rsp^{(i)}$ has weight $k$ ($CheckCosetRep$, Algorithm 18); then $A^{(i)} = G_1’^{−1} G_2’$, with $G_1’$ the columns of $G_{b^{(i)}}$ that $rsp^{(i)}$ marks and $G_2’$ the others (lines 8–17).",
+            "Accept if and only if $Hash(CF(A^{(1)}) ‖ … ‖ CF(A^{(t)}) ‖ salt ‖ msg) = cmt$ (lines 18–23)."
+          ]
         }
       ]
     },
@@ -372,7 +470,7 @@
       "id": "codes",
       "title": "Linear codes",
       "kind": "data",
-      "lane": "blocks",
+      "lane": "codes",
       "order": 1,
       "status": "written",
       "plain": [
@@ -380,9 +478,9 @@
       ],
       "precise": [
         "A linear code of length $n$ and dimension $k$ over $F_q$ is a $k$-dimensional subspace $C ⊆ F_q^n$. A generator matrix $G ∈ F_q^{k×n}$ has rank $k$ and row space $C$. For every $S ∈ GL_k(F_q)$, $SG$ generates the same code, so a code is an orbit of $GL_k(F_q)$ acting on generator matrices from the left.",
-        "LESS fixes $q = 127$, a prime, so every field element fits in one byte, and uses $k = n/2$ with $n ∈ \\{252, 400, 548\\}$."
+        "LESS fixes $q = 127$, a prime, so every field element fits in 7 bits, and uses $k = n/2$ with $n ∈ \\{252, 400, 548\\}$."
       ],
-      "specRef": "§3.1",
+      "specRef": "§1.1 (Linear Codes); §6, Table 4",
       "purpose": "The objects LESS works with: linear codes, each given by a generator matrix.",
       "context": [
         "linear-codes"
@@ -392,7 +490,7 @@
       "id": "monomial",
       "title": "Monomial maps",
       "kind": "data",
-      "lane": "blocks",
+      "lane": "codes",
       "order": 2,
       "status": "written",
       "plain": [
@@ -400,51 +498,131 @@
       ],
       "precise": [
         "A monomial map is $x ↦ x Q$ with $Q = P D$, for $P$ an $n×n$ permutation matrix and $D$ an invertible diagonal matrix. They form a group of order $n! (q − 1)^n$, and over a finite field they are exactly the linear maps of $F_q^n$ that preserve Hamming weight.",
-        "Two codes are *monomially equivalent* when a monomial map carries one onto the other. Finding such a map for two given codes is the linear (or monomial) code equivalence problem, LEP. Key generation draws $Q_1, …, Q_{s−1}$ from a secret seed; the public codes are those generated by $G_0 Q_i$."
+        "Two codes are *monomially equivalent* when a monomial map carries one onto the other. The specification’s Linear Equivalence Problem (LEP) asks, given $G$ and $G’ = RREF(µ(G))$, for a monomial map $µ$. Key generation draws $τ_1, …, τ_{s−1}$ from seeds and uses $µ_i = τ_i^{−1}$; the public codes are those generated by $µ_i(G_0)$."
       ],
-      "specRef": "§2 and §3.1",
+      "specRef": "§1.1 (Isometries); §2",
       "purpose": "The secret: a shuffle of positions with a nonzero factor on each, carrying one code to another.",
       "context": [
         "mce-problem"
       ]
     },
     {
+      "id": "systematic",
+      "title": "Systematic form",
+      "kind": "primitive",
+      "lane": "codes",
+      "order": 3,
+      "status": "written",
+      "purpose": "Writes a generator matrix as (I_k | A), so each code has one standard description that hides how it was made.",
+      "plain": [
+        "Many matrices describe one code. Row reduction picks a standard one: the first $k$ columns become the identity, and the rest, $A$, carries the code. When the first $k$ columns cannot become the identity, some columns are moved to the front first, and the move is recorded.",
+        "Publishing the scrambled matrix itself would give the secret away: its columns are the base code’s columns, shuffled and rescaled, and they can be matched one by one. Row reduction mixes the rows, so only the code is left to see."
+      ],
+      "precise": [
+        "$RREF(G)$ is Gauss–Jordan elimination (Algorithm 4). For a full-rank $G$ it depends only on the row space, so it is a canonical form for $GL_k(F_q)$ acting on generator matrices from the left.",
+        "$RREF^∗(G)$ (Algorithm 5) also returns a permutation $π ∈ S_{k,n}$ that moves the pivot columns to the front: $RREF^∗(G) = RREF(π(G)) = (I_k | A)$, and $π = id$ when the first $k$ columns of $G$ are invertible (§1.1). A public key is stored as its pivot positions and its other entries (Algorithms 16 and 17)."
+      ],
+      "specRef": "§1.1 (Standard Forms); §4.1, Algorithms 4 and 5; §4.2, Algorithms 16 and 17",
+      "context": [
+        "point-reveals-secret"
+      ]
+    },
+    {
       "id": "canonical",
       "title": "Canonical forms",
       "kind": "primitive",
-      "lane": "blocks",
-      "order": 3,
+      "lane": "codes",
+      "order": 4,
       "status": "written",
       "plain": [
-        "Publishing the scrambled matrix itself would give the secret away: its columns are just the original columns, shuffled and rescaled, and they can be matched one by one. So LESS publishes each code in a standard form that depends only on the code, not on which matrix produced it. Two matrices of the same code always give the same standard form.",
-        "Commitments use a stronger standard form still, one that also forgets some reshuffling. That lets a response reveal less than a whole scramble."
+        "A round’s commitment should depend on as little as possible. LESS commits to a form of the matrix $A$ that forgets any shuffling and rescaling of its rows and of its columns. Two matrices that differ only that way get the same form. Because the form forgets so much, the answer to an opened round only has to name $k$ columns, not a whole scramble."
       ],
       "precise": [
-        "A canonical form for an action of a group $H$ on $X$ is a map $canon$ with $canon(x) ∈ H·x$ and $canon(x) = canon(y) ⇔ H·x = H·y$. Public keys are $G_i = RREF(G_0 Q_i)$: the reduced row echelon form is canonical for $GL_k$ acting on rows, so it fixes the code and nothing else (the encoding also records the pivot columns).",
-        "For commitments the specification writes the systematic form as $(I_k | A)$ and computes $CF(A)$, a canonical form of $A$ under monomial maps of its rows and of its columns: $CF(A) = CF(Q_r A Q_c)$. $CF$ may fail on some matrices, and the signer then resamples. A response for an opened round is a coset representative, encoded by an information set of $k$ columns.",
+        "For $A ∈ F_q^{k×(n−k)}$, $CF(A)$ is either a failure $⊥$ or a matrix $Q_r A Q_c$ for monomial matrices $Q_r$ ($k × k$) and $Q_c$ ($(n−k) × (n−k)$), and $CF(A) = CF(Q_r A Q_c)$ for all such $Q_r, Q_c$ (§3.1).",
+        "Algorithm 9 computes it: for each row $i$, multiply every row entrywise by the inverses of row $i$’s entries; scale each row by the inverse of its sum, or by the sum of its entries’ inverses when that sum is 0, and fail when both are 0 (Algorithm 19); sort the rows, then the columns (Algorithm 20); keep the least result in the specification’s order. On $⊥$ the signer redoes the round with the next seed (§3.2).",
         "Assay’s generic results take any canonical form for a second action $H$ that commutes with the scheme’s group. Since the actions commute, the scheme’s group permutes the $H$-orbits, which is what the four protocol properties need. How the specification’s $CF$ and its coset-representative responses instantiate that is not something this page cites."
       ],
-      "specRef": "§3.1, §4.1 (Algorithm 9)",
-      "purpose": "Publishes a code in a form that depends only on the code, never on the matrix that produced it.",
+      "specRef": "§3.1 (Reducing Witness Size via Canonical Forms); §4.1, Algorithm 9; §4.2, Algorithms 19 and 20",
+      "purpose": "Reduces a round’s matrix to a form that forgets any reordering and rescaling of its rows and columns.",
       "context": [
-        "point-reveals-secret"
+        "canonical-form"
       ],
       "goals": [
         {
           "id": "orbit",
-          "text": "Two inputs get the same canonical form exactly when they lie in one orbit.",
-          "establishedBy": [
-            "canonical-form"
-          ]
+          "text": "Where $CF$ does not fail, two matrices get the same canonical form exactly when one is $Q_r A Q_c$ for the other."
         }
       ]
+    },
+    {
+      "id": "coset-rep",
+      "title": "Coset representative",
+      "kind": "primitive",
+      "lane": "codes",
+      "order": 5,
+      "status": "written",
+      "purpose": "Answers an opened round with the k columns to put first, an n-bit string, instead of a whole monomial map.",
+      "plain": [
+        "On an opened round the signer must show how a public code reaches the round’s canonical form. The canonical form already forgets how the rows and the remaining columns are ordered and scaled, so it is enough to say which $k$ columns of the public code to put first. The verifier row-reduces on those columns and recomputes the canonical form."
+      ],
+      "precise": [
+        "Let $F ⊆ M_n$ be the monomial maps that act separately on the first $k$ and the last $n − k$ coordinates. Every $µ ∈ M_n$ is $φ ∘ π$ for exactly one $π ∈ S_{k,n}$ and $φ ∈ F$ (§3.1, equation (1)), so a coset $Fµ$ is fixed by the size-$k$ set of columns $π$ moves to the front. $CosetRep$ returns that set as an $n$-bit string of weight $k$ (Algorithm 10), and $UnpackCosetRep$ rebuilds $π$ from it (Algorithm 11).",
+        "For an opened round with key $j = b^{(i)}$, $rsp^{(i)} = CosetRep(π^{(i)} ∘ µ̃^{(i)} ∘ τ_j)$, $⌈n/8⌉$ bytes. The verifier rejects a string whose weight is not $k$ (Algorithm 18) and otherwise computes $A$ from the columns of $G_j$ inside and outside the set (Algorithm 3, lines 13–17)."
+      ],
+      "specRef": "§3.1 (Reducing Witness Size via Canonical Forms); §4.1, Algorithms 10 and 11; §4.2, Algorithm 18",
+      "goals": [
+        {
+          "id": "reach",
+          "text": "From the columns an honest answer names, the verifier reaches the canonical form the signer committed to."
+        }
+      ]
+    },
+    {
+      "id": "blinding",
+      "title": "Blinding",
+      "kind": "primitive",
+      "lane": "codes",
+      "order": 6,
+      "status": "written",
+      "purpose": "Rescrambles the signer’s input to the canonical form at random, so a timing leak there reveals nothing new.",
+      "plain": [
+        "The fast way to compute the canonical form takes longer on some inputs than on others, which could leak the signer’s random scramble through timing. So before computing it the signer scrambles the input once more, at random, in a way the canonical form ignores. The result is the same, computed from an input that tells an observer nothing the signature does not."
+      ],
+      "precise": [
+        "$Blind(A) = M_l A M_r$ for monomial $M_l$ ($k × k$) and $M_r$ ($(n−k) × (n−k)$) sampled from a state derived from $seed_{sk}$ (Algorithm 24; Algorithm 2, lines 10 and 14). Since $CF(Q_r A Q_c) = CF(A)$, the commitment does not change.",
+        "The specification’s argument assumes a side channel reveals $CF$’s whole input. Unblinded, that input is $Q_r’ A’ Q_c’$ for the verifier’s $A’$, and would reveal $Q_r’$ and $Q_c’$; blinded, it is $Q̃_r A’ Q̃_c$ with $Q̃_r, Q̃_c$ uniform, a uniform element of $A’$’s orbit (§4.3). Signing also caps the pivots $RREF^∗$ reuses at 25, 51 or 79 (categories 1, 3, 5), so that step runs in constant time except with small probability."
+      ],
+      "specRef": "§4.3 (Reusing Pivots during RREF Computation; Blinding); Algorithm 24",
+      "goals": [
+        {
+          "id": "leak",
+          "text": "A side channel that reveals the canonical form’s whole input learns nothing the signature does not already reveal."
+        }
+      ]
+    },
+    {
+      "id": "seed-expansion",
+      "title": "Seed expansion",
+      "kind": "primitive",
+      "lane": "protocol",
+      "order": 1,
+      "status": "written",
+      "purpose": "Expands short seeds into the base code, the secret maps and each round’s random map, with SHAKE.",
+      "plain": [
+        "LESS keeps and sends seeds, not the objects they make. A seed feeds an extendable-output hash function, whose output is cut into numbers of the right size; numbers out of range are dropped. The base code, the secret scrambles and every round’s random scramble are rebuilt this way whenever they are needed."
+      ],
+      "precise": [
+        "The XOF is SHAKE-128 in category 1 and SHAKE-256 in categories 3 and 5; $Hash$ is SHA-3 with a $2λ$-bit digest (§4.1). $SampleUniformNumber(state, m)$ reads $⌈log_2 m⌉$-bit pieces of 64-bit XOF words and rejects those $≥ m$ (Algorithm 15).",
+        "$SampleGenerator$ fills the $k(n − k)$ entries beside $I_k$ with numbers below $q$ (Algorithm 6). $SampleMonomial$ draws $n$ coefficients in $[1, q − 1]$, then a permutation by $n$ swaps (Algorithm 7). A round’s map is sampled from $seed^{(i)} ‖ salt ‖ i$: the salt and the round index enter every call, against collision attacks on the commitments (§3.1)."
+      ],
+      "specRef": "§3.1 (Compression of Random Elements; Fiat-Shamir); §4.1, Algorithms 6 and 7; §4.2, Algorithm 15"
     },
     {
       "id": "round",
       "title": "Identification round",
       "kind": "construction",
-      "lane": "blocks",
-      "order": 4,
+      "lane": "protocol",
+      "order": 2,
       "status": "written",
       "concept": "group-actions",
       "figure": {
@@ -555,7 +733,7 @@
         "Someone who does not know $g$ can prepare an answer for one side of the coin, never both, so each round catches a cheater half the time. And anyone who could answer both sides for one commitment could compute $g$ from the two answers."
       ],
       "precise": [
-        "Let a finite group $G$ act on $X$, with relation $(x_0, x_1) ↦ \\{g : g·x_0 = x_1\\}$. Commit $a = h·x_0$ for uniform $h ∈ G$; challenge $c ∈ \\{0, 1\\}$; respond $r = h$ or $r = h g^{−1}$; accept iff $r·x_c = a$. With canonical forms, $a = canon(h·x_0)$ and the check is $canon(r·x_c) = a$.",
+        "Assay states the round for any finite group $G$ acting on $X$, with relation $(x_0, x_1) ↦ \\{g : g·x_0 = x_1\\}$. Commit $a = h·x_0$ for uniform $h ∈ G$; challenge $c ∈ \\{0, 1\\}$; respond $r = h$ or $r = h g^{−1}$; accept if and only if $r·x_c = a$. With canonical forms, $a = canon(h·x_0)$ and the check is $canon(r·x_c) = a$.",
         {
           "list": [
             "*Completeness*: $(h g^{−1})·(g·x_0) = h·x_0$.",
@@ -563,9 +741,10 @@
             "*Perfect honest-verifier zero knowledge*: draw $c$ and a uniform $r$, output $(r·x_c, c, r)$; this is distributed exactly as an honest transcript, since $r$ is uniform in both branches.",
             "*Commitment predictability*: a commitment takes any given value with probability at most $k / |G|$, for $k$ a bound on the stabilisers."
           ]
-        }
+        },
+        "In LESS (Figure 4) the commitment is $Hash(CF(A))$ for the systematic form $(I_k | A)$ of $µ̃(G)$, and the answer to challenge 1 is the coset representative of $π ∘ µ̃ ∘ µ^{−1}$, not the map itself. The specification states special soundness then rests on CF-LEP (§5, Problem 1)."
       ],
-      "specRef": "§3.1",
+      "specRef": "§1.2 (Figures 1 and 2); §3.1 (Figures 3 and 4); §5",
       "purpose": "One round that shows knowledge of the secret map without revealing it.",
       "goals": [
         {
@@ -598,8 +777,8 @@
       "id": "keys",
       "title": "Several public keys",
       "kind": "construction",
-      "lane": "blocks",
-      "order": 5,
+      "lane": "protocol",
+      "order": 3,
       "status": "written",
       "plain": [
         "LESS can publish more than one scrambled code, all linked to the same base code. A challenge then names *which* public code to link to the commitment, so a cheater guessing in advance has more to guess. The price is a larger public key: the parameter sets trade key size for signature size through $s$, the number of codes."
@@ -607,7 +786,7 @@
       "precise": [
         "Keys $x_i = g_i·x_0$ for $i < s$, with $g_0 = 1$. A challenge is $c ∈ \\{0, …, s−1\\}$ and the response $h g_c^{−1}$. Special soundness now extracts only an element carrying one public key into the orbit of another, $g·x_i ∈ H·x_j$ with $i ≠ j$: the *multi-target* problem. A random self-reduction shows it is at most twice as easy as the problem with one key, so the bound below rests on the one-key problem."
       ],
-      "specRef": "§3.1, §3.2 (Algorithm 1)",
+      "specRef": "§3.1 (Multiple Public Keys); §3.2, Algorithm 1",
       "purpose": "Several public codes, all scrambles of one base code, so each challenge also picks a key.",
       "goals": [
         {
@@ -630,17 +809,18 @@
       "id": "challenge",
       "title": "Fixed-weight challenge",
       "kind": "primitive",
-      "lane": "blocks",
-      "order": 6,
+      "lane": "protocol",
+      "order": 4,
       "status": "written",
       "concept": "fiat-shamir",
       "plain": [
         "One round catches a cheater only some of the time, so a signature runs $t$ rounds side by side. Exactly $w$ of them are opened, each against one of the public codes; the rest only reveal their random seed. A forger has to guess the whole pattern in advance: which $w$ rounds, and which code for each. The parameter table on this page counts the patterns for each set."
       ],
       "precise": [
-        "The challenge is a vector in $\\{0, …, s−1\\}^t$ with exactly $w$ nonzero entries. There are $C(t, w) · (s−1)^w$ of them, and the parameter sets make this at least $2^λ$ for their category. This is the *challenge term* of the forgery bound; the security level also depends on the hardness of the code problem and on the hash."
+        "The challenge is a vector in $\\{0, …, s−1\\}^t$ with exactly $w$ nonzero entries. There are $C(t, w) · (s−1)^w$ of them, and the parameter sets make this at least $2^λ$ for their category. This is the *challenge term* of the forgery bound; the security level also depends on the hardness of the code problem and on the hash.",
+        "$SampleChallenge(cmt)$ seeds an XOF with $cmt$, draws the $w$ nonzero values in $[1, s − 1]$ (all 1 when $s = 2$) into the last $w$ positions, and spreads them over the $t$ positions by swaps (Algorithm 8)."
       ],
-      "specRef": "§3.1; Algorithm 2 (SampleChallenge)",
+      "specRef": "§3.1 (Fixed-Weight Challenges); §4.1, Algorithm 8",
       "purpose": "Runs t rounds side by side and opens a fixed number w of them, each against one public code.",
       "goals": [
         {
@@ -661,25 +841,26 @@
       "id": "fiat-shamir",
       "title": "Fiat–Shamir hash",
       "kind": "construction",
-      "lane": "blocks",
-      "order": 7,
+      "lane": "protocol",
+      "order": 5,
       "status": "written",
       "concept": "fiat-shamir",
       "plain": [
         "A signature has no verifier to flip coins, so the coins come from a hash of the commitments, a random salt and the message. Change the message, or any commitment, and the rounds that get opened change unpredictably; that is what stops a forger choosing commitments after seeing the challenge."
       ],
       "precise": [
-        "$digest = Hash(CF_1 ‖ … ‖ CF_t ‖ salt ‖ msg)$ with SHA-3 at a $2λ$-bit digest, and the challenge vector is expanded from the digest by an XOF (SHAKE-128 in category 1, SHAKE-256 otherwise). In the random-oracle model, a chosen-message forger against this shape succeeds with probability at most the success of a named algorithm for the multi-target problem, plus the challenge term $1 / (C(t, w) · n^w)$ for $n = s − 1$, plus terms for simulating signatures."
+        "$cmt = Hash(B^{(1)} ‖ … ‖ B^{(t)} ‖ salt ‖ msg)$, SHA-3 with a $2λ$-bit digest, and the challenge is expanded from $cmt$ by the XOF. LESS is commitment-recoverable: a signature carries $cmt$, not the commitments, and the verifier recomputes them.",
+        "The forgery bound below treats $Hash$ as a random oracle. The specification argues security in that model, and plausibly in the quantum random-oracle model (§2)."
       ],
-      "specRef": "§3.2 (Algorithm 2), §4.1",
+      "specRef": "§2; §3.1 (Fiat-Shamir); §3.2, Algorithm 2, line 16; §4.1",
       "purpose": "Replaces the verifier’s coins with a hash of the commitments, a salt and the message."
     },
     {
       "id": "seed-tree",
       "title": "Seed tree",
       "kind": "primitive",
-      "lane": "blocks",
-      "order": 8,
+      "lane": "protocol",
+      "order": 6,
       "status": "written",
       "concept": "seed-trees",
       "interactive": "seed-tree",
@@ -688,9 +869,9 @@
         "Try it in the figure: draw a challenge, or click rounds to switch them, and watch which nodes the signer has to publish."
       ],
       "precise": [
-        "A GGM tree: each node’s seed expands into its two children’s seeds with a PRNG fed the parent seed, the salt and the node’s index. To reveal a set $S$ of leaves, publish the seeds of the maximal subtrees whose leaves all lie in $S$ (the *cover*). Re-expanding a published node gives every leaf below it, and no published node lies above a hidden leaf. When $t$ is not a power of two the specification merges full subtrees, one per bit set in $t$, into a truncated tree."
+        "A GGM tree: each node’s seed expands into its two children’s seeds with a PRNG fed the node’s seed, the salt and the node’s 16-bit index. To reveal a set $S$ of leaves, publish the seeds of the maximal subtrees whose leaves all lie in $S$ (the *cover*). Re-expanding a published node gives every leaf below it, and no published node lies above a hidden leaf. When $t$ is not a power of two the specification merges full subtrees, one per bit set in $t$, into a truncated tree."
       ],
-      "specRef": "§3.1, §4.1 (Algorithms 12–14)",
+      "specRef": "§3.1 (GGM Trees); §4.1, Algorithms 12–14",
       "purpose": "Reveals the seeds of the rounds that are not opened compactly, and keeps the opened rounds’ seeds hidden.",
       "goals": [
         {
@@ -708,7 +889,7 @@
       "kind": "property",
       "lane": "security",
       "order": 1,
-      "status": "outline",
+      "status": "written",
       "purpose": "Bounds a forger’s success by the success of recovering a secret map, plus explicit terms.",
       "goals": [
         {
@@ -717,7 +898,19 @@
           "establishedBy": [
             "less-shape-bound"
           ]
+        },
+        {
+          "id": "quantum",
+          "text": "The same holds against a quantum forger in the quantum random-oracle model."
         }
+      ],
+      "specRef": "§2 (What is the security basis of LESS?); §5",
+      "plain": [
+        "This is the statement the rest of the map supports. If the hash behaves like a random function, anyone who forges signatures can be turned into a program that solves the code problem behind the keys, and the bound says how often. Reading it as security still takes an assumption: that the code problem is hard for codes drawn the way LESS draws them."
+      ],
+      "precise": [
+        "For a forger with advantage $ε$ after $q_S$ signing and $q_H$ hash queries, let $ε’ = ε − q_S (q_S + q_H) (k / |G|)^t$, where $k$ bounds how many group elements carry a point into its own $H$-orbit. Then $ε’ · (ε’ / (q_H + 1) − 1 / (C(t, w) · (s − 1)^w))$ is at most the success of a named reduction against the multi-target problem modulo $H$: find $g$ and keys $i ≠ j$ with $g·x_i ∈ H·x_j$ (`Assay.mkCanonSignatureSparse_euf_cma_bound`).",
+        "With a factor 2, a random self-reduction puts the same bound on the one-key problem (`Assay.mkCanonSignatureSparse_euf_cma_twoKey_bound`). Both are in the random-oracle model only. That this group action and $H$ are LESS’s codes and $CF$ is this page’s reading, not a cited theorem."
       ]
     },
     {
@@ -727,12 +920,14 @@
       "lane": "security",
       "order": 2,
       "status": "written",
-      "specRef": "§2 (the Linear Equivalence Problem), §5, Appendix B",
+      "specRef": "§2 (What is the Linear Equivalence Problem?); §5, Problem 1; §5.1; Appendix B",
       "plain": [
-        "Every bound on this map says: a forger can be turned into a program that recovers a scramble from the public codes. So LESS is as hard to forge as that recovery is hard, for codes drawn the way LESS draws them. Nobody knows a fast way to do it at these sizes; Assay assumes nothing about it and states exactly which problem the bounds rest on."
+        "Every bound on this map says: a forger can be turned into a program that recovers a scramble from the public codes. So LESS is as hard to forge as that recovery is hard, for codes drawn the way LESS draws them. Nobody knows a fast way to do it at these sizes, and the parameters are chosen so that the best known attacks, which look for short words in both codes, cost more than $2^λ$. Assay assumes nothing about it and states exactly which problem the bounds rest on."
       ],
       "precise": [
-        "Key recovery is monomial code equivalence on LESS’s key distribution: given $G_0$ and $RREF(G_0 Q)$, find a monomial $Q'$ with $RREF(G_0 Q') = RREF(G_0 Q)$. Graph isomorphism reduces to monomial code equivalence, which shows the problem is at least as hard as graph isomorphism *in the worst case*; it says nothing about random instances, which is the case a scheme needs."
+        "Key recovery is monomial code equivalence on LESS’s key distribution: given $G_0$ and $RREF(G_0 Q)$, find a monomial $Q'$ with $RREF(G_0 Q') = RREF(G_0 Q)$. Graph isomorphism reduces to monomial code equivalence, which shows the problem is at least as hard as graph isomorphism *in the worst case*; it says nothing about random instances, which is the case a scheme needs.",
+        "The specification bases special soundness on CF-LEP: given $G, G’$, find size-$k$ sets $J, J’$ with $CF(G_J^{−1} G_{\\bar J}) = CF(G_{J’}’^{−1} G_{\\bar J’}’)$ (§5, Problem 1), and cites [CPS23] for a polynomial-time reduction each way between CF-LEP and LEP on random codes.",
+        "Parameters follow Criteria 1 and 2 (§5.1): with $q ≥ 5$ and random codes, for every weight $v$, producing two lists of weight-$v$ codewords long enough to expect one pair matched by the secret map must cost more than $2^λ$ with Peters’ information-set decoding. Assuming one such pair suffices is the conservative choice."
       ],
       "purpose": "The problem every bound rests on: recovering a monomial map from LESS’s public codes.",
       "context": [
@@ -743,6 +938,10 @@
         {
           "id": "hard",
           "text": "Recovering a secret map from LESS’s public codes is infeasible at these parameter sizes."
+        },
+        {
+          "id": "attacks",
+          "text": "For every parameter set, the best known attack costs more than $2^λ$ operations for its category."
         }
       ]
     }
@@ -750,12 +949,7 @@
   "edges": [
     {
       "from": "keygen",
-      "to": "monomial",
-      "type": "uses"
-    },
-    {
-      "from": "keygen",
-      "to": "canonical",
+      "to": "seed-expansion",
       "type": "uses"
     },
     {
@@ -765,27 +959,22 @@
     },
     {
       "from": "sign",
+      "to": "seed-tree",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
       "to": "round",
       "type": "uses"
     },
     {
       "from": "sign",
-      "to": "challenge",
-      "type": "uses"
-    },
-    {
-      "from": "sign",
       "to": "fiat-shamir",
       "type": "uses"
     },
     {
       "from": "sign",
-      "to": "seed-tree",
-      "type": "uses"
-    },
-    {
-      "from": "verify",
-      "to": "fiat-shamir",
+      "to": "blinding",
       "type": "uses"
     },
     {
@@ -795,22 +984,22 @@
     },
     {
       "from": "verify",
-      "to": "canonical",
+      "to": "round",
       "type": "uses"
     },
     {
-      "from": "canonical",
-      "to": "codes",
+      "from": "verify",
+      "to": "fiat-shamir",
       "type": "uses"
     },
     {
-      "from": "round",
+      "from": "seed-tree",
+      "to": "seed-expansion",
+      "type": "uses"
+    },
+    {
+      "from": "seed-expansion",
       "to": "monomial",
-      "type": "uses"
-    },
-    {
-      "from": "round",
-      "to": "canonical",
       "type": "uses"
     },
     {
@@ -821,6 +1010,51 @@
     {
       "from": "challenge",
       "to": "keys",
+      "type": "uses"
+    },
+    {
+      "from": "fiat-shamir",
+      "to": "challenge",
+      "type": "uses"
+    },
+    {
+      "from": "round",
+      "to": "monomial",
+      "type": "uses"
+    },
+    {
+      "from": "round",
+      "to": "canonical",
+      "type": "uses"
+    },
+    {
+      "from": "round",
+      "to": "coset-rep",
+      "type": "uses"
+    },
+    {
+      "from": "monomial",
+      "to": "codes",
+      "type": "uses"
+    },
+    {
+      "from": "systematic",
+      "to": "codes",
+      "type": "uses"
+    },
+    {
+      "from": "canonical",
+      "to": "systematic",
+      "type": "uses"
+    },
+    {
+      "from": "coset-rep",
+      "to": "systematic",
+      "type": "uses"
+    },
+    {
+      "from": "blinding",
+      "to": "canonical",
       "type": "uses"
     },
     {
@@ -839,6 +1073,6 @@
   "limits": [
     "The Assay results cited here are generic: they are about the LESS *shape* (a group action with canonical forms, several keys and fixed-weight challenges), not about the reference code, the byte encodings or the parameter sets.",
     "Every security statement is a bound by a named problem. Reading it as security is the assumption that monomial code equivalence is hard on LESS’s key distribution.",
-    "The challenge count in the parameter table is one term of the bound, not a security level."
+    "The challenge count in the parameter table is one term of the bound, not a security level. The table’s sizes are the specification’s; this page recomputes the public key’s, not the signature’s."
   ]
 }

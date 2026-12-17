@@ -159,6 +159,7 @@ by verdict, such as "1 proved, 1 checked". It never gets a single mark.
 | Id | Formula | Columns |
 | --- | --- | --- |
 | `challenge-space` | C(t, w) · (s − 1)^w ≥ 2^λ, with λ = 128, 192 or 256 for NIST categories 1, 3 and 5; compared exactly | `set`, `category`, `t`, `w`, `s` |
+| `public-key-size` | (s − 1) · (⌈k (n − k) ⌈log₂ q⌉ / 8⌉ + ⌈n / 8⌉) + ℓ bytes equals the published size `pk`, with ℓ = 16, 24 or 32 for NIST categories 1, 3 and 5 (LESS’s encoding, its Table 3) | `set`, `category`, `n`, `k`, `q`, `s`, `pk` |
 
 To add a check, give it an entry in `CHECKS` (`scripts/lib/checks.mjs`) and
 tests that confirm it against an independent count (`scripts/test/checks.test.mjs`).
