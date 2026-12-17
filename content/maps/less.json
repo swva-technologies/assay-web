@@ -427,8 +427,8 @@
       "precise": [
         {
           "steps": [
-            "Recompute $G_0$ and $τ_1, …, τ_{s−1}$ from $seed_{sk}$ (lines 1–6). Draw a $2λ$-bit $salt$; derive $seed_{tree}$ and a blinding state from $seed_{sk}$; let $seed^{(1)}, …, seed^{(t)} = BuildGGM(seed_{tree}, salt)$ (lines 7–10).",
-            "For each round $i$: $µ̃^{(i)} = SampleMonomial(seed^{(i)} ‖ salt ‖ i)$; $((I_k | A^{(i)}), π^{(i)}) = RREF^∗(µ̃^{(i)}(G_0))$; blind $A^{(i)}$; $B^{(i)} = CF(A^{(i)})$ (lines 11–15). If $CF$ fails, $seed^{(i)}$ is incremented and the round redone.",
+            "Recompute $G_0$ and $τ_1, …, τ_{s−1}$ from $seed_{sk}$ (lines 1–6). Draw a $2λ$-bit $salt$; derive $seed_{tree}$ from $seed_{sk}$; let $seed^{(1)}, …, seed^{(t)} = BuildGGM(seed_{tree}, salt)$ (lines 7–10).",
+            "For each round $i$: $µ̃^{(i)} = SampleMonomial(seed^{(i)} ‖ salt ‖ i)$; $((I_k | A^{(i)}), π^{(i)}) = RREF^∗(µ̃^{(i)}(G_0))$; $B^{(i)} = CF(A^{(i)})$ (lines 11–15). If $CF$ fails, $seed^{(i)}$ is incremented and the round redone.",
             "$cmt = Hash(B^{(1)} ‖ … ‖ B^{(t)} ‖ salt ‖ msg)$; $b = SampleChallenge(cmt)$; $U$ is the set of rounds where $b$ is nonzero; $path = GGMPath(seed_{tree}, salt, U)$ (lines 16–19).",
             "For $i ∈ U$, $rsp^{(i)} = CosetRep(π^{(i)} ∘ µ̃^{(i)} ∘ τ_{b^{(i)}})$. The signature is $(cmt, salt, path, \\{rsp^{(i)}\\}_{i ∈ U})$ (lines 20–22); since $path$ varies in length, one byte giving its number of seeds is appended."
           ]
@@ -460,7 +460,7 @@
         {
           "steps": [
             "$G_0 = SampleGenerator(seed_{pk})$; $b = SampleChallenge(cmt)$ and $U$ its support; $seed^{(i)}$ for $i ∉ U$ from $RebuildGGM(path, U, salt)$ (lines 1–7).",
-            "For $i ∉ U$, $A^{(i)}$ is recomputed as in signing, without blinding. For $i ∈ U$, reject unless $rsp^{(i)}$ has weight $k$ ($CheckCosetRep$, Algorithm 18); then $A^{(i)} = G_1’^{−1} G_2’$, with $G_1’$ the columns of $G_{b^{(i)}}$ that $rsp^{(i)}$ marks and $G_2’$ the others (lines 8–17).",
+            "For $i ∉ U$, $A^{(i)}$ is recomputed as in signing. For $i ∈ U$, reject unless $rsp^{(i)}$ has weight $k$ ($CheckCosetRep$, Algorithm 18); then $A^{(i)} = G_1’^{−1} G_2’$, with $G_1’$ the columns of $G_{b^{(i)}}$ that $rsp^{(i)}$ marks and $G_2’$ the others (lines 8–17).",
             "Accept if and only if $Hash(CF(A^{(1)}) ‖ … ‖ CF(A^{(t)}) ‖ salt ‖ msg) = cmt$ (lines 18–23)."
           ]
         }
@@ -578,29 +578,6 @@
       ]
     },
     {
-      "id": "blinding",
-      "title": "Blinding",
-      "kind": "primitive",
-      "lane": "codes",
-      "order": 6,
-      "status": "written",
-      "purpose": "Rescrambles the signer’s input to the canonical form at random, so a timing leak there reveals nothing new.",
-      "plain": [
-        "The fast way to compute the canonical form takes longer on some inputs than on others, which could leak the signer’s random scramble through timing. So before computing it the signer scrambles the input once more, at random, in a way the canonical form ignores. The result is the same, computed from an input that tells an observer nothing the signature does not."
-      ],
-      "precise": [
-        "$Blind(A) = M_l A M_r$ for monomial $M_l$ ($k × k$) and $M_r$ ($(n−k) × (n−k)$) sampled from a state derived from $seed_{sk}$ (Algorithm 24; Algorithm 2, lines 10 and 14). Since $CF(Q_r A Q_c) = CF(A)$, the commitment does not change.",
-        "The specification’s argument assumes a side channel reveals $CF$’s whole input. Unblinded, that input is $Q_r’ A’ Q_c’$ for the verifier’s $A’$, and would reveal $Q_r’$ and $Q_c’$; blinded, it is $Q̃_r A’ Q̃_c$ with $Q̃_r, Q̃_c$ uniform, a uniform element of $A’$’s orbit (§4.3). Signing also caps the pivots $RREF^∗$ reuses at 25, 51 or 79 (categories 1, 3, 5), so that step runs in constant time except with small probability."
-      ],
-      "specRef": "§4.3 (Reusing Pivots during RREF Computation; Blinding); Algorithm 24",
-      "goals": [
-        {
-          "id": "leak",
-          "text": "A side channel that reveals the canonical form’s whole input learns nothing the signature does not already reveal."
-        }
-      ]
-    },
-    {
       "id": "seed-expansion",
       "title": "Seed expansion",
       "kind": "primitive",
@@ -613,9 +590,9 @@
       ],
       "precise": [
         "The XOF is SHAKE-128 in category 1 and SHAKE-256 in categories 3 and 5; $Hash$ is SHA-3 with a $2λ$-bit digest (§4.1). $SampleUniformNumber(state, m)$ reads $⌈log_2 m⌉$-bit pieces of 64-bit XOF words and rejects those $≥ m$ (Algorithm 15).",
-        "$SampleGenerator$ fills the $k(n − k)$ entries beside $I_k$ with numbers below $q$ (Algorithm 6). $SampleMonomial$ draws $n$ coefficients in $[1, q − 1]$, then a permutation by $n$ swaps (Algorithm 7). A round’s map is sampled from $seed^{(i)} ‖ salt ‖ i$: the salt and the round index enter every call, against collision attacks on the commitments (§3.1)."
+        "$SampleGenerator$ fills the $k(n − k)$ entries beside $I_k$ with numbers below $q$ (Algorithm 6). A round’s map is sampled from $seed^{(i)} ‖ salt ‖ i$: the salt and the round index enter every call, against collision attacks on the commitments (§3.1)."
       ],
-      "specRef": "§3.1 (Compression of Random Elements; Fiat-Shamir); §4.1, Algorithms 6 and 7; §4.2, Algorithm 15"
+      "specRef": "§3.1 (Compression of Random Elements; Fiat-Shamir); §4.1, Algorithm 6; §4.2, Algorithm 15"
     },
     {
       "id": "round",
@@ -818,7 +795,7 @@
       ],
       "precise": [
         "The challenge is a vector in $\\{0, …, s−1\\}^t$ with exactly $w$ nonzero entries. There are $C(t, w) · (s−1)^w$ of them, and the parameter sets make this at least $2^λ$ for their category. This is the *challenge term* of the forgery bound; the security level also depends on the hardness of the code problem and on the hash.",
-        "$SampleChallenge(cmt)$ seeds an XOF with $cmt$, draws the $w$ nonzero values in $[1, s − 1]$ (all 1 when $s = 2$) into the last $w$ positions, and spreads them over the $t$ positions by swaps (Algorithm 8)."
+        "$SampleChallenge(cmt)$ seeds an XOF with $cmt$, draws the $w$ nonzero values in $[1, s − 1]$ (all 1 when $s = 2$) into the last $w$ positions, and spreads them over the $t$ positions (Algorithm 8)."
       ],
       "specRef": "§3.1 (Fixed-Weight Challenges); §4.1, Algorithm 8",
       "purpose": "Runs t rounds side by side and opens a fixed number w of them, each against one public code.",
@@ -973,11 +950,6 @@
       "type": "uses"
     },
     {
-      "from": "sign",
-      "to": "blinding",
-      "type": "uses"
-    },
-    {
       "from": "verify",
       "to": "seed-tree",
       "type": "uses"
@@ -1050,11 +1022,6 @@
     {
       "from": "coset-rep",
       "to": "systematic",
-      "type": "uses"
-    },
-    {
-      "from": "blinding",
-      "to": "canonical",
       "type": "uses"
     },
     {
