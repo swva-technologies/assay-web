@@ -59,9 +59,12 @@ export function renderFigure(spec, id) {
   ].join('\n');
 }
 
-/** The legend for the roles a figure uses; empty when it uses none. */
-export function legendHtml(spec) {
-  const used = rolesUsed(spec);
+/** The legend for the roles a figure uses; empty when it uses none.
+    Several figures that share one legend (a story's steps) are given as a
+    list, and the legend names every role any of them uses. */
+export function legendHtml(spec, label = 'Colours in this figure') {
+  const all = new Set([].concat(spec).flatMap((x) => rolesUsed(x)));
+  const used = ROLES.filter((r) => all.has(r));
   if (!used.length) return '';
-  return `<ul class="legend" aria-label="Colours in this figure">${used.map((r) => `<li><span class="swatch swatch-${r}"></span>${ROLE_LABELS[r]}</li>`).join('')}</ul>`;
+  return `<ul class="legend" aria-label="${label}">${used.map((r) => `<li><span class="swatch swatch-${r}"></span>${ROLE_LABELS[r]}</li>`).join('')}</ul>`;
 }

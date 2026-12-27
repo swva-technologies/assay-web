@@ -12,7 +12,7 @@
    runs down a gutter on the right, one track per import, so it never crosses
    a box. */
 
-import { esc, isId, isInt, isText, checkRole, textWidth, boxRole, textRole, arrowMarker, centred, MAX_HEIGHT } from './common.mjs';
+import { esc, isId, isInt, isText, checkRole, textWidth, boxRole, textRole, HEAD, centred, MAX_HEIGHT } from './common.mjs';
 
 const PAD = 16;
 const GAP_X = 16;
@@ -77,8 +77,8 @@ export const size = (spec) => ({ width: width(spec), height: boxes(spec).height 
 
 export function draw(spec, id) {
   const { boxes: placed } = boxes(spec);
-  const marker = `${id}-arrow`;
-  const parts = [arrowMarker(marker)];
+  const marker = HEAD;
+  const parts = [];
   // Spread the ends of a box's arrows along its edge, ordered by where the
   // other end is, so arrows leave and arrive apart and do not cross there.
   // An import down the gutter counts as coming from (or going to) the right.

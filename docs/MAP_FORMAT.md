@@ -173,7 +173,7 @@ print, the acts follow one another. A step's address is
 ```
 
 The page draws every string (1 to 4) as a ribbon, `perRow` units to a row, for
-every parameter set, and lists what each part is. **A map gives no length.**
+one parameter set at a time, and lists what each part is. **A map gives no length.**
 Each string names a recomputed check that says what its size is made of
 (`parts` in `scripts/lib/checks.mjs`; `checkParts(id, table)` returns them),
 and the map labels those parts, with the same `key`s in the same order. The
@@ -182,8 +182,13 @@ the specification publishes, so a drawing cannot disagree with the table. A
 part has a `label` (at most 28 characters), optionally a `text` (at most 200),
 a `role` (the figure's colours) and the `block` that produces it.
 
-The first parameter set is drawn on the page; with script a chooser shows any
-other, and a closed table gives every part's size for every set.
+The page holds the first parameter set's drawing and every set's lengths
+(`data-anatomy` on the drawing's frame, a few hundred bytes), not a drawing
+per set. With script a chooser draws any other set from those lengths
+(`js/anatomy.js`), with the layout the build uses (`js/lib/tape.js`), so the
+drawing is the one the build would have made; without script a closed table
+gives every part's size for every set. In a story, one legend above the acts
+names the colours of every step's figure.
 
 ## Edges
 

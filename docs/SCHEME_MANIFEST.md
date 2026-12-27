@@ -180,7 +180,10 @@ Use `flow` only when no other type fits:
 ```
 
 Roles: `secret`, `public`, `hash` (hashing and randomness), `proof` (checks),
-`neutral`. The legend under a figure names the roles it uses. Figures are
+`neutral`. The legend under a figure names the roles it uses (a story's
+steps share one legend above the acts). An icon's drawing and an arrowhead
+are written once a page, in a sheet at the top of the page's content, and
+every figure refers to them. Figures are
 drawn at 1:1 and scroll sideways on a narrow screen rather than shrink, up to
 1600 × 2000 pixels. The checker refuses text it estimates too wide for its
 box or field, a box outside a flow's view box, ranges outside a matrix and

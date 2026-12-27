@@ -25,8 +25,8 @@ export const MAP_SCHEMA_ID = 'assay-web/map@1';
 export const RESERVED_IDS = ['main', 'theme-toggle', 'reading-level', 'page-jump', 'map', 'map-heading', 'map-hint', 'map-info', 'blocks', 'blocks-heading', 'story', 'story-heading', 'anatomy', 'anatomy-heading', 'anatomy-set', 'more', 'overview', 'overview-figure', 'parameters', 'limits', 'corrections', 'provenance', 'large', 'wide', 'narrow'];
 /* Namespaces the page makes ids in: each layout's arrow markers
    (large-arrow-c0, …), the overview figure's title and description, the
-   story's acts and steps (story-<act>-<n>), the anatomy's drawings
-   (anatomy-<n>), the lanes' headings (lane-<id>) and the map's own parts
+   story's acts and steps (story-<act>-<n>), the anatomy's drawing
+   (anatomy-figure), the lanes' headings (lane-<id>) and the map's own parts
    (map-info-<block>). A block id may not lie in one. */
 export const RESERVED_NAMESPACES = ['large', 'wide', 'narrow', 'overview-figure', 'story', 'anatomy', 'lane', 'map'];
 export const inReservedNamespace = (id) => RESERVED_NAMESPACES.some((n) => id === n || id.startsWith(`${n}-`));

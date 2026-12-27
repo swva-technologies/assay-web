@@ -22,9 +22,9 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=524521f12925">
+  <link rel="stylesheet" href="../css/assay.css?v=33fa7ba318a1">
   <script src="../js/theme.js?v=a7065eeb4abd"></script>
-  <script type="module" src="../js/app.js?v=b838c244cb4b"></script>
+  <script type="module" src="../js/app.js?v=ccb2654ca817"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -42,11 +42,12 @@
     </div>
   </header>
   <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-dice" viewBox="0 0 24 24"><path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></symbol><symbol id="i-document" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></symbol><symbol id="i-envelope" viewBox="0 0 24 24"><path d="M4.5 6h15A1.5 1.5 0 0 1 21 7.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-10A1.5 1.5 0 0 1 4.5 6zM3.5 7L12 13.5 20.5 7"/><circle cx="12" cy="16" r="1.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-envelope-open" viewBox="0 0 24 24"><path d="M3 10v9.5h18V10M3 10l9-6.5 9 6.5M3 10l9 5.5 9-5.5"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14.5 6L18 9.5"/></symbol><symbol id="i-stamp" viewBox="0 0 24 24"><path d="M6.5 9.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M8.8 14.1L7.5 21l4.5-2.5 4.5 2.5-1.3-6.9M9.7 9.6l1.7 1.7 3-3.2"/></symbol></defs></svg>
     <div class="container">
       <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Concepts</a></li><li aria-current="page">Fiat–Shamir and fixed-weight challenges</li></ol></nav>
       <header class="page-head">
         <p class="eyebrow">Concept</p>
-        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><g class="dg-icon" transform="translate(0 0)"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></g></svg></span> Fiat–Shamir and fixed-weight challenges</h1>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-hash"/></svg></span> Fiat–Shamir and fixed-weight challenges</h1>
         <p class="lede">A signature has no verifier to flip coins, so a hash of the commitments and the message flips them. Many schemes open only a few of many rounds; here is how those challenges are drawn and counted.</p>
         <div id="reading-level" class="reading-level" role="group" aria-label="Reading level">
             <span class="reading-level-label">Read it</span>
@@ -63,35 +64,34 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="403" viewBox="0 0 280 403" role="img" aria-labelledby="hash-figure-title hash-figure-desc">
 <title id="hash-figure-title">The hash flips the coins</title><desc id="hash-figure-desc">The commitments of every round and the message go into a hash. Its output is the coins: the challenge. The signer answers the challenge, and the signature is the commitments together with the answers. A verifier recomputes the hash to get the same coins.</desc>
-<defs><marker id="hash-figure-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
 <g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="73"/>
-<rect class="dg-tile dg-public dg-tint-public" x="54" y="8" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(62 16)"><path d="M4.5 6h15A1.5 1.5 0 0 1 21 7.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-10A1.5 1.5 0 0 1 4.5 6zM3.5 7L12 13.5 20.5 7"/><circle class="dg-icon-dot" cx="12" cy="16" r="1.5"/></g>
+<rect class="dg-tile dg-public dg-tint-public" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope" x="62" y="16" width="24" height="24"/>
 <text class="dg-item" x="74" y="63" text-anchor="middle">commitments</text>
 <text class="dg-small" x="74" y="78" text-anchor="middle">of every round</text>
 </g>
 <g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="73"/>
-<rect class="dg-tile dg-public dg-tint-public" x="186" y="8" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(194 16)"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></g>
+<rect class="dg-tile dg-public dg-tint-public" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="194" y="16" width="24" height="24"/>
 <text class="dg-item" x="206" y="63" text-anchor="middle">message</text>
 </g>
-<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#hash-figure-arrow)"/>
+<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#dg-head-s)"/>
 <g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="103" width="256" height="40" rx="8"/>
-<g class="dg-icon" transform="translate(22 111)"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></g>
+<use class="dg-icon" href="#i-hash" x="22" y="111" width="24" height="24"/>
 <text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">hash them together</text>
 </g>
-<path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#hash-figure-arrow)"/>
+<path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#dg-head-s)"/>
 <g class="dg-node"><rect class="dg-slot" x="8" y="165" width="264" height="73"/>
-<rect class="dg-tile dg-hash dg-tint-hash" x="120" y="165" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(128 173)"><path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><circle class="dg-icon-dot" cx="8.5" cy="8.5" r="1.2"/><circle class="dg-icon-dot" cx="15.5" cy="8.5" r="1.2"/><circle class="dg-icon-dot" cx="12" cy="12" r="1.2"/><circle class="dg-icon-dot" cx="8.5" cy="15.5" r="1.2"/><circle class="dg-icon-dot" cx="15.5" cy="15.5" r="1.2"/></g>
+<rect class="dg-tile dg-hash dg-tint-hash" x="120" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-dice" x="128" y="173" width="24" height="24"/>
 <text class="dg-item" x="140" y="220" text-anchor="middle">the coins</text>
 <text class="dg-small" x="140" y="235" text-anchor="middle">the challenge</text>
 </g>
-<path class="dg-arrow dg-flow" d="M140 242V256" marker-end="url(#hash-figure-arrow)"/>
+<path class="dg-arrow dg-flow" d="M140 242V256" marker-end="url(#dg-head-s)"/>
 <g class="dg-node"><rect class="dg-box-2" x="12" y="260" width="256" height="40" rx="8"/>
-<g class="dg-icon" transform="translate(22 268)"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14.5 6L18 9.5"/></g>
+<use class="dg-icon" href="#i-pen" x="22" y="268" width="24" height="24"/>
 <text class="dg-step dg-step-label" x="156" y="285" text-anchor="middle">answer the challenge</text>
 </g>
-<path class="dg-arrow dg-flow" d="M140 304V318" marker-end="url(#hash-figure-arrow)"/>
+<path class="dg-arrow dg-flow" d="M140 304V318" marker-end="url(#dg-head-s)"/>
 <g class="dg-node"><rect class="dg-slot" x="8" y="322" width="264" height="73"/>
-<rect class="dg-tile dg-public dg-tint-public" x="120" y="322" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(128 330)"><path d="M6.5 9.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M8.8 14.1L7.5 21l4.5-2.5 4.5 2.5-1.3-6.9M9.7 9.6l1.7 1.7 3-3.2"/></g>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="322" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-stamp" x="128" y="330" width="24" height="24"/>
 <text class="dg-item" x="140" y="377" text-anchor="middle">signature</text>
 <text class="dg-small" x="140" y="392" text-anchor="middle">commitments and answers</text>
 </g>
@@ -170,31 +170,30 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="366" viewBox="0 0 280 366" role="img" aria-labelledby="multi-round-figure-title multi-round-figure-desc">
 <title id="multi-round-figure-title">Each challenge hashes everything before it</title><desc id="multi-round-figure-desc">The signer’s first message is hashed to give the first challenge. The second message follows, and the second challenge is a hash of everything sent so far. The last message answers it. Two challenges are drawn; a scheme may have more.</desc>
-<defs><marker id="multi-round-figure-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
 <g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="58"/>
-<rect class="dg-tile dg-public dg-tint-public" x="120" y="8" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(128 16)"><path d="M4.5 6h15A1.5 1.5 0 0 1 21 7.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-10A1.5 1.5 0 0 1 4.5 6zM3.5 7L12 13.5 20.5 7"/><circle class="dg-icon-dot" cx="12" cy="16" r="1.5"/></g>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope" x="128" y="16" width="24" height="24"/>
 <text class="dg-item" x="140" y="63" text-anchor="middle">first message</text>
 </g>
-<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#multi-round-figure-arrow)"/>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
 <g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="88" width="256" height="44" rx="8"/>
-<g class="dg-icon" transform="translate(22 98)"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></g>
+<use class="dg-icon" href="#i-hash" x="22" y="98" width="24" height="24"/>
 <text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">challenge 1</text>
 <text class="dg-small" x="156" y="123" text-anchor="middle">hash of everything so far</text>
 </g>
-<path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#multi-round-figure-arrow)"/>
+<path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#dg-head-s)"/>
 <g class="dg-node"><rect class="dg-slot" x="8" y="154" width="264" height="58"/>
-<rect class="dg-tile dg-public dg-tint-public" x="120" y="154" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(128 162)"><path d="M4.5 6h15A1.5 1.5 0 0 1 21 7.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-10A1.5 1.5 0 0 1 4.5 6zM3.5 7L12 13.5 20.5 7"/><circle class="dg-icon-dot" cx="12" cy="16" r="1.5"/></g>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="154" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope" x="128" y="162" width="24" height="24"/>
 <text class="dg-item" x="140" y="209" text-anchor="middle">second message</text>
 </g>
-<path class="dg-arrow dg-flow" d="M140 216V230" marker-end="url(#multi-round-figure-arrow)"/>
+<path class="dg-arrow dg-flow" d="M140 216V230" marker-end="url(#dg-head-s)"/>
 <g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="234" width="256" height="44" rx="8"/>
-<g class="dg-icon" transform="translate(22 244)"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></g>
+<use class="dg-icon" href="#i-hash" x="22" y="244" width="24" height="24"/>
 <text class="dg-step dg-step-label" x="156" y="253" text-anchor="middle">challenge 2</text>
 <text class="dg-small" x="156" y="269" text-anchor="middle">hash of everything so far</text>
 </g>
-<path class="dg-arrow dg-flow" d="M140 282V296" marker-end="url(#multi-round-figure-arrow)"/>
+<path class="dg-arrow dg-flow" d="M140 282V296" marker-end="url(#dg-head-s)"/>
 <g class="dg-node"><rect class="dg-slot" x="8" y="300" width="264" height="58"/>
-<rect class="dg-tile dg-public dg-tint-public" x="120" y="300" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(128 308)"><path d="M3 10v9.5h18V10M3 10l9-6.5 9 6.5M3 10l9 5.5 9-5.5"/></g>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="300" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope-open" x="128" y="308" width="24" height="24"/>
 <text class="dg-item" x="140" y="355" text-anchor="middle">last message</text>
 </g>
 </svg>

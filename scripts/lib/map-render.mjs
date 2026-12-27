@@ -12,7 +12,8 @@ import { CONTENT_STATUSES } from './schema.mjs';
 import { BLOCK_KINDS, EDGE_TYPES } from './map.mjs';
 import { SUMMARY_WORDS } from './verdict.mjs';
 import { layoutMap, LAYOUTS } from './map-layout.mjs';
-import { grouped } from './figures/tape.mjs';
+import { legendHtml as figureLegend } from './figure.mjs';
+import { grouped, anatomyFigure } from '../../js/lib/tape.js';
 import { claimItem, figureHtml, interactiveHtml, reviewLine, parametersHtml, errataHtml, commitLink, githubTree, githubBlob, iconHtml, readingLevelHtml } from './render.mjs';
 
 /** "a, b and c". */
@@ -239,7 +240,7 @@ function storyHtml(model) {
     const steps = act.steps.map((step, j) => {
       const id = `story-${act.id}-${j + 1}`;
       return `<li class="story-step" id="${id}">
-              <div class="step-picture">${figureHtml(step.figure, `${id}-figure`)}</div>
+              <div class="step-picture">${figureHtml(step.figure, `${id}-figure`, undefined, { legend: false })}</div>
               <div class="step-text">
                 <h4><span class="step-n">${j + 1}</span> ${inline(step.title)}</h4>
                 <p>${inline(step.text)}</p>
@@ -258,30 +259,43 @@ function storyHtml(model) {
           <p class="story-next">${next ? `<a class="btn btn-primary" href="#story-${next.id}">Next: ${inline(next.title)}</a>` : `<a class="btn btn-primary" href="#${model.anatomy ? 'anatomy' : 'blocks'}">Next: ${model.anatomy ? 'what it is made of' : model.subject === 'scheme' ? 'the building blocks' : 'the parts of Assay'}</a>`}</p>
         </section>`;
   }).join('\n        ');
+  // One legend for the whole story: the colours mean the same in every step.
+  const key = figureLegend(s.acts.flatMap((act) => act.steps.map((st) => st.figure)), 'Colours in these pictures');
+  const storyLegend = key ? `<div class="story-key"><span class="story-key-label">In every picture</span>${key}</div>` : '';
   return `<section class="story" id="story" aria-labelledby="story-heading" data-tabs>
         <h2 id="story-heading">${s.title ? inline(s.title) : `${inline(model.title)} in pictures`}</h2>
         <p class="story-intro">${inline(s.intro)}</p>
+        ${storyLegend}
         <div class="tabs" role="group" aria-label="The acts of the story">${tabs}</div>
         ${acts}
       </section>`;
 }
 
-/** The anatomy: each string of the map (a key, a signature) drawn to one
-    scale for one parameter set, and a list of what each part is. Every set
-    is drawn; the page shows the first, and with script a chooser shows any
-    other. The sizes come from the strings' size checks (map.mjs). */
-function anatomyHtml(model) {
+/** What the page carries of an anatomy, so that script can draw any
+    parameter set: the strings' and parts' names and roles once, and each
+    set's lengths (js/lib/tape.js `anatomyFigure` reads it, here and on the
+    page). */
+export function anatomyData(model) {
   const a = model.anatomy;
-  const unit = (n) => `${grouped(n)} ${a.unit}${n === 1 ? '' : 's'}`;
-  const spec = (set) => ({
-    type: 'tape',
-    title: `${plain(model.title)}, ${set.set}: ${set.strings.map((x) => `${plain(x.label).toLowerCase()} ${unit(x.total)}`).join(', ')}`,
-    description: `${set.strings.map((x) => `${plain(x.label)}, ${unit(x.total)}: ${x.parts.map((p) => `${plain(p.label)} ${unit(p.length)}`).join(', ')}.`).join(' ')} Drawn to one scale, ${unit(a.perRow)} to a row.`,
+  return {
+    name: plain(model.title),
     unit: a.unit,
     perRow: a.perRow,
-    strings: set.strings.map((x) => ({ label: plain(x.label), parts: x.parts.map((p) => ({ label: plain(p.label), length: p.length, ...(p.role ? { role: p.role } : {}) })) })),
-  });
-  const figures = a.sets.map((set, i) => `<div class="anatomy-case" data-case="${esc(set.set)}"${i === 0 ? '' : ' hidden'}>${figureHtml(spec(set), `anatomy-${i}`, `${set.set}, to scale: one row is ${unit(a.perRow)}.`)}</div>`).join('\n          ');
+    strings: a.sets[0].strings.map((x) => ({ label: plain(x.label), parts: x.parts.map((p) => [plain(p.label), p.role ?? '']) })),
+    sets: a.sets.map((set) => [set.set, set.strings.map((x) => x.parts.map((p) => p.length))]),
+  };
+}
+
+/** The anatomy: each string of the map (a key, a signature) drawn to one
+    scale for one parameter set, and a list of what each part is. The page
+    holds the first set's drawing and every set's lengths; with script a
+    chooser draws any other set from them (js/anatomy.js), and without it
+    the table under the drawing gives every size. The sizes come from the
+    strings' size checks (map.mjs). */
+function anatomyHtml(model) {
+  const a = model.anatomy;
+  const data = anatomyData(model);
+  const first = anatomyFigure(data, 0);
   const options = a.sets.map((set) => `<option>${esc(set.set)}</option>`).join('');
   const parts = a.strings.map((str) => `<div class="anatomy-string"><h3>${inline(str.label)}</h3><ol class="anatomy-parts">${str.parts.map((p) => `<li><strong>${inline(p.label)}</strong>${p.text ? `: ${inline(p.text)}` : ''}${p.block ? ` <a class="more-link" href="#${p.block}">${inline(model.blocks.find((b) => b.id === p.block).title)}</a>` : ''}</li>`).join('')}</ol></div>`).join('');
   const table = a.strings.map((str, k) => {
@@ -292,10 +306,10 @@ function anatomyHtml(model) {
   return `<section class="anatomy" id="anatomy" aria-labelledby="anatomy-heading">
         <h2 id="anatomy-heading">${a.strings.length > 1 ? `What ${listOf(a.strings.map((x) => `a ${plain(x.label).toLowerCase()}`))} are made of` : `What a ${plain(a.strings[0].label).toLowerCase()} is made of`}</h2>
         ${a.intro ? `<p>${inline(a.intro)}</p>` : ''}
-        <p class="pick"><label for="anatomy-set">Parameter set</label> <select id="anatomy-set" data-switch="anatomy-cases">${options}</select></p>
+        <p class="pick"><label for="anatomy-set">Parameter set</label> <select id="anatomy-set" data-anatomy-for="anatomy-cases">${options}</select></p>
         <div class="anatomy-body">
-          <div class="anatomy-cases" id="anatomy-cases">
-          ${figures}
+          <div class="anatomy-cases" id="anatomy-cases" data-case="${esc(first.set)}" data-anatomy="${esc(JSON.stringify(data))}">
+          ${figureHtml(first.spec, 'anatomy-figure', first.caption)}
           </div>
           <div class="anatomy-key">${parts}</div>
         </div>

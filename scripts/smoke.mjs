@@ -457,11 +457,27 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
     if (!(await page.$eval('#witness-how', (d) => d.open))) fail('story: a step\'s link to a block opens its card');
     if ((await page.$$eval('figure.figure', (fs) => fs.filter((f) => f.closest('.story-step')).length)) !== (await page.$$eval('.story-step', (xs) => xs.length))) fail('story: every step has a figure');
 
-    const cases = () => page.$$eval('.anatomy-case', (cs) => cs.filter((c) => c.getBoundingClientRect().height > 0).map((c) => c.dataset.case));
-    if ((await cases()).join() !== 'FAEST-128s') fail(`anatomy: the first parameter set is drawn at the start (got ${await cases()})`);
+    // The page holds one drawing; the chooser draws another set from the
+    // lengths the page carries, with a text alternative and a caption of
+    // its own, inside its frame and with every part's size in the key.
+    const drawn = () => page.$eval('#anatomy-cases', (c) => ({
+      set: c.dataset.case, drawings: c.querySelectorAll('svg.diagram').length, text: c.textContent,
+      named: document.getElementById(c.querySelector('svg').getAttribute('aria-labelledby').split(' ')[0])?.textContent ?? '',
+      caption: c.querySelector('figcaption').textContent,
+      outside: [...c.querySelectorAll('svg text')].filter((t) => { const r = t.getBoundingClientRect(); const f = c.querySelector('svg').getBoundingClientRect(); return r.left < f.left - 1 || r.right > f.right + 1 || r.bottom > f.bottom + 1; }).length,
+    }));
+    let d = await drawn();
+    if (d.set !== 'FAEST-128s' || d.drawings !== 1 || !d.text.includes('4,066 bytes')) fail(`anatomy: the first parameter set is drawn at the start, alone (got ${d.set}, ${d.drawings} drawings)`);
     await page.selectOption('#anatomy-set', 'FAEST-256f');
-    if ((await cases()).join() !== 'FAEST-256f') fail(`anatomy: the chooser draws the chosen set (got ${await cases()})`);
-    if (!/20,856 bytes/.test(await page.$eval('.anatomy-case[data-case="FAEST-256f"]', (c) => c.textContent))) fail('anatomy: the chosen set\'s drawing gives its signature size');
+    await page.waitForFunction(() => document.getElementById('anatomy-cases').dataset.case === 'FAEST-256f', null, { timeout: 3000 }).catch(() => {});
+    d = await drawn();
+    if (d.set !== 'FAEST-256f' || d.drawings !== 1) fail(`anatomy: the chooser draws the chosen set (got ${d.set}, ${d.drawings} drawings)`);
+    if (!/20,856 bytes/.test(d.text)) fail('anatomy: the chosen set\'s drawing gives its signature size');
+    if (!d.named.includes('FAEST-256f') || !d.caption.startsWith('FAEST-256f')) fail(`anatomy: the chosen set's drawing is named and captioned for it (got "${d.named}", "${d.caption}")`);
+    if (d.outside) fail(`anatomy: ${d.outside} texts of the chosen set's drawing are outside it`);
+    await page.selectOption('#anatomy-set', 'FAEST-128s');
+    await page.waitForFunction(() => document.getElementById('anatomy-cases').dataset.case === 'FAEST-128s', null, { timeout: 3000 }).catch(() => {});
+    if (!(await drawn()).text.includes('4,066 bytes')) fail('anatomy: choosing the first set again draws it');
     // Every block has a picture, behind its fold.
     const bare = await page.$$eval('article.map-block', (as) => as.filter((a) => !a.querySelector('.block-fold .block-picture svg')).map((a) => a.id));
     if (bare.length) fail(`blocks: ${bare.join(', ')} have no picture`);
@@ -478,8 +494,9 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
     if ((await shown('.story-act')).join() !== 'story-verify') fail(`sdith story: a tab shows its act alone (got ${await shown('.story-act')})`);
     if ((await page.$$eval('.story-step', (xs) => xs.filter((x) => !x.querySelector('figure.figure svg') || !x.querySelector('.step-blocks a')).length)) !== 0) fail('sdith story: every step has a figure and names its blocks');
     await page.selectOption('#anatomy-set', 'SDitH3-L1-gf2-short');
-    if ((await shown('.anatomy-case')).join() !== 'SDitH3-L1-gf2-short') fail(`sdith anatomy: the chooser draws the chosen set (got ${await shown('.anatomy-case')})`);
-    const text = await page.$eval('.anatomy-case[data-case="SDitH3-L1-gf2-short"]', (c) => c.textContent);
+    await page.waitForFunction(() => document.getElementById('anatomy-cases').dataset.case === 'SDitH3-L1-gf2-short', null, { timeout: 3000 }).catch(() => {});
+    if ((await page.$eval('#anatomy-cases', (c) => c.dataset.case)) !== 'SDitH3-L1-gf2-short') fail('sdith anatomy: the chooser draws the chosen set');
+    const text = await page.$eval('#anatomy-cases', (c) => c.textContent);
     for (const size of ['70 bytes', '147 bytes', '3,721 bytes']) if (!text.includes(size)) fail(`sdith anatomy: the chosen set's drawing does not give ${size}`);
     const bare = await page.$$eval('article.map-block', (as) => as.filter((a) => !a.querySelector('.block-fold .block-picture svg')).map((a) => a.id));
     if (bare.length) fail(`sdith blocks: ${bare.join(', ')} have no picture`);
@@ -557,7 +574,8 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
         acts: [...document.querySelectorAll('.story-act')].filter((a) => !shows(a)).length,
         headings: [...document.querySelectorAll('.story-act > h3')].filter((h) => h.getBoundingClientRect().width < 20).length,
         controls: [...document.querySelectorAll('.tabs, .pick, #reading-level, .footer-tools, .map-info, .map-hint')].filter(shows).length,
-        cases: [...document.querySelectorAll('.anatomy-case')].filter(shows).length,
+        cases: [...document.querySelectorAll('#anatomy-cases svg.diagram')].filter(shows).length,
+        sizes: document.querySelectorAll('.anatomy details table tbody tr').length,
         undrawn: [...document.querySelectorAll('svg.map-narrow .map-edge')].filter((e) => getComputedStyle(e).visibility !== 'visible').length,
         links: [...document.querySelectorAll('svg.map-narrow a.map-node')].filter((a) => !/^#/.test(a.getAttribute('href') ?? '')).length,
       };
@@ -566,6 +584,7 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
     if (r.headings) fail(`no-js: ${r.headings} acts have no visible heading`);
     if (r.controls) fail(`no-js: ${r.controls} controls that need script show`);
     if (r.cases !== 1) fail(`no-js: ${r.cases} parameter sets are drawn in the anatomy, not one`);
+    if (r.sizes !== 24) fail(`no-js: the table of sizes has ${r.sizes} rows, not one per parameter set and string`);
     if (r.undrawn) fail(`no-js: ${r.undrawn} lines of the map are not drawn`);
     if (r.links) fail(`no-js: ${r.links} boxes of the map are not links to their blocks`);
     await ctx.close();

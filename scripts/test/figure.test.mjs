@@ -15,7 +15,7 @@ test('a well-formed figure passes and draws', () => {
   assert.deepEqual(checkFigure(ok), []);
   const svg = renderFigure(ok, 'f');
   assert.match(svg, /role="img" aria-labelledby="f-title f-desc"/);
-  assert.match(svg, /marker-end="url\(#f-arrow\)"/);
+  assert.match(svg, /marker-end="url\(#dg-head\)"/);
 });
 
 test('figures are checked before they are drawn', () => {

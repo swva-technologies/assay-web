@@ -22,9 +22,9 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=524521f12925">
+  <link rel="stylesheet" href="../css/assay.css?v=33fa7ba318a1">
   <script src="../js/theme.js?v=a7065eeb4abd"></script>
-  <script type="module" src="../js/app.js?v=b838c244cb4b"></script>
+  <script type="module" src="../js/app.js?v=ccb2654ca817"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -42,11 +42,12 @@
     </div>
   </header>
   <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol></defs></svg>
     <div class="container">
       <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Concepts</a></li><li aria-current="page">Group actions and the identification round</li></ol></nav>
       <header class="page-head">
         <p class="eyebrow">Concept</p>
-        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><g class="dg-icon" transform="translate(0 0)"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></g></svg></span> Group actions and the identification round</h1>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-repeat"/></svg></span> Group actions and the identification round</h1>
         <p class="lede">How a signer proves it knows a secret map between two public objects, one coin flip at a time, without showing the map, run here on a toy code.</p>
         <div id="reading-level" class="reading-level" role="group" aria-label="Reading level">
             <span class="reading-level-label">Read it</span>
@@ -63,25 +64,24 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="246" viewBox="0 0 280 246" role="img" aria-labelledby="actions-figure-title actions-figure-desc">
 <title id="actions-figure-title">A move carries one object to another</title><desc id="actions-figure-desc">A public object x₀ and a secret move g. Applying the move to x₀ gives the object x₁ = g·x₀, which is public too. The public key is the pair of objects and the secret key is the move.</desc>
-<defs><marker id="actions-figure-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
 <g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="73"/>
-<rect class="dg-tile dg-public dg-tint-public" x="54" y="8" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(62 16)"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></g>
+<rect class="dg-tile dg-public dg-tint-public" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="62" y="16" width="24" height="24"/>
 <text class="dg-item" x="74" y="63" text-anchor="middle">object x₀</text>
 <text class="dg-small" x="74" y="78" text-anchor="middle">public</text>
 </g>
 <g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="73"/>
-<rect class="dg-tile dg-secret dg-tint-secret" x="186" y="8" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(194 16)"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></g>
+<rect class="dg-tile dg-secret dg-tint-secret" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-key" x="194" y="16" width="24" height="24"/>
 <text class="dg-item" x="206" y="63" text-anchor="middle">move g</text>
 <text class="dg-small" x="206" y="78" text-anchor="middle">the secret key</text>
 </g>
-<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#actions-figure-arrow)"/>
+<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#dg-head-s)"/>
 <g class="dg-node"><rect class="dg-box-2" x="12" y="103" width="256" height="40" rx="8"/>
-<g class="dg-icon" transform="translate(22 111)"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></g>
+<use class="dg-icon" href="#i-repeat" x="22" y="111" width="24" height="24"/>
 <text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">apply the move</text>
 </g>
-<path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#actions-figure-arrow)"/>
+<path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#dg-head-s)"/>
 <g class="dg-node"><rect class="dg-slot" x="8" y="165" width="264" height="73"/>
-<rect class="dg-tile dg-public dg-tint-public" x="120" y="165" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(128 173)"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></g>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="128" y="173" width="24" height="24"/>
 <text class="dg-item" x="140" y="220" text-anchor="middle">object x₁ = g·x₀</text>
 <text class="dg-small" x="140" y="235" text-anchor="middle">public</text>
 </g>
@@ -112,7 +112,6 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="364" viewBox="0 0 280 364" role="img" aria-labelledby="round-figure-title round-figure-desc">
 <title id="round-figure-title">One round between a prover and a verifier</title><desc id="round-figure-desc">The prover picks a fresh random move Q̃ and sends the commitment: where Q̃ takes the public code G₀. The verifier flips a coin and sends 0 or 1. The prover sends a move: Q̃ on 0, and Q⁻¹Q̃ on 1. The verifier checks that the move takes G₀, on 0, or G₁, on 1, to the commitment.</desc>
-<defs><marker id="round-figure-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
 <rect class="dg-lane" x="10" y="8" width="128" height="348" rx="8"/>
 <text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Prover</text>
 <rect class="dg-lane" x="142" y="8" width="128" height="348" rx="8"/>
@@ -120,22 +119,22 @@
 <g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="44" width="124" height="28" rx="8"/>
 <text class="dg-step dg-step-label" x="74" y="63" text-anchor="middle">pick a move Q̃</text>
 </g>
-<path class="dg-arrow dg-flow" d="M74 76V90" marker-end="url(#round-figure-arrow)"/>
+<path class="dg-arrow dg-flow" d="M74 76V90" marker-end="url(#dg-head-s)"/>
 <text class="dg-item" x="140" y="106" text-anchor="middle">commitment</text>
 <text class="dg-small" x="140" y="121" text-anchor="middle">where Q̃ takes G₀</text>
-<path class="dg-arrow" d="M54 132H226" marker-end="url(#round-figure-arrow)"/>
-<path class="dg-arrow dg-flow" d="M206 141V155" marker-end="url(#round-figure-arrow)"/>
+<path class="dg-arrow" d="M54 132H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 141V155" marker-end="url(#dg-head-s)"/>
 <g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="144" y="159" width="124" height="28" rx="8"/>
 <text class="dg-step dg-step-label" x="206" y="178" text-anchor="middle">flip a coin</text>
 </g>
-<path class="dg-arrow dg-flow" d="M206 191V205" marker-end="url(#round-figure-arrow)"/>
+<path class="dg-arrow dg-flow" d="M206 191V205" marker-end="url(#dg-head-s)"/>
 <text class="dg-item" x="140" y="221" text-anchor="middle">0 or 1</text>
-<path class="dg-arrow" d="M226 232H54" marker-end="url(#round-figure-arrow)"/>
-<path class="dg-arrow dg-flow" d="M74 241V255" marker-end="url(#round-figure-arrow)"/>
+<path class="dg-arrow" d="M226 232H54" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M74 241V255" marker-end="url(#dg-head-s)"/>
 <text class="dg-item" x="140" y="271" text-anchor="middle">a move</text>
 <text class="dg-small" x="140" y="286" text-anchor="middle">Q̃ on 0, Q⁻¹Q̃ on 1</text>
-<path class="dg-arrow" d="M54 297H226" marker-end="url(#round-figure-arrow)"/>
-<path class="dg-arrow dg-flow" d="M206 306V320" marker-end="url(#round-figure-arrow)"/>
+<path class="dg-arrow" d="M54 297H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 306V320" marker-end="url(#dg-head-s)"/>
 <g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="144" y="324" width="124" height="28" rx="8"/>
 <text class="dg-step dg-step-label" x="206" y="343" text-anchor="middle">check the move</text>
 </g>
@@ -185,7 +184,6 @@
 <text class="dg-small" x="156" y="48">dimension 2</text>
 </svg>
             </div>
-            
             <figcaption>The public code <span class="math">G<sub>0</sub></span> of the figure, with entries modulo 7.</figcaption>
           </figure></div><div class="block-text"><div class="plain"><p>The figure uses codes of length 4 and dimension 2 over the field with 7 elements, written as <span class="math">2 × 4</span> matrices in reduced row echelon form. There are <span class="math">4! · 6<sup>4</sup> = 31{,}104</span> moves.</p>
 <p>The public code <span class="math">G<sub>0</sub></span> is fixed; 48 moves leave it where it is (among them the six that multiply every position by one nonzero number, which do not change a code), so its orbit holds <span class="math">31{,}104 / 48 = 648</span> codes, and every commitment is one of them.</p>

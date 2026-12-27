@@ -2,7 +2,8 @@
    stroke width, so they read as one set; a figure names an icon and never
    ships a drawing of its own. `d` is stroked; `dots` are small filled
    circles [cx, cy, r]; `more` holds the few shapes a path does not say
-   well. Nothing here comes from content. */
+   well. Nothing here comes from content. A page holds each icon's drawing
+   once, as a symbol, and every use of it is a reference (`iconSvg`). */
 
 const circle = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
 
@@ -50,10 +51,19 @@ export const ICONS = {
 
 export const ICON_NAMES = Object.keys(ICONS);
 
-/** An icon as SVG, its top-left corner at (x, y), `size` pixels square. */
+/** An icon placed in a drawing, its top-left corner at (x, y), `size`
+    pixels square: a reference to the icon's symbol, which the page defines
+    once (`iconSymbol`, in the sheet the page shell writes). The stroke is
+    set on the reference and inherited by the symbol's shapes. */
 export function iconSvg(name, x, y, size = 24) {
+  if (!Object.hasOwn(ICONS, name)) throw new Error(`no icon ${name}`);
+  return `<use class="dg-icon" href="#i-${name}" x="${x}" y="${y}" width="${size}" height="${size}"/>`;
+}
+
+/** An icon's drawing, once a page: a symbol on the 24 × 24 grid. A dot is
+    filled in the colour of the text around the reference. */
+export function iconSymbol(name) {
   const icon = ICONS[name];
-  const k = size / 24;
-  const dots = (icon.dots ?? []).map(([cx, cy, r]) => `<circle class="dg-icon-dot" cx="${cx}" cy="${cy}" r="${r}"/>`).join('');
-  return `<g class="dg-icon" transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}"><path d="${icon.d}"/>${(icon.more ?? []).join('')}${dots}</g>`;
+  const dots = (icon.dots ?? []).map(([cx, cy, r]) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="currentColor" stroke="none"/>`).join('');
+  return `<symbol id="i-${name}" viewBox="0 0 24 24"><path d="${icon.d}"/>${(icon.more ?? []).join('')}${dots}</symbol>`;
 }

@@ -223,7 +223,7 @@ main [id] { scroll-margin-top: 4.5rem; }
 .breadcrumb li + li::before { content: "/"; margin-right: var(--space-2); color: var(--ink-muted); }
 
 .grid { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 40rem) { .grid-2, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 40rem) { .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 64rem) { .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* Page with an on-page table of contents beside the article from 64rem. */
@@ -343,7 +343,7 @@ th { font-weight: 600; background: var(--surface-2); }
 .diagram .dg-hash-text { fill: var(--dg-hash); }
 .diagram .dg-proof-text { fill: var(--dg-proof); }
 .diagram .dg-thick { stroke-width: 2.5; }
-.diagram .dg-arrow-head { fill: var(--ink-muted); }
+.dg-arrow-head { fill: var(--ink-muted); }
 .diagram .dg-dashed { stroke-dasharray: 5 4; }
 .diagram .dg-step { font-size: 13px; }
 .diagram .dg-lifeline { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 3 4; }
@@ -356,8 +356,11 @@ th { font-weight: 600; background: var(--surface-2); }
 .diagram .dg-tint-proof { fill: var(--tint-proof); }
 /* Icons (scripts/lib/figures/icons.mjs): one stroke, in ink, in a diagram
    or on the page. */
-.dg-icon path, .dg-icon ellipse { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.dg-icon .dg-icon-dot { fill: var(--ink); stroke: none; }
+.dg-icon, .icon { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.diagram .dg-icon { color: var(--ink); }
+/* The sheet of symbols and arrowheads a page's drawings refer to takes no
+   room, and is not display: none, which would hide what refers to it. */
+.sheet { position: absolute; width: 0; height: 0; overflow: hidden; }
 .diagram .dg-glyph { font-size: 17px; font-weight: 600; font-style: italic; }
 .diagram .dg-item { font-size: 12px; font-weight: 600; }
 .diagram .dg-step-label { font-weight: 600; }
@@ -449,7 +452,6 @@ th { font-weight: 600; background: var(--surface-2); }
 .sl-terms { padding-left: var(--space-5); margin: 0 0 var(--space-3); }
 .sl-terms li { margin-bottom: var(--space-2); }
 .interactive input[type="text"].quantity { width: 11rem; font-family: var(--mono); }
-.builds-on { font-size: var(--step--1); margin-top: 0; }
 
 /* ---------- Maps (how a scheme's blocks fit together) ----------
    Two layouts are drawn; one shows. Both are 1:1 and scroll rather than
@@ -538,9 +540,7 @@ html:not(.js) .map-info { display: none; }
    A scheme page leads with pictures: the scheme in three acts, then what a
    key and a signature are made of, to scale, then every building block as
    a card that opens. The map of how the blocks fit comes after them. */
-.icon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.3em; }
-.icon .dg-icon path, .icon .dg-icon ellipse { stroke: currentColor; }
-.icon .dg-icon-dot { fill: currentColor; stroke: none; }
+.icon { flex: none; vertical-align: -0.3em; }
 
 .page-jump { margin: 0 0 var(--space-4); overflow-x: auto; scrollbar-width: thin; }
 .page-jump ul { list-style: none; display: flex; gap: var(--space-2); margin: 0; padding: 0 0 var(--space-1); }
@@ -628,7 +628,7 @@ html:not(.js) .map-info { display: none; }
 .block-text > :last-child, .block-part > :last-child { margin-bottom: 0; }
 .block-text { margin-bottom: var(--space-3); }
 .block-how .block-text { margin-bottom: 0; }
-.builds-on { font-size: var(--step--1); color: var(--ink-muted); }
+.builds-on { font-size: var(--step--1); color: var(--ink-muted); margin-top: 0; }
 .block-part { border-top: 1px solid var(--line); padding-top: var(--space-3); margin-top: var(--space-3); }
 .block-part h5 { font-size: var(--step-0); margin: 0 0 var(--space-2); }
 .block-part h5:not(:first-child) { margin-top: var(--space-3); }
@@ -694,10 +694,9 @@ details[open] > summary { margin-bottom: var(--space-2); }
   .diagram .dg-box, .diagram .dg-box-2, .seed-node, .seed-leaf rect { fill: Canvas; stroke: CanvasText; }
   .seed-node.is-published, .seed-leaf.is-revealed rect { fill: Highlight; stroke: Highlight; }
   .diagram .dg-tile, .diagram .dg-part { fill: Canvas; stroke: CanvasText; }
-  .dg-icon path, .dg-icon ellipse { stroke: CanvasText; }
-  .dg-icon .dg-icon-dot { fill: CanvasText; }
+  .diagram .dg-icon { color: CanvasText; }
   .diagram .dg-arrow { stroke: CanvasText; }
-  .diagram .dg-arrow-head { fill: CanvasText; }
+  .dg-arrow-head { fill: CanvasText; }
   .diagram .dg-region { fill: Canvas; stroke: Highlight; }
   .diagram .dg-lifeline, .diagram .dg-tree-edge, .diagram .dg-matrix-bracket, .diagram .dg-brace { stroke: CanvasText; }
   /* A role is a colour; without colours a box with a role keeps its thicker

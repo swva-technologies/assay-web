@@ -5,7 +5,8 @@
 
 import { escapeHtml as esc, inline, blocks } from './markup.mjs';
 import { renderFigure, legendHtml } from './figure.mjs';
-import { ICONS, iconSvg } from './figures/icons.mjs';
+import { ICONS, iconSymbol } from './figures/icons.mjs';
+import { MARKERS } from './figures/common.mjs';
 import { STATUSES, CONTENT_STATUSES, INTERACTIVE } from './schema.mjs';
 
 export const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests";
@@ -21,10 +22,21 @@ const NAV = [
 ];
 
 /** An icon of the site's set (scripts/lib/figures/icons.mjs) on the page:
-    decoration beside words that say the same. */
+    decoration beside words that say the same. It refers to the icon's
+    symbol in the page's sheet. */
 export function iconHtml(name, size = 24) {
   if (!Object.hasOwn(ICONS, name)) throw new Error(`no icon ${name}`);
-  return `<svg class="icon" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${iconSvg(name, 0, 0)}</svg>`;
+  return `<svg class="icon" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+}
+
+/** The page's sheet: each icon and arrowhead its body refers to, drawn
+    once. An icon used forty times on a scheme page costs one drawing and
+    forty short references. Empty when the body refers to none. */
+export function sheet(body) {
+  const icons = [...new Set([...body.matchAll(/ href="#i-([a-z-]+)"/g)].map((m) => m[1]))].sort();
+  const markers = Object.keys(MARKERS).filter((id) => body.includes(`url(#${id})`));
+  if (!icons.length && !markers.length) return '';
+  return `    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs>${markers.map((id) => MARKERS[id]).join('')}${icons.map(iconSymbol).join('')}</defs></svg>\n`;
 }
 
 /** The Plain/Precise switch, on a page with precise layers. It shows with
@@ -99,7 +111,7 @@ ${nav}
     </div>
   </header>
   <main id="main">
-${body.trimEnd()}
+${sheet(body)}${body.trimEnd()}
   </main>
   <footer class="site-footer">
     <div class="container">
@@ -156,14 +168,16 @@ export function stampClaims(html, library) {
 
 /** A declarative figure: drawn at 1:1 inside a frame that scrolls sideways
     when the figure is wider than the column, then the legend of the roles it
-    uses, then the caption. */
-export function figureHtml(spec, id, caption) {
+    uses, then the caption. `legend: false` leaves the legend to the page,
+    which then gives one for several figures (a story's steps). */
+export function figureHtml(spec, id, caption, { legend = true } = {}) {
+  const key = legend ? legendHtml(spec) : '';
   return `<figure class="figure" id="${id}">
             <div class="figure-scroll">
 ${renderFigure(spec, id)}
-            </div>
-            ${legendHtml(spec)}
-            ${caption ? `<figcaption>${inline(caption)}</figcaption>` : ''}
+            </div>${key ? `
+            ${key}` : ''}${caption ? `
+            <figcaption>${inline(caption)}</figcaption>` : ''}
           </figure>`;
 }
 

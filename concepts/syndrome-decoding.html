@@ -22,9 +22,9 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=524521f12925">
+  <link rel="stylesheet" href="../css/assay.css?v=33fa7ba318a1">
   <script src="../js/theme.js?v=a7065eeb4abd"></script>
-  <script type="module" src="../js/app.js?v=b838c244cb4b"></script>
+  <script type="module" src="../js/app.js?v=ccb2654ca817"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -42,11 +42,12 @@
     </div>
   </header>
   <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol><symbol id="i-sum" viewBox="0 0 24 24"><path d="M17.5 6V4.5h-11L13 12l-6.5 7.5h11V18"/></symbol></defs></svg>
     <div class="container">
       <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Concepts</a></li><li aria-current="page">Syndrome decoding</li></ol></nav>
       <header class="page-head">
         <p class="eyebrow">Concept</p>
-        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><g class="dg-icon" transform="translate(0 0)"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></g></svg></span> Syndrome decoding</h1>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-grid"/></svg></span> Syndrome decoding</h1>
         <p class="lede">Find a vector with few nonzero entries from a matrix and the product of the two. Its regular variant puts exactly one nonzero entry in each block, and is no easier, up to a counted factor.</p>
         <div id="reading-level" class="reading-level" role="group" aria-label="Reading level">
             <span class="reading-level-label">Read it</span>
@@ -63,9 +64,8 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="250" viewBox="0 0 280 250" role="img" aria-labelledby="problem-figure-title problem-figure-desc">
 <title id="problem-figure-title">From a vector to its syndrome</title><desc id="problem-figure-desc">A matrix H with c rows and n columns and a vector x with exactly w nonzero entries are multiplied. The result is the syndrome y, a vector of length c. H and y are public; x is the secret.</desc>
-<defs><marker id="problem-figure-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
 <g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="73"/>
-<rect class="dg-tile dg-public dg-tint-public" x="54" y="8" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(62 16)"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></g>
+<rect class="dg-tile dg-public dg-tint-public" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="62" y="16" width="24" height="24"/>
 <text class="dg-item" x="74" y="63" text-anchor="middle">matrix H</text>
 <text class="dg-small" x="74" y="78" text-anchor="middle">c rows, n columns</text>
 </g>
@@ -74,13 +74,13 @@
 <text class="dg-item" x="206" y="63" text-anchor="middle">vector x</text>
 <text class="dg-small" x="206" y="78" text-anchor="middle">w nonzero entries</text>
 </g>
-<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#problem-figure-arrow)"/>
+<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#dg-head-s)"/>
 <g class="dg-node"><rect class="dg-box-2" x="12" y="103" width="256" height="44" rx="8"/>
-<g class="dg-icon" transform="translate(22 113)"><path d="M17.5 6V4.5h-11L13 12l-6.5 7.5h11V18"/></g>
+<use class="dg-icon" href="#i-sum" x="22" y="113" width="24" height="24"/>
 <text class="dg-step dg-step-label" x="156" y="122" text-anchor="middle">multiply</text>
 <text class="dg-small" x="156" y="138" text-anchor="middle">y = H x</text>
 </g>
-<path class="dg-arrow dg-flow" d="M140 151V165" marker-end="url(#problem-figure-arrow)"/>
+<path class="dg-arrow dg-flow" d="M140 151V165" marker-end="url(#dg-head-s)"/>
 <g class="dg-node"><rect class="dg-slot" x="8" y="169" width="264" height="73"/>
 <rect class="dg-tile dg-public dg-tint-public" x="120" y="169" width="40" height="40" rx="8"/><text class="dg-glyph" x="140" y="195" text-anchor="middle">y</text>
 <text class="dg-item" x="140" y="224" text-anchor="middle">syndrome y</text>

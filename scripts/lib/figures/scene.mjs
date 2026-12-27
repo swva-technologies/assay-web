@@ -20,7 +20,7 @@
    both rows touch; "flow": false on a row leaves it out. Without `columns`
    the scene is one column and has no `send`. */
 
-import { esc, isId, isInt, isText, checkRole, textWidth, boxRole, centred } from './common.mjs';
+import { esc, isId, isInt, isText, checkRole, textWidth, boxRole, centred, HEAD_SMALL } from './common.mjs';
 import { ICONS, ICON_NAMES, iconSvg } from './icons.mjs';
 
 const PAD = 8;
@@ -171,9 +171,8 @@ function tile(x, cx, y, sizePx, role) {
 export function draw(spec, id) {
   const g = geometry(spec);
   const { width, height } = size(spec);
-  const marker = `${id}-arrow`;
-  // A small head in user units: the arrows between rows are short.
-  const parts = [`<defs><marker id="${marker}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>`];
+  const marker = HEAD_SMALL;
+  const parts = [];
   let y = PAD;
   if (g.headed) {
     g.cols.forEach((c, i) => {

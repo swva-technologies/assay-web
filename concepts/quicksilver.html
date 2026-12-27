@@ -22,9 +22,9 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=524521f12925">
+  <link rel="stylesheet" href="../css/assay.css?v=33fa7ba318a1">
   <script src="../js/theme.js?v=a7065eeb4abd"></script>
-  <script type="module" src="../js/app.js?v=b838c244cb4b"></script>
+  <script type="module" src="../js/app.js?v=ccb2654ca817"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -42,11 +42,12 @@
     </div>
   </header>
   <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-cross" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M8.5 8.5l7 7M15.5 8.5l-7 7"/></symbol><symbol id="i-curve" viewBox="0 0 24 24"><path d="M4 4v16h16M5.5 16C9 4 12 20 15 12s3.5-6 4.5-6"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></symbol></defs></svg>
     <div class="container">
       <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Concepts</a></li><li aria-current="page">QuickSilver</li></ol></nav>
       <header class="page-head">
         <p class="eyebrow">Concept</p>
-        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><g class="dg-icon" transform="translate(0 0)"><path d="M4 4v16h16M5.5 16C9 4 12 20 15 12s3.5-6 4.5-6"/></g></svg></span> QuickSilver</h1>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-curve"/></svg></span> QuickSilver</h1>
         <p class="lede">The verifier checks a polynomial constraint on values it cannot see. A true constraint always passes; a false one passes for at most as many keys as its degree.</p>
         <div id="reading-level" class="reading-level" role="group" aria-label="Reading level">
             <span class="reading-level-label">Read it</span>
@@ -63,7 +64,6 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="314" viewBox="0 0 280 314" role="img" aria-labelledby="check-figure-title check-figure-desc">
 <title id="check-figure-title">Checking one multiplication</title><desc id="check-figure-desc">The prover holds its values and tags, and the verifier holds its keys and Δ. The prover computes the two coefficients A₀ and A₁ and sends them. The verifier computes Q₁Q₂ − Q₃Δ from its keys and checks that it equals A₀ + A₁Δ. The masking the protocol adds to the coefficients is not drawn.</desc>
-<defs><marker id="check-figure-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
 <rect class="dg-lane" x="10" y="8" width="128" height="298" rx="8"/>
 <text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Prover</text>
 <rect class="dg-lane" x="142" y="8" width="128" height="298" rx="8"/>
@@ -73,21 +73,21 @@
 <text class="dg-item" x="74" y="99" text-anchor="middle">values and tags</text>
 </g>
 <g class="dg-node"><rect class="dg-slot" x="140" y="44" width="132" height="58"/>
-<rect class="dg-tile" x="186" y="44" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(194 52)"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></g>
+<rect class="dg-tile" x="186" y="44" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-key" x="194" y="52" width="24" height="24"/>
 <text class="dg-item" x="206" y="99" text-anchor="middle">keys and Δ</text>
 </g>
-<path class="dg-arrow dg-flow" d="M74 106V120" marker-end="url(#check-figure-arrow)"/>
+<path class="dg-arrow dg-flow" d="M74 106V120" marker-end="url(#dg-head-s)"/>
 <g class="dg-node"><rect class="dg-box-2" x="12" y="124" width="124" height="28" rx="8"/>
 <text class="dg-step dg-step-label" x="74" y="143" text-anchor="middle">compute A₀, A₁</text>
 </g>
-<path class="dg-arrow dg-flow" d="M74 156V170" marker-end="url(#check-figure-arrow)"/>
+<path class="dg-arrow dg-flow" d="M74 156V170" marker-end="url(#dg-head-s)"/>
 <text class="dg-item" x="140" y="186" text-anchor="middle">A₀, A₁</text>
-<path class="dg-arrow" d="M54 197H226" marker-end="url(#check-figure-arrow)"/>
-<path class="dg-arrow dg-flow" d="M206 206V220" marker-end="url(#check-figure-arrow)"/>
+<path class="dg-arrow" d="M54 197H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 206V220" marker-end="url(#dg-head-s)"/>
 <g class="dg-node"><rect class="dg-box-2" x="144" y="224" width="124" height="28" rx="8"/>
 <text class="dg-step dg-step-label" x="206" y="243" text-anchor="middle">Q₁Q₂ − Q₃Δ</text>
 </g>
-<path class="dg-arrow dg-flow" d="M206 256V270" marker-end="url(#check-figure-arrow)"/>
+<path class="dg-arrow dg-flow" d="M206 256V270" marker-end="url(#dg-head-s)"/>
 <g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="144" y="274" width="124" height="28" rx="8"/>
 <text class="dg-step dg-step-label" x="206" y="293" text-anchor="middle">= A₀ + A₁Δ ?</text>
 </g>
@@ -119,14 +119,13 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="235" viewBox="0 0 280 235" role="img" aria-labelledby="soundness-figure-title soundness-figure-desc">
 <title id="soundness-figure-title">A false constraint passes for few values of Δ</title><desc id="soundness-figure-desc">If the constraint is false, the difference between the verifier’s value and the prover’s polynomial is a nonzero polynomial in Δ of degree at most d. It has at most d roots, so the check passes for at most d of the |F| values Δ can take.</desc>
-<defs><marker id="soundness-figure-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
 <g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="58"/>
-<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(128 16)"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M8.5 8.5l7 7M15.5 8.5l-7 7"/></g>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-cross" x="128" y="16" width="24" height="24"/>
 <text class="dg-item" x="140" y="63" text-anchor="middle">a false constraint</text>
 </g>
-<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#soundness-figure-arrow)"/>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
 <g class="dg-node"><rect class="dg-box-2" x="12" y="88" width="256" height="44" rx="8"/>
-<g class="dg-icon" transform="translate(22 98)"><path d="M4 4v16h16M5.5 16C9 4 12 20 15 12s3.5-6 4.5-6"/></g>
+<use class="dg-icon" href="#i-curve" x="22" y="98" width="24" height="24"/>
 <text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">a nonzero polynomial</text>
 <text class="dg-small" x="156" y="123" text-anchor="middle">of degree at most d in Δ</text>
 </g>
@@ -142,7 +141,6 @@
 </g>
 </svg>
             </div>
-            
             <figcaption>For the multiplication above in a field of <span class="math">2<sup>128</sup></span> elements: at most 2 values out of <span class="math">2<sup>128</sup></span>.</figcaption>
           </figure></div><div class="block-text"><div class="plain"><p>If the constraint is false, the coefficient of <span class="math">Δ<sup>d</sup></span> is not zero. Whatever <span class="math">d</span> coefficients the prover sends, the difference between the verifier&#39;s value and the prover&#39;s polynomial is then a nonzero polynomial of degree at most <span class="math">d</span>, which has at most <span class="math">d</span> roots. The check passes only when <span class="math">Δ</span> is one of them.</p>
 <p>In the multiplication above, a wrong product passes for at most 2 of the field&#39;s values of <span class="math">Δ</span>. With <span class="math">Δ</span> uniform in a field of <span class="math">2<sup>128</sup></span> elements and chosen after the prover&#39;s messages are fixed, that is a chance of at most <span class="math">2<sup>−127</sup></span>.</p></div>

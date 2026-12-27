@@ -50,9 +50,8 @@ function setupReadingLevel() {
   apply(storedLevel() ?? 'plain');
 }
 
-/* Tabs: a [data-tabs] section shows one of its [data-pane] children at a
-   time (a story's acts), chosen by its [data-tab] buttons. Without script
-   every pane shows, one after another. */
+/* Tabs: a [data-tabs] section shows one [data-pane] at a time (a story's
+   acts), chosen by its [data-tab] buttons. Without script all show. */
 function showPane(pane) {
   const tabs = pane.closest('[data-tabs]');
   for (const p of tabs.querySelectorAll('[data-pane]')) p.classList.toggle('is-current', p === pane);
@@ -64,14 +63,15 @@ function setupTabs() {
   }
 }
 
-/* A chooser: a select[data-switch] shows the [data-case] child of the
-   element it names whose case is its value (a parameter set's drawing). */
-function setupSwitches() {
-  for (const select of document.querySelectorAll('select[data-switch]')) {
-    const cases = document.getElementById(select.dataset.switch)?.querySelectorAll('[data-case]') ?? [];
-    const apply = () => { for (const c of cases) c.hidden = c.dataset.case !== select.value; };
+/* The anatomy's chooser draws the parameter set picked, in the element it
+   names; the code that draws loads when first needed. */
+function setupAnatomy() {
+  for (const select of document.querySelectorAll('select[data-anatomy-for]')) {
+    const apply = () => import('./anatomy.js?v=788beedc6474')
+      .then((m) => m.draw(document.getElementById(select.dataset.anatomyFor), select.selectedIndex))
+      .catch((error) => console.error('the anatomy failed to draw', error));
     select.addEventListener('change', apply);
-    apply();
+    if (select.selectedIndex > 0) apply(); // a choice the browser restored
   }
 }
 
@@ -102,8 +102,7 @@ async function mountMap() {
   try {
     (await import('./map.js?v=60448d09fc79')).mount(section);
   } catch (error) {
-    // Without its script no line of the map would ever show: draw them
-    // all again, as the page reads without script.
+    // No line of the map would ever show: read as without script.
     document.documentElement.classList.remove('js');
     console.error('the map failed to mount', error);
   }
@@ -143,7 +142,7 @@ function mountFigures() {
 
 setupReadingLevel();
 setupTabs();
-setupSwitches();
+setupAnatomy();
 revealHash();
 window.addEventListener('hashchange', revealHash);
 // A link to the place the address already names changes no hash.

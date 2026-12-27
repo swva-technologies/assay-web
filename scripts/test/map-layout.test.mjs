@@ -3,10 +3,14 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { joinMap } from '../../scripts/lib/map.mjs';
 import { layoutMap, LAYOUTS, wrap } from '../../scripts/lib/map-layout.mjs';
-import { mapSvg, mapPage, sourceColours } from '../../scripts/lib/map-render.mjs';
+import { mapSvg, mapPage, sourceColours, anatomyData } from '../../scripts/lib/map-render.mjs';
+import { checkFigure, renderFigure } from '../../scripts/lib/figure.mjs';
+import { anatomyFigure } from '../../js/lib/tape.js';
 import { textWidth } from '../../scripts/lib/figures/common.mjs';
 import { neighbourhood, moveFrom } from '../../js/lib/map.js';
 
+/** A double-quoted attribute's value, as text. */
+const unescape = (v) => v.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const read = async (p) => JSON.parse(await readFile(new URL(`../../${p}`, import.meta.url), 'utf8'));
 const library = await read('content/assay.json');
 const CONCEPTS = (await readdir(new URL('../../content/concepts/', import.meta.url))).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
@@ -151,10 +155,27 @@ for (const scheme of ['faest', 'sdith']) test(`${scheme}: a scheme page with a s
   assert.equal([...html.matchAll(/<li class="story-step" id="story-[a-z-]+-\d+">\s*<div class="step-picture"><figure/g)].length, steps);
   // An analogy is marked as one.
   assert.match(html, /<p class="analogy"><strong>Analogy\.<\/strong>/);
-  // Every parameter set is drawn; the first shows and the others are hidden.
+  // One parameter set is drawn, the first; the page carries the others'
+  // lengths, from which the script draws exactly what the build would
+  // (same layout, js/lib/tape.js), and the table gives every size without it.
   const sets = faest.parameters.rows.map((r) => r.set);
-  assert.equal([...html.matchAll(/<div class="anatomy-case" data-case="[^"]+" hidden>/g)].length, sets.length - 1);
-  assert.match(html, new RegExp(`<div class="anatomy-case" data-case="${sets[0]}">`));
+  assert.equal([...html.matchAll(/<svg class="diagram dg-tape"/g)].length - faest.blocks.filter((b) => b.figure?.type === 'tape').length - acts.flatMap((x) => x.steps).filter((st) => st.figure.type === 'tape').length, 1);
+  const carried = JSON.parse(unescape(html.match(/id="anatomy-cases" data-case="([^"]+)" data-anatomy="([^"]*)"/)[2]));
+  assert.deepEqual(carried, anatomyData(joined.model));
+  assert.match(html, new RegExp(`id="anatomy-cases" data-case="${sets[0]}"`));
+  assert.deepEqual(carried.sets.map(([set]) => set), sets);
+  for (const [i, set] of joined.model.anatomy.sets.entries()) {
+    const { spec, caption } = anatomyFigure(carried, i);
+    assert.deepEqual(checkFigure(spec, set.set), []);
+    assert.ok(caption.startsWith(`${set.set}, to scale`));
+    assert.deepEqual(spec.strings.map((x) => x.parts.map((q) => q.length)), set.strings.map((x) => x.parts.map((q) => q.length)));
+    assert.deepEqual(spec.strings.map((x) => x.parts.reduce((n, q) => n + q.length, 0)), set.strings.map((x) => x.total));
+    // The no-script reader has the same numbers in the table.
+    const row = html.match(new RegExp(`<tr><th scope="row">${set.set}</th>(.*?)</tr>`))[1];
+    assert.ok(row.endsWith(`<td>${set.strings[0].total.toLocaleString('en-US')}</td>`), set.set);
+  }
+  assert.match(renderFigure(anatomyFigure(carried, 0).spec, 'anatomy-figure'), /^<svg class="diagram dg-tape"/);
+  assert.ok(html.includes(renderFigure(anatomyFigure(carried, 0).spec, 'anatomy-figure')), 'the drawn set is the first, as the script would draw it');
   for (const set of sets) assert.match(html, new RegExp(`<option>${set}</option>`));
   // Every block has an icon and a picture.
   for (const b of faest.blocks) {
