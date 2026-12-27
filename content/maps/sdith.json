@@ -354,6 +354,7 @@
       "order": 1,
       "status": "written",
       "purpose": "Draws a regular secret x and a seed for H′, and publishes the seed with the syndrome y = Hx.",
+      "icon": "key",
       "plain": [
         "The signer draws a secret vector with one 1 in each of $w$ blocks, and a short seed that expands to a large random binary matrix. It publishes the seed and the product of the matrix with the secret. The secret key keeps a compressed form of the secret, which is what the proof works on."
       ],
@@ -383,6 +384,7 @@
       "order": 2,
       "status": "written",
       "purpose": "Commits to the witness as lines, answers the batched constraint check, and opens the lines at Δ.",
+      "icon": "pen",
       "plain": [
         "Signing runs an interactive proof and replaces the verifier with a hash. The signer commits to its witness as lines over a large field and proves the commitments consistent; a hash picks random weights that combine all constraints into one polynomial, whose coefficients the signer sends; a hash of those picks the point $Δ$, and the signer opens its lines there."
       ],
@@ -413,7 +415,8 @@
       "lane": "algorithms",
       "order": 3,
       "status": "written",
-      "purpose": "Recovers the lines’ values at Δ from the opening, recomputes α_1, and checks the hash.",
+      "purpose": "Recovers the lines’ values at $Δ$ from the opening, recomputes $α_1$, and checks the hash.",
+      "icon": "check",
       "plain": [
         "The verifier rebuilds its side of the commitments from the revealed seeds, which gives it the values of the signer’s lines at $Δ$. It computes the combined constraint at $Δ$ from those values, recovers the one coefficient the signature leaves out, and accepts if hashing everything gives back the hash in the signature."
       ],
@@ -437,6 +440,7 @@
       "status": "written",
       "concept": "seed-trees",
       "purpose": "Commits to τ vectors of N seeds with one tree and one hash, and opens all but one seed of each.",
+      "icon": "tree",
       "plain": [
         "One root seed grows into a single binary tree with $τN$ leaves, dealt out in turn to the $τ$ repetitions. Each leaf is committed and one hash of the commitments commits to all of them. Opening all but one leaf per repetition takes the inner nodes that cover the other leaves; paths to the hidden leaves often merge, so fewer nodes are needed than with $τ$ separate trees."
       ],
@@ -468,6 +472,7 @@
       "status": "written",
       "concept": "vole-from-seeds",
       "purpose": "Turns N committed seeds into a line u·X + v whose value at any one label can be opened from the other seeds.",
+      "icon": "line",
       "plain": [
         "Each seed of a repetition is stretched into a long random string. The signer adds them all up, and also adds them up weighted by each seed’s label. Together the two sums are a line. A verifier who later sees every seed but one can compute the line’s value at the missing seed’s label, and learns nothing else about it."
       ],
@@ -493,7 +498,8 @@
       "lane": "commit",
       "order": 3,
       "status": "written",
-      "purpose": "Corrects τ lines to one leading term and merges them into one line over F_{2^λ}, opened at a point from N^τ.",
+      "purpose": "Corrects $τ$ lines to one leading term and merges them into one line over $F_{2^λ}$, opened at a point from $N^τ$.",
+      "icon": "stack",
       "plain": [
         "Each repetition gives a line over a small field with its own random slope. The signer publishes corrections so that every line has the first one’s slope; read side by side, the lines become one line over the large field, which can be opened at any of $N^τ$ points. The witness sits in the constant term, which a final swap of coefficients arranges."
       ],
@@ -520,6 +526,7 @@
       "order": 4,
       "status": "written",
       "purpose": "Hashes every repetition’s line with one random matrix, so lines with different leading terms are caught.",
+      "icon": "equal",
       "plain": [
         "Merging only makes sense if the $τ$ lines really share a leading term. Before learning $Δ$, the signer applies one random matrix to every line and reveals the results; the verifier checks that they share a leading term and, after the opening, that they match its own values. The committed vectors end in $λ + B$ random coordinates, so the check reveals nothing about the witness."
       ],
@@ -550,6 +557,7 @@
       "order": 5,
       "status": "written",
       "purpose": "Hashes the proof to the hidden leaves and Δ, retrying until the grinding bits are zero and the opening fits.",
+      "icon": "dice",
       "plain": [
         "The last challenge picks, for each repetition, the leaf that stays hidden, and those choices together give the point $Δ$. The signer rehashes with a counter until $w_{pow}$ extra bits come out zero and the opening needs at most $T_{open}$ nodes. A forger pays the same hashes for each attempt, so the trees can be smaller than $λ$ bits of soundness alone would need."
       ],
@@ -577,6 +585,7 @@
       "order": 1,
       "status": "written",
       "purpose": "Writes each block of x as a tensor product of d small one-hot vectors, and keeps their bits.",
+      "icon": "bits",
       "plain": [
         "Each block of the secret has a single 1 among $n/w$ places. Instead of committing to all those bits, the signer writes the block as a tensor product of $d$ short vectors, each with a single 1, and commits only to the short vectors, dropping each one’s last bit, which the others determine. With arities $(4, 4, 4, 3)$, a block costs 11 witness bits."
       ],
@@ -594,6 +603,7 @@
       "order": 2,
       "status": "written",
       "purpose": "Writes ‘x is regular and Hx = y’ as polynomial equations of degree at most d in the witness bits.",
+      "icon": "grid",
       "plain": [
         "Two kinds of equation describe the secret. Each short vector must have at most one 1 among its kept bits, which are quadratic equations, combined into one polynomial per vector. And the secret built from the tensor products must satisfy $Hx = y$; each coordinate of $x$ is a product of $d$ terms, each linear in the witness bits, so these equations have degree $d$."
       ],
@@ -617,7 +627,8 @@
       "order": 3,
       "status": "written",
       "concept": "binary-fields",
-      "purpose": "The fields with 2^128, 2^192 and 2^256 elements the proof works in, as polynomials modulo fixed moduli.",
+      "purpose": "The fields with $2^{128}$, $2^{192}$ and $2^{256}$ elements the proof works in, as polynomials modulo fixed moduli.",
+      "icon": "grid",
       "plain": [
         "The secret’s bits live in $F_2$; the proof works in a field of $2^λ$ elements, where a random point is unpredictable enough. Its elements are bit strings, multiplied as polynomials and reduced modulo a fixed polynomial, which must be irreducible for the result to be a field."
       ],
@@ -651,6 +662,7 @@
       "status": "written",
       "concept": "quicksilver",
       "purpose": "Combines every constraint into one masked polynomial whose value at the hidden point Δ the verifier can check.",
+      "icon": "curve",
       "plain": [
         "Random weights combine all the constraints into one. Applied to the committed lines, the combination is a polynomial of degree $d$ whose constant term is zero exactly when the constraints hold, up to a small chance. The signer sends its other coefficients, hidden by a random mask; the verifier evaluates the same combination on its values at $Δ$ and checks they agree. A false combination agrees for at most $d$ values of $Δ$."
       ],
@@ -682,6 +694,7 @@
       "status": "written",
       "concept": "fiat-shamir",
       "purpose": "Replaces the three challenges of the seven-round proof with hashes of what was sent before each one.",
+      "icon": "hash",
       "plain": [
         "The interactive proof has three challenges: the consistency matrix, the weights that combine the constraints, and the point $Δ$. Each becomes the output of a hash of the messages that precede it, with a fresh salt per signature for domain separation. Forging then means making a hash answer helpfully; the security argument bounds that round by round."
       ],
@@ -707,6 +720,7 @@
       "order": 1,
       "status": "written",
       "purpose": "Unforgeability under chosen-message attack, from syndrome decoding, in the random-oracle and ideal-cipher models.",
+      "icon": "shield",
       "plain": [
         "The specification argues that forging needs either solving the syndrome decoding instance or beating the soundness of the proof, as in other signatures built this way. It gives the argument and the techniques, and says a formal proof will come in a later version."
       ],
@@ -729,6 +743,7 @@
       "order": 2,
       "status": "written",
       "purpose": "The key’s problem: find a regular x with Hx = y. Chosen so an RSD solver would give an SD solver.",
+      "icon": "mountain",
       "plain": [
         "The keys are instances of regular syndrome decoding. The specification’s Theorem 5.1 shows that a solver for it would also solve ordinary syndrome decoding with a little more redundancy, losing a factor that the parameters compensate. One step of its proof is heuristic; Assay proves the reduction with an exact additive term instead."
       ],
@@ -767,6 +782,7 @@
       "status": "written",
       "concept": "syndrome-decoding",
       "purpose": "Find a vector of weight w with a given syndrome under a random binary matrix: the assumption the keys rest on.",
+      "icon": "mountain",
       "plain": [
         "Syndrome decoding for random binary codes has been attacked since Prange in the 1960s, through Stern, Dumer and the memory-hungry algorithms after 2010. The parameters are chosen so that the best known attacks on the corresponding unstructured instance cost more than the target, plus the reduction’s loss. Assay states the problems and reductions, and assumes neither hard."
       ],

@@ -123,6 +123,45 @@ test('the page: a concise start, every block one step away, every layer one more
   // The qualifier of a bound is kept as Assay's table words it.
   assert.match(html, /Assay’s table: Proved \(a bound on the multi-target problem modulo <code>H<\/code>\)/);
   assert.match(html, /Checked: meets/);
+  // A card is its kind, title, sentence and verdicts, then one fold, closed.
+  for (const b of model.blocks) assert.match(html, new RegExp(`<details class="layer block-fold" id="${b.id}-how"><summary>How it works</summary>`));
+  // The map comes after the blocks, with one text per block for its focus,
+  // each hidden until its block is selected and each linking to the card.
+  assert.ok(html.indexOf('id="blocks"') < html.indexOf('id="map"'));
+  for (const b of model.blocks) assert.match(html, new RegExp(`<div class="map-info-item" id="map-info-${b.id}" data-for="${b.id}" hidden>.*?<a class="btn" href="#${b.id}">Open this block</a>`));
+  // The reading level is on the page, not in the header.
+  assert.equal([...html.matchAll(/id="reading-level"/g)].length, 1);
+});
+
+test('a scheme page with a story and an anatomy: pictures first, one act and one set showing', async () => {
+  const faest = JSON.parse(await readFile(new URL('../../content/maps/faest.json', import.meta.url), 'utf8'));
+  const concepts = faest.blocks.map((b) => b.concept).filter(Boolean);
+  const joined = joinMap(faest, { library, concepts });
+  assert.deepEqual(joined.errors, []);
+  const html = mapPage(joined.model, library, new Map(concepts.map((id) => [id, { id, title: id }])));
+  const at = (mark) => { const i = html.indexOf(mark); assert.ok(i >= 0, mark); return i; };
+  assert.ok(at('id="story"') < at('id="anatomy"') && at('id="anatomy"') < at('id="blocks"') && at('id="blocks"') < at('id="map"'));
+  // One tab per act; the first act is the current one, and only it.
+  const acts = faest.story.acts;
+  for (const act of acts) assert.match(html, new RegExp(`<button type="button" class="tab" data-tab="story-${act.id}"`));
+  assert.equal([...html.matchAll(/class="story-act is-current"/g)].length, 1);
+  assert.match(html, new RegExp(`class="story-act is-current" id="story-${acts[0].id}"`));
+  // Every step has its figure, with a text alternative.
+  const steps = acts.flatMap((a) => a.steps).length;
+  assert.equal([...html.matchAll(/<li class="story-step" id="story-[a-z-]+-\d+">\s*<div class="step-picture"><figure/g)].length, steps);
+  // An analogy is marked as one.
+  assert.match(html, /<p class="analogy"><strong>Analogy\.<\/strong>/);
+  // Every parameter set is drawn; the first shows and the others are hidden.
+  const sets = faest.parameters.rows.map((r) => r.set);
+  assert.equal([...html.matchAll(/<div class="anatomy-case" data-case="[^"]+" hidden>/g)].length, sets.length - 1);
+  assert.match(html, new RegExp(`<div class="anatomy-case" data-case="${sets[0]}">`));
+  for (const set of sets) assert.match(html, new RegExp(`<option>${set}</option>`));
+  // Every block has an icon and a picture.
+  for (const b of faest.blocks) {
+    assert.ok(b.icon && b.figure, b.id);
+    assert.match(html, new RegExp(`id="${b.id}-figure`));
+  }
+  assert.doesNotMatch(html, /<script|on\w+=|style=/);
 });
 
 test('focus: neighbourhoods and arrow keys', () => {

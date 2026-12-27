@@ -1,17 +1,17 @@
-/* A map's focus (plan §6): selecting a block, by a click, a tap, the
-   keyboard or a #block link, lights it and its neighbours on the map and
-   shows that block alone below it. The URL hash carries the selection, so
-   a block can be linked and the back button returns to the whole map.
-   Without this script the boxes are links to the blocks, all listed in
-   order below the map. */
+/* A map's focus (plan §6, §12): the map shows how a scheme's blocks fit
+   together, and draws the lines of one block at a time. Selecting a box, by
+   a click, a tap or Enter, lights it, its lines and its neighbours, and
+   shows under the map what the block is for and what it connects to, with
+   the way to its card. Pointing at a box or moving to it with the keyboard
+   previews the same. A #block link marks that block on the map too. Without
+   this script the boxes are links to the blocks' cards and every line is
+   drawn. */
 
 import { neighbourhood, moveFrom } from './lib/map.js?v=47587b765877';
 
 export function mount(section) {
-  const panel = document.getElementById('blocks');
-  if (!panel) return;
   const svgs = [...section.querySelectorAll('svg.map-svg')];
-  const articles = new Map([...panel.querySelectorAll('article.map-block')].map((a) => [a.id, a]));
+  const infos = new Map([...section.querySelectorAll('.map-info-item')].map((el) => [el.dataset.for, el]));
 
   // The visible layout: the one the stylesheet shows at this width.
   const visible = () => svgs.find((s) => s.getBoundingClientRect().width > 0) ?? svgs[0];
@@ -31,10 +31,9 @@ export function mount(section) {
   if (document.getElementById('map-hint')) for (const svg of svgs) svg.setAttribute('aria-describedby', 'map-hint');
   rove(null);
 
-  /* Lights a block, its lines and its neighbours on every layout, and fades
-     the other lines: for the selected block, and, while the pointer or the
-     keyboard is on a box, for that box (a preview; leaving it returns to the
-     selection). */
+  /* Lights a block, its lines and its neighbours on every layout: for the
+     selected block, and, while the pointer or the keyboard is on a box, for
+     that box (a preview; leaving it returns to the selection). */
   function light(id) {
     for (const svg of svgs) {
       const edges = [...svg.querySelectorAll('.map-edge')];
@@ -48,9 +47,8 @@ export function mount(section) {
     }
   }
 
-  function select(id, { focus = true } = {}) {
-    const article = articles.get(id) ?? null;
-    selected = article ? id : null;
+  function select(id) {
+    selected = infos.has(id) ? id : null;
     light(selected);
     for (const svg of svgs) {
       for (const node of svg.querySelectorAll('.map-node')) {
@@ -59,27 +57,18 @@ export function mount(section) {
       }
     }
     if (selected) rove(selected);
-    for (const [key, a] of articles) a.classList.toggle('is-selected', key === id);
-    panel.classList.toggle('has-selection', Boolean(article));
-    if (article && focus) {
-      const heading = article.querySelector('h3');
-      heading.focus({ preventScroll: true });
-      article.scrollIntoView({ block: 'start' });
-    }
+    for (const [key, el] of infos) el.hidden = key !== selected;
+    section.classList.toggle('has-selection', Boolean(selected));
   }
 
-  /* The hash names a block, or a place inside one (a goal, a layer): the
-     block is selected and the layer that holds the target opened. */
-  function fromHash() {
-    const id = decodeURIComponent(location.hash.slice(1));
-    const target = id ? document.getElementById(id) : null;
-    const article = target?.closest('article.map-block');
-    if (article) {
-      select(article.id, { focus: target === article });
-      for (let d = target.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
-      if (target !== article) target.scrollIntoView({ block: 'start' });
-    } else select(null);
-  }
+  // A box is a link to its card; here it selects in place, and the text
+  // under the map carries the link.
+  section.addEventListener('click', (event) => {
+    const node = event.target.closest?.('.map-node');
+    if (!node) return;
+    event.preventDefault();
+    select(node.dataset.block);
+  });
 
   const preview = (event) => {
     const node = event.target.closest?.('.map-node');
@@ -111,14 +100,28 @@ export function mount(section) {
     }
   });
 
-  // Escape returns from a block to the map, with focus on the block's box.
-  document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || !panel.classList.contains('has-selection')) return;
-    const current = [...articles.values()].find((a) => a.classList.contains('is-selected'));
-    location.hash = 'map';
-    visible().querySelector(`.map-node[data-block="${CSS.escape(current.id)}"]`)?.focus();
+  // Escape clears the selection, with focus on the block's box.
+  section.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !selected) return;
+    const id = selected;
+    select(null);
+    visible().querySelector(`.map-node[data-block="${CSS.escape(id)}"]`)?.focus();
   });
 
+  // A card's link "see it among the other blocks" goes to the map with
+  // that block selected.
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[data-on-map]');
+    if (link) select(link.dataset.onMap);
+  });
+
+  /* The hash names a block's card, or a place inside one (a goal, a
+     layer): the map marks that block. Any other hash leaves the map as it is. */
+  function fromHash() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const article = id ? document.getElementById(id)?.closest('article.map-block') : null;
+    if (article) select(article.id);
+  }
   window.addEventListener('hashchange', fromHash);
   fromHash();
 }

@@ -8,11 +8,11 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#fbfaf7">
   <title>Assay, explained</title>
-  <meta name="description" content="What post-quantum signature schemes do, block by block, and what the Assay framework checks about each block.">
+  <meta name="description" content="Post-quantum signature schemes in pictures, block by block, with what the Assay framework proves or checks about each block.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Assay, explained">
   <meta property="og:title" content="Assay, explained">
-  <meta property="og:description" content="What post-quantum signature schemes do, block by block, and what the Assay framework checks about each block.">
+  <meta property="og:description" content="Post-quantum signature schemes in pictures, block by block, with what the Assay framework proves or checks about each block.">
   <meta property="og:url" content="https://swva-technologies.github.io/assay-web/">
   <meta property="og:image" content="https://swva-technologies.github.io/assay-web/social.png">
   <meta property="og:image:width" content="1200">
@@ -22,9 +22,9 @@
   <link rel="icon" href="favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="css/assay.css?v=1f2cac53e7c8">
-  <script src="js/theme.js?v=ef816087da08"></script>
-  <script type="module" src="js/app.js?v=f14739465126"></script>
+  <link rel="stylesheet" href="css/assay.css?v=5ec005bf0526">
+  <script src="js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="js/app.js?v=b838c244cb4b"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -33,142 +33,146 @@
       <a class="brand" href="index.html"><img class="brand-logo on-light" src="images/logo-light.png?v=c5f990b01b82" alt="Assay, explained: overview" width="77" height="120"><img class="brand-logo on-dark" src="images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, explained: overview" width="77" height="120"></a>
       <nav class="site-nav" aria-label="Main">
         <ul>
-          <li><a href="index.html" aria-current="page">Overview</a></li>
-          <li><a href="how-it-works.html">How Assay works</a></li>
+          <li><a href="start.html"><span class="nav-long">Start here</span><span class="nav-short">Start</span></a></li>
           <li><a href="schemes/index.html">Schemes</a></li>
           <li><a href="concepts/index.html">Concepts</a></li>
+          <li><a href="how-it-works.html"><span class="nav-long">How Assay works</span><span class="nav-short">Assay</span></a></li>
         </ul>
       </nav>
-      <div class="header-tools">
-        <div id="reading-level" class="segmented" role="group" aria-label="Reading level" hidden>
-          <button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button>
-          <button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button>
-        </div>
-        <button id="theme-toggle" class="toggle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span class="visually-hidden">Dark theme</span></button>
-      </div>
     </div>
   </header>
   <main id="main">
 <div class="container">
-      <header class="page-head">
-        <p class="site-title">Assay, explained</p>
-        <p class="eyebrow">Cryptographic specifications, checked by machine and drawn for people</p>
-        <h1>What a signature scheme does, block by block, and what has been checked about each block</h1>
-        <p class="lede">Assay writes a scheme’s reference as executable Lean, checks it byte for byte against the official known-answer tests, and proves theorems about the same definitions. This site draws each scheme, explains every building block twice (once in plain words, once precisely), and says exactly what Assay checks about each one.</p>
-        <p><a class="btn btn-primary" href="how-it-works.html">How Assay works</a> <a class="btn" href="schemes/index.html">Browse the schemes</a></p>
-      </header>
-
-      <section aria-labelledby="pipeline-heading">
-        <h2 id="pipeline-heading">One definition, three kinds of evidence</h2>
-        <p>A specification arrives as a document, a reference implementation in C and files of known answers. Assay turns it into one executable Lean model, and everything else is checked against that model.</p>
-        <figure class="figure" id="figure-pipeline">
+      <header class="page-head hero">
+        <div class="hero-text">
+          <p class="site-title">Assay, explained</p>
+          <h1>Post-quantum signatures in pictures, and what a machine has checked about them</h1>
+          <p class="lede">Each scheme is drawn step by step and block by block, in plain words and precisely. Next to every block is what Assay, a framework in Lean, proves or checks about it, and what it does not.</p>
+          <p class="hero-actions"><a class="btn btn-primary" href="start.html">Start here</a> <a class="btn" href="schemes/faest.html">See a scheme in pictures</a></p>
+        </div>
+        <div class="hero-picture">
+          <figure class="figure" id="figure-start-signature">
             <div class="figure-scroll">
-<svg class="diagram dg-flow" width="880" height="330" viewBox="0 0 880 330" role="img" aria-labelledby="figure-pipeline-title figure-pipeline-desc">
-<title id="figure-pipeline-title">The Assay pipeline</title><desc id="figure-pipeline-desc">The specification document, the C reference implementation and the known-answer files feed one executable Lean model. The model is checked three ways: against the known-answer files byte for byte, against the C reference on fresh and modified inputs, and by theorems stated on the same definitions. All three run in continuous integration behind shared gates.</desc>
-<defs><marker id="figure-pipeline-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
-<rect class="dg-lane" x="5" y="5" width="200" height="320" rx="8"/>
-<text class="dg-small dg-lane-label" x="15" y="23">The specification</text>
-<path class="dg-arrow" d="M190 70C217.5 70 217.5 165 241 165" marker-end="url(#figure-pipeline-arrow)"/>
-<path class="dg-arrow" d="M190 165C217.5 165 217.5 165 241 165" marker-end="url(#figure-pipeline-arrow)"/>
-<path class="dg-arrow" d="M190 267.5C217.5 267.5 217.5 165 241 165" marker-end="url(#figure-pipeline-arrow)"/>
-<path class="dg-arrow" d="M425 165C447.5 165 447.5 60 466 60" marker-end="url(#figure-pipeline-arrow)"/>
-<path class="dg-arrow" d="M425 165C447.5 165 447.5 165 466 165" marker-end="url(#figure-pipeline-arrow)"/>
-<path class="dg-arrow" d="M425 165C447.5 165 447.5 270 466 270" marker-end="url(#figure-pipeline-arrow)"/>
-<path class="dg-arrow" d="M690 60C712.5 60 712.5 165 731 165" marker-end="url(#figure-pipeline-arrow)"/>
-<path class="dg-arrow" d="M690 165C712.5 165 712.5 165 731 165" marker-end="url(#figure-pipeline-arrow)"/>
-<path class="dg-arrow" d="M690 270C712.5 270 712.5 165 731 165" marker-end="url(#figure-pipeline-arrow)"/>
-<g class="dg-node" data-node="doc">
-<rect class="dg-box dg-public dg-thick" x="20" y="35" width="170" height="70" rx="8"/>
-<text class="dg-title dg-public-text" x="105" y="65" text-anchor="middle">Document</text>
-<text class="dg-small" x="105" y="85" text-anchor="middle">the specification (PDF)</text>
+<svg class="diagram dg-scene" width="280" height="530" viewBox="0 0 280 530" role="img" aria-labelledby="figure-start-signature-title figure-start-signature-desc">
+<title id="figure-start-signature-title">Who holds what when a message is signed</title><desc id="figure-start-signature-desc">Two columns, the signer and anyone else. The signer holds a secret key and sends everyone the public key that goes with it. The signer then signs a message, which uses the secret key, and sends the message with its signature. Anyone can verify the signature, which uses only the public key.</desc>
+<defs><marker id="figure-start-signature-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="dg-lane" x="10" y="8" width="128" height="514" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Signer</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="514" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">Anyone</text>
+<g class="dg-node"><rect class="dg-cell" x="8" y="44" width="132" height="58"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="54" y="44" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(62 52)"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></g>
+<text class="dg-item" x="74" y="99" text-anchor="middle">secret key</text>
 </g>
-<g class="dg-node" data-node="ref">
-<rect class="dg-box dg-public dg-thick" x="20" y="130" width="170" height="70" rx="8"/>
-<text class="dg-title dg-public-text" x="105" y="160" text-anchor="middle">Reference code</text>
-<text class="dg-small" x="105" y="180" text-anchor="middle">in C, NIST’s API</text>
+<path class="dg-arrow dg-flow" d="M74 106V120" marker-end="url(#figure-start-signature-arrow)"/>
+<rect class="dg-tile dg-public dg-tint-public" x="124" y="124" width="32" height="32" rx="8"/><g class="dg-icon" transform="translate(128 128)"><path d="M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></g>
+<text class="dg-item" x="140" y="172" text-anchor="middle">public key</text>
+<path class="dg-arrow dg-public" d="M54 183H226" marker-end="url(#figure-start-signature-arrow)"/>
+<g class="dg-node"><rect class="dg-cell" x="8" y="210" width="132" height="58"/>
+<rect class="dg-tile" x="54" y="210" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(62 218)"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></g>
+<text class="dg-item" x="74" y="265" text-anchor="middle">message</text>
 </g>
-<g class="dg-node" data-node="kat">
-<rect class="dg-box dg-public dg-thick" x="20" y="225" width="170" height="85" rx="8"/>
-<text class="dg-title dg-public-text" x="105" y="253.5" text-anchor="middle">Known answers</text>
-<text class="dg-small" x="105" y="273.5" text-anchor="middle">.rsp files, or</text>
-<text class="dg-small" x="105" y="291.5" text-anchor="middle">ACVP vector sets</text>
+<path class="dg-arrow dg-flow" d="M74 272V286" marker-end="url(#figure-start-signature-arrow)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-secret dg-thick" x="12" y="290" width="124" height="60" rx="8"/>
+<g class="dg-icon" transform="translate(22 308)"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14.5 6L18 9.5"/></g>
+<text class="dg-step dg-step-label" x="90" y="309" text-anchor="middle">sign</text>
+<text class="dg-small" x="90" y="325" text-anchor="middle">uses the</text>
+<text class="dg-small" x="90" y="341" text-anchor="middle">secret key</text>
 </g>
-<g class="dg-node" data-node="model">
-<rect class="dg-box" x="245" y="105" width="180" height="120" rx="8"/>
-<text class="dg-title" x="335" y="142" text-anchor="middle">Executable model</text>
-<text class="dg-small" x="335" y="162" text-anchor="middle">in Lean: key generation,</text>
-<text class="dg-small" x="335" y="180" text-anchor="middle">signing, verification</text>
-<text class="dg-small" x="335" y="198" text-anchor="middle">on bytes</text>
-</g>
-<g class="dg-node" data-node="katcheck">
-<rect class="dg-box dg-proof dg-thick" x="470" y="20" width="220" height="80" rx="8"/>
-<text class="dg-title dg-proof-text" x="580" y="46" text-anchor="middle">Known-answer tests</text>
-<text class="dg-small" x="580" y="66" text-anchor="middle">keys, signatures, verdicts:</text>
-<text class="dg-small" x="580" y="84" text-anchor="middle">byte for byte</text>
-</g>
-<g class="dg-node" data-node="diff">
-<rect class="dg-box dg-proof dg-thick" x="470" y="125" width="220" height="80" rx="8"/>
-<text class="dg-title dg-proof-text" x="580" y="151" text-anchor="middle">Differential tests</text>
-<text class="dg-small" x="580" y="171" text-anchor="middle">against the C reference on</text>
-<text class="dg-small" x="580" y="189" text-anchor="middle">fresh and tampered inputs</text>
-</g>
-<g class="dg-node" data-node="thm">
-<rect class="dg-box dg-proof dg-thick" x="470" y="230" width="220" height="80" rx="8"/>
-<text class="dg-title dg-proof-text" x="580" y="256" text-anchor="middle">Theorems</text>
-<text class="dg-small" x="580" y="276" text-anchor="middle">correctness, and bounds</text>
-<text class="dg-small" x="580" y="294" text-anchor="middle">under named assumptions</text>
-</g>
-<g class="dg-node" data-node="gates">
-<rect class="dg-box" x="735" y="85" width="135" height="160" rx="8"/>
-<text class="dg-title" x="802.5" y="124" text-anchor="middle">Shared gates</text>
-<text class="dg-small" x="802.5" y="144" text-anchor="middle">no sorry</text>
-<text class="dg-small" x="802.5" y="162" text-anchor="middle">no new axioms</text>
-<text class="dg-small" x="802.5" y="180" text-anchor="middle">axiom audit</text>
-<text class="dg-small" x="802.5" y="198" text-anchor="middle">headline freeze</text>
-<text class="dg-small" x="802.5" y="216" text-anchor="middle">no warnings</text>
+<path class="dg-arrow dg-flow" d="M74 354V368" marker-end="url(#figure-start-signature-arrow)"/>
+<rect class="dg-tile" x="124" y="372" width="32" height="32" rx="8"/><g class="dg-icon" transform="translate(128 376)"><path d="M6.5 9.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M8.8 14.1L7.5 21l4.5-2.5 4.5 2.5-1.3-6.9M9.7 9.6l1.7 1.7 3-3.2"/></g>
+<text class="dg-item" x="140" y="420" text-anchor="middle">message and signature</text>
+<path class="dg-arrow" d="M54 431H226" marker-end="url(#figure-start-signature-arrow)"/>
+<path class="dg-arrow dg-flow" d="M206 440V454" marker-end="url(#figure-start-signature-arrow)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="144" y="458" width="124" height="60" rx="8"/>
+<g class="dg-icon" transform="translate(154 476)"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M7.5 12.3l3 3 6-6.3"/></g>
+<text class="dg-step dg-step-label" x="222" y="477" text-anchor="middle">verify</text>
+<text class="dg-small" x="222" y="493" text-anchor="middle">uses the</text>
+<text class="dg-small" x="222" y="509" text-anchor="middle">public key</text>
 </g>
 </svg>
             </div>
-            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-proof"></span>checks</li></ul>
-            <figcaption>In Assay’s design each scheme is modelled in its own repository that pins a commit of Assay, which supplies the harness, the gates and the generic theorems the models share. On a narrow screen the figure scrolls sideways rather than shrinking its labels.</figcaption>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-proof"></span>checks</li></ul>
+            <figcaption>What every signature scheme does. The pages of this site show how.</figcaption>
           </figure>
-      </section>
-
-      <section aria-labelledby="levels-heading">
-        <h2 id="levels-heading">Two ways to read every page</h2>
-        <div class="grid grid-2">
-          <div class="card">
-            <h3>Plain</h3>
-            <p>What a block is for and why it is there, in words, with a picture. No notation you have not been shown.</p>
-          </div>
-          <div class="card">
-            <h3>Precise</h3>
-            <p>The same block as the specification and the Lean model state it: sets, groups, maps, sizes and bounds. Switch every page to it with <em>Precise</em> at the top, or open one block at a time.</p>
-          </div>
         </div>
-        <h3>What a status means</h3>
-        <p>Each Assay result quoted here carries the status that Assay’s own API table gives it. The word is the signal; the colour only repeats it.</p>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th scope="col">Status</th><th scope="col">Meaning</th></tr></thead>
-            <tbody>
-              <tr><td><span class="status status-proved">Proved</span></td><td>A Lean theorem with no hypotheses beyond its stated arguments, checked by Lean’s kernel, depending on no axiom beyond <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.</td></tr>
-              <tr><td><span class="status status-assumption">Proved under assumption</span></td><td>A theorem that carries a named hypothesis, such as a hardness assumption. It is never quoted without naming the assumption.</td></tr>
-              <tr><td><span class="status status-tested">Tested</span></td><td>Executable code checked by tests, not by a theorem.</td></tr>
-              <tr><td><span class="status status-interface">Interface</span></td><td>A structure that scheme models fill in.</td></tr>
-              <tr><td><span class="status status-statement">Statement only</span></td><td>A precise statement with no proof yet. Never presented as a result.</td></tr>
-              <tr><td><span class="status status-planned">Planned</span></td><td>Content of this site that is not written yet.</td></tr>
-            </tbody>
-          </table>
+      </header>
+
+      <section aria-labelledby="do-heading">
+        <h2 id="do-heading">What you can do here</h2>
+        <div class="grid grid-3">
+          <a class="card-link" href="start.html"><div class="card"><h3><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><g class="dg-icon" transform="translate(0 0)"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M9.3 9.6a2.8 2.8 0 1 1 3.9 2.6c-.8.5-1.2 1-1.2 2"/><circle class="dg-icon-dot" cx="12" cy="17.2" r="1"/></g></svg> Learn the basics</h3><p>What a signature is, why new schemes are needed, and the three ideas they share, in five pictures.</p><p class="card-go">Start here</p></div></a>
+          <a class="card-link" href="schemes/index.html"><div class="card"><h3><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><g class="dg-icon" transform="translate(0 0)"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14.5 6L18 9.5"/></g></svg> Walk through a scheme</h3><p>Key generation, signing and verification as a story, then every building block with its picture.</p><p class="card-go">Schemes</p></div></a>
+          <a class="card-link" href="how-it-works.html"><div class="card"><h3><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><g class="dg-icon" transform="translate(0 0)"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M7.5 12.3l3 3 6-6.3"/></g></svg> See what is checked</h3><p>How Assay turns a specification into a model, tests it byte for byte, and proves theorems about it.</p><p class="card-go">How Assay works</p></div></a>
         </div>
       </section>
 
       <section aria-labelledby="schemes-heading">
         <h2 id="schemes-heading">The schemes</h2>
-        <p>Assay’s shared library covers two families of post-quantum signatures: signatures on group actions, and multi-round signatures proved “in the head”, the shape of SDitH and FAEST.</p>
+        <p>Each page starts with the scheme in pictures and ends with its sources.</p>
         <div class="grid grid-3">
           <a class="card-link" href="schemes/sdith.html"><div class="card"><h3>SDitH</h3><p>The secret is a sparse binary vector whose product with a public matrix is published. A signature proves knowledge of it with VOLE in the head.</p><p><span class="status status-planned">Complete</span></p><p class="provenance">16 blocks; 23 goals: 8 proved, 5 checked, 10 no evidence</p></div></a>
           <a class="card-link" href="schemes/faest.html"><div class="card"><h3>FAEST</h3><p>The secret is an AES key; the public key is an input and its encryption. A signature proves knowledge of the key with VOLE in the head.</p><p><span class="status status-planned">Complete</span></p><p class="provenance">16 blocks; 21 goals: 7 proved, 2 checked, 12 no evidence</p></div></a>
+        </div>
+      </section>
+
+      <section class="primer" aria-labelledby="pipeline-heading">
+        <div class="primer-text">
+          <h2 id="pipeline-heading">One definition, three kinds of evidence</h2>
+          <p>A specification arrives as a document, a reference implementation in C and files of known answers. Assay turns it into one executable Lean model, and everything else is checked against that model: its output byte for byte against the known answers, its behaviour against the C code, and theorems about the same definitions.</p>
+          <p>In Assay’s design each scheme is modelled in its own repository that pins a commit of Assay, which supplies the harness, the gates and the generic theorems the models share.</p>
+          <p><a class="btn" href="how-it-works.html">How Assay works</a></p>
+        </div>
+        <div class="primer-picture">
+          <figure class="figure" id="figure-pipeline">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="404" viewBox="0 0 280 404" role="img" aria-labelledby="figure-pipeline-title figure-pipeline-desc">
+<title id="figure-pipeline-title">How Assay checks a specification</title><desc id="figure-pipeline-desc">The specification document, the C reference implementation and the known-answer files feed one executable Lean model. The model is checked three ways: against the known-answer files byte for byte, against the C reference on fresh and modified inputs, and by theorems stated on the same definitions. All three run in continuous integration behind shared gates.</desc>
+<defs><marker id="figure-pipeline-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
+<g class="dg-node"><rect class="dg-cell" x="8" y="8" width="88" height="58"/>
+<rect class="dg-tile" x="32" y="8" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(40 16)"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></g>
+<text class="dg-item" x="52" y="63" text-anchor="middle">document</text>
+</g>
+<g class="dg-node"><rect class="dg-cell" x="96" y="8" width="88" height="58"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(128 16)"><path d="M8.5 7l-5 5 5 5M15.5 7l5 5-5 5M13.5 5l-3 14"/></g>
+<text class="dg-item" x="140" y="63" text-anchor="middle">C reference</text>
+</g>
+<g class="dg-node"><rect class="dg-cell" x="184" y="8" width="88" height="58"/>
+<rect class="dg-tile" x="208" y="8" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(216 16)"><path d="M9.5 3.5h5M10.5 3.5V9L5 19a1.2 1.2 0 0 0 1 1.8h12a1.2 1.2 0 0 0 1-1.8L13.5 9V3.5M7.6 15h8.8"/></g>
+<text class="dg-item" x="228" y="63" text-anchor="middle">answer files</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#figure-pipeline-arrow)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="88" width="256" height="44" rx="8"/>
+<g class="dg-icon" transform="translate(22 98)"><path d="M4.5 5h15A1.5 1.5 0 0 1 21 6.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 14.5v-8A1.5 1.5 0 0 1 4.5 5zM8 20h8M12 16v4"/></g>
+<text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">one executable model</text>
+<text class="dg-small" x="156" y="123" text-anchor="middle">in Lean, on bytes</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#figure-pipeline-arrow)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="154" width="256" height="44" rx="8"/>
+<g class="dg-icon" transform="translate(22 164)"><path d="M9.5 3.5h5M10.5 3.5V9L5 19a1.2 1.2 0 0 0 1 1.8h12a1.2 1.2 0 0 0 1-1.8L13.5 9V3.5M7.6 15h8.8"/></g>
+<text class="dg-step dg-step-label" x="156" y="173" text-anchor="middle">known-answer tests</text>
+<text class="dg-small" x="156" y="189" text-anchor="middle">byte for byte</text>
+</g>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="220" width="256" height="44" rx="8"/>
+<g class="dg-icon" transform="translate(22 230)"><path d="M6 9.5h12M6 14.5h12"/></g>
+<text class="dg-step dg-step-label" x="156" y="239" text-anchor="middle">differential tests</text>
+<text class="dg-small" x="156" y="255" text-anchor="middle">against the C reference</text>
+</g>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="286" width="256" height="44" rx="8"/>
+<g class="dg-icon" transform="translate(22 296)"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M7.5 12.3l3 3 6-6.3"/></g>
+<text class="dg-step dg-step-label" x="156" y="305" text-anchor="middle">theorems</text>
+<text class="dg-small" x="156" y="321" text-anchor="middle">on the same definitions</text>
+</g>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="352" width="256" height="44" rx="8"/>
+<g class="dg-icon" transform="translate(22 362)"><path d="M12 3l7.5 3v5.5c0 4.5-3 8-7.5 9.5-4.5-1.5-7.5-5-7.5-9.5V6z"/></g>
+<text class="dg-step dg-step-label" x="156" y="371" text-anchor="middle">shared gates</text>
+<text class="dg-small" x="156" y="387" text-anchor="middle">no sorry, no new axioms</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-proof"></span>checks</li></ul>
+            <figcaption>The three checks run in continuous integration behind the shared gates.</figcaption>
+          </figure>
         </div>
       </section>
 
@@ -202,6 +206,7 @@
     <div class="container">
       <p>An explainer for <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer"><code>c717797</code></a>, from published sources only.</p>
       <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+      <p class="footer-tools"><button id="theme-toggle" class="toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg> Dark theme</button></p>
     </div>
   </footer>
 </body>

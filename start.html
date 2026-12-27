@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>Start here — Assay, explained</title>
+  <meta name="description" content="What a digital signature is, why new schemes are needed, the three ideas every scheme on this site uses, and how to read a page, in pictures.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Assay, explained">
+  <meta property="og:title" content="Start here — Assay, explained">
+  <meta property="og:description" content="What a digital signature is, why new schemes are needed, the three ideas every scheme on this site uses, and how to read a page, in pictures.">
+  <meta property="og:url" content="https://swva-technologies.github.io/assay-web/start.html">
+  <meta property="og:image" content="https://swva-technologies.github.io/assay-web/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, explained: post-quantum signature schemes drawn block by block, with what has been checked by machine about each block.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="css/assay.css?v=5ec005bf0526">
+  <script src="js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="js/app.js?v=b838c244cb4b"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html"><img class="brand-logo on-light" src="images/logo-light.png?v=c5f990b01b82" alt="Assay, explained: overview" width="77" height="120"><img class="brand-logo on-dark" src="images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, explained: overview" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="start.html" aria-current="page"><span class="nav-long">Start here</span><span class="nav-short">Start</span></a></li>
+          <li><a href="schemes/index.html">Schemes</a></li>
+          <li><a href="concepts/index.html">Concepts</a></li>
+          <li><a href="how-it-works.html"><span class="nav-long">How Assay works</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+<div class="container">
+      <header class="page-head">
+        <p class="eyebrow">Start here</p>
+        <h1>Signatures in five pictures</h1>
+        <p class="lede">No background needed. Five short sections, each with one picture, cover what the rest of the site takes for granted.</p>
+      </header>
+      <nav class="page-jump" aria-label="On this page"><ul><li><a href="#signature">A signature</a></li><li><a href="#quantum">Post-quantum</a></li><li><a href="#ideas">Three ideas</a></li><li><a href="#checked">What is checked</a></li><li><a href="#reading">Reading a page</a></li></ul></nav>
+
+      <section class="primer" id="signature" aria-labelledby="signature-heading">
+        <div class="primer-text">
+          <h2 id="signature-heading"><span class="step-n">1</span> What a digital signature is</h2>
+          <p>A signature scheme is three procedures. <strong>Key generation</strong> makes a pair of keys: a secret key, which the signer keeps, and a public key, which anyone may have. <strong>Signing</strong> takes a message and the secret key and gives a signature. <strong>Verifying</strong> takes the message, the signature and the public key, and answers yes or no.</p>
+          <p>The aim is that only the holder of the secret key can make a signature that verifies, and that a signature for one message does not verify for any other. Nothing in the signature or the public key should help anyone find the secret key.</p>
+        </div>
+        <div class="primer-picture">
+          <figure class="figure" id="figure-start-signature">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="530" viewBox="0 0 280 530" role="img" aria-labelledby="figure-start-signature-title figure-start-signature-desc">
+<title id="figure-start-signature-title">Who holds what when a message is signed</title><desc id="figure-start-signature-desc">Two columns, the signer and anyone else. The signer holds a secret key and sends everyone the public key that goes with it. The signer then signs a message, which uses the secret key, and sends the message with its signature. Anyone can verify the signature, which uses only the public key.</desc>
+<defs><marker id="figure-start-signature-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="dg-lane" x="10" y="8" width="128" height="514" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Signer</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="514" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">Anyone</text>
+<g class="dg-node"><rect class="dg-cell" x="8" y="44" width="132" height="58"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="54" y="44" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(62 52)"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></g>
+<text class="dg-item" x="74" y="99" text-anchor="middle">secret key</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 106V120" marker-end="url(#figure-start-signature-arrow)"/>
+<rect class="dg-tile dg-public dg-tint-public" x="124" y="124" width="32" height="32" rx="8"/><g class="dg-icon" transform="translate(128 128)"><path d="M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></g>
+<text class="dg-item" x="140" y="172" text-anchor="middle">public key</text>
+<path class="dg-arrow dg-public" d="M54 183H226" marker-end="url(#figure-start-signature-arrow)"/>
+<g class="dg-node"><rect class="dg-cell" x="8" y="210" width="132" height="58"/>
+<rect class="dg-tile" x="54" y="210" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(62 218)"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></g>
+<text class="dg-item" x="74" y="265" text-anchor="middle">message</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 272V286" marker-end="url(#figure-start-signature-arrow)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-secret dg-thick" x="12" y="290" width="124" height="60" rx="8"/>
+<g class="dg-icon" transform="translate(22 308)"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14.5 6L18 9.5"/></g>
+<text class="dg-step dg-step-label" x="90" y="309" text-anchor="middle">sign</text>
+<text class="dg-small" x="90" y="325" text-anchor="middle">uses the</text>
+<text class="dg-small" x="90" y="341" text-anchor="middle">secret key</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 354V368" marker-end="url(#figure-start-signature-arrow)"/>
+<rect class="dg-tile" x="124" y="372" width="32" height="32" rx="8"/><g class="dg-icon" transform="translate(128 376)"><path d="M6.5 9.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M8.8 14.1L7.5 21l4.5-2.5 4.5 2.5-1.3-6.9M9.7 9.6l1.7 1.7 3-3.2"/></g>
+<text class="dg-item" x="140" y="420" text-anchor="middle">message and signature</text>
+<path class="dg-arrow" d="M54 431H226" marker-end="url(#figure-start-signature-arrow)"/>
+<path class="dg-arrow dg-flow" d="M206 440V454" marker-end="url(#figure-start-signature-arrow)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="144" y="458" width="124" height="60" rx="8"/>
+<g class="dg-icon" transform="translate(154 476)"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M7.5 12.3l3 3 6-6.3"/></g>
+<text class="dg-step dg-step-label" x="222" y="477" text-anchor="middle">verify</text>
+<text class="dg-small" x="222" y="493" text-anchor="middle">uses the</text>
+<text class="dg-small" x="222" y="509" text-anchor="middle">public key</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-proof"></span>checks</li></ul>
+            <figcaption>Read from top to bottom. The secret key never leaves the signer’s column.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="primer" id="quantum" aria-labelledby="quantum-heading">
+        <div class="primer-text">
+          <h2 id="quantum-heading"><span class="step-n">2</span> What “post-quantum” means</h2>
+          <p>Every signature scheme rests on a mathematical problem that is easy to set up and believed to be infeasible to solve. The schemes in wide use today rest on factoring large numbers or on discrete logarithms, and a large enough quantum computer would solve both.</p>
+          <p>A <em>post-quantum</em> scheme rests on a different kind of problem, for which no fast algorithm is known, quantum or not. That is a statement about what is known. No scheme on this site, and no scheme in use anywhere, comes with a proof that its problem is hard.</p>
+        </div>
+        <div class="primer-picture">
+          <figure class="figure" id="figure-start-quantum">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="316" viewBox="0 0 280 316" role="img" aria-labelledby="figure-start-quantum-title figure-start-quantum-desc">
+<title id="figure-start-quantum-title">Why new signature schemes are needed</title><desc id="figure-start-quantum-desc">The signatures in wide use today, RSA and elliptic curves, rest on problems that a large quantum computer would solve. Post-quantum schemes rest on other problems, for which no fast quantum attack is known; that is not a proof that none exists.</desc>
+<defs><marker id="figure-start-quantum-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
+<g class="dg-node"><rect class="dg-cell" x="8" y="8" width="264" height="73"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(128 16)"><path d="M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></g>
+<text class="dg-item" x="140" y="63" text-anchor="middle">RSA, elliptic curves</text>
+<text class="dg-small" x="140" y="78" text-anchor="middle">in wide use today</text>
+</g>
+<g class="dg-node"><rect class="dg-box-2 dg-secret dg-thick" x="12" y="103" width="256" height="44" rx="8"/>
+<g class="dg-icon" transform="translate(22 113)"><path d="M3 12a9 3.8 0 0 0 18 0a9 3.8 0 0 0-18 0"/><path transform="rotate(60 12 12)" d="M3 12a9 3.8 0 0 0 18 0a9 3.8 0 0 0-18 0"/><path transform="rotate(-60 12 12)" d="M3 12a9 3.8 0 0 0 18 0a9 3.8 0 0 0-18 0"/><circle class="dg-icon-dot" cx="12" cy="12" r="1.5"/></g>
+<text class="dg-step dg-step-label" x="156" y="122" text-anchor="middle">a large quantum computer</text>
+<text class="dg-small" x="156" y="138" text-anchor="middle">would solve their problems</text>
+</g>
+<g class="dg-node"><rect class="dg-cell" x="8" y="169" width="264" height="73"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="169" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(128 177)"><path d="M12 3l7.5 3v5.5c0 4.5-3 8-7.5 9.5-4.5-1.5-7.5-5-7.5-9.5V6z"/></g>
+<text class="dg-item" x="140" y="224" text-anchor="middle">post-quantum schemes</text>
+<text class="dg-small" x="140" y="239" text-anchor="middle">rest on other problems</text>
+</g>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="264" width="256" height="44" rx="8"/>
+<g class="dg-icon" transform="translate(22 274)"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M9.3 9.6a2.8 2.8 0 1 1 3.9 2.6c-.8.5-1.2 1-1.2 2"/><circle class="dg-icon-dot" cx="12" cy="17.2" r="1"/></g>
+<text class="dg-step dg-step-label" x="156" y="283" text-anchor="middle">no fast attack known</text>
+<text class="dg-small" x="156" y="299" text-anchor="middle">not a proof that none exists</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-hash"></span>hashing and randomness</li></ul>
+            <figcaption>The schemes on this site rest on problems about error-correcting codes and about block ciphers such as AES.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="ideas" aria-labelledby="ideas-heading">
+        <h2 id="ideas-heading"><span class="step-n">3</span> Three ideas every scheme here uses</h2>
+        <p>The schemes on this site are all built the same way: the signer proves that it knows the secret key without showing it. Three ideas make that possible.</p>
+        <div class="grid grid-3 primer-ideas">
+          <div class="card">
+            <h3><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><g class="dg-icon" transform="translate(0 0)"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></g></svg> A hash</h3>
+            <figure class="figure" id="figure-start-hash">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="246" viewBox="0 0 280 246" role="img" aria-labelledby="figure-start-hash-title figure-start-hash-desc">
+<title id="figure-start-hash-title">A hash turns any message into a short fingerprint</title><desc id="figure-start-hash-desc">A message of any length goes into a hash function, which gives a short fingerprint of fixed length.</desc>
+<defs><marker id="figure-start-hash-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
+<g class="dg-node"><rect class="dg-cell" x="8" y="8" width="264" height="73"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(128 16)"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></g>
+<text class="dg-item" x="140" y="63" text-anchor="middle">a message</text>
+<text class="dg-small" x="140" y="78" text-anchor="middle">of any length</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#figure-start-hash-arrow)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="103" width="256" height="40" rx="8"/>
+<g class="dg-icon" transform="translate(22 111)"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></g>
+<text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">hash</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#figure-start-hash-arrow)"/>
+<g class="dg-node"><rect class="dg-cell" x="8" y="165" width="264" height="73"/>
+<rect class="dg-tile dg-hash dg-tint-hash" x="120" y="165" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(128 173)"><path d="M7 4.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M12 4.3v6.4M17 4.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M7 13.3v6.4M12 13.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M17 13.3v6.4"/></g>
+<text class="dg-item" x="140" y="220" text-anchor="middle">a fingerprint</text>
+<text class="dg-small" x="140" y="235" text-anchor="middle">short, fixed length</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-hash"></span>hashing and randomness</li></ul>
+            <figcaption>The same message always gives the same fingerprint.</figcaption>
+          </figure>
+            <p>A hash function turns a message of any length into a short fingerprint. A good one is designed so that nobody can find a message with a given fingerprint, or two messages with the same one.</p>
+          </div>
+          <div class="card">
+            <h3><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><g class="dg-icon" transform="translate(0 0)"><path d="M4.5 6h15A1.5 1.5 0 0 1 21 7.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-10A1.5 1.5 0 0 1 4.5 6zM3.5 7L12 13.5 20.5 7"/><circle class="dg-icon-dot" cx="12" cy="16" r="1.5"/></g></svg> A commitment</h3>
+            <figure class="figure" id="figure-start-commitment">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="302" viewBox="0 0 280 302" role="img" aria-labelledby="figure-start-commitment-title figure-start-commitment-desc">
+<title id="figure-start-commitment-title">Commit now, open later</title><desc id="figure-start-commitment-desc">Two columns, the signer and anyone else. First the signer sends a commitment, like a sealed envelope. Later it sends the value and what is needed to open the commitment, and anyone checks that the value is the one that was sealed.</desc>
+<defs><marker id="figure-start-commitment-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="dg-lane" x="10" y="8" width="128" height="286" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Signer</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="286" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">Anyone</text>
+<rect class="dg-tile dg-hash dg-tint-hash" x="124" y="44" width="32" height="32" rx="8"/><g class="dg-icon" transform="translate(128 48)"><path d="M4.5 6h15A1.5 1.5 0 0 1 21 7.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-10A1.5 1.5 0 0 1 4.5 6zM3.5 7L12 13.5 20.5 7"/><circle class="dg-icon-dot" cx="12" cy="16" r="1.5"/></g>
+<text class="dg-item" x="140" y="92" text-anchor="middle">commitment</text>
+<text class="dg-small" x="140" y="107" text-anchor="middle">first</text>
+<path class="dg-arrow dg-hash" d="M54 118H226" marker-end="url(#figure-start-commitment-arrow)"/>
+<rect class="dg-tile" x="124" y="145" width="32" height="32" rx="8"/><g class="dg-icon" transform="translate(128 149)"><path d="M3 10v9.5h18V10M3 10l9-6.5 9 6.5M3 10l9 5.5 9-5.5"/></g>
+<text class="dg-item" x="140" y="193" text-anchor="middle">the value</text>
+<text class="dg-small" x="140" y="208" text-anchor="middle">later</text>
+<path class="dg-arrow" d="M54 219H226" marker-end="url(#figure-start-commitment-arrow)"/>
+<path class="dg-arrow dg-flow" d="M206 228V242" marker-end="url(#figure-start-commitment-arrow)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="144" y="246" width="124" height="44" rx="8"/>
+<text class="dg-step dg-step-label" x="206" y="265" text-anchor="middle">same value?</text>
+<text class="dg-small" x="206" y="281" text-anchor="middle">then accept</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-hash"></span>hashing and randomness</li><li><span class="swatch swatch-proof"></span>checks</li></ul>
+            <figcaption>A commitment is often a hash of the value and some randomness.</figcaption>
+          </figure>
+            <p>A commitment fixes a value now and shows it later. Once sent, the value cannot be changed; until it is opened, it cannot be read.</p>
+            <p class="analogy"><strong>Analogy.</strong> A sealed envelope left on the table.</p>
+          </div>
+          <div class="card">
+            <h3><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><g class="dg-icon" transform="translate(0 0)"><path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><circle class="dg-icon-dot" cx="8.5" cy="8.5" r="1.2"/><circle class="dg-icon-dot" cx="15.5" cy="8.5" r="1.2"/><circle class="dg-icon-dot" cx="12" cy="12" r="1.2"/><circle class="dg-icon-dot" cx="8.5" cy="15.5" r="1.2"/><circle class="dg-icon-dot" cx="15.5" cy="15.5" r="1.2"/></g></svg> A challenge</h3>
+            <figure class="figure" id="figure-start-challenge">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="373" viewBox="0 0 280 373" role="img" aria-labelledby="figure-start-challenge-title figure-start-challenge-desc">
+<title id="figure-start-challenge-title">Proving knowledge by answering a challenge</title><desc id="figure-start-challenge-desc">Two columns, the prover and the verifier. The prover sends a commitment. The verifier sends back a random challenge. The prover sends a response that uses its secret, and the verifier checks the response against the commitment, the challenge and the public key.</desc>
+<defs><marker id="figure-start-challenge-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="dg-lane" x="10" y="8" width="128" height="357" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Prover</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="357" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">Verifier</text>
+<rect class="dg-tile dg-hash dg-tint-hash" x="124" y="44" width="32" height="32" rx="8"/><g class="dg-icon" transform="translate(128 48)"><path d="M4.5 6h15A1.5 1.5 0 0 1 21 7.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-10A1.5 1.5 0 0 1 4.5 6zM3.5 7L12 13.5 20.5 7"/><circle class="dg-icon-dot" cx="12" cy="16" r="1.5"/></g>
+<text class="dg-item" x="140" y="92" text-anchor="middle">commitment</text>
+<path class="dg-arrow dg-hash" d="M54 103H226" marker-end="url(#figure-start-challenge-arrow)"/>
+<path class="dg-arrow dg-flow" d="M206 112V126" marker-end="url(#figure-start-challenge-arrow)"/>
+<rect class="dg-tile dg-hash dg-tint-hash" x="124" y="130" width="32" height="32" rx="8"/><g class="dg-icon" transform="translate(128 134)"><path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><circle class="dg-icon-dot" cx="8.5" cy="8.5" r="1.2"/><circle class="dg-icon-dot" cx="15.5" cy="8.5" r="1.2"/><circle class="dg-icon-dot" cx="12" cy="12" r="1.2"/><circle class="dg-icon-dot" cx="8.5" cy="15.5" r="1.2"/><circle class="dg-icon-dot" cx="15.5" cy="15.5" r="1.2"/></g>
+<text class="dg-item" x="140" y="178" text-anchor="middle">random challenge</text>
+<path class="dg-arrow dg-hash" d="M226 189H54" marker-end="url(#figure-start-challenge-arrow)"/>
+<path class="dg-arrow dg-flow" d="M74 198V212" marker-end="url(#figure-start-challenge-arrow)"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="124" y="216" width="32" height="32" rx="8"/><g class="dg-icon" transform="translate(128 220)"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14.5 6L18 9.5"/></g>
+<text class="dg-item" x="140" y="264" text-anchor="middle">response</text>
+<text class="dg-small" x="140" y="279" text-anchor="middle">uses the secret</text>
+<path class="dg-arrow dg-secret" d="M54 290H226" marker-end="url(#figure-start-challenge-arrow)"/>
+<path class="dg-arrow dg-flow" d="M206 299V313" marker-end="url(#figure-start-challenge-arrow)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="144" y="317" width="124" height="44" rx="8"/>
+<text class="dg-step dg-step-label" x="206" y="336" text-anchor="middle">check</text>
+<text class="dg-small" x="206" y="352" text-anchor="middle">accept or reject</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-hash"></span>hashing and randomness</li><li><span class="swatch swatch-proof"></span>checks</li></ul>
+            <figcaption>Someone who does not know the secret can prepare for some challenges, but not for all.</figcaption>
+          </figure>
+            <p>The prover commits, the verifier asks a random question, and the prover answers. A prover who knows the secret can answer any question; one who does not is caught with a known probability.</p>
+          </div>
+        </div>
+        <p>A signature has no verifier to ask the question. Instead, the question is computed by hashing the commitment together with the message, so the signer cannot choose it. This step is called the <a href="concepts/fiat-shamir.html">Fiat–Shamir transform</a>, and it is why a signature is bound to its message.</p>
+      </section>
+
+      <section id="checked" aria-labelledby="checked-heading">
+        <h2 id="checked-heading"><span class="step-n">4</span> What “checked” means on this site</h2>
+        <p><a href="how-it-works.html">Assay</a> writes parts of these schemes in Lean, a language in which a computer checks every step of a proof. Each block of a scheme lists its goals, and next to each goal the site says what the evidence for it establishes, in one of these words. The word is the signal; the colour only repeats it.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">On a goal</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><span class="vchip vchip-proved">Proved</span></td><td>A theorem, checked by Lean’s kernel, establishes the goal.</td></tr>
+              <tr><td><span class="vchip vchip-assumption">Proved under assumption</span></td><td>A theorem establishes it if a named assumption holds, such as a problem being hard. The assumption is always named.</td></tr>
+              <tr><td><span class="vchip vchip-checked">Checked: meets</span></td><td>A calculation this site reruns from published parameters gives the stated value.</td></tr>
+              <tr><td><span class="vchip vchip-tested">Tested</span></td><td>Executable code passes tests. A test is not a proof.</td></tr>
+              <tr><td><span class="vchip vchip-stated">Stated, not proved</span></td><td>The goal is written down precisely, with no proof yet.</td></tr>
+              <tr><td><span class="vchip vchip-none">No evidence</span></td><td>Nothing cited bears on the goal yet. This is not a failure; it says the work has not been done or is not public.</td></tr>
+              <tr><td><span class="vchip vchip-fails">Fails</span></td><td>A check or a cited test fails, or a refutation has been published.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout callout-warn">
+          <p>A security theorem never says “this scheme cannot be broken”. It says that breaking the scheme takes solving a named problem. Reading that as security is the assumption that the problem is hard.</p>
+        </div>
+      </section>
+
+      <section id="reading" aria-labelledby="reading-heading">
+        <h2 id="reading-heading"><span class="step-n">5</span> How to read a scheme’s page</h2>
+        <ol class="next-steps">
+          <li><strong>In pictures.</strong> The scheme in three acts (make keys, sign, verify), one picture a step.</li>
+          <li><strong>Sizes.</strong> What a public key and a signature are made of, drawn to scale.</li>
+          <li><strong>Building blocks.</strong> One card for each part. Open a card for its picture, how it works, and what Assay proves or checks about it.</li>
+          <li><strong>How they fit.</strong> A map of which block uses which.</li>
+        </ol>
+        <p>Every explanation comes twice: <em>Plain</em>, in words, and <em>Precise</em>, as the specification states it. The switch is on each page; a single explanation can also be opened on its own.</p>
+        <p><a class="btn btn-primary" href="schemes/faest.html">See FAEST in pictures</a> <a class="btn" href="schemes/index.html">All schemes</a> <a class="btn" href="concepts/index.html">Shared ideas</a></p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>An explainer for <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer"><code>c717797</code></a>, from published sources only.</p>
+      <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+      <p class="footer-tools"><button id="theme-toggle" class="toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg> Dark theme</button></p>
+    </div>
+  </footer>
+</body>
+</html>

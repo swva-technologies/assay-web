@@ -36,6 +36,7 @@
       "kind": "tool",
       "title": "Scheme repository template",
       "purpose": "A new scheme repository starts from it, with the pins, the test runner and the gates already wired.",
+      "icon": "document",
       "owns": [
         "template/"
       ],
@@ -66,6 +67,7 @@
       "kind": "tool",
       "title": "Known-answer tests",
       "purpose": "Replays NIST's test harness and checks a model against the official test files, field by field, byte for byte.",
+      "icon": "flask",
       "owns": [
         "Assay.Kat",
         "Assay.Kat.*"
@@ -134,6 +136,7 @@
       "kind": "tool",
       "title": "Differential tests",
       "purpose": "Runs a model and the reference C code side by side on fresh inputs, with the C built under sanitizers.",
+      "icon": "equal",
       "owns": [
         "Assay.Kat.Differential",
         "differential/"
@@ -165,6 +168,7 @@
       "kind": "tool",
       "title": "The gates",
       "purpose": "The checks every repository's CI runs, from one shared workflow: the build, no sorry, the axiom audit and more.",
+      "icon": "shield",
       "owns": [
         "gates/",
         ".github/workflows/"
@@ -232,6 +236,7 @@
       "kind": "library",
       "title": "Group-action signatures",
       "purpose": "Identification on a group action, made a signature by Fiat–Shamir, with bounds for one key and for several.",
+      "icon": "pen",
       "owns": [
         "Assay.Signatures",
         "Assay.Sigma.*",
@@ -287,6 +292,7 @@
       "kind": "library",
       "title": "Multi-round Fiat–Shamir",
       "purpose": "Signatures from public-coin proofs with several rounds, bounded round by round: the shape of VOLE-in-the-head schemes.",
+      "icon": "repeat",
       "owns": [
         "Assay.MultiRound",
         "Assay.MultiRound.*"
@@ -325,6 +331,7 @@
       "kind": "library",
       "title": "VOLE in the head",
       "purpose": "VOLE from seed-tree leaves, its correlation, linear hashing and the QuickSilver check, shared by FAEST and SDitH.",
+      "icon": "line",
       "owns": [
         "Assay.Vole",
         "Assay.Vole.*"
@@ -383,6 +390,7 @@
       "kind": "library",
       "title": "Binary fields",
       "purpose": "Fast arithmetic in $F_2[x] / (f)$ on natural numbers, tied to the Galois field, with the moduli schemes use.",
+      "icon": "grid",
       "owns": [
         "Assay.BinaryField",
         "Assay.BinaryField.*"
@@ -430,6 +438,7 @@
       "kind": "library",
       "title": "Problem library",
       "purpose": "Each scheme's hardness assumption as a search problem on its key distribution, and reductions between them.",
+      "icon": "mountain",
       "owns": [
         "Assay.Problems",
         "Assay.Problem.*"
@@ -477,6 +486,7 @@
       "kind": "library",
       "title": "Isomorphism reductions",
       "purpose": "Graph isomorphism reduced to code equivalence and to tensor isomorphism, as uniform projections.",
+      "icon": "people",
       "owns": [
         "Assay.Reductions",
         "Assay.GroupAction.*",
@@ -516,6 +526,7 @@
       "kind": "library",
       "title": "Security levels",
       "purpose": "Turns a bound into a security level: a check, decided by Lean's kernel, that its terms add to at most $2^{−λ}$.",
+      "icon": "lock",
       "owns": [
         "Assay.SecurityLevel"
       ],

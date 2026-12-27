@@ -1,0 +1,50 @@
+{
+  "type": "scene",
+  "title": "Why new signature schemes are needed",
+  "description": "The signatures in wide use today, RSA and elliptic curves, rest on problems that a large quantum computer would solve. Post-quantum schemes rest on other problems, for which no fast quantum attack is known; that is not a proof that none exists.",
+  "rows": [
+    {
+      "items": [
+        {
+          "icon": "lock",
+          "label": "RSA, elliptic curves",
+          "sub": "in wide use today"
+        }
+      ],
+      "flow": false
+    },
+    {
+      "step": {
+        "icon": "atom",
+        "label": "a large quantum computer",
+        "lines": [
+          "would solve their problems"
+        ],
+        "role": "secret"
+      },
+      "flow": false
+    },
+    {
+      "items": [
+        {
+          "icon": "shield",
+          "label": "post-quantum schemes",
+          "sub": "rest on other problems",
+          "role": "public"
+        }
+      ],
+      "flow": false
+    },
+    {
+      "step": {
+        "icon": "question",
+        "label": "no fast attack known",
+        "lines": [
+          "not a proof that none exists"
+        ],
+        "role": "hash"
+      },
+      "flow": false
+    }
+  ]
+}

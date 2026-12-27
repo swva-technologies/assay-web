@@ -5,16 +5,37 @@
 
 import { escapeHtml as esc, inline, blocks } from './markup.mjs';
 import { renderFigure, legendHtml } from './figure.mjs';
+import { ICONS, iconSvg } from './figures/icons.mjs';
 import { STATUSES, CONTENT_STATUSES, INTERACTIVE } from './schema.mjs';
 
 export const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests";
 
+/* The header is the logo (the way home) and these, nothing else: the
+   theme toggle is in the footer and the reading level on the pages that
+   have two. */
 const NAV = [
-  { key: 'overview', href: 'index.html', label: 'Overview' },
-  { key: 'how', href: 'how-it-works.html', label: 'How Assay works' },
+  { key: 'start', href: 'start.html', label: 'Start here', short: 'Start' },
   { key: 'schemes', href: 'schemes/index.html', label: 'Schemes' },
   { key: 'concepts', href: 'concepts/index.html', label: 'Concepts' },
+  { key: 'how', href: 'how-it-works.html', label: 'How Assay works', short: 'Assay' },
 ];
+
+/** An icon of the site's set (scripts/lib/figures/icons.mjs) on the page:
+    decoration beside words that say the same. */
+export function iconHtml(name, size = 24) {
+  if (!Object.hasOwn(ICONS, name)) throw new Error(`no icon ${name}`);
+  return `<svg class="icon" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${iconSvg(name, 0, 0)}</svg>`;
+}
+
+/** The Plain/Precise switch, on a page with precise layers. It shows with
+    script (the stylesheet reveals it under .js, so nothing moves when the
+    script runs); without script each layer opens by hand. */
+export function readingLevelHtml() {
+  return `<div id="reading-level" class="reading-level" role="group" aria-label="Reading level">
+            <span class="reading-level-label">Read it</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button></span>
+          </div>`;
+}
 
 export const githubTree = (repo, commit) => `https://github.com/${repo}/tree/${commit}`;
 export const githubBlob = (repo, commit, path, line) => `https://github.com/${repo}/blob/${commit}/${path}${line ? `#L${line}` : ''}`;
@@ -30,7 +51,7 @@ export function pageUrl(site, path) {
     path      the page's own path from the site root
     site      content/site.json; versions: asset versions (assets.mjs) */
 export function page({ root, path, title, description, current, body, library, site, versions, noindex = false }) {
-  const nav = NAV.map((n) => `          <li><a href="${root}${n.href}"${n.key === current ? ' aria-current="page"' : ''}>${n.label}</a></li>`).join('\n');
+  const nav = NAV.map((n) => `          <li><a href="${root}${n.href}"${n.key === current ? ' aria-current="page"' : ''}>${n.short ? `<span class="nav-long">${n.label}</span><span class="nav-short">${n.short}</span>` : n.label}</a></li>`).join('\n');
   const { repository, commit } = library.assay;
   const v = (asset) => `${root}${asset}?v=${versions[asset]}`;
   const image = new URL(site.image.path, site.url).href;
@@ -75,13 +96,6 @@ ${social}
 ${nav}
         </ul>
       </nav>
-      <div class="header-tools">
-        <div id="reading-level" class="segmented" role="group" aria-label="Reading level" hidden>
-          <button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button>
-          <button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button>
-        </div>
-        <button id="theme-toggle" class="toggle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span class="visually-hidden">Dark theme</span></button>
-      </div>
     </div>
   </header>
   <main id="main">
@@ -91,6 +105,7 @@ ${body.trimEnd()}
     <div class="container">
       <p>An explainer for <a href="https://github.com/${repository}" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="${githubTree(repository, commit)}" rel="noopener noreferrer"><code>${commit.slice(0, 7)}</code></a>, from published sources only.</p>
       <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+      <p class="footer-tools"><button id="theme-toggle" class="toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg> Dark theme</button></p>
     </div>
   </footer>
 </body>
@@ -274,6 +289,7 @@ export function schemePage(m, library, concepts = new Map()) {
         <h1>${esc(m.name)}</h1>
         <p class="lede">${inline(m.summary)}</p>
         <p><span class="status status-planned">${CONTENT_STATUSES[m.contentStatus]}</span> <span class="provenance">${inline(m.standardisation)}</span></p>
+        ${m.blocks.some((x) => x.precise) ? readingLevelHtml() : ''}
       </header>
       <div class="with-toc">
         <nav class="toc" aria-label="On this page">
@@ -290,7 +306,7 @@ export function schemePage(m, library, concepts = new Map()) {
         ${m.parameters ? parametersHtml(m.parameters) : ''}
         <section aria-labelledby="blocks">
           <h2 id="blocks">Building blocks</h2>
-          <p>Each block says what it is for in plain words. Open <em>Precisely</em> for the exact statement, or switch the whole page with <em>Precise</em> at the top.</p>
+          <p>Each block says what it is for in plain words. Open <em>Precisely</em> for the exact statement, or switch the whole page with <em>Precise</em> under its title.</p>
           ${m.blocks.map((b, i) => blockHtml(m, b, i, library, concepts)).join('\n')}
         </section>
         ${m.limits ? `<section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn">${blocks(m.limits)}</div></section>` : ''}
@@ -320,7 +336,7 @@ export function schemesIndex(manifests) {
   return `    <div class="container">
       <header class="page-head">
         <h1>Schemes</h1>
-        <p class="lede">Each scheme page draws the whole scheme, then explains each building block in plain words and precisely, with what Assay proves or checks about it. Every page is made from a manifest in this repository, so scheme authors can submit their own.</p>
+        <p class="lede">Each scheme page shows the scheme in pictures, then every building block, in plain words and precisely, with what Assay proves or checks about it. Every page is made from a map in this repository, so scheme authors can submit their own.</p>
       </header>
       ${schemeCards(manifests, '')}
       <h2>At a glance</h2>
@@ -369,6 +385,7 @@ export function conceptPage(c, library, manifests) {
         <p class="eyebrow">Concept</p>
         <h1>${inline(c.title)}</h1>
         <p class="lede">${inline(c.summary)}</p>
+        ${c.sections.some((x) => x.precise) ? readingLevelHtml() : ''}
       </header>
       <div class="with-toc">
         <nav class="toc" aria-label="On this page">

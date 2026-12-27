@@ -11,9 +11,10 @@
    checks are named from this app's own registries. */
 
 import { inline, checkHref } from './markup.mjs';
-import { checkFigure } from './figure.mjs';
+import { checkFigure, ROLES } from './figure.mjs';
 import { ID, DATE, REPO, COMMIT, isText, checkText, checkReview, BLOCK_STATUSES, INTERACTIVE, CONTENT_STATUSES } from './schema.mjs';
-import { CHECKS, runCheck } from './checks.mjs';
+import { ICONS } from './figures/icons.mjs';
+import { CHECKS, runCheck, checkParts } from './checks.mjs';
 import { goalVerdict, blockSummary, summaryText, CONTEXT_STATUSES } from './verdict.mjs';
 import { checkPattern, ownership, derivedEdges, layerEvidence, gateEvidence, failingGates, joinable } from './map-derived.mjs';
 
@@ -21,11 +22,13 @@ export const MAP_SCHEMA_ID = 'assay-web/map@1';
 /* Ids the page around a map uses itself (the shell, the map's sections and
    panels, the layouts' markers). A block's id, and the ids made from it
    (<id>-how, <id>-goals, …), must not meet them. */
-export const RESERVED_IDS = ['main', 'theme-toggle', 'reading-level', 'map', 'map-heading', 'map-hint', 'blocks', 'blocks-heading', 'overview', 'overview-figure', 'parameters', 'limits', 'provenance', 'large', 'wide', 'narrow'];
+export const RESERVED_IDS = ['main', 'theme-toggle', 'reading-level', 'page-jump', 'map', 'map-heading', 'map-hint', 'map-info', 'blocks', 'blocks-heading', 'story', 'story-heading', 'anatomy', 'anatomy-heading', 'anatomy-set', 'more', 'overview', 'overview-figure', 'parameters', 'limits', 'corrections', 'provenance', 'large', 'wide', 'narrow'];
 /* Namespaces the page makes ids in: each layout's arrow markers
-   (large-arrow-c0, …) and the overview figure's title and description. A
-   block id may not lie in one. */
-export const RESERVED_NAMESPACES = ['large', 'wide', 'narrow', 'overview-figure'];
+   (large-arrow-c0, …), the overview figure's title and description, the
+   story's acts and steps (story-<act>-<n>), the anatomy's drawings
+   (anatomy-<n>), the lanes' headings (lane-<id>) and the map's own parts
+   (map-info-<block>). A block id may not lie in one. */
+export const RESERVED_NAMESPACES = ['large', 'wide', 'narrow', 'overview-figure', 'story', 'anatomy', 'lane', 'map'];
 export const inReservedNamespace = (id) => RESERVED_NAMESPACES.some((n) => id === n || id.startsWith(`${n}-`));
 export const reservedId = (id) => inReservedNamespace(id) || RESERVED_IDS.some((r) => r === id || r.startsWith(`${id}-`));
 
@@ -63,8 +66,19 @@ export const BUDGETS = {
   summary: 160, // the one line above the map
   laneTitle: 28,
   blockTitle: 32, // a node's label
-  purpose: 140, // a focused block's first view: at most two lines
+  purpose: 140, // a block's first view: one sentence
   goal: 200,
+  // The story: a scheme in pictures, act by act, step by step.
+  storyIntro: 240,
+  actTitle: 24,
+  actSummary: 200,
+  stepTitle: 60,
+  stepText: 360,
+  analogy: 300,
+  // The anatomy: what a key or a signature is made of.
+  anatomyIntro: 300,
+  partLabel: 28,
+  partText: 200,
 };
 
 /* Status words are the verdict's to give. A goal or a purpose that says
@@ -82,6 +96,90 @@ function checkLine(value, at, budget, errors) {
   checkText(value, at, errors);
   const n = plainLength(value);
   if (n > budget) errors.push(`${at} is ${n} characters; the starting state allows ${budget}`);
+}
+
+const noStatus = (value, at, errors) => {
+  if (isText(value) && STATUS_WORDS.test(value)) errors.push(`${at} says "${STATUS_WORDS.exec(value)[0]}"; a status is the verdict's to give, from the evidence`);
+};
+
+/* The story (docs/MAP_FORMAT.md): the scheme in pictures. Acts (make keys,
+   sign, verify), each a few steps; a step is a figure, a title, a short
+   text, optionally an analogy (marked as one on the page) and the exact
+   statement (one tap away), and the blocks that implement it. */
+function checkStory(m, blockIds, errors) {
+  const s = m.story;
+  if (!s || typeof s !== 'object' || Array.isArray(s)) { errors.push('story is an object with intro and acts'); return; }
+  if (s.title !== undefined) checkLine(s.title, 'story.title', BUDGETS.stepTitle, errors);
+  checkLine(s.intro, 'story.intro', BUDGETS.storyIntro, errors);
+  noStatus(s.intro, 'story.intro', errors);
+  if (!Array.isArray(s.acts) || s.acts.length === 0 || s.acts.length > 5) { errors.push('story.acts lists 1 to 5 acts'); return; }
+  const acts = new Set();
+  for (const [i, act] of s.acts.entries()) {
+    const at = `story.acts[${i}]`;
+    if (!act || typeof act !== 'object') { errors.push(`${at}: an act is an object`); continue; }
+    if (!ID.test(act.id ?? '')) errors.push(`${at}: id must match [a-z][a-z0-9-]*`);
+    else if (acts.has(act.id)) errors.push(`${at}: duplicate id ${act.id}`);
+    else if (act.id === 'heading') errors.push(`${at}: id ${act.id} meets an id the page itself uses`);
+    acts.add(act.id);
+    checkLine(act.title, `${at}.title`, BUDGETS.actTitle, errors);
+    checkLine(act.summary, `${at}.summary`, BUDGETS.actSummary, errors);
+    noStatus(act.summary, `${at}.summary`, errors);
+    if (!Array.isArray(act.steps) || act.steps.length === 0 || act.steps.length > 6) { errors.push(`${at}.steps lists 1 to 6 steps`); continue; }
+    for (const [j, step] of act.steps.entries()) {
+      const sat = `${at}.steps[${j}]`;
+      if (!step || typeof step !== 'object') { errors.push(`${sat}: a step is an object`); continue; }
+      checkLine(step.title, `${sat}.title`, BUDGETS.stepTitle, errors);
+      checkLine(step.text, `${sat}.text`, BUDGETS.stepText, errors);
+      noStatus(step.title, `${sat}.title`, errors);
+      noStatus(step.text, `${sat}.text`, errors);
+      // A story is told in pictures: every step has one.
+      if (!step.figure) errors.push(`${sat}: a step has a figure`);
+      else errors.push(...checkFigure(step.figure, `${sat}.figure`));
+      if (step.analogy !== undefined) { checkLine(step.analogy, `${sat}.analogy`, BUDGETS.analogy, errors); noStatus(step.analogy, `${sat}.analogy`, errors); }
+      if (step.exact !== undefined) {
+        if (!Array.isArray(step.exact) || step.exact.length === 0) errors.push(`${sat}.exact is a list of text blocks`);
+        else checkText(step.exact, `${sat}.exact`, errors);
+      }
+      if (step.blocks !== undefined) {
+        if (!Array.isArray(step.blocks) || step.blocks.length === 0) errors.push(`${sat}.blocks lists block ids`);
+        else for (const b of step.blocks) if (!blockIds.has(b)) errors.push(`${sat}.blocks: ${JSON.stringify(b)} is not a block of this map`);
+      }
+    }
+  }
+}
+
+/* The anatomy: what a key or a signature is made of, drawn to scale from
+   the parameter table. Each string names the size check whose parts it
+   draws; the map gives every part a label, in the check's order. */
+function checkAnatomy(m, blockIds, errors) {
+  const a = m.anatomy;
+  if (!a || typeof a !== 'object' || Array.isArray(a)) { errors.push('anatomy is an object with unit, perRow and strings'); return; }
+  if (a.intro !== undefined) { checkLine(a.intro, 'anatomy.intro', BUDGETS.anatomyIntro, errors); noStatus(a.intro, 'anatomy.intro', errors); }
+  if (a.unit !== 'byte' && a.unit !== 'bit') errors.push('anatomy.unit must be "byte" or "bit"');
+  if (!Number.isInteger(a.perRow) || a.perRow < 8 || a.perRow > 8192) errors.push('anatomy.perRow must be a whole number of units, 8 to 8192');
+  if (m.parameters === undefined) errors.push('anatomy needs the parameter table (parameters)');
+  if (!Array.isArray(a.strings) || a.strings.length === 0 || a.strings.length > 4) { errors.push('anatomy.strings lists 1 to 4 strings'); return; }
+  const seen = new Set();
+  for (const [i, str] of a.strings.entries()) {
+    const at = `anatomy.strings[${i}]`;
+    if (!str || typeof str !== 'object') { errors.push(`${at}: a string is an object`); continue; }
+    if (!ID.test(str.id ?? '')) errors.push(`${at}: id must match [a-z][a-z0-9-]*`);
+    else if (seen.has(str.id)) errors.push(`${at}: duplicate id ${str.id}`);
+    seen.add(str.id);
+    checkLine(str.label, `${at}.label`, BUDGETS.partLabel, errors);
+    if (!has(CHECKS, str.check)) errors.push(`${at}: check must be one of ${Object.keys(CHECKS).join(', ')}`);
+    else if (typeof CHECKS[str.check].parts !== 'function') errors.push(`${at}: check ${str.check} does not say what its size is made of`);
+    if (!Array.isArray(str.parts) || str.parts.length === 0) { errors.push(`${at}.parts lists the parts, in the check's order`); continue; }
+    for (const [j, part] of str.parts.entries()) {
+      const pat = `${at}.parts[${j}]`;
+      if (!part || typeof part !== 'object') { errors.push(`${pat}: a part is an object`); continue; }
+      if (typeof part.key !== 'string') errors.push(`${pat}: key names a part of the check`);
+      checkLine(part.label, `${pat}.label`, BUDGETS.partLabel, errors);
+      if (part.text !== undefined) { checkLine(part.text, `${pat}.text`, BUDGETS.partText, errors); noStatus(part.text, `${pat}.text`, errors); }
+      if (part.role !== undefined && !ROLES.includes(part.role)) errors.push(`${pat}: role must be one of ${ROLES.join(', ')}`);
+      if (part.block !== undefined && !blockIds.has(part.block)) errors.push(`${pat}: block ${JSON.stringify(part.block)} is not a block of this map`);
+    }
+  }
 }
 
 /** Problems with the shape of a map; empty when it is well formed. The
@@ -192,6 +290,7 @@ export function checkMap(m, { concepts = [] } = {}) {
     if (b.status === 'written' && (!Array.isArray(b.plain) || !Array.isArray(b.precise))) errors.push(`${at}: a written block has plain and precise layers`);
     if (b.status === 'written' && !isText(b.specRef)) errors.push(`${at}: a written block names the specification sections it follows (specRef)`);
     if (b.specRef !== undefined && !isText(b.specRef)) errors.push(`${at}: specRef must be text`);
+    if (b.icon !== undefined && !has(ICONS, b.icon)) errors.push(`${at}: icon must be one of ${Object.keys(ICONS).join(', ')}`);
     if (b.figure) errors.push(...checkFigure(b.figure, `${at}.figure`));
     if (b.figureCaption !== undefined) checkText(b.figureCaption, `${at}.figureCaption`, errors);
     if (b.interactive !== undefined && !has(INTERACTIVE, b.interactive)) errors.push(`${at}: interactive must be one of ${Object.keys(INTERACTIVE).join(', ')}`);
@@ -246,7 +345,34 @@ export function checkMap(m, { concepts = [] } = {}) {
     if (e?.note !== undefined) checkText(e.note, `${at}.note`, errors);
   }
   if (m.limits !== undefined) checkText(m.limits, 'limits', errors);
+  if (m.story !== undefined) checkStory(m, ids, errors);
+  if (m.anatomy !== undefined) checkAnatomy(m, ids, errors);
   return errors;
+}
+
+/** The anatomy joined with the parameter table: per parameter set, each
+    string with its parts' lengths in the anatomy's unit, as the string's
+    size check computes them. The map's parts must be the check's, in its
+    order, so the drawing is the computation and nothing typed. */
+function joinAnatomy(m, errors) {
+  const a = m.anatomy;
+  const per = a.unit === 'byte' ? 8n : 1n;
+  const bySet = new Map();
+  for (const [i, str] of a.strings.entries()) {
+    const at = `anatomy.strings[${i}]`;
+    let sets;
+    try { sets = checkParts(str.check, m.parameters); } catch (e) { errors.push(`${at}: check ${str.check}: ${e.message}`); continue; }
+    for (const { set, parts } of sets) {
+      const keys = parts.map((p) => p.key);
+      if (keys.join() !== str.parts.map((p) => p.key).join()) { errors.push(`${at}.parts: the check's parts are ${keys.join(', ')}, in that order`); break; }
+      const uneven = parts.find((p) => p.bits % per !== 0n || p.bits <= 0n);
+      if (uneven) { errors.push(`${at}: ${set}: part ${uneven.key} is ${uneven.bits} bits, not a whole number of ${a.unit}s`); break; }
+      const joined = { id: str.id, label: str.label, parts: str.parts.map((p, j) => ({ ...p, length: Number(parts[j].bits / per) })) };
+      joined.total = joined.parts.reduce((n, p) => n + p.length, 0);
+      bySet.set(set, [...(bySet.get(set) ?? []), joined]);
+    }
+  }
+  return { ...a, sets: [...bySet].map(([set, strings]) => ({ set, strings })) };
 }
 
 /** The evidence item a cited claim gives (verdict.mjs). */
@@ -407,7 +533,8 @@ export function joinMap(m, { library, concepts = [], derived: snapshot = null, s
     if (!edges.some((e) => e.from === d.from && e.to === d.to && e.type === 'uses')) edges.push({ ...d, label: EDGE_TYPES.uses.label, basis: null });
   }
 
-  return errors.length ? { errors, model: null } : { errors, model: { ...m, blocks, edges, checks: Object.fromEntries(checkResults), derivedData: m.derived !== undefined ? derived : null } };
+  const anatomy = m.anatomy !== undefined ? joinAnatomy(m, errors) : null;
+  return errors.length ? { errors, model: null } : { errors, model: { ...m, blocks, edges, ...(anatomy ? { anatomy } : {}), checks: Object.fromEntries(checkResults), derivedData: m.derived !== undefined ? derived : null } };
 }
 
 /** The text alternative of a map (plan §1.1): one sentence per lane

@@ -22,9 +22,9 @@
   <link rel="icon" href="favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="css/assay.css?v=1f2cac53e7c8">
-  <script src="js/theme.js?v=ef816087da08"></script>
-  <script type="module" src="js/app.js?v=f14739465126"></script>
+  <link rel="stylesheet" href="css/assay.css?v=5ec005bf0526">
+  <script src="js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="js/app.js?v=b838c244cb4b"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -33,19 +33,12 @@
       <a class="brand" href="index.html"><img class="brand-logo on-light" src="images/logo-light.png?v=c5f990b01b82" alt="Assay, explained: overview" width="77" height="120"><img class="brand-logo on-dark" src="images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, explained: overview" width="77" height="120"></a>
       <nav class="site-nav" aria-label="Main">
         <ul>
-          <li><a href="index.html">Overview</a></li>
-          <li><a href="how-it-works.html">How Assay works</a></li>
+          <li><a href="start.html"><span class="nav-long">Start here</span><span class="nav-short">Start</span></a></li>
           <li><a href="schemes/index.html">Schemes</a></li>
           <li><a href="concepts/index.html">Concepts</a></li>
+          <li><a href="how-it-works.html"><span class="nav-long">How Assay works</span><span class="nav-short">Assay</span></a></li>
         </ul>
       </nav>
-      <div class="header-tools">
-        <div id="reading-level" class="segmented" role="group" aria-label="Reading level" hidden>
-          <button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button>
-          <button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button>
-        </div>
-        <button id="theme-toggle" class="toggle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span class="visually-hidden">Dark theme</span></button>
-      </div>
     </div>
   </header>
   <main id="main">
@@ -886,232 +879,124 @@
         <p>The one type laid out by hand: <code>nodes</code> with <code>x</code>, <code>y</code>, <code>w</code>, <code>h</code> in the figure’s <code>width</code> × <code>height</code>, <code>edges</code> between them, and optional background <code>lanes</code>. Use it when no other type fits; the overview of Assay on the home page is one.</p>
         <figure class="figure" id="figure-pipeline">
             <div class="figure-scroll">
-<svg class="diagram dg-flow" width="880" height="330" viewBox="0 0 880 330" role="img" aria-labelledby="figure-pipeline-title figure-pipeline-desc">
-<title id="figure-pipeline-title">The Assay pipeline</title><desc id="figure-pipeline-desc">The specification document, the C reference implementation and the known-answer files feed one executable Lean model. The model is checked three ways: against the known-answer files byte for byte, against the C reference on fresh and modified inputs, and by theorems stated on the same definitions. All three run in continuous integration behind shared gates.</desc>
-<defs><marker id="figure-pipeline-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
-<rect class="dg-lane" x="5" y="5" width="200" height="320" rx="8"/>
-<text class="dg-small dg-lane-label" x="15" y="23">The specification</text>
-<path class="dg-arrow" d="M190 70C217.5 70 217.5 165 241 165" marker-end="url(#figure-pipeline-arrow)"/>
-<path class="dg-arrow" d="M190 165C217.5 165 217.5 165 241 165" marker-end="url(#figure-pipeline-arrow)"/>
-<path class="dg-arrow" d="M190 267.5C217.5 267.5 217.5 165 241 165" marker-end="url(#figure-pipeline-arrow)"/>
-<path class="dg-arrow" d="M425 165C447.5 165 447.5 60 466 60" marker-end="url(#figure-pipeline-arrow)"/>
-<path class="dg-arrow" d="M425 165C447.5 165 447.5 165 466 165" marker-end="url(#figure-pipeline-arrow)"/>
-<path class="dg-arrow" d="M425 165C447.5 165 447.5 270 466 270" marker-end="url(#figure-pipeline-arrow)"/>
-<path class="dg-arrow" d="M690 60C712.5 60 712.5 165 731 165" marker-end="url(#figure-pipeline-arrow)"/>
-<path class="dg-arrow" d="M690 165C712.5 165 712.5 165 731 165" marker-end="url(#figure-pipeline-arrow)"/>
-<path class="dg-arrow" d="M690 270C712.5 270 712.5 165 731 165" marker-end="url(#figure-pipeline-arrow)"/>
-<g class="dg-node" data-node="doc">
-<rect class="dg-box dg-public dg-thick" x="20" y="35" width="170" height="70" rx="8"/>
-<text class="dg-title dg-public-text" x="105" y="65" text-anchor="middle">Document</text>
-<text class="dg-small" x="105" y="85" text-anchor="middle">the specification (PDF)</text>
+<svg class="diagram dg-scene" width="280" height="404" viewBox="0 0 280 404" role="img" aria-labelledby="figure-pipeline-title figure-pipeline-desc">
+<title id="figure-pipeline-title">How Assay checks a specification</title><desc id="figure-pipeline-desc">The specification document, the C reference implementation and the known-answer files feed one executable Lean model. The model is checked three ways: against the known-answer files byte for byte, against the C reference on fresh and modified inputs, and by theorems stated on the same definitions. All three run in continuous integration behind shared gates.</desc>
+<defs><marker id="figure-pipeline-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
+<g class="dg-node"><rect class="dg-cell" x="8" y="8" width="88" height="58"/>
+<rect class="dg-tile" x="32" y="8" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(40 16)"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></g>
+<text class="dg-item" x="52" y="63" text-anchor="middle">document</text>
 </g>
-<g class="dg-node" data-node="ref">
-<rect class="dg-box dg-public dg-thick" x="20" y="130" width="170" height="70" rx="8"/>
-<text class="dg-title dg-public-text" x="105" y="160" text-anchor="middle">Reference code</text>
-<text class="dg-small" x="105" y="180" text-anchor="middle">in C, NIST’s API</text>
+<g class="dg-node"><rect class="dg-cell" x="96" y="8" width="88" height="58"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(128 16)"><path d="M8.5 7l-5 5 5 5M15.5 7l5 5-5 5M13.5 5l-3 14"/></g>
+<text class="dg-item" x="140" y="63" text-anchor="middle">C reference</text>
 </g>
-<g class="dg-node" data-node="kat">
-<rect class="dg-box dg-public dg-thick" x="20" y="225" width="170" height="85" rx="8"/>
-<text class="dg-title dg-public-text" x="105" y="253.5" text-anchor="middle">Known answers</text>
-<text class="dg-small" x="105" y="273.5" text-anchor="middle">.rsp files, or</text>
-<text class="dg-small" x="105" y="291.5" text-anchor="middle">ACVP vector sets</text>
+<g class="dg-node"><rect class="dg-cell" x="184" y="8" width="88" height="58"/>
+<rect class="dg-tile" x="208" y="8" width="40" height="40" rx="8"/><g class="dg-icon" transform="translate(216 16)"><path d="M9.5 3.5h5M10.5 3.5V9L5 19a1.2 1.2 0 0 0 1 1.8h12a1.2 1.2 0 0 0 1-1.8L13.5 9V3.5M7.6 15h8.8"/></g>
+<text class="dg-item" x="228" y="63" text-anchor="middle">answer files</text>
 </g>
-<g class="dg-node" data-node="model">
-<rect class="dg-box" x="245" y="105" width="180" height="120" rx="8"/>
-<text class="dg-title" x="335" y="142" text-anchor="middle">Executable model</text>
-<text class="dg-small" x="335" y="162" text-anchor="middle">in Lean: key generation,</text>
-<text class="dg-small" x="335" y="180" text-anchor="middle">signing, verification</text>
-<text class="dg-small" x="335" y="198" text-anchor="middle">on bytes</text>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#figure-pipeline-arrow)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="88" width="256" height="44" rx="8"/>
+<g class="dg-icon" transform="translate(22 98)"><path d="M4.5 5h15A1.5 1.5 0 0 1 21 6.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 14.5v-8A1.5 1.5 0 0 1 4.5 5zM8 20h8M12 16v4"/></g>
+<text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">one executable model</text>
+<text class="dg-small" x="156" y="123" text-anchor="middle">in Lean, on bytes</text>
 </g>
-<g class="dg-node" data-node="katcheck">
-<rect class="dg-box dg-proof dg-thick" x="470" y="20" width="220" height="80" rx="8"/>
-<text class="dg-title dg-proof-text" x="580" y="46" text-anchor="middle">Known-answer tests</text>
-<text class="dg-small" x="580" y="66" text-anchor="middle">keys, signatures, verdicts:</text>
-<text class="dg-small" x="580" y="84" text-anchor="middle">byte for byte</text>
+<path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#figure-pipeline-arrow)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="154" width="256" height="44" rx="8"/>
+<g class="dg-icon" transform="translate(22 164)"><path d="M9.5 3.5h5M10.5 3.5V9L5 19a1.2 1.2 0 0 0 1 1.8h12a1.2 1.2 0 0 0 1-1.8L13.5 9V3.5M7.6 15h8.8"/></g>
+<text class="dg-step dg-step-label" x="156" y="173" text-anchor="middle">known-answer tests</text>
+<text class="dg-small" x="156" y="189" text-anchor="middle">byte for byte</text>
 </g>
-<g class="dg-node" data-node="diff">
-<rect class="dg-box dg-proof dg-thick" x="470" y="125" width="220" height="80" rx="8"/>
-<text class="dg-title dg-proof-text" x="580" y="151" text-anchor="middle">Differential tests</text>
-<text class="dg-small" x="580" y="171" text-anchor="middle">against the C reference on</text>
-<text class="dg-small" x="580" y="189" text-anchor="middle">fresh and tampered inputs</text>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="220" width="256" height="44" rx="8"/>
+<g class="dg-icon" transform="translate(22 230)"><path d="M6 9.5h12M6 14.5h12"/></g>
+<text class="dg-step dg-step-label" x="156" y="239" text-anchor="middle">differential tests</text>
+<text class="dg-small" x="156" y="255" text-anchor="middle">against the C reference</text>
 </g>
-<g class="dg-node" data-node="thm">
-<rect class="dg-box dg-proof dg-thick" x="470" y="230" width="220" height="80" rx="8"/>
-<text class="dg-title dg-proof-text" x="580" y="256" text-anchor="middle">Theorems</text>
-<text class="dg-small" x="580" y="276" text-anchor="middle">correctness, and bounds</text>
-<text class="dg-small" x="580" y="294" text-anchor="middle">under named assumptions</text>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="286" width="256" height="44" rx="8"/>
+<g class="dg-icon" transform="translate(22 296)"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M7.5 12.3l3 3 6-6.3"/></g>
+<text class="dg-step dg-step-label" x="156" y="305" text-anchor="middle">theorems</text>
+<text class="dg-small" x="156" y="321" text-anchor="middle">on the same definitions</text>
 </g>
-<g class="dg-node" data-node="gates">
-<rect class="dg-box" x="735" y="85" width="135" height="160" rx="8"/>
-<text class="dg-title" x="802.5" y="124" text-anchor="middle">Shared gates</text>
-<text class="dg-small" x="802.5" y="144" text-anchor="middle">no sorry</text>
-<text class="dg-small" x="802.5" y="162" text-anchor="middle">no new axioms</text>
-<text class="dg-small" x="802.5" y="180" text-anchor="middle">axiom audit</text>
-<text class="dg-small" x="802.5" y="198" text-anchor="middle">headline freeze</text>
-<text class="dg-small" x="802.5" y="216" text-anchor="middle">no warnings</text>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="352" width="256" height="44" rx="8"/>
+<g class="dg-icon" transform="translate(22 362)"><path d="M12 3l7.5 3v5.5c0 4.5-3 8-7.5 9.5-4.5-1.5-7.5-5-7.5-9.5V6z"/></g>
+<text class="dg-step dg-step-label" x="156" y="371" text-anchor="middle">shared gates</text>
+<text class="dg-small" x="156" y="387" text-anchor="middle">no sorry, no new axioms</text>
 </g>
 </svg>
             </div>
-            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-proof"></span>checks</li></ul>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-proof"></span>checks</li></ul>
             <figcaption>How Assay checks a model, from the home page.</figcaption>
           </figure>
         <details class="figure-source"><summary>The JSON for this figure</summary><pre><code>{
-  &quot;type&quot;: &quot;flow&quot;,
-  &quot;title&quot;: &quot;The Assay pipeline&quot;,
+  &quot;type&quot;: &quot;scene&quot;,
+  &quot;title&quot;: &quot;How Assay checks a specification&quot;,
   &quot;description&quot;: &quot;The specification document, the C reference implementation and the known-answer files feed one executable Lean model. The model is checked three ways: against the known-answer files byte for byte, against the C reference on fresh and modified inputs, and by theorems stated on the same definitions. All three run in continuous integration behind shared gates.&quot;,
-  &quot;width&quot;: 880,
-  &quot;height&quot;: 330,
-  &quot;lanes&quot;: [
+  &quot;rows&quot;: [
     {
-      &quot;x&quot;: 5,
-      &quot;y&quot;: 5,
-      &quot;w&quot;: 200,
-      &quot;h&quot;: 320,
-      &quot;label&quot;: &quot;The specification&quot;
-    }
-  ],
-  &quot;nodes&quot;: [
-    {
-      &quot;id&quot;: &quot;doc&quot;,
-      &quot;x&quot;: 20,
-      &quot;y&quot;: 35,
-      &quot;w&quot;: 170,
-      &quot;h&quot;: 70,
-      &quot;title&quot;: &quot;Document&quot;,
-      &quot;lines&quot;: [
-        &quot;the specification (PDF)&quot;
-      ],
-      &quot;role&quot;: &quot;public&quot;
-    },
-    {
-      &quot;id&quot;: &quot;ref&quot;,
-      &quot;x&quot;: 20,
-      &quot;y&quot;: 130,
-      &quot;w&quot;: 170,
-      &quot;h&quot;: 70,
-      &quot;title&quot;: &quot;Reference code&quot;,
-      &quot;lines&quot;: [
-        &quot;in C, NIST’s API&quot;
-      ],
-      &quot;role&quot;: &quot;public&quot;
-    },
-    {
-      &quot;id&quot;: &quot;kat&quot;,
-      &quot;x&quot;: 20,
-      &quot;y&quot;: 225,
-      &quot;w&quot;: 170,
-      &quot;h&quot;: 85,
-      &quot;title&quot;: &quot;Known answers&quot;,
-      &quot;lines&quot;: [
-        &quot;.rsp files, or&quot;,
-        &quot;ACVP vector sets&quot;
-      ],
-      &quot;role&quot;: &quot;public&quot;
-    },
-    {
-      &quot;id&quot;: &quot;model&quot;,
-      &quot;x&quot;: 245,
-      &quot;y&quot;: 105,
-      &quot;w&quot;: 180,
-      &quot;h&quot;: 120,
-      &quot;title&quot;: &quot;Executable model&quot;,
-      &quot;lines&quot;: [
-        &quot;in Lean: key generation,&quot;,
-        &quot;signing, verification&quot;,
-        &quot;on bytes&quot;
+      &quot;items&quot;: [
+        {
+          &quot;icon&quot;: &quot;document&quot;,
+          &quot;label&quot;: &quot;document&quot;
+        },
+        {
+          &quot;icon&quot;: &quot;code&quot;,
+          &quot;label&quot;: &quot;C reference&quot;
+        },
+        {
+          &quot;icon&quot;: &quot;flask&quot;,
+          &quot;label&quot;: &quot;answer files&quot;
+        }
       ]
     },
     {
-      &quot;id&quot;: &quot;katcheck&quot;,
-      &quot;x&quot;: 470,
-      &quot;y&quot;: 20,
-      &quot;w&quot;: 220,
-      &quot;h&quot;: 80,
-      &quot;title&quot;: &quot;Known-answer tests&quot;,
-      &quot;lines&quot;: [
-        &quot;keys, signatures, verdicts:&quot;,
-        &quot;byte for byte&quot;
-      ],
-      &quot;role&quot;: &quot;proof&quot;
+      &quot;step&quot;: {
+        &quot;icon&quot;: &quot;computer&quot;,
+        &quot;label&quot;: &quot;one executable model&quot;,
+        &quot;lines&quot;: [
+          &quot;in Lean, on bytes&quot;
+        ]
+      }
     },
     {
-      &quot;id&quot;: &quot;diff&quot;,
-      &quot;x&quot;: 470,
-      &quot;y&quot;: 125,
-      &quot;w&quot;: 220,
-      &quot;h&quot;: 80,
-      &quot;title&quot;: &quot;Differential tests&quot;,
-      &quot;lines&quot;: [
-        &quot;against the C reference on&quot;,
-        &quot;fresh and tampered inputs&quot;
-      ],
-      &quot;role&quot;: &quot;proof&quot;
+      &quot;step&quot;: {
+        &quot;icon&quot;: &quot;flask&quot;,
+        &quot;label&quot;: &quot;known-answer tests&quot;,
+        &quot;lines&quot;: [
+          &quot;byte for byte&quot;
+        ],
+        &quot;role&quot;: &quot;proof&quot;
+      }
     },
     {
-      &quot;id&quot;: &quot;thm&quot;,
-      &quot;x&quot;: 470,
-      &quot;y&quot;: 230,
-      &quot;w&quot;: 220,
-      &quot;h&quot;: 80,
-      &quot;title&quot;: &quot;Theorems&quot;,
-      &quot;lines&quot;: [
-        &quot;correctness, and bounds&quot;,
-        &quot;under named assumptions&quot;
-      ],
-      &quot;role&quot;: &quot;proof&quot;
+      &quot;step&quot;: {
+        &quot;icon&quot;: &quot;equal&quot;,
+        &quot;label&quot;: &quot;differential tests&quot;,
+        &quot;lines&quot;: [
+          &quot;against the C reference&quot;
+        ],
+        &quot;role&quot;: &quot;proof&quot;
+      },
+      &quot;flow&quot;: false
     },
     {
-      &quot;id&quot;: &quot;gates&quot;,
-      &quot;x&quot;: 735,
-      &quot;y&quot;: 85,
-      &quot;w&quot;: 135,
-      &quot;h&quot;: 160,
-      &quot;title&quot;: &quot;Shared gates&quot;,
-      &quot;lines&quot;: [
-        &quot;no sorry&quot;,
-        &quot;no new axioms&quot;,
-        &quot;axiom audit&quot;,
-        &quot;headline freeze&quot;,
-        &quot;no warnings&quot;
-      ]
-    }
-  ],
-  &quot;edges&quot;: [
-    {
-      &quot;from&quot;: &quot;doc&quot;,
-      &quot;to&quot;: &quot;model&quot;
+      &quot;step&quot;: {
+        &quot;icon&quot;: &quot;check&quot;,
+        &quot;label&quot;: &quot;theorems&quot;,
+        &quot;lines&quot;: [
+          &quot;on the same definitions&quot;
+        ],
+        &quot;role&quot;: &quot;proof&quot;
+      },
+      &quot;flow&quot;: false
     },
     {
-      &quot;from&quot;: &quot;ref&quot;,
-      &quot;to&quot;: &quot;model&quot;
-    },
-    {
-      &quot;from&quot;: &quot;kat&quot;,
-      &quot;to&quot;: &quot;model&quot;
-    },
-    {
-      &quot;from&quot;: &quot;model&quot;,
-      &quot;to&quot;: &quot;katcheck&quot;
-    },
-    {
-      &quot;from&quot;: &quot;model&quot;,
-      &quot;to&quot;: &quot;diff&quot;
-    },
-    {
-      &quot;from&quot;: &quot;model&quot;,
-      &quot;to&quot;: &quot;thm&quot;
-    },
-    {
-      &quot;from&quot;: &quot;katcheck&quot;,
-      &quot;to&quot;: &quot;gates&quot;
-    },
-    {
-      &quot;from&quot;: &quot;diff&quot;,
-      &quot;to&quot;: &quot;gates&quot;
-    },
-    {
-      &quot;from&quot;: &quot;thm&quot;,
-      &quot;to&quot;: &quot;gates&quot;
+      &quot;step&quot;: {
+        &quot;icon&quot;: &quot;shield&quot;,
+        &quot;label&quot;: &quot;shared gates&quot;,
+        &quot;lines&quot;: [
+          &quot;no sorry, no new axioms&quot;
+        ]
+      },
+      &quot;flow&quot;: false
     }
   ]
 }</code></pre></details>
@@ -1122,6 +1007,7 @@
     <div class="container">
       <p>An explainer for <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer"><code>c717797</code></a>, from published sources only.</p>
       <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+      <p class="footer-tools"><button id="theme-toggle" class="toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg> Dark theme</button></p>
     </div>
   </footer>
 </body>

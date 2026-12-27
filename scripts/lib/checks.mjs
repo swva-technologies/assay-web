@@ -9,7 +9,12 @@
    A check returns one row per parameter set, { set, value, target, meets }:
    the number it computed and the target it met or missed, compared exactly.
    `display`, when a check has one, writes the value for the page (a log2 as
-   a power of two); otherwise the value is shown as it is. */
+   a power of two); otherwise the value is shown as it is.
+
+   A size check may also give `parts(row)`: the fields the size is the sum
+   of, as [{ key, bits }] in the order they are encoded. Its `run` sums
+   them, so a map's anatomy (what a key or a signature is made of, to
+   scale) draws exactly what the check computes. */
 
 import { challengeCount, log2Big } from '../../js/lib/challenge.js';
 
@@ -56,13 +61,32 @@ export const CHECKS = {
     title: 'The signature size follows from the parameters',
     formula: 'bits = τℓ + n_mask · n̄_mult + 4λ + (d_zk − 1)λ + T_open·λ + n_leafcom·λτ + λ + 128 + 32, with d_zk = 7, n_mask = d_zk + 3 and n̄_mult = 8⌈n_mult / 8⌉ (FAEST v3, §3.1); bytes = bits / 8',
     columns: ['set', 'lambda', 'tau', 'ell', 'topen', 'nleafcom', 'nmult', 'sig'],
+    /* The signature's fields in the order §8.2 lists them, each with the
+       term of the size formula that counts it. τℓ is the τ − 1 correction
+       vectors and the witness commitment d, each of ℓ bits; the opening is
+       T_open·λ + n_leafcom·λτ. */
+    parts(r) {
+      for (const k of ['lambda', 'tau', 'ell', 'topen', 'nleafcom', 'nmult']) if (!Number.isInteger(r[k]) || r[k] < 0) throw new Error(`${r.set}: ${k} must be a whole number`);
+      if (r.tau < 1) throw new Error(`${r.set}: τ counts the small VOLEs, at least 1`);
+      const dzk = 7n;
+      const [lambda, tau, ell, topen, nleafcom, nmult] = ['lambda', 'tau', 'ell', 'topen', 'nleafcom', 'nmult'].map((k) => BigInt(r[k]));
+      const nbar = 8n * ((nmult + 7n) / 8n);
+      return [
+        { key: 'corrections', bits: (tau - 1n) * ell },
+        { key: 'gate-corrections', bits: (dzk + 3n) * nbar },
+        { key: 'vole-check', bits: 4n * lambda },
+        { key: 'witness', bits: ell },
+        { key: 'proof', bits: (dzk - 1n) * lambda },
+        { key: 'opening', bits: topen * lambda + nleafcom * lambda * tau },
+        { key: 'challenge', bits: lambda },
+        { key: 'iv', bits: 128n },
+        { key: 'counter', bits: 32n },
+      ];
+    },
     run(rows) {
       return rows.map((r) => {
-        for (const k of ['lambda', 'tau', 'ell', 'topen', 'nleafcom', 'nmult', 'sig']) if (!Number.isInteger(r[k]) || r[k] < 0) throw new Error(`${r.set}: ${k} must be a whole number`);
-        const dzk = 7n;
-        const [lambda, tau, ell, topen, nleafcom, nmult] = ['lambda', 'tau', 'ell', 'topen', 'nleafcom', 'nmult'].map((k) => BigInt(r[k]));
-        const nbar = 8n * ((nmult + 7n) / 8n);
-        const bits = tau * ell + (dzk + 3n) * nbar + 4n * lambda + (dzk - 1n) * lambda + topen * lambda + nleafcom * lambda * tau + lambda + 128n + 32n;
+        if (!Number.isInteger(r.sig) || r.sig < 0) throw new Error(`${r.set}: sig must be a whole number`);
+        const bits = this.parts(r).reduce((n, p) => n + p.bits, 0n);
         if (bits % 8n !== 0n) throw new Error(`${r.set}: ${bits} bits is not a whole number of bytes`);
         const bytes = bits / 8n;
         return { set: String(r.set), value: `${bytes} B`, target: `${r.sig} B`, meets: bytes === BigInt(r.sig) };
@@ -73,14 +97,19 @@ export const CHECKS = {
     title: 'The public key size follows from the block sizes',
     formula: 'bytes = N_st-bits / 8 + β · N_st-bits / 8, with N_st-bits = 128 and β = ⌈λ / 128⌉ for FAEST, N_st-bits = λ and β = 1 for FAEST-EM (FAEST v3, §8.1 and Table 3.3)',
     columns: ['set', 'variant', 'lambda', 'pk'],
+    /* pk = x ‖ y: the input block, then β output blocks. */
+    parts(r) {
+      if (![128, 192, 256].includes(r.lambda)) throw new Error(`${r.set}: λ must be 128, 192 or 256`);
+      let nst;
+      let beta;
+      if (r.variant === 'FAEST') { nst = 128; beta = Math.ceil(r.lambda / 128); } else if (r.variant === 'FAEST-EM') { nst = r.lambda; beta = 1; } else throw new Error(`${r.set}: variant must be FAEST or FAEST-EM`);
+      return [{ key: 'input', bits: BigInt(nst) }, { key: 'output', bits: BigInt(beta * nst) }];
+    },
     run(rows) {
       return rows.map((r) => {
-        if (![128, 192, 256].includes(r.lambda)) throw new Error(`${r.set}: λ must be 128, 192 or 256`);
         if (!Number.isInteger(r.pk)) throw new Error(`${r.set}: pk must be a whole number`);
-        let nst;
-        let beta;
-        if (r.variant === 'FAEST') { nst = 128; beta = Math.ceil(r.lambda / 128); } else if (r.variant === 'FAEST-EM') { nst = r.lambda; beta = 1; } else throw new Error(`${r.set}: variant must be FAEST or FAEST-EM`);
-        const bytes = nst / 8 + (beta * nst) / 8;
+        const bits = this.parts(r).reduce((n, p) => n + p.bits, 0n);
+        const bytes = Number(bits) / 8;
         return { set: String(r.set), value: `${bytes} B`, target: `${r.pk} B`, meets: bytes === r.pk };
       });
     },
@@ -169,4 +198,17 @@ export function runCheck(id, table) {
   if (missing.length) throw new Error(`the parameter table lacks ${missing.join(', ')}`);
   const rows = check.run(table.rows);
   return { meets: rows.length > 0 && rows.every((r) => r.meets), rows };
+}
+
+/** The parts a size check sums, per parameter set: [{ set, parts: [{ key,
+    bits }] }] with bits as BigInt. Throws when the check has no parts or
+    cannot read the table. */
+export function checkParts(id, table) {
+  const check = typeof id === 'string' && Object.hasOwn(CHECKS, id) ? CHECKS[id] : null;
+  if (!check) throw new Error(`no check ${JSON.stringify(id)}`);
+  if (typeof check.parts !== 'function') throw new Error(`check ${id} does not say what its size is made of`);
+  const keys = (table?.columns ?? []).map((c) => c.key);
+  const missing = check.columns.filter((k) => !keys.includes(k));
+  if (missing.length) throw new Error(`the parameter table lacks ${missing.join(', ')}`);
+  return table.rows.map((r) => ({ set: String(r.set), parts: check.parts(r) }));
 }

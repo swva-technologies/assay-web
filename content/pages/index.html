@@ -1,54 +1,44 @@
 <!-- title: Assay, explained -->
-<!-- description: What post-quantum signature schemes do, block by block, and what the Assay framework checks about each block. -->
+<!-- description: Post-quantum signature schemes in pictures, block by block, with what the Assay framework proves or checks about each block. -->
 <!-- nav: overview -->
 <div class="container">
-      <header class="page-head">
-        <p class="site-title">Assay, explained</p>
-        <p class="eyebrow">Cryptographic specifications, checked by machine and drawn for people</p>
-        <h1>What a signature scheme does, block by block, and what has been checked about each block</h1>
-        <p class="lede">Assay writes a scheme’s reference as executable Lean, checks it byte for byte against the official known-answer tests, and proves theorems about the same definitions. This site draws each scheme, explains every building block twice (once in plain words, once precisely), and says exactly what Assay checks about each one.</p>
-        <p><a class="btn btn-primary" href="how-it-works.html">How Assay works</a> <a class="btn" href="schemes/index.html">Browse the schemes</a></p>
+      <header class="page-head hero">
+        <div class="hero-text">
+          <p class="site-title">Assay, explained</p>
+          <h1>Post-quantum signatures in pictures, and what a machine has checked about them</h1>
+          <p class="lede">Each scheme is drawn step by step and block by block, in plain words and precisely. Next to every block is what Assay, a framework in Lean, proves or checks about it, and what it does not.</p>
+          <p class="hero-actions"><a class="btn btn-primary" href="start.html">Start here</a> <a class="btn" href="schemes/faest.html">See a scheme in pictures</a></p>
+        </div>
+        <div class="hero-picture">
+          <!-- figure:start/signature What every signature scheme does. The pages of this site show how. -->
+        </div>
       </header>
 
-      <section aria-labelledby="pipeline-heading">
-        <h2 id="pipeline-heading">One definition, three kinds of evidence</h2>
-        <p>A specification arrives as a document, a reference implementation in C and files of known answers. Assay turns it into one executable Lean model, and everything else is checked against that model.</p>
-        <!-- figure:pipeline In Assay’s design each scheme is modelled in its own repository that pins a commit of Assay, which supplies the harness, the gates and the generic theorems the models share. On a narrow screen the figure scrolls sideways rather than shrinking its labels. -->
-      </section>
-
-      <section aria-labelledby="levels-heading">
-        <h2 id="levels-heading">Two ways to read every page</h2>
-        <div class="grid grid-2">
-          <div class="card">
-            <h3>Plain</h3>
-            <p>What a block is for and why it is there, in words, with a picture. No notation you have not been shown.</p>
-          </div>
-          <div class="card">
-            <h3>Precise</h3>
-            <p>The same block as the specification and the Lean model state it: sets, groups, maps, sizes and bounds. Switch every page to it with <em>Precise</em> at the top, or open one block at a time.</p>
-          </div>
-        </div>
-        <h3>What a status means</h3>
-        <p>Each Assay result quoted here carries the status that Assay’s own API table gives it. The word is the signal; the colour only repeats it.</p>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th scope="col">Status</th><th scope="col">Meaning</th></tr></thead>
-            <tbody>
-              <tr><td><span class="status status-proved">Proved</span></td><td>A Lean theorem with no hypotheses beyond its stated arguments, checked by Lean’s kernel, depending on no axiom beyond <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.</td></tr>
-              <tr><td><span class="status status-assumption">Proved under assumption</span></td><td>A theorem that carries a named hypothesis, such as a hardness assumption. It is never quoted without naming the assumption.</td></tr>
-              <tr><td><span class="status status-tested">Tested</span></td><td>Executable code checked by tests, not by a theorem.</td></tr>
-              <tr><td><span class="status status-interface">Interface</span></td><td>A structure that scheme models fill in.</td></tr>
-              <tr><td><span class="status status-statement">Statement only</span></td><td>A precise statement with no proof yet. Never presented as a result.</td></tr>
-              <tr><td><span class="status status-planned">Planned</span></td><td>Content of this site that is not written yet.</td></tr>
-            </tbody>
-          </table>
+      <section aria-labelledby="do-heading">
+        <h2 id="do-heading">What you can do here</h2>
+        <div class="grid grid-3">
+          <a class="card-link" href="start.html"><div class="card"><h3><!-- icon:question --> Learn the basics</h3><p>What a signature is, why new schemes are needed, and the three ideas they share, in five pictures.</p><p class="card-go">Start here</p></div></a>
+          <a class="card-link" href="schemes/index.html"><div class="card"><h3><!-- icon:pen --> Walk through a scheme</h3><p>Key generation, signing and verification as a story, then every building block with its picture.</p><p class="card-go">Schemes</p></div></a>
+          <a class="card-link" href="how-it-works.html"><div class="card"><h3><!-- icon:check --> See what is checked</h3><p>How Assay turns a specification into a model, tests it byte for byte, and proves theorems about it.</p><p class="card-go">How Assay works</p></div></a>
         </div>
       </section>
 
       <section aria-labelledby="schemes-heading">
         <h2 id="schemes-heading">The schemes</h2>
-        <p>Assay’s shared library covers two families of post-quantum signatures: signatures on group actions, and multi-round signatures proved “in the head”, the shape of SDitH and FAEST.</p>
+        <p>Each page starts with the scheme in pictures and ends with its sources.</p>
         <!-- schemes:cards -->
+      </section>
+
+      <section class="primer" aria-labelledby="pipeline-heading">
+        <div class="primer-text">
+          <h2 id="pipeline-heading">One definition, three kinds of evidence</h2>
+          <p>A specification arrives as a document, a reference implementation in C and files of known answers. Assay turns it into one executable Lean model, and everything else is checked against that model: its output byte for byte against the known answers, its behaviour against the C code, and theorems about the same definitions.</p>
+          <p>In Assay’s design each scheme is modelled in its own repository that pins a commit of Assay, which supplies the harness, the gates and the generic theorems the models share.</p>
+          <p><a class="btn" href="how-it-works.html">How Assay works</a></p>
+        </div>
+        <div class="primer-picture">
+          <!-- figure:pipeline The three checks run in continuous integration behind the shared gates. -->
+        </div>
       </section>
 
       <section aria-labelledby="concepts-heading">

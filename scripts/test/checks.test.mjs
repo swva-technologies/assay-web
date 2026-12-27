@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { runCheck, CHECKS } from '../../scripts/lib/checks.mjs';
+import { runCheck, checkParts, CHECKS } from '../../scripts/lib/checks.mjs';
 
 const table = (rows) => ({ caption: 'x', columns: ['set', 'category', 't', 'w', 's'].map((key) => ({ key, label: key })), rows });
 
@@ -55,6 +55,31 @@ test('FAEST sizes: Table 3.2 of the specification, and a hand count', async () =
   assert.equal(pk('FAEST-EM', 192, 24 + 24), true);
   assert.equal(pk('FAEST-EM', 256, 48), false);
   assert.throws(() => runCheck('faest-public-key-size', rowsTable([{ set: 'x', variant: 'AES', lambda: 128, pk: 32 }])), /variant/);
+});
+
+test('FAEST sizes: the parts a signature and a public key are made of', async () => {
+  const faest = JSON.parse(await readFile(new URL('../../content/maps/faest.json', import.meta.url), 'utf8'));
+  // Every set: the parts are whole bytes and add up to the table's size.
+  for (const [id, column] of [['faest-signature-size', 'sig'], ['faest-public-key-size', 'pk']]) {
+    const sets = checkParts(id, faest.parameters);
+    assert.equal(sets.length, 12);
+    sets.forEach((s, i) => {
+      assert.ok(s.parts.every((p) => p.bits > 0n && p.bits % 8n === 0n), `${s.set}: whole bytes`);
+      assert.equal(Number(s.parts.reduce((n, p) => n + p.bits, 0n)) / 8, faest.parameters.rows[i][column], `${s.set}: ${column}`);
+    });
+  }
+  // FAEST-128s by hand, in bytes, in the order §8.2 lists the fields:
+  // τ − 1 = 10 corrections of ℓ = 960 bits; 10 rows of 312 gate-correction
+  // bits; ũ, four field elements; d, ℓ bits; six proof elements; the opening,
+  // T_open = 102 nodes and 11 leaf commitments of 3λ bits; chall3; iv; ctr.
+  const bytes = Object.fromEntries(checkParts('faest-signature-size', faest.parameters)[0].parts.map((p) => [p.key, Number(p.bits) / 8]));
+  assert.deepEqual(bytes, { corrections: 1200, 'gate-corrections': 390, 'vole-check': 64, witness: 120, proof: 96, opening: 2160, challenge: 16, iv: 16, counter: 4 });
+  // The public key is x then y: one block and β blocks for FAEST, λ bits each for FAEST-EM.
+  const pk = Object.fromEntries(checkParts('faest-public-key-size', faest.parameters).map((s) => [s.set, s.parts.map((p) => Number(p.bits) / 8)]));
+  assert.deepEqual(pk['FAEST-128s'], [16, 16]);
+  assert.deepEqual(pk['FAEST-256f'], [16, 32]);
+  assert.deepEqual(pk['FAEST-EM-256s'], [32, 32]);
+  assert.throws(() => checkParts('sdith-soundness', faest.parameters), /does not say what its size is made of/);
 });
 
 test('SDitH: Tables 4 and 5 of the specification, and hand counts', async () => {

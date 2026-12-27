@@ -1,0 +1,33 @@
+{
+  "type": "scene",
+  "title": "A hash turns any message into a short fingerprint",
+  "description": "A message of any length goes into a hash function, which gives a short fingerprint of fixed length.",
+  "rows": [
+    {
+      "items": [
+        {
+          "icon": "document",
+          "label": "a message",
+          "sub": "of any length"
+        }
+      ]
+    },
+    {
+      "step": {
+        "icon": "hash",
+        "label": "hash",
+        "role": "hash"
+      }
+    },
+    {
+      "items": [
+        {
+          "icon": "bits",
+          "label": "a fingerprint",
+          "sub": "short, fixed length",
+          "role": "hash"
+        }
+      ]
+    }
+  ]
+}
