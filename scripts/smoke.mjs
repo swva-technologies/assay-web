@@ -535,8 +535,9 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
     }
   }
 
-  // The header is the logo and the navigation, in one row; on a phone the
-  // four entries fit without scrolling.
+  // The header is the logo, the navigation and the theme switch, in one
+  // row; on a phone the four entries fit without scrolling, with room to
+  // spare for a browser whose text runs wider, and the switch is on screen.
   for (const width of [320, 360, 390, 1280]) {
     const ctx = await browser.newContext({ viewport: { width, height: 800 } });
     const p = await ctx.newPage();
@@ -551,9 +552,13 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
           scrolls: nav.scrollWidth > nav.clientWidth + 1,
           links: [...nav.querySelectorAll('a')].filter((a) => a.getBoundingClientRect().width > 0 && a.textContent.trim()).length,
           small: [...nav.querySelectorAll('a')].filter((a) => a.getBoundingClientRect().height < 44).length,
+          spare: nav.getBoundingClientRect().left - bar.querySelector('.brand').getBoundingClientRect().right,
+          toggle: (() => { const r = bar.querySelector('#theme-toggle').getBoundingClientRect(); return { right: r.right, width: r.width, height: r.height }; })(),
         };
       });
-      if (h.children !== 'a.brand nav.site-nav') fail(`header ${width}px ${path}: holds ${h.children}, not the logo and the navigation alone`);
+      if (h.children !== 'a.brand nav.site-nav button.toggle theme-toggle') fail(`header ${width}px ${path}: holds ${h.children}, not the logo, the navigation and the theme switch alone`);
+      if (h.spare < 16) fail(`header ${width}px ${path}: ${Math.round(h.spare)}px to spare beside the navigation, under 16`);
+      if (h.toggle.right > width || h.toggle.width < 36 || h.toggle.height < 44) fail(`header ${width}px ${path}: the theme switch is ${Math.round(h.toggle.width)}×${Math.round(h.toggle.height)}px and ends at ${Math.round(h.toggle.right)}px`);
       if (h.height > 60) fail(`header ${width}px ${path}: ${Math.round(h.height)}px tall, more than one row`);
       if (h.scrolls) fail(`header ${width}px ${path}: the navigation does not fit its row`);
       if (h.links !== 4) fail(`header ${width}px ${path}: ${h.links} entries show, not four`);
@@ -605,7 +610,7 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
       return {
         acts: [...document.querySelectorAll('.story-act')].filter((a) => !shows(a)).length,
         headings: [...document.querySelectorAll('.story-act > h3')].filter((h) => h.getBoundingClientRect().width < 20).length,
-        controls: [...document.querySelectorAll('.tabs, .pick, #reading-level, .footer-tools, .map-info, .map-hint')].filter(shows).length,
+        controls: [...document.querySelectorAll('.tabs, .pick, #reading-level, .theme-toggle, .map-info, .map-hint')].filter(shows).length,
         cases: [...document.querySelectorAll('#anatomy-cases svg.diagram')].filter(shows).length,
         sizes: document.querySelectorAll('.anatomy details table tbody tr').length,
         undrawn: [...document.querySelectorAll('svg.map-narrow .map-edge')].filter((e) => getComputedStyle(e).visibility !== 'visible').length,

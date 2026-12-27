@@ -72,9 +72,10 @@ phone first. This section says what changed; where it differs from §1.0 and
   statement, which is one tap away ("Exactly"). The format refuses a status
   word in a story, as it does in a goal.
 - **Phone first.** Every new figure type is 280 pixels wide by default and is
-  drawn at 1:1. The header is the logo and the navigation alone, in one row
-  at every width (Adam's rule); the theme toggle is in the footer and the
-  reading level sits on the pages that have two levels.
+  drawn at 1:1. The header is the logo, the navigation and the theme switch, in
+  one row at every width; the reading level sits on the pages that have two
+  levels. (The theme switch was first put in the footer; it moved to the
+  header, where readers look for it.)
 - **Nothing is typed that can be computed.** The anatomy's lengths come from
   the parts of the size checks (`checkParts` in `scripts/lib/checks.mjs`),
   which the build also checks against the specification's published sizes; a
