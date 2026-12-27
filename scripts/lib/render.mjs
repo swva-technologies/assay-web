@@ -126,7 +126,7 @@ export function claimItem(key, claim, source) {
       : (claim.supporting ?? []).includes(d) ? ' <span class="decl-kind">(supporting)</span>' : '';
     return `<a class="decl" href="${esc(githubBlob(source.repository, source.commit, claim.module, line))}" rel="noopener noreferrer">${esc(d)}</a>${kind}`;
   }).join(', ');
-  return `<li data-claim="${esc(key)}">${statusChip(claim.status)}<div><span class="decl-list">${decls}</span> <span class="decl-module">(<code>${esc(claim.module)}</code>)</span><br>${inline(claim.statement)}${surfaceNote(claim)}</div></li>`;
+  return `<li data-claim="${esc(key)}">${statusChip(claim.status)}<div><span class="decl-list">${decls}</span> <span class="decl-module">(${source.label ? `${esc(source.label)}, ` : ''}<code>${esc(claim.module)}</code>)</span><br>${inline(claim.statement)}${surfaceNote(claim)}</div></li>`;
 }
 
 /** Fill every <li data-claim="id"></li> of a hand-written page from the library. */

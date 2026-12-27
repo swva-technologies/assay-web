@@ -78,7 +78,7 @@ function legendHtml(model) {
 
 /** One evidence item of a goal. */
 function evidenceItem(e, library) {
-  if (e.kind === 'theorem') return claimItem(`assay:${e.ref}`, library.claims[e.ref], library.assay);
+  if (e.kind === 'theorem') return claimItem(`${e.label ? 'source' : 'assay'}:${e.ref}`, e.claim, { repository: e.repository, commit: e.commit, label: e.label });
   if (e.kind === 'check') {
     const rows = e.rows.map((r) => `<tr><th scope="row">${esc(r.set)}</th><td>${esc(r.display ?? r.value)}</td><td>${esc(r.target)}</td><td>${r.meets ? 'meets' : '<strong>fails</strong>'}</td></tr>`).join('');
     const offending = e.rows.flatMap((r) => r.detail ?? []);

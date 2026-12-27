@@ -12,7 +12,7 @@
 
 import { inline, checkHref } from './markup.mjs';
 import { checkFigure } from './figure.mjs';
-import { ID, DATE, REPO, COMMIT, isText, checkText, checkReview, BLOCK_STATUSES, INTERACTIVE, CONTENT_STATUSES } from './schema.mjs';
+import { ID, DATE, REPO, COMMIT, isText, checkText, checkReview, checkClaim, BLOCK_STATUSES, INTERACTIVE, CONTENT_STATUSES } from './schema.mjs';
 import { CHECKS, runCheck } from './checks.mjs';
 import { goalVerdict, blockSummary, summaryText, CONTEXT_STATUSES } from './verdict.mjs';
 import { checkPattern, ownership, derivedEdges, layerEvidence, gateEvidence, failingGates, joinable } from './map-derived.mjs';
@@ -122,6 +122,18 @@ export function checkMap(m, { concepts = [] } = {}) {
   for (const [key, s] of Object.entries(m.sources ?? {})) {
     if (!ID.test(key)) errors.push(`sources.${key}: key must match [a-z][a-z0-9-]*`);
     if (!s || !REPO.test(s.repository ?? '') || !COMMIT.test(s.commit ?? '')) errors.push(`sources.${key}: repository (owner/name) and a 40-hex commit are required`);
+    if (s?.statusSource !== undefined && !/^[A-Za-z0-9_./-]+\.md$/.test(s.statusSource)) errors.push(`sources.${key}: statusSource must be a .md path in the repository`);
+  }
+  // Results cited from a source repository: the map's own claims, cited by
+  // id like Assay's, grounded against that repository's API table.
+  if (m.claims !== undefined) {
+    if (!m.claims || typeof m.claims !== 'object' || Array.isArray(m.claims)) errors.push('claims must be an object of claims by id');
+    else {
+      for (const [id, c] of Object.entries(m.claims)) {
+        if (!ID.test(id)) errors.push(`claims.${id}: id must match [a-z][a-z0-9-]*`);
+        checkClaim(c, `claims.${id}`, m.sources ?? {}, errors);
+      }
+    }
   }
   const p = m.provenance;
   if (!p || !isText(p.author)) errors.push('provenance.author is required');
@@ -254,6 +266,7 @@ function theoremEvidence(id, claim, assay) {
   return {
     kind: 'theorem',
     ref: id,
+    claim,
     status: claim.status,
     // The table's words for the names the claim cites as results: the
     // definitions a theorem is about carry the table's "Definition", which
@@ -261,8 +274,9 @@ function theoremEvidence(id, claim, assay) {
     surface: Object.fromEntries(Object.entries(claim.surface ?? {}).filter(([d]) => !(claim.definitions ?? []).includes(d))),
     declarations: claim.declarations,
     module: claim.module,
-    repository: assay.repository,
-    commit: assay.commit,
+    repository: claim.repository ?? assay.repository,
+    commit: claim.commit ?? assay.commit,
+    ...(claim.repository ? { label: claim.repository } : {}),
     ...(claim.assumption ? { assumption: claim.assumption } : {}),
   };
 }
@@ -313,9 +327,12 @@ export function joinMap(m, { library, concepts = [], derived: snapshot = null, s
   }
   const blocksById = new Map(m.blocks.map((b) => [b.id, b]));
   const checkResults = new Map();
+  const sourcedClaims = m.claims ?? {};
+  for (const id of Object.keys(sourcedClaims)) if (has(claims, id)) errors.push(`claims.${id}: Assay's library has a claim of that id; choose another`);
   const cite = (id, at) => {
-    const claim = has(claims, id) ? claims[id] : null;
-    if (!claim) { errors.push(`${at}: no Assay library claim ${id}`); return null; }
+    const sourced = has(sourcedClaims, id) ? { ...sourcedClaims[id], ...m.sources[sourcedClaims[id].source] } : null;
+    const claim = sourced ?? (has(claims, id) ? claims[id] : null);
+    if (!claim) { errors.push(`${at}: no claim ${id}, in Assay's library or the map's claims`); return null; }
     errors.push(...groundingProblems(id, claim).map((e) => `${at}: ${e}`));
     return claim;
   };

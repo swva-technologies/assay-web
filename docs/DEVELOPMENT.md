@@ -71,7 +71,7 @@ writes static HTML. Everything that turns content into markup lives here:
 | `scripts/lib/report.mjs` | The author's feedback report, as Markdown. |
 | `scripts/test/fixtures/` | A repository made by Assay's `scripts/new_scheme_repo.sh`, holding no scheme, and its expected report. |
 | `scripts/lib/lean.mjs` | Finds a declaration in Lean source (comments stripped, namespaces tracked). |
-| `scripts/ground.mjs` | Checks every cited declaration exists at its pinned commit, and every Assay status against Assay's API table there. |
+| `scripts/ground.mjs` | Checks every cited declaration exists at its pinned commit, and every status against the citing repository's API table there (Assay's, or a map source's own). |
 | `scripts/lib/api-surface.mjs` | Reads Assay's `docs/API_SURFACE.md` and cross-checks a claim's status against it. |
 | `scripts/lib/git.mjs` | Anonymous shallow checkouts of public repositories. |
 | `scripts/pin-report.mjs` | What moving the Assay pin to `main` would change, as Markdown. |

@@ -6,7 +6,7 @@
   "subject": "scheme",
   "family": "Signature from a block cipher, proved in the head",
   "summary": "The secret is an AES key; the public key is an input and its encryption. A signature proves knowledge of the key with VOLE in the head.",
-  "scope": "The cited results are generic: VOLE from seed trees, QuickSilver, linear hashes, binary fields and multi-round Fiat–Shamir, not FAEST’s own code.",
+  "scope": "Cited: the FAEST model at a pinned commit, on all twelve sets, and Assay’s generic results. The specification’s own proofs are not checked.",
   "standardisation": "Third-round candidate in NIST’s additional signatures process (May 2026). This page follows the version 3.0 specification.",
   "contentStatus": "complete",
   "specification": {
@@ -21,7 +21,8 @@
   "overview": {
     "text": [
       "FAEST needs no new hardness assumption. The secret key is a key $k$ of AES (or, in the FAEST-EM variants, of Rijndael used in an Even–Mansour construction), and the public key is an input $x$ with its encryption $y = E_k(x)$. A signature is a zero-knowledge proof that the signer knows a key taking $x$ to $y$, made non-interactive with Fiat–Shamir.",
-      "The proof commits to the key and to the S-box values of one AES evaluation through *VOLE in the head*: seeds grown from a tree become linearly homomorphic commitments, whose key $Δ$ the verifier learns only after the signer has answered. The AES constraints are then checked at that hidden point with QuickSilver."
+      "The proof commits to the key and to the S-box values of one AES evaluation through *VOLE in the head*: seeds grown from a tree become linearly homomorphic commitments, whose key $Δ$ the verifier learns only after the signer has answered. The AES constraints are then checked at that hidden point with QuickSilver.",
+      "A Lean model of FAEST, written on Assay, runs the reference specification: it reproduces all 1,200 official known-answer tests, and its theorems are on the same definitions. Each block cites what that model proves or tests about it."
     ]
   },
   "parameters": {
@@ -286,7 +287,17 @@
         {
           "id": "pk-size",
           "text": "The public key has the size Table 3.2 lists for each parameter set.",
-          "check": "faest-public-key-size"
+          "check": "faest-public-key-size",
+          "establishedBy": [
+            "faest-sizes"
+          ]
+        },
+        {
+          "id": "kat",
+          "text": "Key generation reproduces the official known-answer key pairs.",
+          "establishedBy": [
+            "faest-keygen-kat"
+          ]
         }
       ]
     },
@@ -318,7 +329,17 @@
         {
           "id": "sig-size",
           "text": "The size formula gives the signature size Table 3.2 lists for each parameter set.",
-          "check": "faest-signature-size"
+          "check": "faest-signature-size",
+          "establishedBy": [
+            "faest-sizes"
+          ]
+        },
+        {
+          "id": "kat",
+          "text": "Signing reproduces the official known-answer signed messages.",
+          "establishedBy": [
+            "faest-sign-kat"
+          ]
         }
       ]
     },
@@ -340,7 +361,17 @@
       "goals": [
         {
           "id": "correct",
-          "text": "Every signature the signing algorithm outputs is accepted."
+          "text": "Every signature the signing algorithm outputs is accepted.",
+          "establishedBy": [
+            "faest-correct"
+          ]
+        },
+        {
+          "id": "kat",
+          "text": "Verification accepts the official known-answer signatures and refuses altered ones.",
+          "establishedBy": [
+            "faest-verify-kat"
+          ]
         }
       ]
     },
@@ -372,7 +403,14 @@
         },
         {
           "id": "binding",
-          "text": "The commitment binds the signer to every leaf seed, and hides the unopened ones."
+          "text": "For FAEST, with $H_0$ and $H_1$ random oracles, the commitment opens only to what was fixed when it was made, up to $(τ + 1)Q^2/2^{2λ} + Qτ/2^λ$.",
+          "establishedBy": [
+            "faest-binding"
+          ]
+        },
+        {
+          "id": "hiding",
+          "text": "The commitment hides the unopened seeds."
         }
       ]
     },
@@ -397,7 +435,8 @@
           "id": "rows",
           "text": "The verifier’s rows satisfy $q_j = v_j ⊕ δ_j · u$, whatever the hidden seed was.",
           "establishedBy": [
-            "vole-from-seeds"
+            "vole-from-seeds",
+            "faest-small-vole"
           ]
         }
       ]
@@ -424,7 +463,10 @@
       "goals": [
         {
           "id": "correlation",
-          "text": "After the lift, every committed row satisfies $Q[i] = V[i] + u[i] · Δ$ over $F_{2^λ}$."
+          "text": "With consistent corrections, after the lift every committed row satisfies $Q[i] = V[i] + u[i] · Δ$ over $F_{2^λ}$.",
+          "establishedBy": [
+            "faest-lift"
+          ]
         }
       ]
     },
@@ -447,7 +489,14 @@
       "goals": [
         {
           "id": "masks",
-          "text": "Each mask is a VOLE correlation $q̄ = v̄ + ū · Δ$ with $ū$ uniform in $F_{2^λ}$."
+          "text": "For an honest commitment, each mask is a VOLE correlation $q̄ = v̄ + ū · Δ$.",
+          "establishedBy": [
+            "faest-masks"
+          ]
+        },
+        {
+          "id": "uniform",
+          "text": "Each mask $ū$ is uniform in $F_{2^λ}$."
         }
       ]
     },
@@ -470,6 +519,13 @@
         {
           "id": "grinding",
           "text": "Grinding and rejection leave the chance that one hash yields a challenge a cheater can answer as it was."
+        },
+        {
+          "id": "injective",
+          "text": "Distinct grinding-valid challenges give distinct keys $Δ$.",
+          "establishedBy": [
+            "faest-delta"
+          ]
         }
       ]
     },
@@ -510,7 +566,10 @@
       "goals": [
         {
           "id": "sound",
-          "text": "The constraints all hold exactly when the committed bits are an evaluation of $E_k$ taking $x$ to $y$."
+          "text": "A binary witness satisfies every constraint only if it holds a key taking $x$ to $y$, and the extended witness of every accepted key satisfies them all.",
+          "establishedBy": [
+            "faest-owf-constraints"
+          ]
         }
       ]
     },
@@ -570,7 +629,10 @@
         },
         {
           "id": "universal",
-          "text": "VOLEHash is $2^{−4λ}(1 + 2^{−4})$-almost universal for inputs of at most $2^{12}$ elements."
+          "text": "VOLEHash sends a nonzero input of $N + 4$ elements to zero for about a $(N − 1)^5 · 2^{−(4λ+64)} + 2^{−4λ}$ share of its challenges.",
+          "establishedBy": [
+            "faest-vole-hash"
+          ]
         }
       ]
     },
@@ -607,7 +669,10 @@
         },
         {
           "id": "wide",
-          "text": "$P_{384}$, $P_{576}$ and $P_{768}$ are irreducible."
+          "text": "$P_{384}$, $P_{576}$ and $P_{768}$ are irreducible.",
+          "establishedBy": [
+            "faest-wide-fields"
+          ]
         }
       ]
     },
@@ -644,9 +709,10 @@
       "lane": "security",
       "order": 1,
       "status": "written",
-      "purpose": "Bounds a forger by the pseudorandomness of the one-way function, plus explicit terms, in the random-oracle model.",
+      "purpose": "Bounds a forger in the random-oracle model: the specification by the one-way function’s pseudorandomness, the model by key recovery.",
       "plain": [
-        "The specification proves that forging is hard if the hashes behave like random functions and the one-way function looks random on random keys. The proof first removes signing queries by simulating signatures, then swaps the public key for one with no key at all, so that a forgery would have to break the soundness of the proof itself, round by round."
+        "The specification proves that forging is hard if the hashes behave like random functions and the one-way function looks random on random keys. The proof first removes signing queries by simulating signatures, then swaps the public key for one with no key at all, so that a forgery would have to break the soundness of the proof itself, round by round.",
+        "The FAEST model proves its own bound on its executable signatures, with every hash a random oracle: a forger yields a solver that recovers a key of the one-way function, up to the pseudorandomness of the seed trees and stated terms. It assumes nothing is hard; it reads as security if key recovery and the PRG are."
       ],
       "precise": [
         "Theorem 10.42: with $ρ$ uniform, $H_3$ a PRF and the other hashes random oracles, for at most $2^{64}$ signing queries, $Adv^{EUF-CMA} ≤ 2 Adv^{EUF-KO} + ε_{CMA}$, with $ε_{CMA}$ PRF and PRP terms for the seed derivation and tree, and query terms over $2^{2λ}$, $2^{3λ+64}$, $2^{8λ+64}$, $2^{128+λ}$ and $2^λ$.",
@@ -657,6 +723,13 @@
         {
           "id": "rom",
           "text": "In the random-oracle model, a forger yields a distinguisher for the one-way function as a PRG, up to the stated terms."
+        },
+        {
+          "id": "model",
+          "text": "For the model’s byte-level signatures, with every hash a random oracle, a forger yields a key-recovery solver for the one-way function, up to PRG advantages on the trees and stated terms.",
+          "establishedBy": [
+            "faest-cma"
+          ]
         },
         {
           "id": "quantum",
@@ -801,13 +874,246 @@
       "from": "forgery",
       "to": "owf",
       "type": "reduces-to",
-      "reading": true,
-      "note": "The reduction is the specification’s (Theorems 10.42 and 10.30); Assay’s multi-round bound is generic and is not stated for FAEST’s keys or commitments."
+      "note": "Rests on the FAEST model’s bound, by key recovery plus PRG terms with the hashes as random oracles. The specification’s own bound (Theorems 10.42 and 10.30) is by the PRG security of the one-way function instead.",
+      "basis": "faest-cma"
     }
   ],
   "limits": [
-    "The Assay results cited here are generic: VOLE from seeds, QuickSilver’s check, linear hashes, binary fields and multi-round Fiat–Shamir. None is stated for FAEST’s own algorithms, byte encodings or parameter sets.",
+    "The FAEST model’s theorems are on its own executable definitions, which reproduce the official known-answer tests; some hold given checks on the CRT tables that are tested rather than proved, as each says. The Assay results cited are generic.",
     "Every security statement is a bound by a named assumption, in an idealised model. Reading it as security is the assumption that AES (or Even–Mansour on Rijndael) behaves as a pseudorandom function for random keys.",
     "The size columns are recomputed from the published formulas; they check the specification’s arithmetic, not an implementation."
-  ]
+  ],
+  "sources": {
+    "faest": {
+      "repository": "swva-technologies/assay-faest",
+      "commit": "2ce1913a0f3ce41530db696c7a9af86668edc97f"
+    }
+  },
+  "claims": {
+    "faest-sizes": {
+      "source": "faest",
+      "status": "proved",
+      "module": "FAEST/Parameters.lean",
+      "declarations": [
+        "FAEST.sizes_eq_table"
+      ],
+      "statement": "The model’s public-key and signature sizes for the twelve parameter sets are those of Table 3.2, and every signature size in bits is a multiple of 8.",
+      "surface": {
+        "FAEST.sizes_eq_table": "Proved"
+      },
+      "lines": {
+        "FAEST.sizes_eq_table": 169
+      }
+    },
+    "faest-keygen-kat": {
+      "source": "faest",
+      "status": "tested",
+      "module": "FAEST/KeyGen.lean",
+      "declarations": [
+        "FAEST.keygen"
+      ],
+      "statement": "The model’s key generation reproduces all 1,200 known-answer key pairs.",
+      "surface": {
+        "FAEST.keygen": "Tested (all 1,200 KAT key pairs)"
+      },
+      "lines": {
+        "FAEST.keygen": 88
+      }
+    },
+    "faest-sign-kat": {
+      "source": "faest",
+      "status": "tested",
+      "module": "FAEST/Sign.lean",
+      "declarations": [
+        "FAEST.sign"
+      ],
+      "statement": "The model’s signing reproduces all 1,200 known-answer signed messages.",
+      "surface": {
+        "FAEST.sign": "Tested (all 1,200 KAT signed messages)"
+      },
+      "lines": {
+        "FAEST.sign": 100
+      }
+    },
+    "faest-verify-kat": {
+      "source": "faest",
+      "status": "tested",
+      "module": "FAEST/Verify.lean",
+      "declarations": [
+        "FAEST.verify"
+      ],
+      "statement": "The model’s verification accepts all 1,200 known-answer signatures and refuses the rejection cases.",
+      "surface": {
+        "FAEST.verify": "Tested (all 1,200 KAT signatures accepted; rejection cases refused)"
+      },
+      "lines": {
+        "FAEST.verify": 112
+      }
+    },
+    "faest-correct": {
+      "source": "faest",
+      "status": "proved",
+      "module": "FAEST/Correctness.lean",
+      "declarations": [
+        "FAEST.verify_sign"
+      ],
+      "statement": "Honest signatures verify: a signature the model’s signing returns under an accepted key verifies under the matching public key, with the SHAKE hashes. Given that the CRT tables have one gate per bit of $c_{mult}$, which is tested, not proved.",
+      "surface": {
+        "FAEST.verify_sign": "Proved given the tables' gate count (`t.f.size = nMult`, Tested)"
+      },
+      "lines": {
+        "FAEST.verify_sign": 263
+      }
+    },
+    "faest-small-vole": {
+      "source": "faest",
+      "status": "proved",
+      "module": "FAEST/VoleModel.lean",
+      "declarations": [
+        "FAEST.convertToVole_prover",
+        "FAEST.convertToVole_verifier"
+      ],
+      "statement": "Each of the model’s small VOLEs is Assay’s VOLE of its leaf strings, leaf $x$ labelled by the bits of $x$.",
+      "surface": {
+        "FAEST.convertToVole_prover": "Proved",
+        "FAEST.convertToVole_verifier": "Proved"
+      },
+      "lines": {
+        "FAEST.convertToVole_prover": 158,
+        "FAEST.convertToVole_verifier": 182
+      }
+    },
+    "faest-lift": {
+      "source": "faest",
+      "status": "proved",
+      "module": "FAEST/VoleModel.lean",
+      "declarations": [
+        "FAEST.liftColumns_verifierRows"
+      ],
+      "statement": "With the prover’s seeds off the hidden leaves and consistent corrections, the verifier’s rows are $Q = V + u · W_{CRT} Δ′$ after the lift.",
+      "surface": {
+        "FAEST.liftColumns_verifierRows": "Proved"
+      },
+      "lines": {
+        "FAEST.liftColumns_verifierRows": 519
+      }
+    },
+    "faest-masks": {
+      "source": "faest",
+      "status": "proved",
+      "module": "FAEST/MaskCorrelation.lean",
+      "declarations": [
+        "FAEST.liftColumns_rowsCorrelated"
+      ],
+      "statement": "For an honest commitment and consistent corrections, the masks’ lifted rows satisfy $q̄ = v̄ + ū · Δ$. Given the CRT tables’ basis-identity and shape checks, which are tested, not proved.",
+      "surface": {
+        "FAEST.liftColumns_rowsCorrelated": "Proved given the tables' basis-identity and shape checks (Tested)"
+      },
+      "lines": {
+        "FAEST.liftColumns_rowsCorrelated": 173
+      }
+    },
+    "faest-binding": {
+      "source": "faest",
+      "status": "proved",
+      "module": "FAEST/VoleBinding.lean",
+      "declarations": [
+        "FAEST.prEvent_bindingBreak_le"
+      ],
+      "statement": "For the FAEST sets, with $H_0$ and $H_1$ random oracles, opening the VOLE commitment to a response other than the one extracted when it was made has probability at most $(τ + 1)Q^2/2^{2λ} + Qτ/2^λ$ where $Q$ is the hash queries made to commit and to open, plus $τ + 4$: the specification’s Lemma 10.19, with a slightly looser bound.",
+      "surface": {
+        "FAEST.prEvent_bindingBreak_le": "Proved"
+      },
+      "lines": {
+        "FAEST.prEvent_bindingBreak_le": 663
+      }
+    },
+    "faest-wide-fields": {
+      "source": "faest",
+      "status": "proved",
+      "module": "FAEST/LeafCommitBinding.lean",
+      "declarations": [
+        "FAEST.irreducible_wideField"
+      ],
+      "statement": "The field $F_{2^{3λ}}$ of the leaf commitments is Assay’s $F_{2^{384}}$, $F_{2^{576}}$ or $F_{2^{768}}$, and is a field: its modulus is irreducible.",
+      "surface": {
+        "FAEST.irreducible_wideField": "Proved"
+      },
+      "lines": {
+        "FAEST.irreducible_wideField": 87
+      }
+    },
+    "faest-owf-constraints": {
+      "source": "faest",
+      "status": "proved",
+      "module": "FAEST/OwfConstraints.lean",
+      "declarations": [
+        "FAEST.ParamSet.owfConstraints_holds_iff_eval",
+        "FAEST.ParamSet.totalDegree_constraintPolys_le",
+        "FAEST.ParamSet.owf_witnessKey",
+        "FAEST.ParamSet.satisfies_extendedBits"
+      ],
+      "statement": "The model’s constraints are polynomials of total degree at most 7 in the witness bits. A binary witness at which they all vanish holds a key $k$ with $owf(k, x) = y$, and the extended witness of every accepted key satisfies them all.",
+      "surface": {
+        "FAEST.ParamSet.owfConstraints_holds_iff_eval": "Proved",
+        "FAEST.ParamSet.totalDegree_constraintPolys_le": "Proved",
+        "FAEST.ParamSet.owf_witnessKey": "Proved",
+        "FAEST.ParamSet.satisfies_extendedBits": "Proved"
+      },
+      "lines": {
+        "FAEST.ParamSet.owfConstraints_holds_iff_eval": 74,
+        "FAEST.ParamSet.totalDegree_constraintPolys_le": 877,
+        "FAEST.ParamSet.owf_witnessKey": 453,
+        "FAEST.ParamSet.satisfies_extendedBits": 856
+      }
+    },
+    "faest-vole-hash": {
+      "source": "faest",
+      "status": "proved",
+      "module": "FAEST/VoleHashChallenge.lean",
+      "declarations": [
+        "FAEST.catchesNonzero_voleHashChallenge_points"
+      ],
+      "statement": "Over its challenges, with the points’ randomness, the model’s VOLE hash sends a nonzero input of $N + 4$ elements to zero for about a $(N − 1)^5 · 2^{−(4λ+64)} + 2^{−4λ}$ share: the specification’s Lemma 4.6.",
+      "surface": {
+        "FAEST.catchesNonzero_voleHashChallenge_points": "Proved"
+      },
+      "lines": {
+        "FAEST.catchesNonzero_voleHashChallenge_points": 271
+      }
+    },
+    "faest-delta": {
+      "source": "faest",
+      "status": "proved",
+      "module": "FAEST/CrtLift.lean",
+      "declarations": [
+        "FAEST.deltaKey_injective"
+      ],
+      "statement": "Two grinding-valid challenges $chall_3$ with the same key $Δ = W_{CRT} · Δ′$ are equal.",
+      "surface": {
+        "FAEST.deltaKey_injective": "Proved"
+      },
+      "lines": {
+        "FAEST.deltaKey_injective": 198
+      }
+    },
+    "faest-cma": {
+      "source": "faest",
+      "status": "proved",
+      "module": "FAEST/RomUnforgeable.lean",
+      "declarations": [
+        "FAEST.ParamSet.prEvent_h5CmaExperiment_le",
+        "FAEST.ParamSet.prEvent_h5CmaExperiment_le_em"
+      ],
+      "statement": "EUF-CMA of the model’s byte-level signatures, with every hash, $H_5$ included, a random oracle: the advantage is at most two named solvers’ success at recovering a key of the one-way function (for FAEST-EM, a $k$ with $E_x(k) ⊕ k = y$), plus the PRG’s multi-key advantages of named reductions on the GGM trees and statistical terms; for FAEST-EM also a named adversary’s success in the PRG’s almost-injectivity game. Given the CRT tables’ checks, which are tested. No hardness is assumed: it reads as security under the assumption that key recovery and the PRG are hard.",
+      "surface": {
+        "FAEST.ParamSet.prEvent_h5CmaExperiment_le": "Proved given the tables' basis-identity and shape checks (Tested), non-EM sets; no hardness assumed",
+        "FAEST.ParamSet.prEvent_h5CmaExperiment_le_em": "Proved given the tables' basis-identity and shape checks (Tested), FAEST-EM sets; no hardness or injectivity assumed"
+      },
+      "lines": {
+        "FAEST.ParamSet.prEvent_h5CmaExperiment_le": 374,
+        "FAEST.ParamSet.prEvent_h5CmaExperiment_le_em": 510
+      }
+    }
+  }
 }

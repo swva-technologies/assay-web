@@ -23,13 +23,17 @@ const manifests = await Promise.all((await readdir(join(ROOT, 'content/schemes')
 const submissions = await Promise.all((await readdir(join(ROOT, 'content/submissions')).catch(() => [])).filter((n) => n.endsWith('.json'))
   .map(async (n) => JSON.parse(await readFile(join(ROOT, 'content/submissions', n), 'utf8'))));
 
+const maps = await Promise.all((await readdir(join(ROOT, 'content/maps')).catch(() => [])).filter((n) => n.endsWith('.json'))
+  .map(async (n) => JSON.parse(await readFile(join(ROOT, 'content/maps', n), 'utf8'))));
+
 /* Repositories a page may link to on GitHub: Assay, this site, the sources
-   manifests declare (which scripts/ground.mjs proves are public), and the
+   manifests and maps declare (which scripts/ground.mjs clones anonymously,
+   so they are public), and the
    submitted reference repositories (which scripts/submissions.mjs fetches
    with no credentials, so they are public too). */
 const SUBMITTED = submissions.map((s) => s.repository);
-const PUBLIC_REPOS = new Set(['swva-technologies/assay', 'swva-technologies/assay-web',
-  ...manifests.flatMap((m) => Object.values(m.sources ?? {}).map((s) => s.repository)), ...SUBMITTED]);
+const DECLARED = [...manifests, ...maps].flatMap((m) => Object.values(m.sources ?? {}).map((s) => s.repository));
+const PUBLIC_REPOS = new Set(['swva-technologies/assay', 'swva-technologies/assay-web', ...DECLARED, ...SUBMITTED]);
 
 test('the committed files are exactly what the build makes', async () => {
   for (const [path, text] of outputs) {
@@ -78,9 +82,10 @@ for (const [path, html] of pages) {
   test(`${path}: names no private repository`, () => {
     // Scheme models kept in private repositories (assay-<scheme>) are never
     // named, linked or described here; assay-web and the shared assay-gates
-    // workflow are the public exceptions, and so is a submitted repository
-    // (public, by the ingest), wherever its full name owner/name appears.
-    const rest = SUBMITTED.reduce((h, r) => h.split(r).join(''), html);
+    // workflow are the public exceptions, and so are a submitted repository
+    // (public, by the ingest) and a source a map or manifest declares (public,
+    // by the grounding), wherever its full name owner/name appears.
+    const rest = [...SUBMITTED, ...DECLARED].reduce((h, r) => h.split(r).join(''), html);
     assert.doesNotMatch(rest, /\bassay-(?!web\b|gates\b)[a-z0-9]/i);
   });
 

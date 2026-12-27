@@ -34,14 +34,27 @@ const files = [['content/assay.json', JSON.parse(await readFile(join(ROOT, 'cont
 for (const name of (await readdir(join(ROOT, 'content/schemes')).catch((e) => (e.code === 'ENOENT' ? [] : Promise.reject(e)))).filter((n) => n.endsWith('.json')).sort()) {
   files.push([`content/schemes/${name}`, JSON.parse(await readFile(join(ROOT, 'content/schemes', name), 'utf8'))]);
 }
+const firstMap = files.length;
+for (const name of (await readdir(join(ROOT, 'content/maps'))).filter((n) => n.endsWith('.json')).sort()) {
+  const m = JSON.parse(await readFile(join(ROOT, 'content/maps', name), 'utf8'));
+  if (m.claims) files.push([`content/maps/${name}`, m]);
+}
 const library = files[0][1];
 
 // Every claim, with the source it is cited from.
 const work = [];
 for (const [, claim] of Object.entries(library.claims)) work.push({ claim, source: library.assay });
-for (const [path, m] of files.slice(1)) {
+for (const [path, m] of files.slice(1, firstMap)) {
   const sources = { assay: library.assay, ...(m.sources ?? {}) };
   for (const b of m.blocks) for (const c of b.claims ?? []) if (typeof c === 'object') work.push({ claim: c, source: sources[c.source], path });
+}
+// A map's own claims: results of its source repositories, cited by id.
+for (const [path, m] of files.slice(firstMap)) {
+  for (const [id, c] of Object.entries(m.claims)) {
+    const source = m.sources?.[c.source];
+    if (!source) { console.error(`${path}: claim ${id} cites source ${c.source}, which the map does not list`); process.exit(1); }
+    work.push({ claim: c, source, path });
+  }
 }
 
 const problems = [];
@@ -61,19 +74,25 @@ for (const [key, items] of bySource) {
     continue;
   }
   try {
-    // Assay's API table at the same commit: the status of every headline.
+    // The repository's API table at the same commit: the status of every
+    // headline. Assay names its table in content/assay.json; a source
+    // repository names its own (statusSource), else docs/API_SURFACE.md, the
+    // layout of Assay's scheme template.
     let table = null;
-    if (repository === library.assay.repository) {
-      table = parseApiSurface(await readFile(join(co.dir, library.assay.statusSource), 'utf8'));
-      if (table.length < 20) problems.push(`${key}: ${library.assay.statusSource} has ${table.length} rows; has its format changed?`);
+    const statusSource = repository === library.assay.repository ? library.assay.statusSource : (items[0].source.statusSource ?? 'docs/API_SURFACE.md');
+    try {
+      table = parseApiSurface(await readFile(join(co.dir, statusSource), 'utf8'));
+    } catch {
+      problems.push(`${key}: no status table ${statusSource}; a cited repository must give each result's status`);
     }
+    if (table && table.length < 20) problems.push(`${key}: ${statusSource} has ${table.length} rows; has its format changed?`);
     for (const { claim } of items) {
       if (table) {
         const { problems: statusProblems, surface } = crossCheck(claim, table);
         problems.push(...statusProblems.map((p) => `${key}: ${p}`));
         if (WRITE) claim.surface = surface;
         else if (JSON.stringify(claim.surface ?? {}) !== JSON.stringify(surface)) {
-          problems.push(`${key}: Assay's table words the status of ${claim.declarations.join(', ')} differently from what content/ records; re-read it, then run ground.mjs --write`);
+          problems.push(`${key}: the table words the status of ${claim.declarations.join(', ')} differently from what content/ records; re-read it, then run ground.mjs --write`);
         }
       }
       let src;

@@ -68,13 +68,13 @@ test('a chip that matches the table passes, and the table’s words are kept', (
 test('an overstated chip fails', () => {
   const p = crossCheck(claim('proved', 'Assay/Kat/Harness.lean', 'Assay.Kat.Harness.draws'), rows).problems;
   assert.equal(p.length, 1);
-  assert.match(p[0], /the chip says proved, Assay's table says "Tested: the seed of test 0"/);
+  assert.match(p[0], /the chip says proved, the table says "Tested: the seed of test 0"/);
   assert.equal(crossCheck(claim('proved', 'Assay/Vole/Protocol.lean', 'Assay.Vole.Accepts'), rows).problems.length, 1, 'a definition is not proved');
 });
 
 test('a declaration missing from the table fails unless it is supporting', () => {
   const c = claim('proved', 'Assay/Vole/Consistency.lean', 'Assay.Vole.hashTags');
-  assert.match(crossCheck(c, rows).problems[0], /not in Assay's API table/);
+  assert.match(crossCheck(c, rows).problems[0], /not in the API table/);
   assert.deepEqual(crossCheck({ ...c, declarations: ['Assay.Vole.hashBits', 'Assay.Vole.hashTags'], supporting: ['Assay.Vole.hashTags'] }, rows).problems, []);
   assert.match(crossCheck(claim('proved', 'Assay/Hardness/CodeEquivalence.lean', 'Assay.Other.ArePermEquivalent_x'), rows).problems[0], /not in/, 'names match on whole components');
   assert.match(crossCheck({ ...claim('proved', 'Assay/Vole/Consistency.lean', 'Assay.Vole.hashBits'), supporting: ['Assay.Vole.hashBits'] }, rows).problems[0], /it is not "supporting"/);
@@ -100,4 +100,10 @@ test('a chip must rest on a name the table gives that status', () => {
   const onlySupporting = { ...claim('proved', 'Assay/Vole/Consistency.lean', 'Assay.Vole.hashTags'), supporting: ['Assay.Vole.hashTags'] };
   assert.match(crossCheck(onlySupporting, rows).problems[0], /no cited name/);
   assert.deepEqual(crossCheck(claim('definition', 'Assay/Vole/Protocol.lean', 'Assay.Vole.Accepts'), rows).problems, [], 'a definition chip on a definition');
+});
+
+test('a source repository\'s table names modules by their full path', () => {
+  const rows = parseApiSurface('| Declaration | Module | Status |\n|---|---|---|\n| `Ex.a` | `Ex/A.lean` | Proved |\n');
+  const c = { status: 'proved', module: 'Ex/A.lean', declarations: ['Ex.a'], statement: 's' };
+  assert.deepEqual(crossCheck(c, rows), { problems: [], surface: { 'Ex.a': 'Proved' } });
 });
