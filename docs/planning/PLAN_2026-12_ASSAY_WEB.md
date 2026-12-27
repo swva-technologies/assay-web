@@ -36,6 +36,56 @@ vocabulary and never a stronger word, published sources only, no runtime
 dependencies, strict CSP, mobile first, accessible, Codex review before a pull
 request is called ready.
 
+## 0.1 The picture-led redesign (2026-12-27)
+
+Adam asked for a redesign: the site was not focused enough on visually
+descriptive presentations of the schemes and their building blocks, it has to
+work for a lay reader as well as for an expert, and it has to be designed for a
+phone first. This section says what changed; where it differs from §1.0 and
+§6 below, this section is the current design.
+
+- **Pictures lead, the map follows.** A scheme page reads: the scheme in
+  pictures (a *story* of acts, usually make keys, sign and verify, each a few
+  steps with one figure a step), what a key and a signature are made of (an
+  *anatomy*, drawn to one scale for every parameter set), the building blocks
+  as cards, then the map of how the blocks fit, then the overview for
+  specialists, the parameter table and the limits. The map is no longer the
+  way into the blocks: every card shows from the start, and the map draws one
+  block's lines at a time (the selected block's, or the box under the pointer
+  or the keyboard), so its starting view has no crossing lines. Selecting a
+  box stays on the map and shows, under it, what the block is and the link to
+  its card. Without JavaScript every line is drawn and each box links to its
+  card.
+- **A card per block.** A card shows the block's kind, an icon, its title,
+  its one sentence and its goals' verdicts, as the verdict engine gives them.
+  One fold, "How it works", holds the rest in reading order: the block's
+  picture, the plain text, the precise text (a second fold, which the
+  Plain/Precise switch opens), what Assay proves or checks about it, what it
+  is made of, and its connections. A link to anything inside a card opens the
+  card. The budget of §1.0 for a block's sentence, two lines on a desktop,
+  was for a panel as wide as the page; cards sit two to a row from 52rem, so
+  the probe now allows three lines.
+- **For a lay reader.** "Start here" explains a signature, post-quantum, the
+  three ideas the schemes share and the verdict words in five pictures, and
+  is the first entry of the navigation. An analogy is allowed where it is
+  accurate, is marked "Analogy" on the page, and never replaces the exact
+  statement, which is one tap away ("Exactly"). The format refuses a status
+  word in a story, as it does in a goal.
+- **Phone first.** Every new figure type is 280 pixels wide by default and is
+  drawn at 1:1. The header is the logo and the navigation alone, in one row
+  at every width (Adam's rule); the theme toggle is in the footer and the
+  reading level sits on the pages that have two levels.
+- **Nothing is typed that can be computed.** The anatomy's lengths come from
+  the parts of the size checks (`checkParts` in `scripts/lib/checks.mjs`),
+  which the build also checks against the specification's published sizes; a
+  map only labels the parts.
+- **Done in this phase:** the design system, FAEST as the exemplar (story,
+  anatomy, a figure for each of its 16 blocks), the home page and "Start
+  here". **Next:** the same content for SDitH (story, anatomy from its size
+  check, block figures), pictures for the parts of Assay, figures on the
+  concept pages in the new types, and a review of every new figure and
+  sentence by a cryptographer.
+
 ## 1. The product
 
 ### 1.0 Starting states and drilling down

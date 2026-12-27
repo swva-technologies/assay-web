@@ -1243,11 +1243,11 @@
         "description": "A binary tree of depth 3 with eight leaves, numbered 0 to 7. Leaves 2 and 5 stay hidden. Four nodes are published: the parent of leaves 0 and 1, leaf 3, leaf 4, and the parent of leaves 6 and 7. From them every leaf except leaves 2 and 5 can be recomputed, and those two cannot.",
         "depth": 3,
         "roles": {
-          "4": "proof",
-          "7": "proof",
+          "4": "public",
+          "7": "public",
           "10": "secret",
-          "11": "proof",
-          "12": "proof",
+          "11": "public",
+          "12": "public",
           "13": "secret"
         },
         "leafLabels": true
@@ -1349,7 +1349,7 @@
           }
         ]
       },
-      "figureCaption": "With four seeds the hidden index has two bits, so there are two rows $v$ and two rows $q$. FAEST uses $2^k$ seeds per vector.",
+      "figureCaption": "With four seeds the hidden index has two bits, so there are two rows $v$ and two rows $q$. FAEST uses $2^k$ or $2^{k−1}$ seeds per vector.",
       "precise": [
         "With $N = 2^d$ seeds expanded to $r_i ∈ \\{0,1\\}^{ℓ̂}$, the signer computes $u = Σ_i r_i$ and the rows $v_j = Σ_{i: bit_j(i) = 1} r_i$. A verifier given every seed but the one at $Δ$, relabelled by $i ↦ i ⊕ Δ$, computes $q_j$ with $q_j = v_j ⊕ δ_j · u$, where $(δ_j)$ are the bits of $Δ$ (Proposition 5.2). ConvertToVOLE computes the sums by halving, as in Figure 5.6."
       ],
@@ -1739,7 +1739,7 @@
           }
         ]
       },
-      "figureCaption": "Only every second state is committed. The round between two of them is checked from both ends, which keeps the S-box’s inversion at degree 7.",
+      "figureCaption": "Only every second state is committed. The round between two of them is checked from both ends, and every equation has degree at most 7.",
       "precise": [
         "Key schedule: commit to each SubWord output $b$ and require $b̂^2 â − b̂ = 0$ and $â^2 b̂ − â = 0$ in $F_{2^8}$, which force $b̂ = â^{−1}$ or both zero (Proposition 7.4).",
         "Encryption: from a committed even-round state, evaluate forward to the next S-box inputs, and backward from the next committed state (or from $y$) through the inverse S-box; $x^{−1} = x^{254}$ is computed from the Galois conjugates, which are linear in the bits, so both sides have degree at most $d_{zk} = 7$. There are $C = ℓ + 2S_{ke} + β · S_{enc}/2 + 1$ constraints."
@@ -2161,7 +2161,7 @@
           }
         ]
       },
-      "figureCaption": "The second step is where the one-way function’s pseudorandomness is used; the other terms of the bound are explicit, in the random-oracle model.",
+      "figureCaption": "The bound is the pseudorandomness of the one-way function plus explicit terms, in the random-oracle model.",
       "precise": [
         "Theorem 10.42: with $ρ$ uniform, $H_3$ a PRF and the other hashes random oracles, for at most $2^{64}$ signing queries, $Adv^{EUF-CMA} ≤ 2 Adv^{EUF-KO} + ε_{CMA}$, with $ε_{CMA}$ PRF and PRP terms for the seed derivation and tree, and query terms over $2^{2λ}$, $2^{3λ+64}$, $2^{8λ+64}$, $2^{128+λ}$ and $2^λ$.",
         "Theorem 10.30: $Adv^{EUF-KO} ≤ (1 − |dom|/|cod|)^{−1} · (Adv^{Snd} + Adv^{PRG}_{OWF})$, where the soundness term has the round-by-round term $(Q_{2,1} + Q_{2,2} + Q_{2,3} + 8) d_{zk}/2^λ$, and a leaf-commitment term: $τ(Q_0 + Q_C)/2^λ$ for FAEST, a PRG injectivity term for FAEST-EM. A QROM bound is in §10.11 (Theorem 10.53)."

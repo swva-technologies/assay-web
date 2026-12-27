@@ -87,11 +87,11 @@ complete without script.
 
 | File | Role |
 | --- | --- |
-| `js/theme.js` | Classic script in `<head>`: applies the theme before first paint; the toggle. |
+| `js/theme.js` | Classic script in `<head>`: applies the theme before first paint and marks the page as scripted (`.js`), which is how the stylesheet shows the controls that need script (the theme toggle in the footer, the reading level, tabs) with no layout shift. |
 | `images/logo-{light,dark}.png`, `favicon.{svg,png}`, `apple-touch-icon.png` | Assay's logo, from Assay's `assets/` (`Assay_logo_1024.png` and `Assay_logo_1024_dark.png` at `346dace`), cropped and scaled. The header shows the black mark on the light theme and the white one on the dark theme (the toggle, else the system's). `favicon.svg` holds both and follows the system's colour scheme; `favicon.png` (light) is for browsers without SVG icons, and the touch icon is black on white. To update them, crop the new files the same way and rebuild: the build versions each file. |
-| `js/app.js` | Module: the Plain/Precise switch, opening a linked precise layer, mounting interactive figures from a fixed table. |
+| `js/app.js` | Module: the Plain/Precise switch, a story's tabs (`[data-tabs]`), a chooser (`select[data-switch]`, the anatomy's parameter set), opening whatever a link lands in (an act, a card, a layer), mounting interactive figures from a fixed table. |
 | `js/lib/svg.js` | Builds DOM and SVG node by node; refuses `on*` and `style` attributes. |
-| `js/map.js` | A map's focus: selection by click, keyboard or `#block` link, neighbours lit, the block shown alone, Escape and the back button return; pointing at or focusing a box previews its lines and neighbours. Logic in `js/lib/map.js` (unit-tested). |
+| `js/map.js` | A map's focus: a click, a tap or Enter selects a box in place, lights it, its lines and its neighbours, and shows what the block is under the map, with the link to its card; a `#block` link marks that block too; Escape clears; pointing at or focusing a box previews its lines. With script the map draws one block's lines at a time; without it, every line. Logic in `js/lib/map.js` (unit-tested). |
 | `js/lib/*.js` | Pure logic of the interactive figures, no DOM (unit-tested): `seed-tree.js` (covers of complete and truncated trees), `monomial.js` (the toy identification round over `F_7`), `keccak.js` (SHA-3 and SHAKE), `challenge.js` (fixed-weight challenges), `gf2n.js` (binary-field multiplication), `aes.js` and `nist-drbg.js` (AES-256 and the NIST harness's CTR_DRBG, its draws per test), `toy-scheme.js` (Assay's toy scheme from its harness self-test), `security-level.js` (Assay's `Term.Within` and `Bound.Meets` on exact integers). |
 | `js/figures/*.js` | Each interactive figure's drawing and input, exporting `mount(figure)`. |
 
@@ -107,7 +107,7 @@ Edit `content/pages/<name>.html`. The first lines are front matter:
 ```html
 <!-- title: How Assay works — Assay, explained -->
 <!-- description: One sentence for search results. -->
-<!-- nav: how -->            (overview | how | schemes: the nav item to mark)
+<!-- nav: how -->            (start | schemes | concepts | how: the nav item to mark; overview or none marks nothing)
 ```
 
 The rest is the page body, inside `<main>`. Three placeholders are filled by
@@ -117,6 +117,8 @@ the build:
   from `content/assay.json`, with its status chip and links;
 - `<!-- schemes:cards -->`: a card per scheme manifest;
 - `<!-- figure:NAME caption text -->`: the diagram `content/figures/NAME.json`.
+- `<!-- icon:NAME -->`: an icon of the site's set, beside words that say the
+  same (it is decoration: hidden from assistive technology).
 
 Then `node scripts/build.mjs` and commit the source and the output together.
 
@@ -151,6 +153,28 @@ comes from the evidence; never write one in the text. A scheme map is drawn
 as the scheme's page (`schemes/<id>.html`); keep box titles short, since the
 build refuses a word wider than a box on a phone. Run the browser probe after
 changing a map.
+
+A scheme page leads with pictures. To make one picture-led, as FAEST's is:
+
+1. **Give every block a `figure` and an `icon`.** The figure is the
+   mechanism: what goes in, what is done, what comes out. Start from a
+   `scene` (rows of things held, one operation, or something sent between two
+   columns), 280 pixels wide, with at most three words in a label; use a
+   `tree` or a `tape` where the block is a tree or a string. Write the
+   `description` as the full text alternative. Draw only what the block's
+   plain and precise text already say, or what the specification section in
+   `specRef` says; if unsure, draw less.
+2. **Write the `story`**: acts (make keys, sign, verify), each a few steps of
+   one figure and two or three sentences, naming the blocks that do the step.
+   Add an `analogy` only where it is accurate, and `exact` for the precise
+   statement.
+3. **Add the `anatomy`**: give the size checks of the scheme their `parts`
+   (`scripts/lib/checks.mjs`, with a test against the published table), then
+   label the parts in the map.
+
+`node scripts/build.mjs` refuses a label that does not fit its box and says
+by how much. Look at the result at 390 and 1280 pixels, in both themes, and
+run the browser probe.
 
 The map of Assay (`content/maps/assay.json`) is drawn as `how-it-works.html`.
 Its blocks own Assay's modules and files (`owns`), so the build also refuses
@@ -363,6 +387,15 @@ classes with a `forced-colors` rule, and the type to `SCHEME_MANIFEST.md`.
   colour as a stripe. The line's type stays in its dash pattern, and focus or
   the pointer lights a block's lines, so colour is never the only cue. Lines
   meet a box at points spread across its side (`map-layout.mjs` `ports`).
+- The header holds the logo and the navigation and nothing else, in one row
+  at every width. A control goes on the page it controls (the reading level)
+  or in the footer (the theme).
+- A control that needs script is in the markup without `hidden` and shown by
+  a `.js` rule (`js/theme.js` sets the class before first paint), so the page
+  does not shift when the scripts load; `@media print` hides it.
+- Figures are drawn for a phone: the `scene` and `tape` types are 280 pixels
+  wide by default. Beside text, a figure sits in a column of its own from
+  56rem to 60rem up, and above the text below that.
 - Collapsibles: every `<summary>` is styled once, site-wide, as a control:
   outline, chevron, "Show" or "Hide", hover and focus states. Do not restyle
   one as a heading.
@@ -391,8 +424,8 @@ node scripts/smoke.mjs        # browser probe, against the local server
 | `challenge.test.mjs` | `C(t, w) · n^w` against enumeration; the count against the example map's column; the expansion's weight and range. |
 | `verdict.test.mjs` | Every combination of evidence against the verdict rules; qualifiers, assumptions, warnings. |
 | `checks.test.mjs` | Recomputed checks: the example map's figures, the exact boundary at `2^λ`, refusals. |
-| `map.test.mjs` | The map format and its join: each contradiction refused, verdicts and outline on a fixture. |
-| `map-layout.test.mjs` | Every layout of the example map (`scripts/test/fixtures/example-map.json`): boxes inside and apart, text inside boxes, edges from box to box and never under a box between; the page's starting state; focus logic. |
+| `map.test.mjs` | The map format and its join: each contradiction refused, verdicts and outline on a fixture; a story's and an anatomy's refusals; an anatomy's lengths against the size checks. |
+| `map-layout.test.mjs` | Every layout of the example map (`scripts/test/fixtures/example-map.json`): boxes inside and apart, text inside boxes, edges from box to box and never under a box between; the page's structure (cards closed, the map after them, one text per block for its focus); FAEST's page (story, anatomy, a picture for every block); focus logic. |
 | `concepts.test.mjs` | Every concept page passes its checks; its refusals (unknown claim, unlisted reference, missing source); `concept` only in manifest 1.1 and only for a page that exists; the links both ways in the built pages. |
 | `gf2n.test.mjs` | FIPS 197's examples, the whole `F_{2^8}` table against a slow reference, inverses, the steps the figure shows. |
 | `nist-drbg.test.mjs` | AES-256 against FIPS 197's appendices A.3 and C.3; the harness's seed and message of test 0, which every NIST signature file shares and Assay's self-test checks; the toy scheme's keys, signatures and refusals. |
@@ -414,12 +447,11 @@ origin, sideways overflow (with every *Precisely* layer open), diagram text
 outside its box or its drawing or on top of other text, and any
 asset requested without its version or answered
 with an error, a map's layout wider than its frame or its text outside its
-boxes, in forced colours that an expandable section keeps its outline and a selected box stands out, prints two map pages with a block selected (every block and every layer prints, the header and hint do not, no line faded), then loads two missing pages (one nested) to check the 404 page
-is styled and links back into the site, and exercises the map (one Tab stop, the arrow keys moving it, Tab leaving the map; every box named with its evidence and described by its connections, the map by the keyboard hint; a box selects
-its block alone and lights its neighbours; pointing at a box lights only its lines; a collapsible shows its chevron and "Show"; the block's purpose fits two lines
-and its layers start closed; Escape, the arrow keys, a link to a goal and the
-back button; every edge inside the drawing and off the lanes' titles; on the
+boxes, in forced colours that an expandable section keeps its outline and a selected box stands out, prints three map pages (every block, every act of a story, every layer and every line of the map prints; the header and hint do not), then loads two missing pages (one nested) to check the 404 page
+is styled and links back into the site, and exercises the map (one Tab stop, the arrow keys moving it, Tab leaving the map; every box named with its evidence and described by its connections, the map by the keyboard hint; every card showing and no line drawn at the start; a box selected in place, with its lines drawn, its neighbours lit and what it is under the map; the link from there opening the card, and the card's link back selecting the block; pointing at a box drawing only its lines; a collapsible showing its chevron and "Show"; a closed card's sentence within three lines and its layers closed; an open card taking its row; Escape, the arrow keys, Enter, a link to a goal;
+every edge inside the drawing and off the lanes' titles; on the
 Assay map, a link into a block's layer and the gates' results),
+a scheme page (the story's tabs, "Next" and a link to a step; the anatomy's chooser; a picture in every block), the header (the logo and the navigation alone, one row, four entries that fit at 360 pixels), the page without script (every act, every line of the map, no control that needs script),
 the reading-level switch, the theme toggle and every interactive figure: the
 seed tree (complete and truncated), the identification round (an honest prover
 always passes, a cheater about half the time), Fiat–Shamir (a flipped bit

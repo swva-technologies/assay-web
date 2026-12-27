@@ -43,10 +43,14 @@ touching CSS, `js/`, figures or page structure.
   `scripts/lib/markup.mjs`; diagrams through `scripts/lib/figure.mjs`. In `js/`,
   build DOM with `js/lib/svg.js`; never `innerHTML`, `eval`, `fetch`, inline
   script, inline style or event-handler attributes. The CSP forbids them.
-- **Generated pages are not edited by hand.** `index.html`, `how-it-works.html`,
+- **Generated pages are not edited by hand.** `index.html`, `start.html`, `how-it-works.html`,
   `schemes/*.html` and `concepts/*.html` come from `content/`; `site.test.mjs`
   fails on drift. `content/derived/` comes from `scripts/ingest.mjs` (Assay)
   and `scripts/submissions.mjs` (submitted repositories) and is not edited by
   hand either; maps take their edges from it.
 - **Mobile first, accessible.** Pages work without JavaScript; figures have
   text alternatives; text tokens keep 4.5:1 contrast in both themes.
+- **Pictures first.** A scheme page leads with its story, its anatomy and a
+  figure for every block (plan §0.1). A figure shows only what the block's
+  text and the cited specification section say; an analogy is marked as one.
+  The header holds the logo and the navigation, nothing else.

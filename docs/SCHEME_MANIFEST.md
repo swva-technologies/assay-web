@@ -156,6 +156,14 @@ shown (`key`, `lock`, `envelope`, `envelope-open`, `document`, `stamp`, `pen`,
 `question`, `shield`, `mountain`). An icon is a picture of a kind of thing, not
 a claim: the label says what the thing is.
 
+Practical limits of a scene, which the build enforces by measuring: with two
+columns a column is about 130 pixels wide, so a step `at` one column fits two
+short words a line (leave out its icon to gain room), and a `send` label fits
+about 28 characters. Rows are joined by arrows down the columns they share;
+`"flow": false` on a row leaves the arrow into it out, for rows that are not
+a sequence. To show several parties, prefer one scene per exchange to one
+tall scene.
+
 Use `flow` only when no other type fits:
 
 ```json
