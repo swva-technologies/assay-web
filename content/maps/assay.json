@@ -18,6 +18,624 @@
       }
     ]
   },
+  "story": {
+    "title": "How Assay checks a scheme, in pictures",
+    "intro": "Four acts: one model, its tests, its theorems and the gates. Each step is one picture; the parts named under a step are explained further down the page.",
+    "acts": [
+      {
+        "id": "problem",
+        "title": "One model",
+        "summary": "A scheme usually comes as three artefacts that can disagree. Assay writes a fourth, an executable model in Lean, and makes the other three answer to it.",
+        "steps": [
+          {
+            "title": "Three artefacts, one scheme",
+            "text": "A specification is usually three things: a document, a reference implementation and files of known answers. The three can disagree. When they do, which one is the scheme?",
+            "figure": {
+              "type": "scene",
+              "title": "The three artefacts of a specification",
+              "description": "A specification comes as three artefacts: a document, reference code in C, and files of known answers. They can disagree, and then it is unclear which one is the scheme.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "document",
+                      "label": "document"
+                    },
+                    {
+                      "icon": "code",
+                      "label": "reference",
+                      "sub": "C code"
+                    },
+                    {
+                      "icon": "flask",
+                      "label": "known",
+                      "sub": "answers"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "question",
+                    "label": "which one is the scheme?",
+                    "lines": [
+                      "when they disagree"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "title": "A fourth artefact the others answer to",
+            "text": "Assay writes one more artefact: a model of the scheme in Lean that can be run. The known answers must come out of it byte for byte, the C code is run side by side with it, and the document’s claims become theorems about it.",
+            "figure": {
+              "type": "scene",
+              "title": "One Lean model that the three artefacts answer to",
+              "description": "In the middle is one executable model in Lean. The known answers are reproduced from it byte for byte, the reference C code is run side by side with it, and the claims of the document become theorems about it.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "code",
+                      "label": "the Lean model",
+                      "sub": "it runs"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "flask",
+                    "label": "known answers",
+                    "lines": [
+                      "reproduced byte for byte"
+                    ]
+                  },
+                  "flow": false
+                },
+                {
+                  "step": {
+                    "icon": "equal",
+                    "label": "reference C code",
+                    "lines": [
+                      "run side by side with it"
+                    ]
+                  },
+                  "flow": false
+                },
+                {
+                  "step": {
+                    "icon": "stamp",
+                    "label": "the document’s claims",
+                    "lines": [
+                      "theorems about it"
+                    ]
+                  },
+                  "flow": false
+                }
+              ]
+            },
+            "blocks": [
+              "kat",
+              "differential",
+              "template"
+            ]
+          },
+          {
+            "title": "The code that runs is the code the theorems are about",
+            "text": "The tests run the model’s definitions, and the theorems are statements about those same definitions. So a theorem cannot be about a cleaner version of the scheme than the one that passes the tests.",
+            "figure": {
+              "type": "scene",
+              "title": "Tests and theorems on the same definitions",
+              "description": "One set of definitions in Lean. The tests run those definitions, and the theorems are about those same definitions.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "code",
+                      "label": "one set of definitions",
+                      "sub": "in Lean"
+                    }
+                  ]
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "flask",
+                      "label": "tests run them"
+                    },
+                    {
+                      "icon": "stamp",
+                      "label": "theorems are",
+                      "sub": "about them"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "test",
+        "title": "Tests",
+        "summary": "The model must reproduce every official answer, and agree with the reference program on inputs nobody has tried before.",
+        "steps": [
+          {
+            "title": "Replay NIST’s harness",
+            "text": "Every signature submission to NIST ships the same harness and the files of answers it printed. For test $i$ the harness draws a 48-byte seed and a message of $33 (i + 1)$ bytes from a fixed generator. Assay replays those draws itself, so every seed and message in a file is checked without running the reference’s C code.",
+            "figure": {
+              "type": "scene",
+              "title": "Replaying the harness’s seeds and messages",
+              "description": "The harness’s generator is seeded with the bytes 0 to 47. For each test it gives a 48-byte seed and a message. Assay replays the generator and compares every seed and message with the official file.",
+              "rows": [
+                {
+                  "step": {
+                    "icon": "dice",
+                    "label": "seed the generator",
+                    "lines": [
+                      "with the bytes 0, 1, …, 47"
+                    ],
+                    "role": "hash"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "seed",
+                      "label": "48-byte seed",
+                      "sub": "for test i",
+                      "role": "hash"
+                    },
+                    {
+                      "icon": "document",
+                      "label": "message",
+                      "sub": "33 (i + 1) bytes"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "equal",
+                    "label": "the same as in the file?",
+                    "lines": [
+                      "for every test"
+                    ],
+                    "role": "proof"
+                  }
+                }
+              ]
+            },
+            "exact": [
+              "`PQCgenKAT_sign.c` seeds an AES-256 counter-mode generator with the bytes 0, 1, …, 47; for test $i$ it draws a 48-byte seed and a message of $33 (i + 1)$ bytes, reseeds the scheme’s randomness with the seed, generates a key pair, signs, and writes `count`, `seed`, `mlen`, `msg`, `pk`, `sk`, `smlen` and `sm` to the `.rsp` file (Assay `docs/DEVELOPMENT.md` §4.2)."
+            ],
+            "blocks": [
+              "kat"
+            ]
+          },
+          {
+            "title": "Compare keys and signatures byte for byte",
+            "text": "For each test the model makes a key pair from the test’s seed and signs the message. The runner compares the keys and the signed message with the file, checks that the signature verifies, and checks that modified inputs are refused.",
+            "figure": {
+              "type": "scene",
+              "title": "The model’s outputs against the official file",
+              "description": "Two columns, the Lean model and the official file. The model produces keys and a signed message from the test’s seed; the file lists the keys and the signed message. The runner checks that they are equal byte for byte.",
+              "columns": [
+                {
+                  "id": "model",
+                  "label": "Lean model"
+                },
+                {
+                  "id": "file",
+                  "label": "Official file",
+                  "role": "public"
+                }
+              ],
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "at": "model",
+                      "icon": "key",
+                      "label": "keys"
+                    },
+                    {
+                      "at": "model",
+                      "icon": "pen",
+                      "label": "signed",
+                      "sub": "message"
+                    },
+                    {
+                      "at": "file",
+                      "icon": "key",
+                      "label": "pk, sk",
+                      "role": "public"
+                    },
+                    {
+                      "at": "file",
+                      "icon": "document",
+                      "label": "sm",
+                      "role": "public"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "equal",
+                    "label": "equal, byte for byte?",
+                    "role": "proof"
+                  }
+                }
+              ]
+            },
+            "blocks": [
+              "kat"
+            ]
+          },
+          {
+            "title": "Run the reference beside the model",
+            "text": "A file of known answers fixes about a hundred inputs. Differential tests run the model and the reference C code on as many fresh inputs as a run asks for. Keys and signed messages must be equal, and both sides must give the same verdict on honest and on modified signatures. The C code is built with sanitizers, so a memory error stops the run.",
+            "figure": {
+              "type": "scene",
+              "title": "The model and the reference on the same fresh input",
+              "description": "Two columns, the Lean model and the C reference. Both get the same fresh input and each produces an output. The runner checks that the outputs are equal and that both give the same verdict on modified signatures.",
+              "columns": [
+                {
+                  "id": "model",
+                  "label": "Lean model"
+                },
+                {
+                  "id": "ref",
+                  "label": "C reference",
+                  "role": "public"
+                }
+              ],
+              "rows": [
+                {
+                  "step": {
+                    "icon": "dice",
+                    "label": "the same fresh input",
+                    "role": "hash"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "at": "model",
+                      "icon": "pen",
+                      "label": "its output"
+                    },
+                    {
+                      "at": "ref",
+                      "icon": "pen",
+                      "label": "its output",
+                      "sub": "under sanitizers",
+                      "role": "public"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "equal",
+                    "label": "equal? the same verdict?",
+                    "role": "proof"
+                  }
+                }
+              ]
+            },
+            "exact": [
+              "A disagreement or a crash is a finding about the reference. It goes to the scheme’s authors privately and is not published until it is disclosed."
+            ],
+            "blocks": [
+              "differential"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "prove",
+        "title": "Theorems",
+        "summary": "The document’s claims become theorems about the same definitions, built on theory the schemes share, with every assumption named.",
+        "steps": [
+          {
+            "title": "Tie the code to the mathematics",
+            "text": "A model computes on bytes and machine words. Bridge theorems say that an executable function equals its mathematical description, so a statement about the mathematics holds for the code that runs. Binary-field arithmetic is the example in Assay’s own library.",
+            "figure": {
+              "type": "scene",
+              "title": "A bridge between code and mathematics",
+              "description": "On one side an executable function on machine words, on the other its mathematical description. A bridge theorem says the two are equal.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "code",
+                      "label": "executable",
+                      "sub": "on machine words"
+                    },
+                    {
+                      "icon": "curve",
+                      "label": "mathematics",
+                      "sub": "a field, say"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "equal",
+                    "label": "a theorem: they are equal",
+                    "role": "proof"
+                  }
+                }
+              ]
+            },
+            "blocks": [
+              "binary-fields",
+              "template"
+            ]
+          },
+          {
+            "title": "Build on theory the schemes share",
+            "text": "What several schemes need is stated once, in Assay: VOLE in the head, multi-round Fiat–Shamir, group-action signatures, binary fields and the problems that bounds are stated on. A scheme’s repository pins a commit of Assay and builds on them.",
+            "figure": {
+              "type": "scene",
+              "title": "A scheme repository on top of Assay’s library",
+              "description": "A scheme’s repository pins a commit of Assay and builds on its shared theory: VOLE in the head, Fiat–Shamir, the problem library and binary fields.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "document",
+                      "label": "a scheme’s repository",
+                      "sub": "pins an Assay commit"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "stack",
+                    "label": "builds on Assay’s library"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "line",
+                      "label": "VOLE"
+                    },
+                    {
+                      "icon": "repeat",
+                      "label": "Fiat–",
+                      "sub": "Shamir"
+                    },
+                    {
+                      "icon": "mountain",
+                      "label": "problems"
+                    },
+                    {
+                      "icon": "grid",
+                      "label": "fields"
+                    }
+                  ],
+                  "flow": false
+                }
+              ]
+            },
+            "blocks": [
+              "vole",
+              "multiround",
+              "signatures",
+              "binary-fields",
+              "problems",
+              "reductions"
+            ]
+          },
+          {
+            "title": "A bound names its problem and its assumption",
+            "text": "A security theorem says how often any forger succeeds: at most as often as an explicit algorithm solves a named problem, plus explicit terms. It reads as security only under the assumption that the problem is hard, which Assay does not assume. A separate check, decided by Lean’s kernel, says whether the terms add up to at most $2^{−λ}$.",
+            "figure": {
+              "type": "scene",
+              "title": "What a security bound says",
+              "description": "A forger’s success is at most the success of a solver for a named problem plus explicit terms. A separate check decides whether the terms add up to at most two to the minus lambda.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "person",
+                      "label": "a forger’s success"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "label": "is at most"
+                  },
+                  "flow": false
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "mountain",
+                      "label": "a solver’s",
+                      "sub": "named problem",
+                      "role": "hash"
+                    },
+                    {
+                      "icon": "sum",
+                      "label": "explicit terms"
+                    }
+                  ],
+                  "flow": false
+                },
+                {
+                  "step": {
+                    "icon": "lock",
+                    "label": "the terms: at most 2^−λ?",
+                    "lines": [
+                      "decided by Lean’s kernel"
+                    ],
+                    "role": "proof"
+                  }
+                }
+              ]
+            },
+            "blocks": [
+              "problems",
+              "security-level",
+              "signatures",
+              "multiround"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gates",
+        "title": "Gates",
+        "summary": "Every repository’s CI runs the same checks from one shared workflow, so no proof is left unfinished and no axiom is declared.",
+        "steps": [
+          {
+            "title": "One workflow for every repository",
+            "text": "Assay and every scheme repository run the same checks in CI, from one reusable workflow. A scheme repository calls it at the same Assay commit as its lakefile pins, so the rules a model is held to change only when its pin does.",
+            "figure": {
+              "type": "scene",
+              "title": "The same gates for Assay and for every scheme",
+              "description": "Assay and a scheme’s repository both run the same gates, from one reusable workflow.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "document",
+                      "label": "Assay"
+                    },
+                    {
+                      "icon": "document",
+                      "label": "a scheme’s",
+                      "sub": "repository"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "shield",
+                    "label": "the same gates",
+                    "lines": [
+                      "one reusable workflow"
+                    ],
+                    "role": "proof"
+                  }
+                }
+              ]
+            },
+            "blocks": [
+              "gates"
+            ]
+          },
+          {
+            "title": "What the gates refuse",
+            "text": "The gates refuse a build with a warning, an unfinished proof (Lean’s `sorry`), a declared axiom, a constant that depends on anything but Lean’s three standard axioms, a theorem that ignores a hypothesis it names, and a headline theorem that no longer states what its frozen copy says.",
+            "figure": {
+              "type": "scene",
+              "title": "What the gates refuse",
+              "description": "Four things the gates refuse: an unfinished proof, a declared axiom, a hypothesis that a proof ignores, and a headline statement that changed.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "cross",
+                      "label": "an unfinished",
+                      "sub": "proof"
+                    },
+                    {
+                      "icon": "cross",
+                      "label": "a declared",
+                      "sub": "axiom"
+                    }
+                  ],
+                  "flow": false
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "cross",
+                      "label": "an ignored",
+                      "sub": "hypothesis"
+                    },
+                    {
+                      "icon": "cross",
+                      "label": "a changed",
+                      "sub": "headline"
+                    }
+                  ],
+                  "flow": false
+                }
+              ]
+            },
+            "exact": [
+              "The axiom audit is the definitive check behind *no sorry*: a `sorry` anywhere in a dependency chain shows up as `sorryAx`, and `native_decide` as a `._native` axiom, so both fail it. The three axioms allowed are `propext`, `Classical.choice` and `Quot.sound`."
+            ],
+            "blocks": [
+              "gates"
+            ]
+          },
+          {
+            "title": "Start from the template",
+            "text": "A new scheme repository starts from a template with the pins, the test runner and the gates already wired. Its plan lists the contract a scheme meets to join: first the checks of the model against the reference, then the theorems.",
+            "figure": {
+              "type": "scene",
+              "title": "From the template to a scheme repository",
+              "description": "A script copies the template into a new repository, which already has the pins, the test runner and the gates. The scheme’s own work is the model, its parameter sets and its theorems.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "document",
+                      "label": "the template"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "code",
+                    "label": "copy; fill in name and pin"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "lock",
+                      "label": "pins"
+                    },
+                    {
+                      "icon": "flask",
+                      "label": "test runner"
+                    },
+                    {
+                      "icon": "shield",
+                      "label": "gates"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "pen",
+                    "label": "the scheme’s own work",
+                    "lines": [
+                      "model, parameter sets, theorems"
+                    ]
+                  },
+                  "flow": false
+                }
+              ]
+            },
+            "exact": [
+              "Items 1–5, 10 and 11 of the contract make a *checked* reference: a pinned target and chain, parameters as data, executable algorithms, every official known answer reproduced, the shared gates and differential tests against the reference. Items 6–9 make it a *verified* one: recorded specification quirks, bridge theorems, correctness, and a security bound under named assumptions."
+            ],
+            "blocks": [
+              "template"
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "lanes": [
     {
       "id": "check",
@@ -58,7 +676,57 @@
             "Tests"
           ]
         }
-      ]
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "From the template to a scheme repository",
+        "description": "A script copies the template into a new repository and fills in the scheme’s name and the Assay commit. The copy already has the pins, the test runner and the gates. The scheme’s own work is the model, its parameter sets and its theorems.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "document",
+                "label": "the template"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "code",
+              "label": "new_scheme_repo.sh",
+              "lines": [
+                "fills in the name and the pin"
+              ]
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "lock",
+                "label": "pins"
+              },
+              {
+                "icon": "flask",
+                "label": "test runner"
+              },
+              {
+                "icon": "shield",
+                "label": "gates"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "pen",
+              "label": "the scheme’s own work",
+              "lines": [
+                "model, parameter sets, theorems"
+              ]
+            },
+            "flow": false
+          }
+        ]
+      }
     },
     {
       "id": "kat",
@@ -127,7 +795,73 @@
       "context": [
         "kat-scheme"
       ],
-      "interactive": "kat-record"
+      "interactive": "kat-record",
+      "figure": {
+        "type": "scene",
+        "title": "A model against an official file of answers",
+        "description": "Two columns, the Lean model and the official file. Assay replays the harness’s draws for both. The model produces keys and a signed message; the file lists them. The runner checks that they are equal byte for byte, that the signature verifies and that modified inputs are refused.",
+        "columns": [
+          {
+            "id": "model",
+            "label": "Lean model"
+          },
+          {
+            "id": "file",
+            "label": "Official file",
+            "role": "public"
+          }
+        ],
+        "rows": [
+          {
+            "step": {
+              "icon": "dice",
+              "label": "replay the harness’s draws",
+              "lines": [
+                "seed and message of each test"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "items": [
+              {
+                "at": "model",
+                "icon": "key",
+                "label": "keys"
+              },
+              {
+                "at": "model",
+                "icon": "pen",
+                "label": "signed",
+                "sub": "message"
+              },
+              {
+                "at": "file",
+                "icon": "key",
+                "label": "pk, sk",
+                "role": "public"
+              },
+              {
+                "at": "file",
+                "icon": "document",
+                "label": "sm",
+                "role": "public"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "equal",
+              "label": "equal, byte for byte?",
+              "lines": [
+                "then verify, and refuse changes"
+              ],
+              "role": "proof"
+            }
+          }
+        ]
+      },
+      "figureCaption": "The interactive figure below is one record of such a file, field by field."
     },
     {
       "id": "differential",
@@ -159,7 +893,68 @@
             "kat-differential"
           ]
         }
-      ]
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "The model and the reference, side by side",
+        "description": "Two columns, the Lean model and the C reference, which is built with sanitizers. Both get the same request. The keys and signed messages must be equal, and both must give the same verdict on the honest signature and on modified ones.",
+        "columns": [
+          {
+            "id": "model",
+            "label": "Lean model"
+          },
+          {
+            "id": "ref",
+            "label": "C reference",
+            "role": "public"
+          }
+        ],
+        "rows": [
+          {
+            "step": {
+              "icon": "dice",
+              "label": "one request for both",
+              "lines": [
+                "a fresh seed and message"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "items": [
+              {
+                "at": "model",
+                "icon": "pen",
+                "label": "keys, signature"
+              },
+              {
+                "at": "ref",
+                "icon": "pen",
+                "label": "keys, signature",
+                "sub": "under sanitizers",
+                "role": "public"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "equal",
+              "label": "equal, or both fail?",
+              "role": "proof"
+            }
+          },
+          {
+            "step": {
+              "icon": "eye",
+              "label": "modified signatures",
+              "lines": [
+                "the same verdict on each?"
+              ],
+              "role": "proof"
+            }
+          }
+        ]
+      }
     },
     {
       "id": "gates",
@@ -227,7 +1022,63 @@
             "Manifest drift"
           ]
         }
-      ]
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "The gates, one by one",
+        "description": "Six checks that every repository’s CI runs from one shared workflow: the build has no warning; no sorry and no declared axiom; every constant depends only on three standard axioms; no theorem ignores a hypothesis it names; the headline statements are unchanged; the pins match the lock file.",
+        "rows": [
+          {
+            "step": {
+              "icon": "check",
+              "label": "the build has no warning",
+              "role": "proof"
+            },
+            "flow": false
+          },
+          {
+            "step": {
+              "icon": "check",
+              "label": "no sorry, no declared axiom",
+              "role": "proof"
+            },
+            "flow": false
+          },
+          {
+            "step": {
+              "icon": "check",
+              "label": "only three standard axioms",
+              "role": "proof"
+            },
+            "flow": false
+          },
+          {
+            "step": {
+              "icon": "check",
+              "label": "no ignored hypothesis",
+              "role": "proof"
+            },
+            "flow": false
+          },
+          {
+            "step": {
+              "icon": "check",
+              "label": "headlines unchanged",
+              "role": "proof"
+            },
+            "flow": false
+          },
+          {
+            "step": {
+              "icon": "check",
+              "label": "pins match the lock file",
+              "role": "proof"
+            },
+            "flow": false
+          }
+        ]
+      },
+      "figureCaption": "What each gate asks of a repository. How each ended in Assay’s own run at the pinned commit is under the goals below."
     },
     {
       "id": "signatures",
@@ -283,7 +1134,65 @@
             "seed-tree"
           ]
         }
-      ]
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "One round of identification on a group action",
+        "description": "Two columns, the prover and the verifier. The prover sends a commitment, a random image of a public point. The verifier asks one of two questions. The prover reveals a map that answers it. In a signature, a hash asks the questions.",
+        "columns": [
+          {
+            "id": "prover",
+            "label": "Prover",
+            "role": "secret"
+          },
+          {
+            "id": "verifier",
+            "label": "Verifier",
+            "role": "public"
+          }
+        ],
+        "rows": [
+          {
+            "send": {
+              "from": "prover",
+              "to": "verifier",
+              "icon": "envelope",
+              "label": "a random image",
+              "sub": "the commitment",
+              "role": "hash"
+            }
+          },
+          {
+            "send": {
+              "from": "verifier",
+              "to": "prover",
+              "icon": "dice",
+              "label": "one of two questions",
+              "role": "hash"
+            }
+          },
+          {
+            "send": {
+              "from": "prover",
+              "to": "verifier",
+              "icon": "envelope-open",
+              "label": "a map that answers it",
+              "role": "proof"
+            }
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "Fiat–Shamir",
+              "lines": [
+                "a hash asks the questions"
+              ],
+              "role": "hash"
+            },
+            "flow": false
+          }
+        ]
+      }
     },
     {
       "id": "multiround",
@@ -322,7 +1231,52 @@
             "vole-nma-bound"
           ]
         }
-      ]
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Several rounds, each challenge a hash",
+        "description": "A chain of rounds. In each round the prover sends a message and the challenge is a hash of everything sent before it. The forgery bound adds up how much a cheating prover gains in each round.",
+        "rows": [
+          {
+            "step": {
+              "icon": "hash",
+              "label": "challenge 1",
+              "lines": [
+                "a hash of everything before it"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "challenge 2",
+              "lines": [
+                "a hash of everything before it"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "and so on, round by round",
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "shield",
+              "label": "the bound",
+              "lines": [
+                "a cheater’s gain in each round"
+              ],
+              "role": "proof"
+            },
+            "flow": false
+          }
+        ]
+      }
     },
     {
       "id": "vole",
@@ -381,7 +1335,54 @@
           "text": "It imports only Mathlib, so it builds without VCVio.",
           "layer": "the VOLE-in-the-head layer"
         }
-      ]
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "The VOLE correlation",
+        "description": "Two columns, the prover and the verifier. The prover holds secret vectors u and V. The verifier holds Q and a challenge Delta that it learns only after the prover has committed. The three satisfy Q equals V minus u times Delta.",
+        "columns": [
+          {
+            "id": "prover",
+            "label": "Prover",
+            "role": "secret"
+          },
+          {
+            "id": "verifier",
+            "label": "Verifier",
+            "role": "public"
+          }
+        ],
+        "rows": [
+          {
+            "items": [
+              {
+                "at": "prover",
+                "glyph": "u",
+                "label": "u and V",
+                "sub": "secret",
+                "role": "secret"
+              },
+              {
+                "at": "verifier",
+                "glyph": "Δ",
+                "label": "Q and Δ",
+                "sub": "Δ comes last",
+                "role": "public"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "equal",
+              "label": "Q = V − u · Δ",
+              "lines": [
+                "whatever the hidden leaf held"
+              ],
+              "role": "proof"
+            }
+          }
+        ]
+      }
     },
     {
       "id": "binary-fields",
@@ -429,7 +1430,54 @@
           "text": "The rest of the layer imports only Mathlib.",
           "layer": "the binary-field layer"
         }
-      ]
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Arithmetic on words, tied to the field",
+        "description": "Two machine words go into a carry-less multiplication and a reduction modulo a fixed polynomial, which gives a word. A theorem says that this is multiplication in the Galois field.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "bits",
+                "label": "a word"
+              },
+              {
+                "icon": "bits",
+                "label": "a word"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "grid",
+              "label": "carry-less product",
+              "lines": [
+                "then reduce modulo f"
+              ]
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "bits",
+                "label": "a word"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "equal",
+              "label": "is the field’s product",
+              "lines": [
+                "in the Galois field F₂[x] / (f)"
+              ],
+              "role": "proof"
+            },
+            "flow": false
+          }
+        ]
+      }
     },
     {
       "id": "problems",
@@ -477,7 +1525,50 @@
       "context": [
         "mce-problem",
         "keyed-owf"
-      ]
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "A reduction between two problems",
+        "description": "An instance of one problem is translated into an instance of another. A solver for the second then gives a solver for the first, with a loss that is stated explicitly. Neither problem is assumed hard.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "mountain",
+                "label": "problem A",
+                "sub": "an instance"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "repeat",
+              "label": "translate the instance"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "mountain",
+                "label": "problem B",
+                "sub": "an instance"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "sum",
+              "label": "a solver for B solves A",
+              "lines": [
+                "with an explicit loss"
+              ],
+              "role": "proof"
+            },
+            "flow": false
+          }
+        ]
+      },
+      "figureCaption": "The shape of each reduction in the library, such as syndrome decoding to its regular variant. A reduction relates two problems; it does not show that either is hard."
     },
     {
       "id": "reductions",
@@ -517,7 +1608,51 @@
       "context": [
         "linear-codes",
         "canonical-form"
-      ]
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "From two graphs to two codes",
+        "description": "Two graphs are encoded as two linear codes, entry by entry. The graphs are isomorphic exactly when the codes are monomially equivalent, so an algorithm for every instance of code equivalence would decide graph isomorphism.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "people",
+                "label": "two graphs"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "code",
+              "label": "encode entry by entry",
+              "lines": [
+                "each entry reads ≤ 1 edge bit"
+              ]
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "grid",
+                "label": "two codes"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "equal",
+              "label": "graphs isomorphic",
+              "lines": [
+                "exactly when codes equivalent"
+              ],
+              "role": "proof"
+            },
+            "flow": false
+          }
+        ]
+      },
+      "figureCaption": "A worst-case reduction: it is about every instance, and says nothing about the random instances keys are drawn from."
     },
     {
       "id": "security-level",
@@ -552,7 +1687,49 @@
           "layer": "the security-level check"
         }
       ],
-      "interactive": "security-level"
+      "interactive": "security-level",
+      "figure": {
+        "type": "scene",
+        "title": "From a bound to a security level",
+        "description": "A bound is a sum of terms, each a count over the size of a space. The check asks whether the sum is at most two to the minus lambda, and Lean’s kernel decides it.",
+        "rows": [
+          {
+            "items": [
+              {
+                "glyph": "t₁",
+                "label": "term 1",
+                "sub": "count/space"
+              },
+              {
+                "glyph": "t₂",
+                "label": "term 2",
+                "sub": "count/space"
+              },
+              {
+                "glyph": "…",
+                "label": "and so on"
+              }
+            ],
+            "flow": false
+          },
+          {
+            "step": {
+              "icon": "sum",
+              "label": "add the terms"
+            }
+          },
+          {
+            "step": {
+              "icon": "lock",
+              "label": "at most 2^−λ?",
+              "lines": [
+                "decided by Lean’s kernel"
+              ],
+              "role": "proof"
+            }
+          }
+        ]
+      }
     }
   ],
   "edges": [],

@@ -167,6 +167,28 @@ for (const scheme of ['faest', 'sdith']) test(`${scheme}: a scheme page with a s
   assert.doesNotMatch(html, /<script|on\w+=|style=/);
 });
 
+test('the Assay page: a story of how a scheme is checked, and a picture for every part', async () => {
+  const assay = JSON.parse(await readFile(new URL('../../content/maps/assay.json', import.meta.url), 'utf8'));
+  const html = await readFile(new URL('../../how-it-works.html', import.meta.url), 'utf8');
+  const at = (mark) => { const i = html.indexOf(mark); assert.ok(i >= 0, mark); return i; };
+  // Pictures first: the story, then the parts, then the map. No anatomy.
+  assert.ok(at('id="story"') < at('id="blocks"') && at('id="blocks"') < at('id="map"'));
+  assert.doesNotMatch(html, /id="anatomy"/);
+  const steps = assay.story.acts.flatMap((a) => a.steps);
+  assert.equal([...html.matchAll(/<li class="story-step" id="story-[a-z-]+-\d+">\s*<div class="step-picture"><figure/g)].length, steps.length);
+  // The page speaks of parts, and the story ends at them.
+  assert.match(html, /The parts that do this: /);
+  assert.doesNotMatch(html, /The blocks that do this/);
+  assert.match(html, /<a class="btn btn-primary" href="#blocks">Next: the parts of Assay<\/a>/);
+  for (const b of assay.blocks) {
+    assert.ok(b.icon && b.figure, b.id);
+    assert.match(html, new RegExp(`id="${b.id}-figure`));
+  }
+  // Every part is the subject of some step.
+  const named = new Set(steps.flatMap((st) => st.blocks ?? []));
+  for (const b of assay.blocks) assert.ok(named.has(b.id), `${b.id} is in no step of the story`);
+});
+
 test('focus: neighbourhoods and arrow keys', () => {
   const edges = [{ from: 'a', to: 'b' }, { from: 'c', to: 'a' }, { from: 'b', to: 'c' }];
   assert.deepEqual(neighbourhood(edges, 'a'), { near: new Set(['b', 'c']), edges: new Set([0, 1]) });

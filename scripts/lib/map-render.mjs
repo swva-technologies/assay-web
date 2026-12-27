@@ -231,6 +231,8 @@ export function mapCounts(model) {
 function storyHtml(model) {
   const s = model.story;
   const title = (id) => inline(model.blocks.find((b) => b.id === id).title);
+  // A scheme has building blocks; Assay has parts.
+  const noun = model.subject === 'scheme' ? 'block' : 'part';
   const tabs = s.acts.map((act, i) => `<button type="button" class="tab" data-tab="story-${act.id}" aria-pressed="${i === 0}"><span class="tab-n">${i + 1}</span> ${inline(act.title)}</button>`).join('');
   const acts = s.acts.map((act, i) => {
     const next = s.acts[i + 1];
@@ -243,7 +245,7 @@ function storyHtml(model) {
                 <p>${inline(step.text)}</p>
                 ${step.analogy ? `<p class="analogy"><strong>Analogy.</strong> ${inline(step.analogy)}</p>` : ''}
                 ${step.exact ? `<details class="precise"><summary>Exactly</summary>${blocks(step.exact)}</details>` : ''}
-                ${step.blocks ? `<p class="step-blocks">The blocks that do this: ${step.blocks.map((b) => `<a href="#${b}">${title(b)}</a>`).join(', ')}.</p>` : ''}
+                ${step.blocks ? `<p class="step-blocks">The ${noun}s that do this: ${step.blocks.map((b) => `<a href="#${b}">${title(b)}</a>`).join(', ')}.</p>` : ''}
               </div>
             </li>`;
     }).join('\n            ');
@@ -253,7 +255,7 @@ function storyHtml(model) {
           <ol class="story-steps">
             ${steps}
           </ol>
-          <p class="story-next">${next ? `<a class="btn btn-primary" href="#story-${next.id}">Next: ${inline(next.title)}</a>` : `<a class="btn btn-primary" href="#${model.anatomy ? 'anatomy' : 'blocks'}">Next: ${model.anatomy ? 'what it is made of' : 'the building blocks'}</a>`}</p>
+          <p class="story-next">${next ? `<a class="btn btn-primary" href="#story-${next.id}">Next: ${inline(next.title)}</a>` : `<a class="btn btn-primary" href="#${model.anatomy ? 'anatomy' : 'blocks'}">Next: ${model.anatomy ? 'what it is made of' : model.subject === 'scheme' ? 'the building blocks' : 'the parts of Assay'}</a>`}</p>
         </section>`;
   }).join('\n        ');
   return `<section class="story" id="story" aria-labelledby="story-heading" data-tabs>
