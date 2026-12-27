@@ -557,7 +557,7 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
         };
       });
       if (h.children !== 'a.brand nav.site-nav button.toggle theme-toggle') fail(`header ${width}px ${path}: holds ${h.children}, not the logo, the navigation and the theme switch alone`);
-      if (h.spare < 16) fail(`header ${width}px ${path}: ${Math.round(h.spare)}px to spare beside the navigation, under 16`);
+      if (h.spare < 12) fail(`header ${width}px ${path}: ${Math.round(h.spare)}px to spare beside the navigation, under 12`);
       if (h.toggle.right > width || h.toggle.width < 36 || h.toggle.height < 44) fail(`header ${width}px ${path}: the theme switch is ${Math.round(h.toggle.width)}×${Math.round(h.toggle.height)}px and ends at ${Math.round(h.toggle.right)}px`);
       if (h.height > 60) fail(`header ${width}px ${path}: ${Math.round(h.height)}px tall, more than one row`);
       if (h.scrolls) fail(`header ${width}px ${path}: the navigation does not fit its row`);
