@@ -14,7 +14,7 @@ import { parseContentJson } from '../lib/content-json.mjs';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
 const library = JSON.parse(await readFile(join(ROOT, 'content/assay.json'), 'utf8'));
-const less = JSON.parse(await readFile(join(ROOT, 'content/maps/less.json'), 'utf8'));
+const example = JSON.parse(await readFile(join(ROOT, 'scripts/test/fixtures/example-map.json'), 'utf8'));
 const concepts = (await readdir(join(ROOT, 'content/concepts'))).filter((n) => n.endsWith('.json')).map((n) => n.replace(/\.json$/, ''));
 
 // A small deterministic generator (mulberry32).
@@ -106,7 +106,7 @@ function fuzzMap(map, r) {
 }
 
 test('the map renderer: a hostile overlay is refused, or drawn with nothing it did not earn', () => {
-  const base = joinMap(less, { library, concepts });
+  const base = joinMap(example, { library, concepts });
   assert.deepEqual(base.errors, []);
   const plain = mapPage(base.model, library);
   const tags = new Set([...MARKUP_TAGS, ...[...plain.matchAll(/<\/?([\w:-]+)/g)].map((m) => m[1].toLowerCase())]);
@@ -114,7 +114,7 @@ test('the map renderer: a hostile overlay is refused, or drawn with nothing it d
   let drawn = 0;
   const reasons = [];
   for (let i = 0; i < 150; i += 1) {
-    const m = fuzzMap(less, r);
+    const m = fuzzMap(example, r);
     let joined;
     try { joined = joinMap(m, { library, concepts }); } catch (e) { assert.fail(`the join threw instead of refusing: ${e.stack}`); }
     if (!joined.model) { assert.ok(joined.errors.length > 0); reasons.push(joined.errors[0]); continue; }
@@ -133,7 +133,7 @@ test('the map renderer: a hostile overlay is refused, or drawn with nothing it d
 });
 
 test('the strict JSON reader agrees with JSON.parse on everything it accepts', async () => {
-  const text = await readFile(join(ROOT, 'content/maps/less.json'), 'utf8');
+  const text = await readFile(join(ROOT, 'scripts/test/fixtures/example-map.json'), 'utf8');
   const r = rng(0x15013);
   const SPICE = ['"', '\\', '{', '}', '[', ']', ',', ':', '\\u202e', '\\u0000', '\\ud800', ' ', '1e999', '-0', 'true', ' '];
   for (let i = 0; i < 400; i += 1) {

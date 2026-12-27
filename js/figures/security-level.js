@@ -5,18 +5,18 @@
    <figure data-figure="security-level">. */
 
 import { h } from '../lib/svg.js?v=207e5c0fa6bc';
-import { CATEGORIES, parseQuantity, check } from '../lib/security-level.js?v=b2acae6f0cb8';
-import { LESS_SETS, log2Big } from '../lib/challenge.js?v=11f6c824e7d4';
+import { CATEGORIES, parseQuantity, check } from '../lib/security-level.js?v=7c84d06275bc';
+import { log2Big } from '../lib/challenge.js?v=2aa801052aa8';
 
 const MAX_TERMS = 8;
 
-/* Presets: the challenge-space term of each LESS parameter set,
-   1 / (C(t, w) · (s − 1)^w), alone. One term of the bound, not the bound. */
-const PRESETS = LESS_SETS.map((s) => ({
-  label: `${s.set}: its challenge term alone`,
-  category: s.category,
-  terms: [{ count: '1', space: s.n === 1 ? `C(${s.t},${s.w})` : `C(${s.t},${s.w})*${s.n}^${s.w}` }],
-}));
+/* A preset: one fixed-weight challenge term, 1 / C(t, w), alone, for
+   illustration. One term of a bound, not a bound, and not any scheme's. */
+const PRESETS = [{
+  label: 'Example: one challenge term, 32 of 256 rounds opened',
+  category: 1,
+  terms: [{ count: '1', space: 'C(256,32)' }],
+}];
 
 /* Small numbers as they are; large ones as a power of two, to two decimals. */
 const size = (x) => (x < 2n ** 20n ? x.toString() : `2^${log2Big(x).toFixed(2)}`);

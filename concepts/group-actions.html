@@ -8,11 +8,11 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#fbfaf7">
   <title>Group actions and the identification round — Assay, explained</title>
-  <meta name="description" content="How a signer proves it knows a secret map between two public objects, one coin flip at a time, without showing the map: the round LESS repeats, run here on a toy code.">
+  <meta name="description" content="How a signer proves it knows a secret map between two public objects, one coin flip at a time, without showing the map, run here on a toy code.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Assay, explained">
   <meta property="og:title" content="Group actions and the identification round — Assay, explained">
-  <meta property="og:description" content="How a signer proves it knows a secret map between two public objects, one coin flip at a time, without showing the map: the round LESS repeats, run here on a toy code.">
+  <meta property="og:description" content="How a signer proves it knows a secret map between two public objects, one coin flip at a time, without showing the map, run here on a toy code.">
   <meta property="og:url" content="https://swva-technologies.github.io/assay-web/concepts/group-actions.html">
   <meta property="og:image" content="https://swva-technologies.github.io/assay-web/social.png">
   <meta property="og:image:width" content="1200">
@@ -24,7 +24,7 @@
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
   <link rel="stylesheet" href="../css/assay.css?v=5284867fb4fa">
   <script src="../js/theme.js?v=ef816087da08"></script>
-  <script type="module" src="../js/app.js?v=442b84046c24"></script>
+  <script type="module" src="../js/app.js?v=f14739465126"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -54,7 +54,7 @@
       <header class="page-head">
         <p class="eyebrow">Concept</p>
         <h1>Group actions and the identification round</h1>
-        <p class="lede">How a signer proves it knows a secret map between two public objects, one coin flip at a time, without showing the map: the round LESS repeats, run here on a toy code.</p>
+        <p class="lede">How a signer proves it knows a secret map between two public objects, one coin flip at a time, without showing the map, run here on a toy code.</p>
       </header>
       <div class="with-toc">
         <nav class="toc" aria-label="On this page">
@@ -62,7 +62,6 @@
             <li><a href="#actions">Moves on objects</a></li>
             <li><a href="#round">One round: answering a coin flip</a></li>
             <li><a href="#toy">The toy in the figure</a></li>
-            <li><a href="#used-by">Where the schemes use it</a></li>
             <li><a href="#limits">What this page does not claim</a></li>
             <li><a href="#provenance">Where this page comes from</a></li>
           </ol>
@@ -75,13 +74,13 @@
           
           
           <p class="provenance review">Not yet reviewed.</p>
-          <div class="plain"><p>A <em>group action</em> is a set of moves that act on objects. Doing one move and then another is again a move, doing nothing is a move, and every move can be undone. In LESS the objects are linear codes and the moves shuffle and rescale the positions of every word.</p>
+          <div class="plain"><p>A <em>group action</em> is a set of moves that act on objects. Doing one move and then another is again a move, doing nothing is a move, and every move can be undone. For linear codes, the objects are codes and the moves shuffle and rescale the positions of every word.</p>
 <p>Two objects are <em>equivalent</em> when some move carries one to the other. Given two equivalent objects, it can be easy to check a proposed move and hard to find one. That gap is what a signature built on a group action rests on: the secret key is a move, and the public key is an object together with where the move takes it.</p></div>
           <details class="precise" id="actions-precise">
             <summary>Precisely</summary>
             <p>A group <span class="math">G</span> acts on a set <span class="math">X</span> by <span class="math">(g, x) ↦ g·x</span> with <span class="math">1·x = x</span> and <span class="math">(g h)·x = g·(h·x)</span>. The orbit of <span class="math">x</span> is <span class="math">G·x = {g·x : g ∈ G}</span>; two points are equivalent when they lie in one orbit. The relation behind the signatures is <span class="math">R = {((x<sub>0</sub>, x<sub>1</sub>), g) : g·x<sub>0</sub> = x<sub>1</sub>}</span>, and finding a witness <span class="math">g</span> for a given pair is the search problem the key distribution makes hard, or not.</p>
-<p>In LESS, <span class="math">G</span> is the group of <span class="math">n × n</span> monomial matrices over <span class="math">F<sub>q</sub></span> (a permutation times an invertible diagonal matrix), acting on <span class="math">k</span>-dimensional codes <span class="math">C ⊆ F<sub>q</sub><sup>n</sup></span> by <span class="math">C ↦ C Q</span>. A code is written by a generator matrix, and its reduced row echelon form is a canonical form for row operations, so <span class="math">RREF(G Q)</span> names the code <span class="math">C Q</span> whatever generator matrix <span class="math">G</span> of <span class="math">C</span> was used.</p>
-            <p class="provenance">Source: <a href="https://less-project.com/LESS-2025-02-07.pdf" rel="noopener noreferrer">LESS 2.0</a> §2 and §3.1</p>
+<p>For linear codes, <span class="math">G</span> is the group of <span class="math">n × n</span> monomial matrices over <span class="math">F<sub>q</sub></span> (a permutation times an invertible diagonal matrix), acting on <span class="math">k</span>-dimensional codes <span class="math">C ⊆ F<sub>q</sub><sup>n</sup></span> by <span class="math">C ↦ C Q</span>. A code is written by a generator matrix, and its reduced row echelon form is a canonical form for row operations, so <span class="math">RREF(G Q)</span> names the code <span class="math">C Q</span> whatever generator matrix <span class="math">G</span> of <span class="math">C</span> was used.</p>
+            <p class="provenance">Source: <a href="https://doi.org/10.1007/3-540-38424-3_7" rel="noopener noreferrer">Brassard and Yung, 1990</a> for group actions as a basis for cryptography</p>
           </details>
           <div class="in-assay">
             <h4>What Assay proves or checks about it</h4>
@@ -102,8 +101,8 @@
             <summary>Precisely</summary>
             <p>With the action written on the left as in Assay: commit <span class="math">a = h·x<sub>0</sub></span> for uniform <span class="math">h ∈ G</span>; challenge <span class="math">c ∈ {0, 1}</span>; respond <span class="math">r = h</span> for <span class="math">c = 0</span> and <span class="math">r = h g<sup>−1</sup></span> for <span class="math">c = 1</span>; accept iff <span class="math">r·x<sub>c</sub> = a</span>. The figure writes the same round with matrices on the right: <span class="math">A = RREF(G<sub>0</sub> Q̃)</span>, <span class="math">r = Q̃</span> or <span class="math">Q<sup>−1</sup> Q̃</span>, and the check <span class="math">RREF(G<sub>c</sub> r) = A</span>.</p>
 <ul><li><em>Completeness</em>: <span class="math">(h g<sup>−1</sup>)·(g·x<sub>0</sub>) = h·x<sub>0</sub></span>.</li><li><em>Special soundness</em>: accepting <span class="math">(a, 0, r<sub>0</sub>)</span> and <span class="math">(a, 1, r<sub>1</sub>)</span> give <span class="math">r<sub>0</sub>·x<sub>0</sub> = r<sub>1</sub>·x<sub>1</sub></span>, so <span class="math">r<sub>1</sub><sup>−1</sup> r<sub>0</sub></span> carries <span class="math">x<sub>0</sub></span> to <span class="math">x<sub>1</sub></span>.</li><li><em>Perfect honest-verifier zero knowledge</em>: draw <span class="math">c</span> and a uniform <span class="math">r</span> and output <span class="math">(r·x<sub>c</sub>, c, r)</span>; this is distributed exactly as an honest transcript, because <span class="math">h ↦ h g<sup>−1</sup></span> is a bijection of <span class="math">G</span>.</li></ul>
-<p>LESS commits to a canonical form of the code under a second, commuting action rather than to the code itself, which lets a response reveal less than a whole move; Assay proves the same three properties for that variant.</p>
-            <p class="provenance">Source: <a href="https://less-project.com/LESS-2025-02-07.pdf" rel="noopener noreferrer">LESS 2.0</a> §3.1</p>
+<p>A variant commits to a canonical form of the object under a second, commuting action rather than to the object itself, which lets a response reveal less than a whole move; Assay proves the same three properties for that variant.</p>
+            <p class="provenance">Source: <a href="https://doi.org/10.1145/116825.116852" rel="noopener noreferrer">Goldreich, Micali and Wigderson, 1991</a> for the round, there on graph isomorphism</p>
           </details>
           <div class="in-assay">
             <h4>What Assay proves or checks about it</h4>
@@ -121,24 +120,19 @@
           <details class="precise" id="toy-precise">
             <summary>Precisely</summary>
             <p>The toy&#39;s code (<code>js/lib/monomial.js</code>) is checked exhaustively by the site&#39;s unit tests: completeness for every secret and every nonce on codes of length 3, special soundness for every pair of accepted answers to one commitment under a sample of secrets, the response to each challenge uniform over the group, and the orbit and stabiliser sizes above. Those are tests of the toy, not the theorems Assay proves for every group action.</p>
-            <p class="provenance">Source: <a href="https://less-project.com/LESS-2025-02-07.pdf" rel="noopener noreferrer">LESS 2.0</a> §3.1, for the round the toy follows</p>
+            <p class="provenance">Source: <a href="https://doi.org/10.1145/116825.116852" rel="noopener noreferrer">Goldreich, Micali and Wigderson, 1991</a>, for the round the toy follows</p>
           </details>
           <div class="in-assay">
             <h4>What Assay proves or checks about it</h4>
             <p class="provenance">No Assay result is cited for this block yet.</p>
           </div>
         </article>
-        <section aria-labelledby="used-by">
-          <h2 id="used-by">Where the schemes use it</h2>
-          <ul>
-            <li><a href="../schemes/less.html#round">LESS: Identification round</a></li>
-          </ul>
-        </section>
-        <section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn"><p>The theorems cited here are about the round on any group action. None says that any particular group action is hard to invert: monomial code equivalence is believed hard at LESS&#39;s sizes, and that belief is an assumption, not a result of Assay&#39;s. The reduction from graph isomorphism to code equivalence that Assay proves is a worst-case statement and is not evidence of hardness for random keys.</p></div></section>
+        
+        <section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn"><p>The theorems cited here are about the round on any group action. None says that any particular group action is hard to invert: monomial code equivalence is believed hard for large random codes, and that belief is an assumption, not a result of Assay&#39;s. The reduction from graph isomorphism to code equivalence that Assay proves is a worst-case statement and is not evidence of hardness for random keys.</p></div></section>
         <section aria-labelledby="provenance" class="provenance">
           <h2 id="provenance">Where this page comes from</h2>
           <dl>
-            <dt>Sources</dt><dd><ul class="plain-list"><li><a href="https://less-project.com/LESS-2025-02-07.pdf" rel="noopener noreferrer">LESS: Linear Equivalence Signature Scheme</a>, version 2.0, 2025-02-07</li></ul></dd>
+            <dt>Sources</dt><dd><ul class="plain-list"><li><a href="https://doi.org/10.1007/3-540-38424-3_7" rel="noopener noreferrer">One-Way Group Actions (CRYPTO ’90)</a>, 1990</li><li><a href="https://doi.org/10.1145/116825.116852" rel="noopener noreferrer">Proofs that Yield Nothing but Their Validity or All Languages in NP Have Zero-Knowledge Proof Systems (Journal of the ACM 38(3))</a>, 1991</li></ul></dd>
             <dt>Written by</dt><dd>Assay web app maintainers (first draft, for review)</dd>
             <dt>Reviewed</dt><dd>0 of 3 written sections</dd>
             <dt>Content</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/group-actions.json" rel="noopener noreferrer"><code>content/concepts/group-actions.json</code></a></dd>

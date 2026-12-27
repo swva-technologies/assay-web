@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { binomial, challengeCount, log2Big, expandChallenge, digestOf, flipBit } from '../../js/lib/challenge.js';
-import { LESS_SETS } from '../../js/lib/challenge.js';
 
 /* Counting fixed-weight challenges, checked against enumeration: the count
    Assay proves (SparseChallenge.card, C(t, w) · n^w) is the number of
@@ -34,14 +33,13 @@ test('binomials and logarithms', () => {
   assert.ok(Math.abs(log2Big(3n ** 100n) - 100 * Math.log2(3)) < 1e-9);
 });
 
-test('the LESS presets are the map’s parameter sets, and their counts its column', async () => {
-  const less = JSON.parse(await readFile(new URL('../../content/maps/less.json', import.meta.url), 'utf8'));
-  assert.deepEqual(LESS_SETS, less.parameters.rows.map((r) => ({ set: r.set, category: r.category, t: r.t, w: r.w, n: r.s - 1 })));
-  for (const r of less.parameters.rows) assert.equal(log2Big(challengeCount(r.t, r.w, r.s - 1)).toFixed(2), r.challengeBits, r.set);
+test('the count agrees with the example map’s computed column', async () => {
+  const example = JSON.parse(await readFile(new URL('../../scripts/test/fixtures/example-map.json', import.meta.url), 'utf8'));
+  for (const r of example.parameters.rows) assert.equal(log2Big(challengeCount(r.t, r.w, r.s - 1)).toFixed(2), r.challengeBits, r.set);
 });
 
 test('the expansion gives weight exactly w, keys in 1..n, deterministically', () => {
-  for (const [t, w, n] of [[8, 3, 1], [45, 34, 7], [192, 36, 1], [5, 5, 3], [16, 0, 2]]) {
+  for (const [t, w, n] of [[8, 3, 1], [128, 32, 3], [256, 32, 1], [5, 5, 3], [16, 0, 2]]) {
     for (let k = 0; k < 20; k += 1) {
       const d = digestOf('commitments', `message ${k}`);
       const v = expandChallenge(d, t, w, n);

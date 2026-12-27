@@ -113,14 +113,13 @@ test('runtime scripts have no HTML sink and no eval', async () => {
   }
 });
 
-test('LESS: the challenge-space column is recomputed, not typed', () => {
-  const less = JSON.parse(readFileSync(join(ROOT, 'content/maps/less.json'), 'utf8'));
+test('the example map’s challenge-space column is recomputed, not typed', () => {
+  const example = JSON.parse(readFileSync(join(ROOT, 'scripts/test/fixtures/example-map.json'), 'utf8'));
   const log2Choose = (n, k) => { let s = 0; for (let i = 0; i < k; i += 1) s += Math.log2(n - i) - Math.log2(i + 1); return s; };
-  for (const r of less.parameters.rows) {
+  for (const r of example.parameters.rows) {
     const bits = log2Choose(r.t, r.w) + r.w * Math.log2(r.s - 1);
     assert.equal(r.challengeBits, bits.toFixed(2), r.set);
     assert.ok(bits >= { 1: 128, 3: 192, 5: 256 }[r.category], `${r.set} reaches its category`);
-    assert.equal(r.k * 2, r.n, `${r.set}: k = n/2`);
   }
 });
 

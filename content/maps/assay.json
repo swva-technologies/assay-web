@@ -231,7 +231,7 @@
       "order": 4,
       "kind": "library",
       "title": "Group-action signatures",
-      "purpose": "Identification on a group action, made a signature by Fiat–Shamir, with bounds for one key and for several: the shape of LESS.",
+      "purpose": "Identification on a group action, made a signature by Fiat–Shamir, with bounds for one key and for several.",
       "owns": [
         "Assay.Signatures",
         "Assay.Sigma.*",
@@ -247,7 +247,7 @@
         "Fiat–Shamir turns the rounds into a signature. Each bound says how often any forger succeeds, at most the success of an explicit algorithm for the underlying problem plus explicit terms. It is security only under the assumption that the problem is hard for the key distribution, which Assay does not assume."
       ],
       "precise": [
-        "`Assay.gaSigma` is the one-bit round; `SigmaProtocol.parallel` repeats it; `Assay.Sigma.MultiKey` and `Assay.Sigma.CanonicalMultiKey` give the multi-key protocol and the version modulo a commuting action `H`, which is LESS's. The EUF-CMA bounds are in `Assay.Signature`, in the random-oracle model; `Assay.MultiTarget` reduces the two-key problem to the multi-target one. `Assay.SeedTree` is the GGM tree that compresses the revealed randomness."
+        "`Assay.gaSigma` is the one-bit round; `SigmaProtocol.parallel` repeats it; `Assay.Sigma.MultiKey` and `Assay.Sigma.CanonicalMultiKey` give the multi-key protocol and the version modulo a commuting action `H`. The EUF-CMA bounds are in `Assay.Signature`, in the random-oracle model; `Assay.MultiTarget` reduces the two-key problem to the multi-target one. `Assay.SeedTree` is the GGM tree that compresses the revealed randomness."
       ],
       "goals": [
         {
@@ -265,10 +265,10 @@
           ]
         },
         {
-          "id": "less",
-          "text": "For the LESS shape, forgery is bounded by the multi-target problem modulo the second action.",
+          "id": "multikey",
+          "text": "With several keys and canonical-form commitments, forgery is bounded by the multi-target problem modulo the second action.",
           "establishedBy": [
-            "less-shape-bound"
+            "multikey-canon-bound"
           ]
         },
         {
@@ -440,7 +440,7 @@
         "A security bound is only as meaningful as the problem it is stated on. The problem library writes each problem down exactly, on the distribution the scheme's keys come from, so a bound names a precise problem. None is assumed hard: hardness enters only when a reader takes a bound as security, and then the assumption is named."
       ],
       "precise": [
-        "Monomial code equivalence (LESS), syndrome decoding and its regular variant (SDitH), and key recovery for a keyed one-way function (FAEST) are search problems in `Assay.Problem.*`. The reductions translate instances and bound the loss explicitly."
+        "Monomial code equivalence, syndrome decoding and its regular variant (SDitH), and key recovery for a keyed one-way function (FAEST) are search problems in `Assay.Problem.*`. The reductions translate instances and bound the loss explicitly."
       ],
       "goals": [
         {

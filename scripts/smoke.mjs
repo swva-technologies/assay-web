@@ -210,7 +210,7 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
   const context = await browser.newContext({ viewport: { width: 800, height: 1100 } });
   const page = await context.newPage();
   page.on('pageerror', (e) => fail(`print: ${e.message}`));
-  for (const path of ['schemes/less.html#round', 'how-it-works.html#kat']) {
+  for (const path of ['how-it-works.html#signatures', 'how-it-works.html#kat']) {
     await page.goto(`${BASE}/${path}`, { waitUntil: 'networkidle' });
     await page.emulateMedia({ media: 'print' });
     const r = await page.evaluate(() => ({
@@ -234,18 +234,18 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   await page.route(/\/js\/map\.js/, (route) => route.abort());
-  await page.goto(`${BASE}/schemes/less.html`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/how-it-works.html`, { waitUntil: 'networkidle' });
   const shown = await page.$$eval('article.map-block', (as) => [as.length, as.filter((a) => a.getBoundingClientRect().height > 0).length]);
   if (shown[0] === 0 || shown[0] !== shown[1]) fail(`failed map script: ${shown[1]} of ${shown[0]} blocks show`);
   await context.close();
 }
 
-// Behaviour, on the LESS page.
+// Behaviour, on the map of Assay.
 {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   page.on('pageerror', (e) => fail(`behaviour: ${e.message}`));
-  await page.goto(`${BASE}/schemes/less.html`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/how-it-works.html`, { waitUntil: 'networkidle' });
 
   const openLayers = () => page.$$eval('details.precise', (ds) => ds.filter((d) => d.open).length);
   const total = await page.$$eval('details.precise', (ds) => ds.length);
@@ -300,27 +300,27 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
     }
     if ((await shownBlocks()).length !== 0) fail('map: the starting state shows no block');
     const map = page.locator('svg.map-large');
-    await map.locator('.map-node[data-block="round"]').click();
+    await map.locator('.map-node[data-block="signatures"]').click();
     await page.waitForFunction(() => document.getElementById('blocks').classList.contains('has-selection')).catch(() => {});
-    if (!page.url().endsWith('#round')) fail('map: a box links its block');
-    if ((await shownBlocks()).join() !== 'round') fail(`map: selecting a box shows its block alone (got ${await shownBlocks()})`);
-    if (await page.evaluate(() => document.activeElement?.id) !== 'round-title') fail('map: focus moves to the block');
+    if (!page.url().endsWith('#signatures')) fail('map: a box links its block');
+    if ((await shownBlocks()).join() !== 'signatures') fail(`map: selecting a box shows its block alone (got ${await shownBlocks()})`);
+    if (await page.evaluate(() => document.activeElement?.id) !== 'signatures-title') fail('map: focus moves to the block');
     const near = await map.locator('.map-node.is-near').count();
-    const expected = await page.$$eval('svg.map-large .map-edge', (es) => new Set(es.filter((e) => e.dataset.from === 'round' || e.dataset.to === 'round').map((e) => (e.dataset.from === 'round' ? e.dataset.to : e.dataset.from))).size);
+    const expected = await page.$$eval('svg.map-large .map-edge', (es) => new Set(es.filter((e) => e.dataset.from === 'signatures' || e.dataset.to === 'signatures').map((e) => (e.dataset.from === 'signatures' ? e.dataset.to : e.dataset.from))).size);
     if (near !== expected || near === 0) fail(`map: the block's ${expected} neighbours are lit (got ${near})`);
-    const lines = await page.$eval('#round .purpose', (p) => Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight)));
+    const lines = await page.$eval('#signatures .purpose', (p) => Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight)));
     if (lines > 2) fail(`map: a block's purpose takes ${lines} lines on a desktop; the starting state allows 2`);
-    if (await page.$$eval('#round details', (ds) => ds.filter((d) => d.open).length) !== 0) fail('map: a block opens with its layers closed');
+    if (await page.$$eval('#signatures details', (ds) => ds.filter((d) => d.open).length) !== 0) fail('map: a block opens with its layers closed');
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.getElementById('blocks').classList.contains('has-selection')).catch(() => {});
     if ((await shownBlocks()).length !== 0) fail('map: Escape returns to the whole map');
-    if (await page.evaluate(() => document.activeElement?.dataset?.block) !== 'round') fail('map: Escape puts focus back on the block\'s box');
+    if (await page.evaluate(() => document.activeElement?.dataset?.block) !== 'signatures') fail('map: Escape puts focus back on the block\'s box');
     await page.keyboard.press('ArrowLeft');
     const moved = await page.evaluate(() => document.activeElement?.dataset?.block);
-    if (!moved || moved === 'round') fail('map: the arrow keys move between boxes');
+    if (!moved || moved === 'signatures') fail('map: the arrow keys move between boxes');
     // Keyboard focus stays visible on a box the selection also marks: select a
     // block, then walk its box and a neighbour with the keyboard.
-    await page.goto(`${BASE}/schemes/less.html#round`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE}/how-it-works.html#signatures`, { waitUntil: 'networkidle' });
     await page.waitForSelector('.map-svg.has-selection');
     await page.keyboard.press('Shift');
     for (const kind of ['is-selected', 'is-near']) {
@@ -332,22 +332,22 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
       }, kind);
       if (dash === 'none' || dash === 'not focus-visible') fail(`map: a focused box that is ${kind.slice(3)} shows no focus mark (${dash})`);
     }
-    await page.goto(`${BASE}/schemes/less.html`, { waitUntil: 'networkidle' });
-    await page.goto(`${BASE}/schemes/less.html#challenge-goal-size`, { waitUntil: 'networkidle' });
-    if ((await shownBlocks()).join() !== 'challenge') fail('map: a link to a goal selects its block');
-    if (!(await page.$eval('#challenge-goals', (d) => d.open))) fail('map: a link to a goal opens its layer');
+    await page.goto(`${BASE}/how-it-works.html`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE}/how-it-works.html#signatures-goal-round`, { waitUntil: 'networkidle' });
+    if ((await shownBlocks()).join() !== 'signatures') fail('map: a link to a goal selects its block');
+    if (!(await page.$eval('#signatures-goals', (d) => d.open))) fail('map: a link to a goal opens its layer');
     await page.goBack({ waitUntil: 'networkidle' });
     await page.waitForFunction(() => !document.getElementById('blocks').classList.contains('has-selection')).catch(() => {});
     if ((await shownBlocks()).length !== 0) fail('map: the back button returns to the whole map');
     // Pointing at a box lights only its lines and neighbours; pointing away
     // returns to the whole map.
-    await map.locator('.map-node[data-block="sign"]').hover();
-    const lit = await page.$$eval('svg.map-large .map-edge.is-lit', (es) => (es.length > 0 && es.every((e) => e.dataset.from === 'sign' || e.dataset.to === 'sign')));
+    await map.locator('.map-node[data-block="multiround"]').hover();
+    const lit = await page.$$eval('svg.map-large .map-edge.is-lit', (es) => (es.length > 0 && es.every((e) => e.dataset.from === 'multiround' || e.dataset.to === 'multiround')));
     if (!lit) fail('map: pointing at a box lights its own lines');
     await page.mouse.move(1, 1);
     if (await page.$eval('svg.map-large', (svg) => svg.classList.contains('has-selection'))) fail('map: pointing away returns to the whole map');
     // A collapsible looks like a control: a chevron, and "Show" or "Hide".
-    const summary = await page.$eval('#round-how > summary', (el) => ({ chevron: getComputedStyle(el, '::before').borderRightStyle, hint: getComputedStyle(el, '::after').content, border: getComputedStyle(el).borderTopStyle }));
+    const summary = await page.$eval('#signatures-how > summary', (el) => ({ chevron: getComputedStyle(el, '::before').borderRightStyle, hint: getComputedStyle(el, '::after').content, border: getComputedStyle(el).borderTopStyle }));
     if (summary.chevron !== 'solid' || !/Show/.test(summary.hint) || summary.border !== 'solid') fail(`summary: no chevron, hint or outline (${JSON.stringify(summary)})`);
   }
 
@@ -376,11 +376,11 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
     await page.fill('#kat-test', '99');
     if (!(await kat.textContent()).includes('3300')) fail('kat figure: test 99 has a 3300-byte message');
 
-    // The security-level check: LESS-252-192's challenge term meets category
+    // The security-level check: the example challenge term meets category
     // 1 alone; with a third term of 2^-128 the slack rises and it does not.
     await page.goto(`${BASE}/how-it-works.html#security-level-how`, { waitUntil: 'networkidle' });
     const sl = page.locator('[data-figure="security-level"]');
-    if (!(await sl.locator('.readout[aria-live]').textContent()).includes('Meets 128 bits')) fail('security level: LESS-252-192 challenge term meets 128 bits');
+    if (!(await sl.locator('.readout[aria-live]').textContent()).includes('Meets 128 bits')) fail('security level: the example challenge term meets 128 bits');
     await sl.getByRole('button', { name: 'Add a term' }).click();
     await sl.getByRole('textbox', { name: 'Term 2: space' }).fill('2^128');
     if (!(await sl.locator('.readout[aria-live]').textContent()).includes('Does not meet 128 bits')) fail('security level: a 2^-128 term with slack 1 fails the check');
@@ -388,7 +388,7 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
     if (!(await sl.locator('.readout[aria-live]').textContent()).includes('Meets 128 bits')) fail('security level: removing the term restores the check');
   }
 
-  await page.goto(`${BASE}/schemes/less.html#seed-tree-how`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/concepts/seed-trees.html`, { waitUntil: 'networkidle' });
   const leaf = page.locator('[data-figure="seed-tree"] [data-leaf="0"]');
   if (await leaf.count() !== 1) fail('seed tree: the figure mounts');
   else {
@@ -428,13 +428,13 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
     if (!(passed > 400 && passed < 600)) fail(`identification round: a cheater passes about half the rounds (got ${passed})`);
   }
 
-  // Fiat–Shamir: one flipped bit changes the digest; the LESS preset's count
-  // is the manifest's column.
+  // Fiat–Shamir: one flipped bit changes the digest; the default parameters'
+  // count is exact.
   await page.goto(`${BASE}/concepts/fiat-shamir.html`, { waitUntil: 'networkidle' });
   const fs = page.locator('[data-figure="fiat-shamir"]');
   if (await fs.locator('.digest').count() !== 2) fail('fiat-shamir: two digests are shown');
   else if (await fs.locator('.digest mark').count() < 40) fail('fiat-shamir: a flipped bit changes most of the digest');
-  if (!/2\^128\.69/.test(await fs.locator('.readout').last().textContent())) fail('fiat-shamir: LESS-252-45 counts 2^128.69 challenges');
+  if (!/2\^150\.94/.test(await fs.locator('.readout').last().textContent())) fail('fiat-shamir: t = 128, w = 32, n = 3 counts 2^150.94 challenges');
 
   // Binary fields: FIPS 197's example.
   await page.goto(`${BASE}/concepts/binary-fields.html`, { waitUntil: 'networkidle' });

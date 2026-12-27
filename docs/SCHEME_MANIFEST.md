@@ -5,7 +5,7 @@ in the format `assay-web/scheme@1.1`. The build checks it
 (`scripts/lib/schema.mjs`) and renders it (`scripts/lib/render.mjs`); this
 document and the checker must agree. A scheme with a map
 (`content/maps/<id>.json`, [`MAP_FORMAT.md`](MAP_FORMAT.md)) has no manifest:
-the map is its page, as for LESS. `content/schemes/faest.json` is an
+the map is its page. `content/schemes/faest.json` is an
 outline example.
 
 A manifest is **data only**. It cannot carry HTML, SVG, CSS or script: text

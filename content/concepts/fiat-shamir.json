@@ -11,12 +11,11 @@
       "date": "1986",
       "url": "https://doi.org/10.1007/3-540-47721-7_12"
     },
-    "less": {
-      "label": "LESS 2.0",
-      "title": "LESS: Linear Equivalence Signature Scheme",
-      "version": "2.0",
-      "date": "2025-02-07",
-      "url": "https://less-project.com/LESS-2025-02-07.pdf"
+    "assay": {
+      "label": "Assay, FixedWeight.lean",
+      "title": "Assay, Assay/Sigma/FixedWeight.lean",
+      "date": "2026-12-16",
+      "url": "https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/FixedWeight.lean"
     }
   },
   "sections": [
@@ -29,11 +28,10 @@
         "Change a single bit of the message and the hash, and with it the set of rounds that get opened, changes unpredictably. The figure below shows it."
       ],
       "precise": [
-        "For a three-move protocol with commitment $a$, challenge $c$ and response $r$, the signature on $m$ is $(a, r)$ with $c = H(a ‖ m)$, and verification recomputes $c$. In the random-oracle model, a forger that makes $q_H$ hash queries and $q_S$ signing queries is turned into an algorithm that recovers the secret, by rewinding it at the query that fixed its challenge (the forking lemma). For $t$ parallel rounds of the one-bit round, Assay's bound reads: with $ε' = ε − q_S (q_S + q_H) (k / |G|)^t$, $ε' (ε' / (q_H + 1) − 2^{−t}) ≤$ the recovery algorithm's success, where $k$ bounds every stabiliser.",
-        "LESS hashes the commitments' canonical forms with a salt and the message, $digest = Hash(CF_1 ‖ … ‖ CF_t ‖ salt ‖ msg)$, with SHA-3 at a $2λ$-bit digest, and expands the digest to the challenge with an extendable-output function."
+        "For a three-move protocol with commitment $a$, challenge $c$ and response $r$, the signature on $m$ is $(a, r)$ with $c = H(a ‖ m)$, and verification recomputes $c$. In the random-oracle model, a forger that makes $q_H$ hash queries and $q_S$ signing queries is turned into an algorithm that recovers the secret, by rewinding it at the query that fixed its challenge (the forking lemma). For $t$ parallel rounds of the one-bit round, Assay's bound reads: with $ε' = ε − q_S (q_S + q_H) (k / |G|)^t$, $ε' (ε' / (q_H + 1) − 2^{−t}) ≤$ the recovery algorithm's success, where $k$ bounds every stabiliser."
       ],
-      "specRef": "[fs] for the transform; [less] §3.2 (Algorithm 2) for LESS's hashing",
-      "claims": ["ga-signature", "less-shape-bound"]
+      "specRef": "[fs] for the transform",
+      "claims": ["ga-signature", "multikey-canon-bound"]
     },
     {
       "id": "fixed-weight",
@@ -41,16 +39,16 @@
       "status": "written",
       "interactive": "fiat-shamir",
       "plain": [
-        "In the one-bit round, a round answered with 0 costs almost nothing to send: its move is random, so it can come from a short seed. A round answered with 1 costs a whole move. So LESS runs more rounds, $t$, and opens exactly $w$ of them, each against one of several public keys; the other $t − w$ rounds only reveal their seeds, which a [seed tree](seed-trees.html) compresses.",
+        "In the one-bit round, a round answered with 0 costs almost nothing to send: its move is random, so it can come from a short seed. A round answered with 1 costs a whole move. So a signature can run more rounds, $t$, and open exactly $w$ of them, each against one of several public keys, while the other $t − w$ rounds only reveal their seeds, which a [seed tree](seed-trees.html) compresses.",
         "A forger who commits first has to hope the hash picks exactly the pattern it prepared for: which $w$ rounds, and which key for each. There are $C(t, w) · n^w$ patterns, so that is one chance in that many per hash it tries. The parameter sets choose $t$ and $w$ so this number reaches $2^{128}$, $2^{192}$ or $2^{256}$."
       ],
       "precise": [
-        "A fixed-weight challenge is a vector in $\\{0, …, n\\}^t$ with exactly $w$ nonzero entries: choose the $w$ opened positions, $C(t, w)$ ways, then a key in $1..n$ for each, $n^w$ ways. In LESS, $n = s − 1$ for $s$ public codes.",
-        "The challenge term of the forgery bound is the inverse of the number of challenges: $1 / C(t, w)$ for the one-key fixed-weight signature and $1 / (C(t, w) · n^w)$ for the LESS shape. It is one term of the bound, not the security level, which also depends on the hardness of the key problem and on the hash.",
-        "The figure's expansion is this site's own: SHA3-256 of a placeholder for the commitments and the message, then SHAKE-128 of the digest read two bytes at a time for distinct positions and one byte at a time for keys, both by rejection sampling. LESS's own expansion is Algorithm 2 of its specification; it is not reproduced here."
+        "A fixed-weight challenge is a vector in $\\{0, …, n\\}^t$ with exactly $w$ nonzero entries: choose the $w$ opened positions, $C(t, w)$ ways, then a key in $1..n$ for each, $n^w$ ways. With $s$ public keys, $n = s − 1$.",
+        "The challenge term of the forgery bound is the inverse of the number of challenges: $1 / C(t, w)$ for the one-key fixed-weight signature and $1 / (C(t, w) · n^w)$ with several keys. It is one term of the bound, not the security level, which also depends on the hardness of the key problem and on the hash.",
+        "The figure's expansion is this site's own: SHA3-256 of a placeholder for the commitments and the message, then SHAKE-128 of the digest read two bytes at a time for distinct positions and one byte at a time for keys, both by rejection sampling. Each scheme fixes its own expansion."
       ],
-      "specRef": "[less] §3.1 and Algorithm 2 (SampleChallenge), for the challenge set",
-      "claims": ["sparse-challenge", "ga-signature", "less-shape-bound"]
+      "specRef": "[assay] for the challenge set and its count",
+      "claims": ["sparse-challenge", "ga-signature", "multikey-canon-bound"]
     },
     {
       "id": "multi-round",

@@ -24,7 +24,7 @@
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
   <link rel="stylesheet" href="../css/assay.css?v=5284867fb4fa">
   <script src="../js/theme.js?v=ef816087da08"></script>
-  <script type="module" src="../js/app.js?v=442b84046c24"></script>
+  <script type="module" src="../js/app.js?v=f14739465126"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -61,7 +61,6 @@
           <ol>
             <li><a href="#tree">One seed, many seeds</a></li>
             <li><a href="#cover">Revealing some leaves, hiding others</a></li>
-            <li><a href="#used-by">Where the schemes use it</a></li>
             <li><a href="#limits">What this page does not claim</a></li>
             <li><a href="#provenance">Where this page comes from</a></li>
           </ol>
@@ -78,8 +77,7 @@
           <details class="precise" id="tree-precise">
             <summary>Precisely</summary>
             <p>A node is its path from the root, a string of left and right steps. With an expansion <span class="math">expand(s, b)</span> giving a seed&#39;s left (<span class="math">b = 0</span>) and right (<span class="math">b = 1</span>) child, the seed at path <span class="math">b<sub>1</sub> b<sub>2</sub> … b<sub>ℓ</sub></span> is <span class="math">expand(…expand(expand(root, b<sub>1</sub>), b<sub>2</sub>)…, b<sub>ℓ</sub>)</span>. Because this is a function of the path, the seed below a node <span class="math">v</span> along <span class="math">q</span> is the expansion of <span class="math">v</span>&#39;s seed along <span class="math">q</span>: holding <span class="math">v</span>&#39;s seed is enough to recompute every leaf below <span class="math">v</span>.</p>
-<p>LESS expands with SHAKE on the parent seed, the salt and the node&#39;s index, so that the trees of different signatures and the nodes of one tree are expanded independently.</p>
-            <p class="provenance">Source: <a href="https://doi.org/10.1145/6490.6503" rel="noopener noreferrer">Goldreich, Goldwasser and Micali, 1986</a> for the construction; <a href="https://less-project.com/LESS-2025-02-07.pdf" rel="noopener noreferrer">LESS 2.0</a> §4.1 (Algorithms 12–14) for LESS&#39;s tree</p>
+            <p class="provenance">Source: <a href="https://doi.org/10.1145/6490.6503" rel="noopener noreferrer">Goldreich, Goldwasser and Micali, 1986</a> for the construction</p>
           </details>
           <div class="in-assay">
             <h4>What Assay proves or checks about it</h4>
@@ -102,24 +100,19 @@
             <p>The leaves are any prefix-free set <span class="math">L</span> of paths: no leaf lies below another. For a set <span class="math">P ⊆ L</span> of revealed leaves, a node <span class="math">v</span> is <em>full</em> when every leaf below <span class="math">v</span> is in <span class="math">P</span>. The signer publishes the cover: every node of the tree that is full and whose parent is not (or the root, if it is full).</p>
 <ul><li><em>Every revealed leaf is recovered</em>: in a prefix-free leaf set, every leaf of <span class="math">P</span> lies below a published node (its shortest full prefix).</li><li><em>Only revealed leaves are</em>: every leaf below a published node is in <span class="math">P</span>.</li><li><em>The seeds are right</em>: re-expanding a published node&#39;s seed along the rest of a leaf&#39;s path gives that leaf&#39;s seed.</li></ul>
 <p>These hold for complete and truncated trees alike, since only prefix-freeness is used.</p>
-            <p class="provenance">Source: <a href="https://less-project.com/LESS-2025-02-07.pdf" rel="noopener noreferrer">LESS 2.0</a> §4.1 (Algorithms 12–14)</p>
+            <p class="provenance">Source: <a href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean" rel="noopener noreferrer">Assay, SeedTree.lean</a> for the cover and its properties</p>
           </details>
           <div class="in-assay">
             <h4>What Assay proves or checks about it</h4>
             <ul class="claims"><li data-claim="assay:seed-tree"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean#L106" rel="noopener noreferrer">Assay.SeedTree.seedAt_eq_descend_of_cover</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean#L167" rel="noopener noreferrer">Assay.SeedTree.exists_inCover_prefix</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean#L152" rel="noopener noreferrer">Assay.SeedTree.mem_of_inCover_prefix</a></span> <span class="decl-module">(<code>Assay/SeedTree.lean</code>)</span><br>Rebuilding from the published cover recovers the seed of every revealed leaf and of no other leaf, for any prefix-free leaf set (complete or truncated trees).</div></li></ul>
           </div>
         </article>
-        <section aria-labelledby="used-by">
-          <h2 id="used-by">Where the schemes use it</h2>
-          <ul>
-            <li><a href="../schemes/less.html#seed-tree">LESS: Seed tree</a></li>
-          </ul>
-        </section>
+        
         <section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn"><p>What Assay proves here is that the cover recovers exactly the revealed leaves, with the right seeds; it uses only that the expansion is a function. That published seeds reveal nothing about the hidden leaves is a property of the expansion as a pseudorandom generator, which these results do not prove. The figure&#39;s truncated layout is an illustration, not any scheme&#39;s.</p></div></section>
         <section aria-labelledby="provenance" class="provenance">
           <h2 id="provenance">Where this page comes from</h2>
           <dl>
-            <dt>Sources</dt><dd><ul class="plain-list"><li><a href="https://doi.org/10.1145/6490.6503" rel="noopener noreferrer">How to Construct Random Functions (Journal of the ACM 33(4))</a>, 1986</li><li><a href="https://less-project.com/LESS-2025-02-07.pdf" rel="noopener noreferrer">LESS: Linear Equivalence Signature Scheme</a>, version 2.0, 2025-02-07</li></ul></dd>
+            <dt>Sources</dt><dd><ul class="plain-list"><li><a href="https://doi.org/10.1145/6490.6503" rel="noopener noreferrer">How to Construct Random Functions (Journal of the ACM 33(4))</a>, 1986</li><li><a href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean" rel="noopener noreferrer">Assay, Assay/SeedTree.lean</a>, 2026-12-16</li></ul></dd>
             <dt>Written by</dt><dd>Assay web app maintainers (first draft, for review)</dd>
             <dt>Reviewed</dt><dd>0 of 2 written sections</dd>
             <dt>Content</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/seed-trees.json" rel="noopener noreferrer"><code>content/concepts/seed-trees.json</code></a></dd>

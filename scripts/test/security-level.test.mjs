@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CATEGORIES, within, termBits, meets, slackFor, parseQuantity, check } from '../../js/lib/security-level.js';
-import { LESS_SETS, challengeCount } from '../../js/lib/challenge.js';
+import { challengeCount } from '../../js/lib/challenge.js';
 
 /* The check of Assay/SecurityLevel.lean on exact integers: Term.Within,
    Term.bits, Bound.Meets, and Category.bits. */
@@ -60,8 +60,8 @@ test('parseQuantity reads numbers, powers, binomials and products, and nothing e
   }
 });
 
-test('each LESS set’s challenge term alone is within its category’s bits', () => {
-  for (const s of LESS_SETS) {
+test('a fixed-weight challenge term alone can be within its category’s bits', () => {
+  for (const s of [{ set: '256/32', category: 1, t: 256, w: 32, n: 1 }, { set: '160/40/3', category: 1, t: 160, w: 40, n: 3 }]) {
     const bits = CATEGORIES[s.category - 1].bits;
     const t = { count: 1n, space: challengeCount(s.t, s.w, s.n) };
     assert.ok(check(bits, [t]).meets, s.set);

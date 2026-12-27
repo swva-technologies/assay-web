@@ -37,8 +37,8 @@ test('a block links a concept only in format 1.1, and only one that exists', asy
 
 test('built pages: a block links its concept, the concept lists the block, sources link their references', async () => {
   const pages = new Map(await buildSite());
-  assert.match(pages.get('schemes/less.html'), /Builds on <a href="\.\.\/concepts\/seed-trees\.html">Seed trees<\/a>/);
-  assert.match(pages.get('concepts/seed-trees.html'), /<a href="\.\.\/schemes\/less\.html#seed-tree">LESS: Seed tree<\/a>/);
+  assert.match(pages.get('schemes/faest.html'), /<a href="\.\.\/concepts\/binary-fields\.html">Binary fields<\/a>/);
+  assert.match(pages.get('concepts/binary-fields.html'), /<a href="\.\.\/schemes\/faest\.html#aes-field">FAEST: AES’s field and the S-box<\/a>/);
   assert.match(pages.get('concepts/binary-fields.html'), /Source: <a href="https:\/\/nvlpubs\.nist\.gov\/nistpubs\/fips\/nist\.fips\.197\.pdf" rel="noopener noreferrer">FIPS 197<\/a> §4\.2/);
   for (const c of concepts) assert.ok(pages.has(`concepts/${c.id}.html`), c.id);
   assert.match(pages.get('concepts/index.html'), /Seed trees/);
