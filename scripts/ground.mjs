@@ -31,7 +31,7 @@ const checkoutAt = (repository, commit) => checkout(repository, commit,
   repository === 'swva-technologies/assay' ? process.env.ASSAY_DIR : undefined);
 
 const files = [['content/assay.json', JSON.parse(await readFile(join(ROOT, 'content/assay.json'), 'utf8'))]];
-for (const name of (await readdir(join(ROOT, 'content/schemes'))).filter((n) => n.endsWith('.json')).sort()) {
+for (const name of (await readdir(join(ROOT, 'content/schemes')).catch((e) => (e.code === 'ENOENT' ? [] : Promise.reject(e)))).filter((n) => n.endsWith('.json')).sort()) {
   files.push([`content/schemes/${name}`, JSON.parse(await readFile(join(ROOT, 'content/schemes', name), 'utf8'))]);
 }
 const library = files[0][1];

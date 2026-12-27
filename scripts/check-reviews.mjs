@@ -109,7 +109,7 @@ if (isMain) {
   const library = JSON.parse(await readFile(join(ROOT, 'content/assay.json'), 'utf8'));
   const problems = [];
   let records = 0;
-  for (const name of (await readdir(join(ROOT, 'content/schemes'))).filter((n) => n.endsWith('.json')).sort()) {
+  for (const name of (await readdir(join(ROOT, 'content/schemes')).catch((e) => (e.code === 'ENOENT' ? [] : Promise.reject(e)))).filter((n) => n.endsWith('.json')).sort()) {
     const path = `content/schemes/${name}`;
     const r = checkManifestReviews(path, JSON.parse(await readFile(join(ROOT, path), 'utf8')), library, at);
     problems.push(...r.problems);

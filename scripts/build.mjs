@@ -103,7 +103,7 @@ async function build() {
   const conceptMap = new Map(concepts.map((c) => [c.id, c]));
 
   const manifests = [];
-  for (const name of (await readdir(join(ROOT, 'content/schemes'))).filter((n) => n.endsWith('.json')).sort()) {
+  for (const name of (await readdir(join(ROOT, 'content/schemes')).catch((e) => (e.code === 'ENOENT' ? [] : Promise.reject(e)))).filter((n) => n.endsWith('.json')).sort()) {
     const m = await readJson(`content/schemes/${name}`);
     const problems = checkManifest(m, library, [...conceptMap.keys()]);
     if (m.id !== name.replace(/\.json$/, '')) problems.push(`id ${m.id} does not match the file name`);

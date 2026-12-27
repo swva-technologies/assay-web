@@ -160,7 +160,15 @@ by verdict, such as "1 proved, 1 checked". It never gets a single mark.
 | --- | --- | --- |
 | `challenge-space` | C(t, w) · (s − 1)^w ≥ 2^λ, with λ = 128, 192 or 256 for NIST categories 1, 3 and 5; compared exactly | `set`, `category`, `t`, `w`, `s` |
 | `faest-signature-size` | FAEST v3 §3.1: τℓ + n_mask · n̄_mult + 4λ + (d_zk − 1)λ + T_open·λ + n_leafcom·λτ + λ + 128 + 32 bits, with d_zk = 7, n_mask = 10, n̄_mult = 8⌈n_mult/8⌉; equal to `sig` bytes | `set`, `lambda`, `tau`, `ell`, `topen`, `nleafcom`, `nmult`, `sig` |
+| `sdith-public-key-size` | SDitH v3.0 §4.2: (λ + (n − k))/8 bytes; equal to `pk` | `set`, `lambda`, `codim`, `pk` |
+| `sdith-secret-key-size` | SDitH v3.0 §4.2: ⌈(λ + (n − k) + w·Σ(μ_i − 1))/8⌉ bytes, with `mu` written as "4,4,4,3"; equal to `sk` | `set`, `lambda`, `codim`, `w`, `mu`, `sk` |
+| `sdith-signature-size` | SDitH v3.0 §4.2: 3λ + (τ − 1)(\|wit\|₂ + (d − 1)λ + λ + B) + (λ + B) + \|wit\|₂ + (d − 1)λ + λT_open + 2λτ + 32 bits, with \|wit\|₂ = 8⌈w·Σ(μ_i − 1)/8⌉ and d the length of μ; equal to `sig` bytes | `set`, `lambda`, `tau`, `w`, `mu`, `b`, `topen`, `sig` |
+| `sdith-soundness` | SDitH v3.0 §2.2, §4.1: τκ − log₂ d + w_pow ≥ λ, compared exactly as 2^(τκ + w_pow) ≥ d · 2^λ | `set`, `lambda`, `tau`, `kappa`, `wpow`, `mu` |
+| `sdith-consistency` | SDitH v3.0 §2.1: C(τ, 2) · 2^(−(λ+B)) ≤ 2^(−λ), that is C(τ, 2) ≤ 2^B | `set`, `tau`, `b` |
 | `faest-public-key-size` | FAEST v3 §8.1: N_st-bits/8 + β·N_st-bits/8 bytes (N_st-bits = 128, β = ⌈λ/128⌉ for FAEST; N_st-bits = λ, β = 1 for FAEST-EM); equal to `pk` | `set`, `variant`, `lambda`, `pk` |
+
+A check may give `display`, how its value is written on the page (the
+challenge space as a power of two); otherwise the value is shown as it is.
 
 To add a check, give it an entry in `CHECKS` (`scripts/lib/checks.mjs`) and
 tests that confirm it against an independent count (`scripts/test/checks.test.mjs`).

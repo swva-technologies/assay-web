@@ -1,0 +1,896 @@
+{
+  "schema": "assay-web/map@1",
+  "id": "sdith",
+  "order": 2,
+  "title": "SDitH",
+  "subject": "scheme",
+  "family": "Code-based signature, proved in the head",
+  "summary": "The secret is a sparse binary vector whose product with a public matrix is published. A signature proves knowledge of it with VOLE in the head.",
+  "scope": "The cited results are generic: seed trees, VOLE from seeds, linear hashes, binary fields, Fiat–Shamir and syndrome-decoding reductions, not SDitH’s own code.",
+  "standardisation": "Third-round candidate in NIST’s additional signatures process (May 2026). This page follows the version 3.0 specification.",
+  "contentStatus": "complete",
+  "specification": {
+    "title": "The Syndrome Decoding in the Head (SD-in-the-Head) Signature Scheme: Algorithm Specifications and Supporting Documentation",
+    "version": "3.0",
+    "date": "2026-08-31",
+    "url": "https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/SDitH_specifications.pdf"
+  },
+  "provenance": {
+    "author": "Assay web app maintainers (first draft, for review)"
+  },
+  "overview": {
+    "text": [
+      "The public key is a seed that expands to a binary matrix $H = (H′ | I_{n−k})$, and a syndrome $y = Hx$. The secret $x$ is *regular*: cut into $w$ blocks, it has exactly one 1 in each. Finding such an $x$ is regular syndrome decoding, which the specification relates to syndrome decoding for random codes, a problem studied since the 1960s.",
+      "A signature is a zero-knowledge proof that the signer knows $x$. The signer commits to a compressed form of $x$ through *VOLE in the head*: seeds from one large tree become lines over $F_{2^λ}$ whose evaluation point $Δ$ is chosen only after the signer has answered. The constraints that make $x$ regular with $Hx = y$ are then checked at $Δ$, and Fiat–Shamir makes the seven-round proof a signature."
+    ]
+  },
+  "parameters": {
+    "caption": "From Tables 3, 4 and 5 of the specification: the hash-based grinding sets are the main instances, the cipher-based ones the alternatives. Every set has $q = 2$. The three size columns are recomputed on this page from the formulas of §4.2, and the soundness of each set from the rule of §4.1.",
+    "columns": [
+      {
+        "key": "set",
+        "label": "Parameter set"
+      },
+      {
+        "key": "grinding",
+        "label": "Grinding"
+      },
+      {
+        "key": "category",
+        "label": "NIST category"
+      },
+      {
+        "key": "lambda",
+        "label": "λ"
+      },
+      {
+        "key": "n",
+        "label": "n"
+      },
+      {
+        "key": "codim",
+        "label": "n − k"
+      },
+      {
+        "key": "k",
+        "label": "k"
+      },
+      {
+        "key": "w",
+        "label": "w"
+      },
+      {
+        "key": "mu",
+        "label": "μ"
+      },
+      {
+        "key": "kappa",
+        "label": "κ"
+      },
+      {
+        "key": "tau",
+        "label": "τ"
+      },
+      {
+        "key": "wpow",
+        "label": "w_pow"
+      },
+      {
+        "key": "topen",
+        "label": "T_open"
+      },
+      {
+        "key": "b",
+        "label": "B"
+      },
+      {
+        "key": "pk",
+        "label": "Public key (bytes)"
+      },
+      {
+        "key": "sk",
+        "label": "Secret key (bytes)"
+      },
+      {
+        "key": "sig",
+        "label": "Signature (bytes)"
+      }
+    ],
+    "rows": [
+      {
+        "set": "SDitH3-L1-gf2-short",
+        "grinding": "hash",
+        "category": 1,
+        "lambda": 128,
+        "n": 10360,
+        "codim": 432,
+        "k": 9928,
+        "w": 56,
+        "mu": "4,4,4,3",
+        "kappa": 11,
+        "tau": 11,
+        "wpow": 9,
+        "topen": 109,
+        "b": 16,
+        "pk": 70,
+        "sk": 147,
+        "sig": 3721
+      },
+      {
+        "set": "SDitH3-L1-gf2-fast",
+        "grinding": "hash",
+        "category": 1,
+        "lambda": 128,
+        "n": 10360,
+        "codim": 432,
+        "k": 9928,
+        "w": 56,
+        "mu": "4,4,4,3",
+        "kappa": 7,
+        "tau": 18,
+        "wpow": 4,
+        "topen": 107,
+        "b": 16,
+        "pk": 70,
+        "sk": 147,
+        "sig": 4914
+      },
+      {
+        "set": "SDitH3-L3-gf2-short",
+        "grinding": "hash",
+        "category": 3,
+        "lambda": 192,
+        "n": 18396,
+        "codim": 592,
+        "k": 17804,
+        "w": 73,
+        "mu": "4,4,4,4",
+        "kappa": 11,
+        "tau": 17,
+        "wpow": 7,
+        "topen": 169,
+        "b": 16,
+        "pk": 98,
+        "sk": 208,
+        "sig": 8484
+      },
+      {
+        "set": "SDitH3-L3-gf2-fast",
+        "grinding": "hash",
+        "category": 3,
+        "lambda": 192,
+        "n": 18396,
+        "codim": 592,
+        "k": 17804,
+        "w": 73,
+        "mu": "4,4,4,4",
+        "kappa": 7,
+        "tau": 27,
+        "wpow": 5,
+        "topen": 161,
+        "b": 16,
+        "pk": 98,
+        "sk": 208,
+        "sig": 10852
+      },
+      {
+        "set": "SDitH3-L5-gf2-short",
+        "grinding": "hash",
+        "category": 5,
+        "lambda": 256,
+        "n": 19864,
+        "codim": 800,
+        "k": 19064,
+        "w": 104,
+        "mu": "4,4,4,3",
+        "kappa": 11,
+        "tau": 23,
+        "wpow": 5,
+        "topen": 228,
+        "b": 16,
+        "pk": 132,
+        "sk": 275,
+        "sig": 15147
+      },
+      {
+        "set": "SDitH3-L5-gf2-fast",
+        "grinding": "hash",
+        "category": 5,
+        "lambda": 256,
+        "n": 19864,
+        "codim": 800,
+        "k": 19064,
+        "w": 104,
+        "mu": "4,4,4,3",
+        "kappa": 7,
+        "tau": 36,
+        "wpow": 6,
+        "topen": 216,
+        "b": 16,
+        "pk": 132,
+        "sk": 275,
+        "sig": 19144
+      },
+      {
+        "set": "SDitH3-L1-gf2-short-cipherpow",
+        "grinding": "cipher",
+        "category": 1,
+        "lambda": 128,
+        "n": 10360,
+        "codim": 432,
+        "k": 9928,
+        "w": 56,
+        "mu": "4,4,4,3",
+        "kappa": 11,
+        "tau": 11,
+        "wpow": 9,
+        "topen": 109,
+        "b": 16,
+        "pk": 70,
+        "sk": 147,
+        "sig": 3721
+      },
+      {
+        "set": "SDitH3-L1-gf2-fast-cipherpow",
+        "grinding": "cipher",
+        "category": 1,
+        "lambda": 128,
+        "n": 10360,
+        "codim": 432,
+        "k": 9928,
+        "w": 56,
+        "mu": "4,4,4,3",
+        "kappa": 7,
+        "tau": 17,
+        "wpow": 11,
+        "topen": 101,
+        "b": 16,
+        "pk": 70,
+        "sk": 147,
+        "sig": 4643
+      },
+      {
+        "set": "SDitH3-L3-gf2-short-cipherpow",
+        "grinding": "cipher",
+        "category": 3,
+        "lambda": 192,
+        "n": 18396,
+        "codim": 592,
+        "k": 17804,
+        "w": 73,
+        "mu": "4,4,4,4",
+        "kappa": 11,
+        "tau": 17,
+        "wpow": 7,
+        "topen": 169,
+        "b": 16,
+        "pk": 98,
+        "sk": 208,
+        "sig": 8484
+      },
+      {
+        "set": "SDitH3-L3-gf2-fast-cipherpow",
+        "grinding": "cipher",
+        "category": 3,
+        "lambda": 192,
+        "n": 18396,
+        "codim": 592,
+        "k": 17804,
+        "w": 73,
+        "mu": "4,4,4,4",
+        "kappa": 7,
+        "tau": 26,
+        "wpow": 12,
+        "topen": 155,
+        "b": 16,
+        "pk": 98,
+        "sk": 208,
+        "sig": 10452
+      },
+      {
+        "set": "SDitH3-L5-gf2-short-cipherpow",
+        "grinding": "cipher",
+        "category": 5,
+        "lambda": 256,
+        "n": 19864,
+        "codim": 800,
+        "k": 19064,
+        "w": 104,
+        "mu": "4,4,4,3",
+        "kappa": 11,
+        "tau": 23,
+        "wpow": 5,
+        "topen": 228,
+        "b": 16,
+        "pk": 132,
+        "sk": 275,
+        "sig": 15147
+      },
+      {
+        "set": "SDitH3-L5-gf2-fast-cipherpow",
+        "grinding": "cipher",
+        "category": 5,
+        "lambda": 256,
+        "n": 19864,
+        "codim": 800,
+        "k": 19064,
+        "w": 104,
+        "mu": "4,4,4,3",
+        "kappa": 7,
+        "tau": 36,
+        "wpow": 6,
+        "topen": 216,
+        "b": 16,
+        "pk": 132,
+        "sk": 275,
+        "sig": 19144
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "algorithms",
+      "title": "Algorithms"
+    },
+    {
+      "id": "commit",
+      "title": "Line commitments"
+    },
+    {
+      "id": "proof",
+      "title": "Proof of the secret"
+    },
+    {
+      "id": "security",
+      "title": "Security"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "keygen",
+      "title": "Key generation",
+      "kind": "algorithm",
+      "lane": "algorithms",
+      "order": 1,
+      "status": "written",
+      "purpose": "Draws a regular secret x and a seed for H′, and publishes the seed with the syndrome y = Hx.",
+      "plain": [
+        "The signer draws a secret vector with one 1 in each of $w$ blocks, and a short seed that expands to a large random binary matrix. It publishes the seed and the product of the matrix with the secret. The secret key keeps a compressed form of the secret, which is what the proof works on."
+      ],
+      "precise": [
+        "Draw $seed_{sk}, seed_{pk} ∈ \\{0,1\\}^λ$. ExpandWitness samples the $w$ positions of the ones in chunks of size $m = n/w$, giving $x$, and writes each position in mixed radix $(μ_1, …, μ_d)$, keeping $μ_j − 1$ bits of each elementary vector, so $|wit| = w · Σ (μ_i − 1)$ bits. ExpandH gives $H′$ from $seed_{pk}$, and $y = Hx$.",
+        "$pk = (seed_{pk}, y)$ has $(λ + n − k)/8$ bytes; $sk = (seed_{pk}, y, wit)$ has $⌈(λ + (n − k) + |wit|)/8⌉$ bytes."
+      ],
+      "specRef": "§3.1.1 (Algorithms 1 and 2); §4.2",
+      "goals": [
+        {
+          "id": "pk-size",
+          "text": "The public key has the size Table 4 lists for each parameter set.",
+          "check": "sdith-public-key-size"
+        },
+        {
+          "id": "sk-size",
+          "text": "The secret key has the size Table 4 lists for each parameter set.",
+          "check": "sdith-secret-key-size"
+        }
+      ]
+    },
+    {
+      "id": "sign",
+      "title": "Signing",
+      "kind": "algorithm",
+      "lane": "algorithms",
+      "order": 2,
+      "status": "written",
+      "purpose": "Commits to the witness as lines, answers the batched constraint check, and opens the lines at Δ.",
+      "plain": [
+        "Signing runs an interactive proof and replaces the verifier with a hash. The signer commits to its witness as lines over a large field and proves the commitments consistent; a hash picks random weights that combine all constraints into one polynomial, whose coefficients the signer sends; a hash of those picks the point $Δ$, and the signer opens its lines there."
+      ],
+      "precise": [
+        {
+          "steps": [
+            "Draw a fresh $salt$ and root seed $rseed$, both of $λ$ bits.",
+            "BLC.Commit$(salt, rseed, wit)$ commits to degree-1 vector polynomials $P_{wit}$ with $P_{wit}(0) = wit$ and $P_{rnd}$ with $P_{rnd}(0)$ uniform in $F_2^{(d−1)λ}$, giving the digest $h_{lines}$ and the public values $aux$.",
+            "PIOP.Prover.Run gives $P_α(X) = Σ_{0<i≤d} α_i X^i$, and $h_{piop} = Hash_{piop}(pk, h_{lines}, α_1, …, α_d, msg)$.",
+            "BLC.OpenRandomEvaluation$(key, h_{piop})$ gives the opening $pdecom$; the signature is $salt ‖ h_{piop} ‖ aux ‖ pdecom ‖ (α_2, …, α_d)$."
+          ]
+        },
+        "Its size in bits is $3λ + (τ − 1)(|wit|_2 + (d − 1)λ + λ + B) + (λ + B) + |wit|_2 + (d − 1)λ + λT_{open} + 2λτ + 32$, with $|wit|_2 = 8⌈|wit|/8⌉$."
+      ],
+      "specRef": "§3.1.2 (Algorithm 3); §4.2",
+      "goals": [
+        {
+          "id": "sig-size",
+          "text": "The size formula gives the signature size Tables 4 and 5 list for each parameter set.",
+          "check": "sdith-signature-size"
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Verification",
+      "kind": "algorithm",
+      "lane": "algorithms",
+      "order": 3,
+      "status": "written",
+      "purpose": "Recovers the lines’ values at Δ from the opening, recomputes α_1, and checks the hash.",
+      "plain": [
+        "The verifier rebuilds its side of the commitments from the revealed seeds, which gives it the values of the signer’s lines at $Δ$. It computes the combined constraint at $Δ$ from those values, recovers the one coefficient the signature leaves out, and accepts if hashing everything gives back the hash in the signature."
+      ],
+      "precise": [
+        "BLC.RecomputeEvaluation$(aux, pdecom, salt, h_{piop})$ gives $Δ$, $p_{wit} = P_{wit}(Δ)$, $p_{rnd} = P_{rnd}(Δ)$ and $h_{lines}$, or rejects. PIOP.Verifier.Run gives $p_α = P_α(Δ)$; set $α_1 = Δ^{−1}(p_α − Σ_{i=2}^{d} α_i Δ^i)$ and accept if $Hash_{piop}(pk, h_{lines}, α_1, …, α_d, msg) = h_{piop}$."
+      ],
+      "specRef": "§3.1.3 (Algorithm 4)",
+      "goals": [
+        {
+          "id": "correct",
+          "text": "Every signature the signing algorithm outputs is accepted."
+        }
+      ]
+    },
+    {
+      "id": "bavc",
+      "title": "Seed-tree commitment",
+      "kind": "construction",
+      "lane": "commit",
+      "order": 1,
+      "status": "written",
+      "concept": "seed-trees",
+      "purpose": "Commits to τ vectors of N seeds with one tree and one hash, and opens all but one seed of each.",
+      "plain": [
+        "One root seed grows into a single binary tree with $τN$ leaves, dealt out in turn to the $τ$ repetitions. Each leaf is committed and one hash of the commitments commits to all of them. Opening all but one leaf per repetition takes the inner nodes that cover the other leaves; paths to the hidden leaves often merge, so fewer nodes are needed than with $τ$ separate trees."
+      ],
+      "precise": [
+        "BAVC.Commit expands a GGM tree with ExpandSeed$(salt, ·, i)$ to $τ · N$ leaves; the $i$-th seed of repetition $e$ is leaf $τ · N + iτ + e$. CommitSeed commits each seed, $hash\\_com[e] = Hash_{bavc}$ of repetition $e$’s commitments, and $h_{com} = Hash_{bavc}(salt, hash\\_com[0], …, hash\\_com[τ − 1])$.",
+        "BAVC.Open finds the fewest nodes from which every leaf but the $τ$ hidden ones can be recomputed, and returns $⊥$ when there are more than $T_{open}$, so the signer draws another challenge. With $N = 256$ and $τ = 16$, at most 110 nodes are needed with probability about 0.2, against 128 for separate trees."
+      ],
+      "specRef": "§2.2 (AVC optimizations); §3.2.4 (Algorithms 7 and 8)",
+      "goals": [
+        {
+          "id": "cover",
+          "text": "From the published nodes the verifier recomputes the seed of every opened leaf, and of no hidden leaf.",
+          "establishedBy": [
+            "seed-tree"
+          ]
+        },
+        {
+          "id": "binding",
+          "text": "The commitment binds the signer to every leaf seed, and hides the unopened ones."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "title": "Lines from seeds",
+      "kind": "construction",
+      "lane": "commit",
+      "order": 2,
+      "status": "written",
+      "concept": "vole-from-seeds",
+      "purpose": "Turns N committed seeds into a line u·X + v whose value at any one label can be opened from the other seeds.",
+      "plain": [
+        "Each seed of a repetition is stretched into a long random string. The signer adds them all up, and also adds them up weighted by each seed’s label. Together the two sums are a line. A verifier who later sees every seed but one can compute the line’s value at the missing seed’s label, and learns nothing else about it."
+      ],
+      "precise": [
+        "With $r_{rnd,i} = PRG(seeds[e][i])$, $P^{(e)}(X) = r^{(e)}_{acc} X + r^{(e)}_{base}$, where $r_{acc} = Σ_i r_{rnd,i}$ and $r_{base} = −Σ_i ϕ_{Gray}(i) · r_{rnd,i}$ over $F_{2^κ}$. From every seed but the $i^*$-th the verifier computes $P(ϕ_{Gray}(i^*)) = Σ_{i ≠ i^*} (ϕ_{Gray}(i^*) − ϕ_{Gray}(i)) · r_{rnd,i}$.",
+        "$ϕ_{Gray}(i) = bin_κ(i) ⊕ (bin_κ(i) ≫ 1)$ labels the leaves; consecutive labels differ in one bit, so both sums cost $2N$ bit operations. Bit $j$ of the opened value is $v_j ⊕ δ_j u$, with $u = r_{acc}$, $v_j$ the sum over leaves whose label has bit $j$ set, and $δ = ϕ_{Gray}(i^*)$."
+      ],
+      "specRef": "§2.1 (The TCitH-GGM approach); §3.2.5 (Gray code ϕ_Gray)",
+      "goals": [
+        {
+          "id": "rows",
+          "text": "Labelling the leaves by $ϕ_{Gray}$, the verifier’s value is $v_j ⊕ δ_j u$ in each bit, whatever the hidden seed was.",
+          "establishedBy": [
+            "vole-from-seeds"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "merge",
+      "title": "Merging lines",
+      "kind": "construction",
+      "lane": "commit",
+      "order": 3,
+      "status": "written",
+      "purpose": "Corrects τ lines to one leading term and merges them into one line over F_{2^λ}, opened at a point from N^τ.",
+      "plain": [
+        "Each repetition gives a line over a small field with its own random slope. The signer publishes corrections so that every line has the first one’s slope; read side by side, the lines become one line over the large field, which can be opened at any of $N^τ$ points. The witness sits in the constant term, which a final swap of coefficients arranges."
+      ],
+      "precise": [
+        "$Δr^{(e)} = r^{(0)}_{acc} − r^{(e)}_{acc}$ for $e > 0$ makes every $P′^{(e)}$ have leading term $r^{(0)}_{acc}$. $ψ(v) = Σ_{i<τκ} v_i ξ^i$, with $ξ$ of Table 2, merges them: $P̂(X) = r^{(0)}_{acc} X + ψ(r^{(0)}_{base}, …, r^{(τ−1)}_{base})$, and $P̂(ψ(ϕ(i^{(0)}), …, ϕ(i^{(τ−1)})))$ is $ψ$ of the small openings.",
+        "The witness should be the constant term, but merging needs it in the leading term, so the lines committed are $P_{rnd} = X · P̂_{rnd}(1/X)$ and $P_{wit} = X · P̂_{wit}(1/X) + Δ_{wit}$ with $Δ_{wit} = wit − P̂_{wit}(∞)$ published; $P(Δ) = Δ · P̂(Δ^{−1})$."
+      ],
+      "specRef": "§2.1 (The VOLEitH approach; Witness as constant term); §3.2.5 (The function ψ; Commitment routine)",
+      "context": [
+        "vole-correlation"
+      ],
+      "goals": [
+        {
+          "id": "merged",
+          "text": "The merged line opens at $Δ$ to $ψ$ of the τ small openings, and its constant terms are the witness."
+        }
+      ]
+    },
+    {
+      "id": "consistency",
+      "title": "Consistency check",
+      "kind": "construction",
+      "lane": "commit",
+      "order": 4,
+      "status": "written",
+      "purpose": "Hashes every repetition’s line with one random matrix, so lines with different leading terms are caught.",
+      "plain": [
+        "Merging only makes sense if the $τ$ lines really share a leading term. Before learning $Δ$, the signer applies one random matrix to every line and reveals the results; the verifier checks that they share a leading term and, after the opening, that they match its own values. The committed vectors end in $λ + B$ random coordinates, so the check reveals nothing about the witness."
+      ],
+      "precise": [
+        "A random $M$ from the verifier gives $α′_{plain} = [M | I_{λ+B}] · r^{(0)}_{acc} ∈ F_2^{λ+B}$ and $α′^{(e)}_{base} = [M | I_{λ+B}] · r^{(e)}_{base}$ for each $e$. A cheat passes for some pair with probability at most $\\binom{τ}{2} ε_{check}$, where $ε_{check} = \\max_{v≠u} Pr[Mv = Mu]$; $B$ is chosen so that $\\binom{τ}{2} ε_{check} ≤ 2^{−λ}$. For $[M | I_{λ+B}]$ with $M$ uniform, $ε_{check} ≤ 2^{−(λ+B)}$. Assay states this for $[I | M]$, the same matrix with its columns reordered."
+      ],
+      "specRef": "§2.1 (The VOLEitH approach, consistency check); §3.2.5 (Commitment routine)",
+      "goals": [
+        {
+          "id": "sound",
+          "text": "For a uniform $M$, $[M | I_{λ+B}]$ sends a given nonzero vector to zero with probability at most $2^{−(λ+B)}$.",
+          "establishedBy": [
+            "vole-hash"
+          ]
+        },
+        {
+          "id": "pairs",
+          "text": "$B$ is large enough: $\\binom{τ}{2} · 2^{−(λ+B)} ≤ 2^{−λ}$.",
+          "check": "sdith-consistency"
+        }
+      ]
+    },
+    {
+      "id": "challenge",
+      "title": "Choosing Δ",
+      "kind": "primitive",
+      "lane": "commit",
+      "order": 5,
+      "status": "written",
+      "purpose": "Hashes the proof to the hidden leaves and Δ, retrying until the grinding bits are zero and the opening fits.",
+      "plain": [
+        "The last challenge picks, for each repetition, the leaf that stays hidden, and those choices together give the point $Δ$. The signer rehashes with a counter until $w_{pow}$ extra bits come out zero and the opening needs at most $T_{open}$ nodes. A forger pays the same hashes for each attempt, so the trees can be smaller than $λ$ bits of soundness alone would need."
+      ],
+      "precise": [
+        "ExpandEvaluationChallenge$(h_{piop}, ctr)$ gives $i^{*(0)}, …, i^{*(τ−1)} ∈ \\{0, …, N − 1\\}$, $Δ_{inv} = ψ(…)$ and a $w_{pow}$-bit $v_{pow}$; the signer increments $ctr$ until $v_{pow} = 0$, $Δ_{inv} ≠ 0$ and BAVC.Open does not refuse, and $Δ = Δ_{inv}^{−1}$. The parameters satisfy $(d / N^τ) · 2^{−w_{pow}} ≤ 2^{−λ}$, that is $τκ − \\log_2 d + w_{pow} ≥ λ$. Rejection by $T_{open}$ shrinks the challenge space by the factor of hashes it costs on average, so the work a forger spends per accepted challenge grows by the same factor."
+      ],
+      "specRef": "§2.2 (AVC optimizations; Fiat–Shamir transformation and grinding); §3.2.5 (Opening routine); §4.1",
+      "goals": [
+        {
+          "id": "soundness",
+          "text": "Each parameter set satisfies $τκ − \\log_2 d + w_{pow} ≥ λ$.",
+          "check": "sdith-soundness"
+        },
+        {
+          "id": "grinding",
+          "text": "Grinding and rejection leave the chance that one hash yields a challenge a cheater can answer as it was."
+        }
+      ]
+    },
+    {
+      "id": "witness",
+      "title": "Compressed witness",
+      "kind": "data",
+      "lane": "proof",
+      "order": 1,
+      "status": "written",
+      "purpose": "Writes each block of x as a tensor product of d small one-hot vectors, and keeps their bits.",
+      "plain": [
+        "Each block of the secret has a single 1 among $n/w$ places. Instead of committing to all those bits, the signer writes the block as a tensor product of $d$ short vectors, each with a single 1, and commits only to the short vectors, dropping each one’s last bit, which the others determine. With arities $(4, 4, 4, 3)$, a block costs 11 witness bits."
+      ],
+      "precise": [
+        "Each block is a tensor product $e_i = b_{i,1} ⊗ … ⊗ b_{i,d}$, where $b_{i,j} = (b_{i,j,1}, …, b_{i,j,μ_j−1}, 1 − Σ_k b_{i,j,k})$; the witness holds the bits $b_{i,j,k}$, $|wit| = w · Σ_j (μ_j − 1)$ bits. Arities of 4 rather than 2 cost a few witness bits and lower the constraint degree to $d$; the specification picks $d$ to minimise $|wit| + λ(d − 1)$, giving $μ = (4,4,4,3)$ or $(4,4,4,4)$."
+      ],
+      "specRef": "§2.2 (SD modeling); §3.1.1 (Algorithm 1); §4.1",
+      "goals": []
+    },
+    {
+      "id": "constraints",
+      "title": "RSD constraints",
+      "kind": "construction",
+      "lane": "proof",
+      "order": 2,
+      "status": "written",
+      "purpose": "Writes ‘x is regular and Hx = y’ as polynomial equations of degree at most d in the witness bits.",
+      "plain": [
+        "Two kinds of equation describe the secret. Each short vector must have at most one 1 among its kept bits, which are quadratic equations, combined into one polynomial per vector. And the secret built from the tensor products must satisfy $Hx = y$; each coordinate of $x$ is a product of $d$ terms, each linear in the witness bits, so these equations have degree $d$."
+      ],
+      "precise": [
+        "Unitary check: rather than the $O(μ_j^2)$ products $w_{i,j,k} w_{i,j,k′}$, one polynomial $D_{i,j} ∈ F_2[Y]$ of degree $(μ_j − 3)μ_j + 1 < 32$ must vanish for each $i, j$; since $d ≤ 4$, that is $Σ_j ξ^{32(j−1)} D_{i,j}(ξ) = 0$ in $F_{2^λ}$, batched over $i$ with random weights.",
+        "Linear check: $v = Σ_{i,j} (e_i)_j h_{i·m+j} − y = 0$, embedded block-wise in $F_{2^λ}$ by $Φ$ and batched as $γ^⊤ Φ(v) = 0$; a tree of multiplexers evaluates it with $μ_j − 1$ multiplications per gate."
+      ],
+      "specRef": "§2.2 (SD modeling); §3.2.6 (Checking elementary vectors; Checking RSD linear constraints; Mux tree)",
+      "goals": [
+        {
+          "id": "exact",
+          "text": "The constraints all hold exactly when the witness bits encode a regular $x$ with $Hx = y$."
+        }
+      ]
+    },
+    {
+      "id": "fields",
+      "title": "Binary fields",
+      "kind": "primitive",
+      "lane": "proof",
+      "order": 3,
+      "status": "written",
+      "concept": "binary-fields",
+      "purpose": "The fields with 2^128, 2^192 and 2^256 elements the proof works in, as polynomials modulo fixed moduli.",
+      "plain": [
+        "The secret’s bits live in $F_2$; the proof works in a field of $2^λ$ elements, where a random point is unpredictable enough. Its elements are bit strings, multiplied as polynomials and reduced modulo a fixed polynomial, which must be irreducible for the result to be a field."
+      ],
+      "precise": [
+        "$F_{2^{128}} = F_2[ξ]/⟨ξ^{128} + ξ^7 + ξ^2 + ξ + 1⟩$, $F_{2^{192}} = F_2[ξ]/⟨ξ^{192} + ξ^7 + ξ^2 + ξ + 1⟩$ and $F_{2^{256}} = F_2[ξ]/⟨ξ^{256} + ξ^{10} + ξ^5 + ξ^2 + 1⟩$, for categories I, III and V."
+      ],
+      "specRef": "§4.1 (Table 2)",
+      "goals": [
+        {
+          "id": "moduli",
+          "text": "The three moduli of Table 2 are irreducible.",
+          "establishedBy": [
+            "binary-field-moduli"
+          ]
+        },
+        {
+          "id": "arith",
+          "text": "Carry-less multiplication followed by reduction modulo an irreducible modulus is multiplication in the field.",
+          "establishedBy": [
+            "binary-field-arith"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "piop",
+      "title": "Batched check",
+      "kind": "construction",
+      "lane": "proof",
+      "order": 4,
+      "status": "written",
+      "concept": "quicksilver",
+      "purpose": "Combines every constraint into one masked polynomial whose value at the hidden point Δ the verifier can check.",
+      "plain": [
+        "Random weights combine all the constraints into one. Applied to the committed lines, the combination is a polynomial of degree $d$ whose constant term is zero exactly when the constraints hold, up to a small chance. The signer sends its other coefficients, hidden by a random mask; the verifier evaluates the same combination on its values at $Δ$ and checks they agree. A false combination agrees for at most $d$ values of $Δ$."
+      ],
+      "precise": [
+        "With weights $γ$ from the verifier, $P_α(X) = P_0(X) · X + Σ_j γ_j f_j(P_1(X), …, P_{|wit|}(X))$, where $P_0 = Σ_{i=0}^{d−2} Σ_{j=0}^{λ−1} ξ^j P_{rnd,i,j}(X) X^{d−2−i}$ masks the answer. The verifier checks $P_α(0) = 0$, which the signature’s form $Σ_{i>0} α_i X^i$ enforces, and $P_α(Δ) · Δ = v_0 · Δ + Σ_j γ_j f_j(v_1, …, v_n)$.",
+        "If some constraint fails, the constant term is zero with probability $2^{−λ}$ over $γ$; otherwise the check passes for at most $d$ of the $|S|$ points, so the error is $2^{−λ} + (1 − 2^{−λ}) d/|S|$, with $|S| = N^τ$. This is the degree argument of QuickSilver’s check, written for constants rather than leading coefficients."
+      ],
+      "specRef": "§2.1 (VOLEitH in the PIOP formalism; Security analysis); §3.2.6",
+      "context": [
+        "quicksilver"
+      ],
+      "goals": [
+        {
+          "id": "sound",
+          "text": "A false batched constraint of degree at most $d$ passes for at most $d$ values of $Δ$, and true constraints always pass."
+        },
+        {
+          "id": "zk",
+          "text": "$P_α$ and one evaluation of each line reveal nothing about the witness beyond the constraints holding."
+        }
+      ]
+    },
+    {
+      "id": "fiat-shamir",
+      "title": "Fiat–Shamir",
+      "kind": "construction",
+      "lane": "proof",
+      "order": 5,
+      "status": "written",
+      "concept": "fiat-shamir",
+      "purpose": "Replaces the three challenges of the seven-round proof with hashes of what was sent before each one.",
+      "plain": [
+        "The interactive proof has three challenges: the consistency matrix, the weights that combine the constraints, and the point $Δ$. Each becomes the output of a hash of the messages that precede it, with a fresh salt per signature for domain separation. Forging then means making a hash answer helpfully; the security argument bounds that round by round."
+      ],
+      "precise": [
+        "Each challenge is the output of an extendable-output function on the data the prover would send before it: $M$, then $γ_1, …, γ_m$, then $Δ$ with the hidden leaves, from $h_{piop} = Hash_{piop}(pk, h_{lines}, α_1, …, α_d, msg)$. The random $salt$ separates signatures and avoids seed collisions."
+      ],
+      "specRef": "§2.2 (Fiat–Shamir transformation and grinding); §3.2.3",
+      "goals": [
+        {
+          "id": "cma",
+          "text": "For multi-round Fiat–Shamir signatures, forgery is bounded by key recovery, the round-by-round error times the hash queries, and the cost of simulating signatures.",
+          "establishedBy": [
+            "multiround-cma"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forgery",
+      "title": "Forgery bound",
+      "kind": "property",
+      "lane": "security",
+      "order": 1,
+      "status": "written",
+      "purpose": "Unforgeability under chosen-message attack, from syndrome decoding, in the random-oracle and ideal-cipher models.",
+      "plain": [
+        "The specification argues that forging needs either solving the syndrome decoding instance or beating the soundness of the proof, as in other signatures built this way. It gives the argument and the techniques, and says a formal proof will come in a later version."
+      ],
+      "precise": [
+        "Assumptions: SD is $(ε_{sd}, t)$-hard; the hash is a random oracle; the block cipher is an ideal cipher. In those models EUF-CMA security follows from the soundness and zero knowledge of the underlying proof; the specification defers the formal proof to a future version and points to the GGM-tree literature for its techniques."
+      ],
+      "specRef": "§5.3",
+      "goals": [
+        {
+          "id": "euf-cma",
+          "text": "In the random-oracle and ideal-cipher models, a forger yields a syndrome decoding solver, up to the soundness and simulation terms."
+        }
+      ]
+    },
+    {
+      "id": "regular",
+      "title": "Regular syndrome decoding",
+      "kind": "problem",
+      "lane": "security",
+      "order": 2,
+      "status": "written",
+      "purpose": "The key’s problem: find a regular x with Hx = y. Chosen so an RSD solver would give an SD solver.",
+      "plain": [
+        "The keys are instances of regular syndrome decoding. The specification’s Theorem 5.1 shows that a solver for it would also solve ordinary syndrome decoding with a little more redundancy, losing a factor that the parameters compensate. One step of its proof is heuristic; Assay proves the reduction with an exact additive term instead."
+      ],
+      "precise": [
+        "Theorem 5.1: for $k_{sd} ≤ k_{rsd} ≤ n − w \\log_2(n/w) − \\log_2 θ$, an RSD solver with success $ε_{rsd}$ gives an SD solver on $(n, k_{sd}, w)$ with $ε_{sd} ≥ e^{−1/θ} (n/w)^w / \\binom{n}{w} · ε_{rsd}$: permute the columns, drop $k_{rsd} − k_{sd}$ rows, solve, and keep the answer if it satisfies the dropped rows. The factor $e^{−1/θ}$ is the specification’s heuristic estimate that the answer is unique.",
+        "Assay proves, for uniform matrices, $(n/w)^w / \\binom{n}{w} · (ε_{rsd} − δ) ≤ ε_{sd}$ with $δ = (R − 1)/2^{n−k_{rsd}}$ and $R = (n/w)^w$ regular vectors; under the rule above $δ < 1/θ$. Separately, SD with a uniform matrix reduces to RSD with a systematic one, as the keys are drawn, losing also $1/p$ for $p$ the probability that a uniform square matrix is invertible."
+      ],
+      "specRef": "§5.1 (Theorem 5.1); §4.1",
+      "goals": [
+        {
+          "id": "theorem",
+          "text": "An RSD solver with success $ε_{rsd}$ gives an SD solver with success at least $e^{−1/θ} (n/w)^w / \\binom{n}{w} · ε_{rsd}$."
+        },
+        {
+          "id": "exact",
+          "text": "For uniform matrices, $(n/w)^w / \\binom{n}{w} · (ε_{rsd} − (R − 1)/2^{n−k_{rsd}})$ is at most the SD solver’s success.",
+          "establishedBy": [
+            "sd-truncation"
+          ]
+        },
+        {
+          "id": "systematic",
+          "text": "SD with a uniform matrix reduces to RSD with a systematic matrix of the same size.",
+          "establishedBy": [
+            "sd-systematic"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sd",
+      "title": "Syndrome decoding",
+      "kind": "problem",
+      "lane": "security",
+      "order": 3,
+      "status": "written",
+      "concept": "syndrome-decoding",
+      "purpose": "Find a vector of weight w with a given syndrome under a random binary matrix: the assumption the keys rest on.",
+      "plain": [
+        "Syndrome decoding for random binary codes has been attacked since Prange in the 1960s, through Stern, Dumer and the memory-hungry algorithms after 2010. The parameters are chosen so that the best known attacks on the corresponding unstructured instance cost more than the target, plus the reduction’s loss. Assay states the problems and reductions, and assumes neither hard."
+      ],
+      "precise": [
+        "$k_{sd} = n − ⌈\\log_2 \\binom{n}{w}⌉$, the largest SD dimension of density at most 1. For $λ′ ∈ \\{143, 207, 272\\}$ the best binary SD attacks on $(n, k_{sd}, w)$ must cost more than $λ′ + \\log_2(\\binom{n}{w} / (n/w)^w) + 1/(θ \\ln 2)$ bits, estimated with the Syndrome Decoding Estimator, a logarithmic memory-access cost and memory up to $2^{143}$ (category I) or $2^{160}$ (III, V)."
+      ],
+      "specRef": "§4.1 (RSD parameters; equation (10)); §5.2",
+      "goals": [
+        {
+          "id": "hard",
+          "text": "The best known attacks on the corresponding SD instances cost more than the target plus the reduction’s loss."
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "keygen",
+      "to": "witness",
+      "type": "uses"
+    },
+    {
+      "from": "keygen",
+      "to": "regular",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "merge",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "piop",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "fiat-shamir",
+      "type": "uses"
+    },
+    {
+      "from": "verify",
+      "to": "merge",
+      "type": "uses"
+    },
+    {
+      "from": "verify",
+      "to": "piop",
+      "type": "uses"
+    },
+    {
+      "from": "verify",
+      "to": "fiat-shamir",
+      "type": "uses"
+    },
+    {
+      "from": "lines",
+      "to": "bavc",
+      "type": "uses"
+    },
+    {
+      "from": "merge",
+      "to": "lines",
+      "type": "uses"
+    },
+    {
+      "from": "merge",
+      "to": "consistency",
+      "type": "uses"
+    },
+    {
+      "from": "fiat-shamir",
+      "to": "challenge",
+      "type": "uses"
+    },
+    {
+      "from": "challenge",
+      "to": "bavc",
+      "type": "uses"
+    },
+    {
+      "from": "piop",
+      "to": "constraints",
+      "type": "uses"
+    },
+    {
+      "from": "piop",
+      "to": "merge",
+      "type": "uses"
+    },
+    {
+      "from": "piop",
+      "to": "fields",
+      "type": "uses"
+    },
+    {
+      "from": "constraints",
+      "to": "witness",
+      "type": "uses"
+    },
+    {
+      "from": "forgery",
+      "to": "fiat-shamir",
+      "type": "uses"
+    },
+    {
+      "from": "forgery",
+      "to": "regular",
+      "type": "reduces-to",
+      "reading": true,
+      "note": "The specification argues this and defers the formal proof (§5.3); Assay’s multi-round bound is generic and is not stated for SDitH’s keys or commitments."
+    },
+    {
+      "from": "regular",
+      "to": "sd",
+      "type": "reduces-to",
+      "basis": "sd-truncation",
+      "note": "With an additive term in place of the specification’s heuristic factor; meaningful only when the RSD success exceeds that term."
+    }
+  ],
+  "limits": [
+    "The Assay results cited here are generic: seed trees, VOLE from seeds, linear hashes, binary fields, multi-round Fiat–Shamir and the reductions between syndrome-decoding problems. None is stated for SDitH’s own algorithms, byte encodings or parameter sets.",
+    "The specification gives no formal proof of unforgeability in version 3.0; it states the assumptions and defers the proof. The reductions between SD and RSD relate one problem’s hardness to the other’s; they are not evidence that either problem is hard.",
+    "The size and soundness columns are recomputed from the published formulas; they check the specification’s arithmetic, not an implementation."
+  ]
+}

@@ -25,7 +25,7 @@ const { repository, commit: pin, statusSource } = library.assay;
 
 // Every claim cited from Assay: the library's, and inline ones in manifests.
 const claims = Object.entries(library.claims).map(([id, c]) => [`\`${id}\``, c]);
-for (const name of (await readdir(join(ROOT, 'content/schemes'))).filter((n) => n.endsWith('.json')).sort()) {
+for (const name of (await readdir(join(ROOT, 'content/schemes')).catch((e) => (e.code === 'ENOENT' ? [] : Promise.reject(e)))).filter((n) => n.endsWith('.json')).sort()) {
   const m = JSON.parse(await readFile(join(ROOT, 'content/schemes', name), 'utf8'));
   for (const b of m.blocks) {
     (b.claims ?? []).forEach((c, i) => {

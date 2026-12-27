@@ -17,7 +17,7 @@ const outputs = await buildOutputs();
 const site = JSON.parse(await readFile(join(ROOT, 'content/site.json'), 'utf8'));
 const BASE = new URL(site.url).pathname;
 const library = JSON.parse(await readFile(join(ROOT, 'content/assay.json'), 'utf8'));
-const manifests = await Promise.all((await readdir(join(ROOT, 'content/schemes'))).filter((n) => n.endsWith('.json'))
+const manifests = await Promise.all((await readdir(join(ROOT, 'content/schemes')).catch(() => [])).filter((n) => n.endsWith('.json'))
   .map(async (n) => JSON.parse(await readFile(join(ROOT, 'content/schemes', n), 'utf8'))));
 
 const submissions = await Promise.all((await readdir(join(ROOT, 'content/submissions')).catch(() => [])).filter((n) => n.endsWith('.json'))

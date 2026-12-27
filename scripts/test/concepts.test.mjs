@@ -26,12 +26,12 @@ test('a concept is refused for an unknown claim, a specRef key it does not list,
 });
 
 test('a block links a concept only in format 1.1, and only one that exists', async () => {
-  const sdith = await read('content/schemes/sdith.json');
+  const manifest = await read('scripts/test/fixtures/example-manifest.json');
   const ids = concepts.map((c) => c.id);
-  assert.deepEqual(checkManifest(sdith, library, ids), []);
-  assert.match(checkManifest({ ...sdith, schema: 'assay-web/scheme@1' }, library, ids).join(), /concept needs schema/);
-  assert.match(checkManifest(sdith, library, ids.filter((i) => i !== 'binary-fields')).join(), /not a concept page/);
-  const plain = { ...sdith, schema: 'assay-web/scheme@1', blocks: sdith.blocks.map(({ concept, ...b }) => b) };
+  assert.deepEqual(checkManifest(manifest, library, ids), []);
+  assert.match(checkManifest({ ...manifest, schema: 'assay-web/scheme@1' }, library, ids).join(), /concept needs schema/);
+  assert.match(checkManifest(manifest, library, ids.filter((i) => i !== 'binary-fields')).join(), /not a concept page/);
+  const plain = { ...manifest, schema: 'assay-web/scheme@1', blocks: manifest.blocks.map(({ concept, ...b }) => b) };
   assert.deepEqual(checkManifest(plain, library, ids), [], 'a 1.0 manifest is still read');
 });
 

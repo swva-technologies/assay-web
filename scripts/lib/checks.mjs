@@ -19,6 +19,22 @@ import { challengeCount, log2Big } from '../../js/lib/challenge.js';
    and are not given a λ here. */
 const LAMBDA = { 1: 128, 3: 192, 5: 256 };
 
+function wholeNumbers(r, keys) {
+  for (const k of keys) if (!Number.isInteger(r[k]) || r[k] < 0) throw new Error(`${r.set}: ${k} must be a whole number`);
+}
+
+/* SDitH's arities μ = (μ_1, …, μ_d), written in the table as "4,4,4,3". */
+function arities(r) {
+  const mu = typeof r.mu === 'string' ? r.mu.split(',').map((x) => Number(x.trim())) : [];
+  if (!mu.length || mu.some((x) => !Number.isInteger(x) || x < 2)) throw new Error(`${r.set}: μ must list whole numbers of at least 2, such as "4,4,4,3"`);
+  return mu;
+}
+
+/* w · Σ (μ_i − 1): the witness keeps μ_i − 1 bits of each elementary vector. */
+function witnessBits(r) {
+  return r.w * arities(r).reduce((s, x) => s + x - 1, 0);
+}
+
 export const CHECKS = {
   'challenge-space': {
     title: 'The challenge space reaches 2^λ',
@@ -66,6 +82,78 @@ export const CHECKS = {
         if (r.variant === 'FAEST') { nst = 128; beta = Math.ceil(r.lambda / 128); } else if (r.variant === 'FAEST-EM') { nst = r.lambda; beta = 1; } else throw new Error(`${r.set}: variant must be FAEST or FAEST-EM`);
         const bytes = nst / 8 + (beta * nst) / 8;
         return { set: String(r.set), value: `${bytes} B`, target: `${r.pk} B`, meets: bytes === r.pk };
+      });
+    },
+  },
+  'sdith-public-key-size': {
+    title: 'The public key size follows from the parameters',
+    formula: 'bytes = (λ + (n − k)) / 8: the seed of H′ and the syndrome y (SDitH v3.0, §4.2)',
+    columns: ['set', 'lambda', 'codim', 'pk'],
+    run(rows) {
+      return rows.map((r) => {
+        wholeNumbers(r, ['lambda', 'codim', 'pk']);
+        const bits = r.lambda + r.codim;
+        if (bits % 8 !== 0) throw new Error(`${r.set}: ${bits} bits is not a whole number of bytes`);
+        return { set: String(r.set), value: `${bits / 8} B`, target: `${r.pk} B`, meets: bits / 8 === r.pk };
+      });
+    },
+  },
+  'sdith-secret-key-size': {
+    title: 'The secret key size follows from the parameters',
+    formula: 'bytes = ⌈(λ + (n − k) + w · Σ (μ_i − 1)) / 8⌉: the seed of H′, the syndrome y and the witness (SDitH v3.0, §4.2)',
+    columns: ['set', 'lambda', 'codim', 'w', 'mu', 'sk'],
+    run(rows) {
+      return rows.map((r) => {
+        wholeNumbers(r, ['lambda', 'codim', 'w', 'sk']);
+        const bits = r.lambda + r.codim + witnessBits(r);
+        const bytes = Math.ceil(bits / 8);
+        return { set: String(r.set), value: `${bytes} B`, target: `${r.sk} B`, meets: bytes === r.sk };
+      });
+    },
+  },
+  'sdith-signature-size': {
+    title: 'The signature size follows from the parameters',
+    formula: 'bits = 3λ + (τ − 1)(|wit|₂ + (d − 1)λ + λ + B) + (λ + B) + |wit|₂ + (d − 1)λ + λT_open + 2λτ + 32, with |wit|₂ = 8⌈w · Σ (μ_i − 1) / 8⌉ and d the number of arities μ_i (SDitH v3.0, §4.2); bytes = bits / 8',
+    columns: ['set', 'lambda', 'tau', 'w', 'mu', 'b', 'topen', 'sig'],
+    run(rows) {
+      return rows.map((r) => {
+        wholeNumbers(r, ['lambda', 'tau', 'w', 'b', 'topen', 'sig']);
+        if (r.tau < 1) throw new Error(`${r.set}: τ counts repetitions, at least 1`);
+        const [lambda, tau, b, topen] = [r.lambda, r.tau, r.b, r.topen].map(BigInt);
+        const d = BigInt(arities(r).length);
+        const wit = 8n * ((BigInt(witnessBits(r)) + 7n) / 8n);
+        const bits = 3n * lambda + (tau - 1n) * (wit + (d - 1n) * lambda + lambda + b) + (lambda + b) + wit + (d - 1n) * lambda + lambda * topen + 2n * lambda * tau + 32n;
+        if (bits % 8n !== 0n) throw new Error(`${r.set}: ${bits} bits is not a whole number of bytes`);
+        const bytes = bits / 8n;
+        return { set: String(r.set), value: `${bytes} B`, target: `${r.sig} B`, meets: bytes === BigInt(r.sig) };
+      });
+    },
+  },
+  'sdith-soundness': {
+    title: 'Repetitions and grinding reach λ bits',
+    formula: 'τκ − log₂ d + w_pow ≥ λ, that is (d / N^τ) · 2^(−w_pow) ≤ 2^(−λ) with N = 2^κ and d the number of arities μ_i (SDitH v3.0, §2.2 and §4.1)',
+    columns: ['set', 'lambda', 'tau', 'kappa', 'wpow', 'mu'],
+    display: (value) => `${value} bits`,
+    run(rows) {
+      return rows.map((r) => {
+        wholeNumbers(r, ['lambda', 'tau', 'kappa', 'wpow']);
+        const d = arities(r).length;
+        const exponent = BigInt(r.tau * r.kappa + r.wpow);
+        const meets = 2n ** exponent >= BigInt(d) * 2n ** BigInt(r.lambda);
+        return { set: String(r.set), value: (r.tau * r.kappa + r.wpow - Math.log2(d)).toFixed(2), target: `${r.lambda} bits`, meets };
+      });
+    },
+  },
+  'sdith-consistency': {
+    title: 'B covers every pair of repetitions',
+    formula: 'C(τ, 2) · 2^(−(λ+B)) ≤ 2^(−λ), that is C(τ, 2) ≤ 2^B (SDitH v3.0, §2.1)',
+    columns: ['set', 'tau', 'b'],
+    display: (value) => `2^${value}`,
+    run(rows) {
+      return rows.map((r) => {
+        wholeNumbers(r, ['tau', 'b']);
+        const pairs = (r.tau * (r.tau - 1)) / 2;
+        return { set: String(r.set), value: Math.log2(Math.max(pairs, 1)).toFixed(2), target: `2^${r.b}`, meets: BigInt(pairs) <= 2n ** BigInt(r.b) };
       });
     },
   },
