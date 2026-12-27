@@ -65,7 +65,7 @@ function finished() {
 
 test('content files: every file under content/ reads as JSON.parse reads it', async () => {
   for (const dir of ['maps', 'schemes', 'concepts', 'derived', 'figures']) {
-    for (const n of (await readdir(join(ROOT, 'content', dir))).filter((x) => x.endsWith('.json'))) {
+    for (const n of (await readdir(join(ROOT, 'content', dir)).catch(() => [])).filter((x) => x.endsWith('.json'))) {
       const text = await readFile(join(ROOT, 'content', dir, n), 'utf8');
       assert.deepEqual(parseContentJson(text, n, { maxBytes: LIMITS.derived }), JSON.parse(text), n);
     }

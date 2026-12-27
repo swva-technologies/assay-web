@@ -56,3 +56,35 @@ test('FAEST sizes: Table 3.2 of the specification, and a hand count', async () =
   assert.equal(pk('FAEST-EM', 256, 48), false);
   assert.throws(() => runCheck('faest-public-key-size', rowsTable([{ set: 'x', variant: 'AES', lambda: 128, pk: 32 }])), /variant/);
 });
+
+test('SDitH: Tables 4 and 5 of the specification, and hand counts', async () => {
+  const rowsTable = (rows) => ({ caption: 'x', columns: Object.keys(rows[0]).map((key) => ({ key, label: key })), rows });
+  const sdith = JSON.parse(await readFile(new URL('../../content/maps/sdith.json', import.meta.url), 'utf8'));
+  for (const id of ['sdith-public-key-size', 'sdith-secret-key-size', 'sdith-signature-size', 'sdith-soundness', 'sdith-consistency']) {
+    const r = runCheck(id, sdith.parameters);
+    assert.equal(r.meets, true, id);
+    assert.equal(r.rows.length, 12, id);
+  }
+  // SDitH3-L1-gf2-short, term by term (§4.2): w = 56 and μ = (4,4,4,3) give
+  // |wit| = 56 · 11 = 616 bits; salt and h_piop, aux, α′_plain, Δ_wit,
+  // (α_2, …, α_4), pdecom.
+  const bits = 3 * 128 + 10 * (616 + 3 * 128 + 144) + 144 + 616 + 3 * 128 + 128 * 109 + 11 * 256 + 32;
+  assert.equal(bits, 29768);
+  const sig = (size, mu = '4,4,4,3') => runCheck('sdith-signature-size', rowsTable([{ set: 'x', lambda: 128, tau: 11, w: 56, mu, b: 16, topen: 109, sig: size }])).meets;
+  assert.equal(sig(bits / 8), true);
+  assert.equal(sig(bits / 8 + 1), false);
+  assert.throws(() => sig(3721, '4,1'), /μ/);
+  // Keys: (128 + 432) / 8 = 70 bytes; ⌈(128 + 432 + 616) / 8⌉ = 147.
+  assert.equal(runCheck('sdith-public-key-size', rowsTable([{ set: 'x', lambda: 128, codim: 432, pk: 70 }])).meets, true);
+  assert.equal(runCheck('sdith-secret-key-size', rowsTable([{ set: 'x', lambda: 128, codim: 432, w: 56, mu: '4,4,4,3', sk: 147 }])).meets, true);
+  // L3: 73 · 12 = 876 witness bits, so 1660 bits round up to 208 bytes.
+  assert.equal(runCheck('sdith-secret-key-size', rowsTable([{ set: 'x', lambda: 192, codim: 592, w: 73, mu: '4,4,4,4', sk: 208 }])).meets, true);
+  // Soundness: 11 · 11 − log2 4 + 9 = 128 exactly; one grinding bit less misses.
+  const snd = (wpow) => runCheck('sdith-soundness', rowsTable([{ set: 'x', lambda: 128, tau: 11, kappa: 11, wpow, mu: '4,4,4,3' }])).meets;
+  assert.equal(snd(9), true);
+  assert.equal(snd(8), false);
+  // Consistency: C(36, 2) = 630 ≤ 2^16, but not ≤ 2^9.
+  const cons = (b) => runCheck('sdith-consistency', rowsTable([{ set: 'x', tau: 36, b }])).meets;
+  assert.equal(cons(16), true);
+  assert.equal(cons(9), false);
+});

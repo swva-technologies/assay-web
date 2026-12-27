@@ -11,9 +11,10 @@ checks about each block.
   Trusted Types required with no policy, and no inline script or style.
 - **Mobile first and accessible.** Works without JavaScript; figures have text
   alternatives; light and dark themes; reduced motion and forced colours.
-- **Content is data.** Each scheme page is built from a JSON manifest
-  (`content/schemes/<id>.json`) through an escaping text markup and a
-  declarative diagram renderer, so scheme authors can submit pages safely.
+- **Content is data.** Each scheme page is built from a JSON map
+  (`content/maps/<id>.json`) or manifest (`content/schemes/<id>.json`) through
+  an escaping text markup and a declarative diagram renderer, so scheme
+  authors can submit pages safely.
 - **Every cited result is grounded.** A citation names a Lean declaration at a
   pinned commit of a public repository; `scripts/ground.mjs` checks it exists,
   and `scripts/ingest.mjs` reads Assay's modules, imports and CI results there.
@@ -47,10 +48,10 @@ index.html, how-it-works.html, 404.html,
 schemes/, concepts/, sitemap.xml,
 robots.txt                              built files (generated; committed)
 content/pages/        hand-written page bodies
-content/schemes/      one manifest per scheme
+content/schemes/      manifests for schemes without a map (none at present)
 content/concepts/     one page per idea several schemes share
 content/figures/      diagrams for hand-written pages, and the gallery examples
-content/maps/         maps: FAEST, and Assay itself (the how-it-works page)
+content/maps/         maps: SDitH, FAEST, and Assay itself (the how-it-works page)
 content/derived/      source and CI at a pinned commit: Assay's, and each submitted repository's (generated)
 content/submissions/  one pointer per submitted scheme: its public repository and commit
 content/assay.json    the Assay commit pinned and the results cited from it
@@ -66,8 +67,8 @@ docs/                 development guide, manifest and map formats, plan
 
 The how-it-works page is a map of Assay itself: each part with its goals and
 the verdict their evidence supports, its edges and layering checks read from
-Assay's source and CI at the pinned commit. FAEST is a map of its building
-blocks, following its version 3.0 specification; SDitH is an outline;
+Assay's source and CI at the pinned commit. SDitH and FAEST are maps of their
+building blocks, each following its version 3.0 specification;
 shared concepts (group actions, Fiat–Shamir, seed trees, binary fields and more) have
 pages with interactive figures. The plan for the full app is
 [`docs/planning/PLAN_2026-12_ASSAY_WEB.md`](docs/planning/PLAN_2026-12_ASSAY_WEB.md).

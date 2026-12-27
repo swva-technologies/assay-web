@@ -1,0 +1,120 @@
+{
+  "schema": "assay-web/scheme@1.1",
+  "id": "example",
+  "order": 9,
+  "name": "Example",
+  "family": "An example scheme, for the tests",
+  "summary": "A manifest in the scheme format, used by the tests; it describes no real scheme.",
+  "standardisation": "None: a test fixture.",
+  "contentStatus": "outline",
+  "specification": {
+    "title": "Example specification",
+    "version": "1.0",
+    "date": "2026-01-01",
+    "url": "https://example.org/spec.pdf"
+  },
+  "provenance": {
+    "author": "Assay web app maintainers (test fixture)"
+  },
+  "overview": {
+    "text": [
+      "An example overview paragraph."
+    ]
+  },
+  "blocks": [
+    {
+      "id": "syndrome-decoding",
+      "title": "Example block 1",
+      "status": "outline",
+      "plain": [
+        "An example block, described in plain words."
+      ],
+      "claims": [
+        "sd-systematic"
+      ]
+    },
+    {
+      "id": "regular",
+      "title": "Example block 2",
+      "status": "outline",
+      "plain": [
+        "An example block, described in plain words."
+      ],
+      "claims": [
+        "sd-to-rsd",
+        "sd-truncation"
+      ]
+    },
+    {
+      "id": "arithmetisation",
+      "title": "Example block 3",
+      "status": "outline",
+      "plain": [
+        "An example block, described in plain words."
+      ]
+    },
+    {
+      "id": "vole",
+      "title": "Example block 4",
+      "status": "outline",
+      "plain": [
+        "An example block, described in plain words."
+      ],
+      "claims": [
+        "vole-from-seeds",
+        "vole-correlation"
+      ]
+    },
+    {
+      "id": "consistency",
+      "title": "Example block 5",
+      "status": "outline",
+      "plain": [
+        "An example block, described in plain words."
+      ],
+      "claims": [
+        "vole-hash"
+      ]
+    },
+    {
+      "id": "constraint-check",
+      "title": "Example block 6",
+      "status": "outline",
+      "plain": [
+        "An example block, described in plain words."
+      ],
+      "claims": [
+        "quicksilver",
+        "vole-protocol"
+      ]
+    },
+    {
+      "id": "fiat-shamir",
+      "title": "Example block 7",
+      "status": "outline",
+      "plain": [
+        "An example block, described in plain words."
+      ],
+      "concept": "fiat-shamir",
+      "claims": [
+        "vole-nma-bound",
+        "multiround-cma"
+      ]
+    },
+    {
+      "id": "fields",
+      "title": "Example block 8",
+      "status": "outline",
+      "plain": [
+        "An example block, described in plain words."
+      ],
+      "concept": "binary-fields",
+      "claims": [
+        "binary-field-moduli"
+      ]
+    }
+  ],
+  "limits": [
+    "A test fixture: it describes no real scheme."
+  ]
+}

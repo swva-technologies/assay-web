@@ -20,3 +20,7 @@ these.
 ```bash
 node scripts/ingest-scheme.mjs --dir scripts/test/fixtures/assay-example --repository example/assay-example
 ```
+
+`example-map.json` is a neutral map and `example-manifest.json` a neutral
+scheme manifest: they describe no real scheme, and hold the shapes the map and
+manifest tests need now that every published scheme is a map.

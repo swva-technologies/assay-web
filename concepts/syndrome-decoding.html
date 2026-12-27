@@ -61,6 +61,7 @@
           <ol>
             <li><a href="#problem">The problem</a></li>
             <li><a href="#regular">One nonzero entry per block</a></li>
+            <li><a href="#used-by">Where the schemes use it</a></li>
             <li><a href="#limits">What this page does not claim</a></li>
             <li><a href="#provenance">Where this page comes from</a></li>
           </ol>
@@ -105,7 +106,12 @@
             <ul class="claims"><li data-claim="assay:sd-to-rsd"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/SyndromeDecoding.lean#L191" rel="noopener noreferrer">Assay.sdReduction_bound</a></span> <span class="decl-module">(<code>Assay/Problem/SyndromeDecoding.lean</code>)</span><br>For a column-permutation-invariant matrix distribution, SD reduces to regular SD, losing a factor C(w m, w) / m^w.</div></li><li data-claim="assay:sd-systematic"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/Systematic.lean#L353" rel="noopener noreferrer">Assay.sdReduction_systematic_bound</a></span> <span class="decl-module">(<code>Assay/Problem/Systematic.lean</code>)</span><br>SD with a uniform matrix reduces to regular SD with a systematic matrix, losing also 1 / p for p the probability that a uniform square matrix is invertible.</div></li><li data-claim="assay:sd-truncation"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/Truncation.lean#L338" rel="noopener noreferrer">Assay.truncReduction_bound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/Truncation.lean#L113" rel="noopener noreferrer">Assay.truncReduction_planted_bound</a></span> <span class="decl-module">(<code>Assay/Problem/Truncation.lean</code>)</span><br>The SDitH specification’s Theorem 5.1 reduction, which drops parity checks, with an additive collision term in place of its heuristic factor; vacuous when the RSD success is below that term.<br><span class="table-status">Assay’s table: Proved; vacuous when the RSD success is below the collision term</span></div></li></ul>
           </div>
         </article>
-        
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">Where the schemes use it</h2>
+          <ul>
+            <li><a href="../schemes/sdith.html#sd">SDitH: Syndrome decoding</a></li>
+          </ul>
+        </section>
         <section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn"><p>Assay assumes no problem hard. Its reductions bound the success of a solver for one problem by the success of a solver for another, so a security statement built on them still assumes syndrome decoding hard for the scheme&#39;s distribution. NP-completeness is a worst-case result and is never evidence that random instances are hard.</p></div></section>
         <section aria-labelledby="provenance" class="provenance">
           <h2 id="provenance">Where this page comes from</h2>
