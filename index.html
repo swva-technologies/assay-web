@@ -24,7 +24,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=053c012397ec">
   <link rel="stylesheet" href="css/assay.css?v=5284867fb4fa">
   <script src="js/theme.js?v=ef816087da08"></script>
-  <script type="module" src="js/app.js?v=442b84046c24"></script>
+  <script type="module" src="js/app.js?v=f14739465126"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -165,9 +165,8 @@
 
       <section aria-labelledby="schemes-heading">
         <h2 id="schemes-heading">The schemes</h2>
-        <p>Assay’s shared library covers two families of post-quantum signatures: signatures on group actions, the shape of LESS, and multi-round signatures proved “in the head”, the shape of SDitH and FAEST.</p>
+        <p>Assay’s shared library covers two families of post-quantum signatures: signatures on group actions, and multi-round signatures proved “in the head”, the shape of SDitH and FAEST.</p>
         <div class="grid grid-3">
-          <a class="card-link" href="schemes/less.html"><div class="card"><h3>LESS</h3><p>Signs by proving knowledge of a secret map between linear codes, without revealing it.</p><p><span class="status status-planned">Worked example, partly written</span></p><p class="provenance">13 blocks; 12 goals: 9 proved, 1 checked, 2 no evidence</p></div></a>
           <a class="card-link" href="schemes/sdith.html"><div class="card"><h3>SDitH</h3><p>The secret is a sparse binary vector whose product with a public matrix is published. Signing proves knowledge of it with VOLE in the head, without revealing it.</p><p><span class="status status-planned">Outline</span></p></div></a>
           <a class="card-link" href="schemes/faest.html"><div class="card"><h3>FAEST</h3><p>The secret is an AES key; the public key is one input and its encryption. Signing proves knowledge of the key with VOLE in the head.</p><p><span class="status status-planned">Outline</span></p></div></a>
         </div>
@@ -177,7 +176,7 @@
         <h2 id="concepts-heading">Shared ideas</h2>
         <p>Some ideas appear in several schemes. Each has a page of its own, with a figure to try.</p>
         <div class="grid grid-3">
-          <a class="card-link" href="concepts/group-actions.html"><div class="card"><h3>Group actions and the identification round</h3><p>How a signer proves it knows a secret map between two public objects, one coin flip at a time, without showing the map: the round LESS repeats, run here on a toy code.</p></div></a>
+          <a class="card-link" href="concepts/group-actions.html"><div class="card"><h3>Group actions and the identification round</h3><p>How a signer proves it knows a secret map between two public objects, one coin flip at a time, without showing the map, run here on a toy code.</p></div></a>
           <a class="card-link" href="concepts/fiat-shamir.html"><div class="card"><h3>Fiat–Shamir and fixed-weight challenges</h3><p>A signature has no verifier to flip coins, so a hash of the commitments and the message flips them. Many schemes open only a few of many rounds; here is how those challenges are drawn and counted.</p></div></a>
           <a class="card-link" href="concepts/seed-trees.html"><div class="card"><h3>Seed trees</h3><p>One short secret seed grows into a tree whose leaves are the seeds of every round. To reveal many leaves, a signer publishes a few inner nodes instead.</p></div></a>
           <a class="card-link" href="concepts/binary-fields.html"><div class="card"><h3>Binary fields</h3><p>Bytes and longer bit strings can be added and multiplied so that every rule of ordinary arithmetic holds and every nonzero value can be divided by. AES lives in such a field, and so do FAEST and SDitH.</p></div></a>

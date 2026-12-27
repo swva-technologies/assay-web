@@ -92,7 +92,7 @@ complete without script.
 | `js/app.js` | Module: the Plain/Precise switch, opening a linked precise layer, mounting interactive figures from a fixed table. |
 | `js/lib/svg.js` | Builds DOM and SVG node by node; refuses `on*` and `style` attributes. |
 | `js/map.js` | A map's focus: selection by click, keyboard or `#block` link, neighbours lit, the block shown alone, Escape and the back button return; pointing at or focusing a box previews its lines and neighbours. Logic in `js/lib/map.js` (unit-tested). |
-| `js/lib/*.js` | Pure logic of the interactive figures, no DOM (unit-tested): `seed-tree.js` (covers of complete and truncated trees), `monomial.js` (the toy identification round over `F_7`), `keccak.js` (SHA-3 and SHAKE), `challenge.js` (fixed-weight challenges, LESS's parameter sets), `gf2n.js` (binary-field multiplication), `aes.js` and `nist-drbg.js` (AES-256 and the NIST harness's CTR_DRBG, its draws per test), `toy-scheme.js` (Assay's toy scheme from its harness self-test), `security-level.js` (Assay's `Term.Within` and `Bound.Meets` on exact integers). |
+| `js/lib/*.js` | Pure logic of the interactive figures, no DOM (unit-tested): `seed-tree.js` (covers of complete and truncated trees), `monomial.js` (the toy identification round over `F_7`), `keccak.js` (SHA-3 and SHAKE), `challenge.js` (fixed-weight challenges), `gf2n.js` (binary-field multiplication), `aes.js` and `nist-drbg.js` (AES-256 and the NIST harness's CTR_DRBG, its draws per test), `toy-scheme.js` (Assay's toy scheme from its harness self-test), `security-level.js` (Assay's `Term.Within` and `Bound.Meets` on exact integers). |
 | `js/figures/*.js` | Each interactive figure's drawing and input, exporting `mount(figure)`. |
 
 `package.json` exists only to mark `.js` files as ES modules for Node; the site
@@ -388,16 +388,16 @@ node scripts/smoke.mjs        # browser probe, against the local server
 | `seed-tree.test.mjs` | The seed-tree cover, against Assay's three facts, on every leaf set of every tree of 1 to 12 rounds, complete and truncated; the cover sizes the concept page quotes. |
 | `monomial.test.mjs` | The toy identification round: completeness for every secret and nonce on small codes, special soundness for every pair of accepted answers (a sample of secrets), uniform responses, the toy's orbit and stabiliser sizes, the figure's provers. |
 | `keccak.test.mjs` | SHA3-256, SHAKE-128 and SHAKE-256 against Node's, at every length around the block boundaries, and FIPS 202's empty-input values. |
-| `challenge.test.mjs` | `C(t, w) · n^w` against enumeration; the figure's LESS presets against the LESS map; the expansion's weight and range. |
+| `challenge.test.mjs` | `C(t, w) · n^w` against enumeration; the count against the example map's column; the expansion's weight and range. |
 | `verdict.test.mjs` | Every combination of evidence against the verdict rules; qualifiers, assumptions, warnings. |
-| `checks.test.mjs` | Recomputed checks: LESS's figures, the exact boundary at `2^λ`, refusals. |
+| `checks.test.mjs` | Recomputed checks: the example map's figures, the exact boundary at `2^λ`, refusals. |
 | `map.test.mjs` | The map format and its join: each contradiction refused, verdicts and outline on a fixture. |
-| `map-layout.test.mjs` | Every layout of the LESS map: boxes inside and apart, text inside boxes, edges from box to box and never under a box between; the page's starting state; focus logic. |
+| `map-layout.test.mjs` | Every layout of the example map (`scripts/test/fixtures/example-map.json`): boxes inside and apart, text inside boxes, edges from box to box and never under a box between; the page's starting state; focus logic. |
 | `concepts.test.mjs` | Every concept page passes its checks; its refusals (unknown claim, unlisted reference, missing source); `concept` only in manifest 1.1 and only for a page that exists; the links both ways in the built pages. |
 | `gf2n.test.mjs` | FIPS 197's examples, the whole `F_{2^8}` table against a slow reference, inverses, the steps the figure shows. |
 | `nist-drbg.test.mjs` | AES-256 against FIPS 197's appendices A.3 and C.3; the harness's seed and message of test 0, which every NIST signature file shares and Assay's self-test checks; the toy scheme's keys, signatures and refusals. |
 | `scheme-ingest.test.mjs` | The scheme ingest on the template fixture (its pins, modules, table, contract), the committed report, and in-memory variants: disagreeing pins and toolchain, statuses with named hypotheses and the freeze, missing declarations, failing gates and checks, drift, parameter sets, the parsers alone. |
-| `security-level.test.mjs` | `Term.Within` at its boundary, `Term.bits`, `Bound.Meets` and its slack, `Category.bits`, the quantity parser, and each LESS set's challenge term against its category. |
+| `security-level.test.mjs` | `Term.Within` at its boundary, `Term.bits`, `Bound.Meets` and its slack, `Category.bits`, the quantity parser, and fixed-weight challenge terms against their categories. |
 | `site.test.mjs` | Every built page: the CSP, no inline code, links and anchors resolve (the 404 page's from the site root, every other page's relative), unique ids, no private repository names, claim statuses, no stale output, runtime scripts free of sinks, every asset URL carrying its current version, the sitemap, social metadata, the published file list. |
 | `assets.test.mjs` | Version stamps on every specifier form; versions following the import graph; cycles refused. |
 | `workflows.test.mjs` | Actions pinned by commit, no stored token, no `pull_request_target`, no secret read, timeouts; the deploy's guards; the submissions job. |
@@ -423,7 +423,7 @@ Assay map, a link into a block's layer and the gates' results),
 the reading-level switch, the theme toggle and every interactive figure: the
 seed tree (complete and truncated), the identification round (an honest prover
 always passes, a cheater about half the time), Fiat–Shamir (a flipped bit
-changes the digest; a LESS preset's count), the binary field (FIPS 197's
+changes the digest; the default parameters' count), the binary field (FIPS 197's
 examples), the known-answer test record (test 0 matches the NIST files) and
 the security-level check (a term added and removed).
 

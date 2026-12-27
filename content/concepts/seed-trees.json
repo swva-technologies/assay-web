@@ -11,12 +11,11 @@
       "date": "1986",
       "url": "https://doi.org/10.1145/6490.6503"
     },
-    "less": {
-      "label": "LESS 2.0",
-      "title": "LESS: Linear Equivalence Signature Scheme",
-      "version": "2.0",
-      "date": "2025-02-07",
-      "url": "https://less-project.com/LESS-2025-02-07.pdf"
+    "assay": {
+      "label": "Assay, SeedTree.lean",
+      "title": "Assay, Assay/SeedTree.lean",
+      "date": "2026-12-16",
+      "url": "https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean"
     }
   },
   "sections": [
@@ -28,10 +27,9 @@
         "Each round of a signature needs its own random values, and they all come from short seeds. Rather than drawing each seed independently, the signer grows them: a root seed is expanded into two child seeds, each child into two more, and so on, until the leaves are the rounds' seeds. Anyone holding a node's seed can recompute everything below it, and, if the expansion is a good pseudorandom generator, nothing above it or beside it."
       ],
       "precise": [
-        "A node is its path from the root, a string of left and right steps. With an expansion $expand(s, b)$ giving a seed's left ($b = 0$) and right ($b = 1$) child, the seed at path $b_1 b_2 … b_ℓ$ is $expand(…expand(expand(root, b_1), b_2)…, b_ℓ)$. Because this is a function of the path, the seed below a node $v$ along $q$ is the expansion of $v$'s seed along $q$: holding $v$'s seed is enough to recompute every leaf below $v$.",
-        "LESS expands with SHAKE on the parent seed, the salt and the node's index, so that the trees of different signatures and the nodes of one tree are expanded independently."
+        "A node is its path from the root, a string of left and right steps. With an expansion $expand(s, b)$ giving a seed's left ($b = 0$) and right ($b = 1$) child, the seed at path $b_1 b_2 … b_ℓ$ is $expand(…expand(expand(root, b_1), b_2)…, b_ℓ)$. Because this is a function of the path, the seed below a node $v$ along $q$ is the expansion of $v$'s seed along $q$: holding $v$'s seed is enough to recompute every leaf below $v$."
       ],
-      "specRef": "[ggm] for the construction; [less] §4.1 (Algorithms 12–14) for LESS's tree",
+      "specRef": "[ggm] for the construction",
       "claims": ["seed-tree"]
     },
     {
@@ -55,7 +53,7 @@
         },
         "These hold for complete and truncated trees alike, since only prefix-freeness is used."
       ],
-      "specRef": "[less] §4.1 (Algorithms 12–14)",
+      "specRef": "[assay] for the cover and its properties",
       "claims": ["seed-tree"]
     }
   ],

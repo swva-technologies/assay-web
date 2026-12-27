@@ -5,7 +5,7 @@
    its sum is at most 2^-λ (Bound.value_le_of_meets). Pure logic, no DOM;
    unit-tested in scripts/test/security-level.test.mjs. */
 
-import { binomial } from './challenge.js?v=11f6c824e7d4';
+import { binomial } from './challenge.js?v=2aa801052aa8';
 
 /** The NIST categories and the classical cost of their reference attacks, in
     bits (Assay.Category.bits). */

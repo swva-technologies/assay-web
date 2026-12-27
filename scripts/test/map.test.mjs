@@ -4,9 +4,9 @@ import { readFile } from 'node:fs/promises';
 import { checkMap, joinMap, mapOutline, MAP_SCHEMA_ID, BUDGETS } from '../../scripts/lib/map.mjs';
 
 const library = JSON.parse(await readFile(new URL('../../content/assay.json', import.meta.url), 'utf8'));
-const less = JSON.parse(await readFile(new URL('../../content/maps/less.json', import.meta.url), 'utf8'));
+const example = JSON.parse(await readFile(new URL('../../scripts/test/fixtures/example-map.json', import.meta.url), 'utf8'));
 
-/* A small map on LESS's published structure, citing real library claims. */
+/* A small map of a group-action signature, citing real library claims. */
 function fixture() {
   return {
     schema: MAP_SCHEMA_ID,
@@ -17,9 +17,9 @@ function fixture() {
     standardisation: 'A test fixture.',
     contentStatus: 'outline',
     summary: 'A signature from code equivalence, as a map of its blocks.',
-    specification: { ...less.specification },
+    specification: { ...example.specification },
     provenance: { author: 'Test' },
-    parameters: less.parameters,
+    parameters: example.parameters,
     lanes: [
       { id: 'sign', title: 'Signing' },
       { id: 'parts', title: 'Building blocks' },
@@ -48,7 +48,7 @@ function fixture() {
         id: 'forgery', title: 'Forgery bound', kind: 'property', lane: 'security', status: 'outline',
         purpose: 'Bounds a forger’s success by the success of key recovery.',
         context: ['mce-problem'],
-        goals: [{ id: 'bound', text: 'Forging reduces to recovering a key, up to the stated terms.', establishedBy: ['less-shape-bound'] }],
+        goals: [{ id: 'bound', text: 'Forging reduces to recovering a key, up to the stated terms.', establishedBy: ['multikey-canon-bound'] }],
       },
       {
         id: 'mce', title: 'Code equivalence', kind: 'problem', lane: 'security', status: 'outline',
@@ -58,7 +58,7 @@ function fixture() {
     edges: [
       { from: 'sign', to: 'challenge', type: 'uses' },
       { from: 'sign', to: 'seed-tree', type: 'uses' },
-      { from: 'forgery', to: 'mce', type: 'reduces-to', basis: 'less-shape-bound' },
+      { from: 'forgery', to: 'mce', type: 'reduces-to', basis: 'multikey-canon-bound' },
     ],
   };
 }
@@ -69,7 +69,7 @@ test('a well-formed map joins with its evidence', () => {
   const goal = (b, g) => model.blocks.find((x) => x.id === b).goals.find((x) => x.id === g).verdict;
   assert.equal(goal('challenge', 'count').verdict, 'proved');
   assert.equal(goal('challenge', 'size').verdict, 'checked');
-  assert.equal(goal('challenge', 'size').basis[0].rows.length, 7);
+  assert.equal(goal('challenge', 'size').basis[0].rows.length, 4);
   assert.equal(goal('seed-tree', 'cover').verdict, 'proved');
   assert.equal(goal('sign', 'nothing').verdict, 'none');
   const bound = goal('forgery', 'bound');
@@ -77,7 +77,7 @@ test('a well-formed map joins with its evidence', () => {
   assert.deepEqual(bound.qualifiers, ['Proved (a bound on the multi-target problem modulo `H`)']);
   assert.equal(model.blocks.find((b) => b.id === 'challenge').summaryText, '1 proved, 1 checked');
   assert.equal(model.blocks.find((b) => b.id === 'mce').summaryText, 'no goals stated');
-  assert.equal(model.edges[2].basis.ref, 'less-shape-bound');
+  assert.equal(model.edges[2].basis.ref, 'multikey-canon-bound');
   const outline = mapOutline(model);
   assert.equal(outline.length, 3 + 3);
   assert.match(outline[1], /^Building blocks: Fixed-weight challenge \(primitive; 1 proved, 1 checked\); Seed tree/);

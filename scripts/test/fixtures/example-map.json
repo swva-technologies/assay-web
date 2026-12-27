@@ -1,0 +1,489 @@
+{
+  "schema": "assay-web/map@1",
+  "id": "example",
+  "order": 1,
+  "title": "Example",
+  "subject": "scheme",
+  "family": "Signature on a group action",
+  "summary": "A test fixture: a signature on a group action, with several keys and fixed-weight challenges.",
+  "scope": "A fixture for the unit tests; not a scheme.",
+  "standardisation": "None: a fixture for the unit tests.",
+  "contentStatus": "partial",
+  "specification": {
+    "title": "Example specification",
+    "version": "1.0",
+    "date": "2026-01-01",
+    "url": "https://example.org/spec.pdf"
+  },
+  "provenance": {
+    "author": "Assay web app maintainers (first draft, for review)"
+  },
+  "overview": {
+    "text": [
+      "A fixture map for the unit tests: identification on a group action, repeated, with the challenge taken from a hash."
+    ]
+  },
+  "parameters": {
+    "caption": "Example parameters for the tests. The last column is computed: the base-2 logarithm of the number of challenges, one term of a bound.",
+    "columns": [
+      {
+        "key": "set",
+        "label": "Parameter set"
+      },
+      {
+        "key": "category",
+        "label": "NIST category"
+      },
+      {
+        "key": "s",
+        "label": "s"
+      },
+      {
+        "key": "t",
+        "label": "t"
+      },
+      {
+        "key": "w",
+        "label": "w"
+      },
+      {
+        "key": "challengeBits",
+        "label": "log₂ C(t, w)(s − 1)^w"
+      }
+    ],
+    "rows": [
+      {
+        "set": "Example-1",
+        "category": 1,
+        "t": 256,
+        "w": 32,
+        "s": 2,
+        "challengeBits": "135.42"
+      },
+      {
+        "set": "Example-2",
+        "category": 1,
+        "t": 128,
+        "w": 32,
+        "s": 4,
+        "challengeBits": "150.94"
+      },
+      {
+        "set": "Example-3",
+        "category": 3,
+        "t": 160,
+        "w": 40,
+        "s": 8,
+        "challengeBits": "238.32"
+      },
+      {
+        "set": "Example-4",
+        "category": 5,
+        "t": 300,
+        "w": 60,
+        "s": 4,
+        "challengeBits": "307.56"
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "algorithms",
+      "title": "Algorithms"
+    },
+    {
+      "id": "blocks",
+      "title": "Building blocks"
+    },
+    {
+      "id": "security",
+      "title": "Security"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "keygen",
+      "title": "Key generation",
+      "kind": "algorithm",
+      "lane": "algorithms",
+      "order": 1,
+      "status": "outline",
+      "purpose": "Draws secret moves and publishes where they carry a base object."
+    },
+    {
+      "id": "sign",
+      "title": "Signing",
+      "kind": "algorithm",
+      "lane": "algorithms",
+      "order": 2,
+      "status": "outline",
+      "purpose": "Runs t identification rounds at once and answers the hash’s challenge."
+    },
+    {
+      "id": "verify",
+      "title": "Verification",
+      "kind": "algorithm",
+      "lane": "algorithms",
+      "order": 3,
+      "status": "outline",
+      "purpose": "Recomputes each round’s commitment and checks the hash.",
+      "goals": [
+        {
+          "id": "correct",
+          "text": "Verification accepts every signature that signing makes with the matching secret key."
+        }
+      ]
+    },
+    {
+      "id": "codes",
+      "title": "Objects",
+      "kind": "data",
+      "lane": "blocks",
+      "order": 1,
+      "status": "written",
+      "plain": [
+        "The objects the group acts on, written in a standard form. This text is a placeholder for the tests."
+      ],
+      "precise": [
+        "A precise layer, written for the tests, with $x_0$ and $g·x_0$ in it."
+      ],
+      "specRef": "§1",
+      "purpose": "The objects the group acts on, written in a standard form.",
+      "context": [
+        "linear-codes"
+      ]
+    },
+    {
+      "id": "monomial",
+      "title": "Moves",
+      "kind": "data",
+      "lane": "blocks",
+      "order": 2,
+      "status": "written",
+      "plain": [
+        "The group whose elements carry one object to another. This text is a placeholder for the tests."
+      ],
+      "precise": [
+        "A precise layer, written for the tests, with $x_0$ and $g·x_0$ in it."
+      ],
+      "specRef": "§1",
+      "purpose": "The group whose elements carry one object to another.",
+      "context": [
+        "mce-problem"
+      ]
+    },
+    {
+      "id": "canonical",
+      "title": "Canonical forms",
+      "kind": "primitive",
+      "lane": "blocks",
+      "order": 3,
+      "status": "written",
+      "plain": [
+        "Names an object up to a second, commuting action. This text is a placeholder for the tests."
+      ],
+      "precise": [
+        "A precise layer, written for the tests, with $x_0$ and $g·x_0$ in it."
+      ],
+      "specRef": "§1",
+      "purpose": "Names an object up to a second, commuting action.",
+      "context": [
+        "point-reveals-secret"
+      ],
+      "goals": [
+        {
+          "id": "orbit",
+          "text": "Two inputs get the same canonical form exactly when they lie in one orbit.",
+          "establishedBy": [
+            "canonical-form"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "round",
+      "title": "Identification round",
+      "kind": "construction",
+      "lane": "blocks",
+      "order": 4,
+      "status": "written",
+      "concept": "group-actions",
+      "plain": [
+        "Proves knowledge of a secret move with one coin flip. This text is a placeholder for the tests."
+      ],
+      "precise": [
+        "A precise layer, written for the tests, with $x_0$ and $g·x_0$ in it."
+      ],
+      "specRef": "§1",
+      "purpose": "Proves knowledge of a secret move with one coin flip.",
+      "goals": [
+        {
+          "id": "complete",
+          "text": "A prover who knows the secret map is always accepted.",
+          "establishedBy": [
+            "ga-sigma",
+            "canon-sigma"
+          ]
+        },
+        {
+          "id": "sound",
+          "text": "Two accepting answers to one commitment yield the secret map.",
+          "establishedBy": [
+            "ga-sigma",
+            "canon-sigma"
+          ]
+        },
+        {
+          "id": "zk",
+          "text": "Transcripts can be produced without the secret, with the same distribution, for an honest verifier.",
+          "establishedBy": [
+            "ga-sigma",
+            "canon-sigma"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "title": "Several public keys",
+      "kind": "construction",
+      "lane": "blocks",
+      "order": 5,
+      "status": "written",
+      "plain": [
+        "Publishes several objects, each reached by its own secret move. This text is a placeholder for the tests."
+      ],
+      "precise": [
+        "A precise layer, written for the tests, with $x_0$ and $g·x_0$ in it."
+      ],
+      "specRef": "§1",
+      "purpose": "Publishes several objects, each reached by its own secret move.",
+      "goals": [
+        {
+          "id": "sound",
+          "text": "Two accepting answers yield an element carrying one public key into another key’s orbit.",
+          "establishedBy": [
+            "mk-canon-sigma"
+          ]
+        },
+        {
+          "id": "one-key",
+          "text": "The problem behind several keys is at most twice as easy as the problem behind one.",
+          "establishedBy": [
+            "multikey-canon-two-key"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "challenge",
+      "title": "Fixed-weight challenge",
+      "kind": "primitive",
+      "lane": "blocks",
+      "order": 6,
+      "status": "written",
+      "concept": "fiat-shamir",
+      "plain": [
+        "Runs t rounds side by side and opens a fixed number w of them. This text is a placeholder for the tests."
+      ],
+      "precise": [
+        "A precise layer, written for the tests, with $x_0$ and $g·x_0$ in it."
+      ],
+      "specRef": "§1",
+      "purpose": "Runs t rounds side by side and opens a fixed number w of them.",
+      "goals": [
+        {
+          "id": "count",
+          "text": "There are $C(t, w) · (s − 1)^w$ challenges.",
+          "establishedBy": [
+            "sparse-challenge"
+          ]
+        },
+        {
+          "id": "size",
+          "text": "Every parameter set has at least $2^λ$ challenges for its NIST category.",
+          "check": "challenge-space"
+        }
+      ]
+    },
+    {
+      "id": "fiat-shamir",
+      "title": "Fiat–Shamir hash",
+      "kind": "construction",
+      "lane": "blocks",
+      "order": 7,
+      "status": "written",
+      "concept": "fiat-shamir",
+      "plain": [
+        "Takes the challenge from a hash of the commitments and the message. This text is a placeholder for the tests."
+      ],
+      "precise": [
+        "A precise layer, written for the tests, with $x_0$ and $g·x_0$ in it."
+      ],
+      "specRef": "§1",
+      "purpose": "Takes the challenge from a hash of the commitments and the message."
+    },
+    {
+      "id": "seed-tree",
+      "title": "Seed tree",
+      "kind": "primitive",
+      "lane": "blocks",
+      "order": 8,
+      "status": "written",
+      "concept": "seed-trees",
+      "plain": [
+        "Compresses the seeds of the rounds that are not opened. This text is a placeholder for the tests."
+      ],
+      "precise": [
+        "A precise layer, written for the tests, with $x_0$ and $g·x_0$ in it."
+      ],
+      "specRef": "§1",
+      "purpose": "Compresses the seeds of the rounds that are not opened.",
+      "goals": [
+        {
+          "id": "cover",
+          "text": "Rebuilding from the published nodes recovers every revealed seed and no other.",
+          "establishedBy": [
+            "seed-tree"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forgery",
+      "title": "Forgery bound",
+      "kind": "property",
+      "lane": "security",
+      "order": 1,
+      "status": "outline",
+      "purpose": "Turns a forger into an algorithm that recovers a key.",
+      "goals": [
+        {
+          "id": "bound",
+          "text": "A forger in the random-oracle model yields a solver of the multi-target problem, with challenge term $1 / (C(t, w) · (s − 1)^w)$.",
+          "establishedBy": [
+            "multikey-canon-bound"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hardness",
+      "title": "Key recovery",
+      "kind": "problem",
+      "lane": "security",
+      "order": 2,
+      "status": "written",
+      "plain": [
+        "The problem every bound rests on: recovering a secret move. This text is a placeholder for the tests."
+      ],
+      "precise": [
+        "A precise layer, written for the tests, with $x_0$ and $g·x_0$ in it."
+      ],
+      "specRef": "§1",
+      "purpose": "The problem every bound rests on: recovering a secret move.",
+      "context": [
+        "mce-problem",
+        "gi-to-mce"
+      ],
+      "goals": [
+        {
+          "id": "hard",
+          "text": "Recovering a secret map from the public keys is infeasible at these parameter sizes."
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "keygen",
+      "to": "monomial",
+      "type": "uses"
+    },
+    {
+      "from": "keygen",
+      "to": "canonical",
+      "type": "uses"
+    },
+    {
+      "from": "keygen",
+      "to": "keys",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "round",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "challenge",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "fiat-shamir",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "seed-tree",
+      "type": "uses"
+    },
+    {
+      "from": "verify",
+      "to": "fiat-shamir",
+      "type": "uses"
+    },
+    {
+      "from": "verify",
+      "to": "seed-tree",
+      "type": "uses"
+    },
+    {
+      "from": "verify",
+      "to": "canonical",
+      "type": "uses"
+    },
+    {
+      "from": "canonical",
+      "to": "codes",
+      "type": "uses"
+    },
+    {
+      "from": "round",
+      "to": "monomial",
+      "type": "uses"
+    },
+    {
+      "from": "round",
+      "to": "canonical",
+      "type": "uses"
+    },
+    {
+      "from": "keys",
+      "to": "round",
+      "type": "uses"
+    },
+    {
+      "from": "challenge",
+      "to": "keys",
+      "type": "uses"
+    },
+    {
+      "from": "forgery",
+      "to": "fiat-shamir",
+      "type": "uses"
+    },
+    {
+      "from": "forgery",
+      "to": "hardness",
+      "type": "reduces-to",
+      "reading": true,
+      "note": "Reading the bound as key recovery on the fixture’s keys is a reading, not a cited theorem."
+    }
+  ],
+  "limits": [
+    "A fixture for the unit tests."
+  ]
+}

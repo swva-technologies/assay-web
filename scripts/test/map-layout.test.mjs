@@ -10,9 +10,9 @@ import { neighbourhood, moveFrom } from '../../js/lib/map.js';
 const read = async (p) => JSON.parse(await readFile(new URL(`../../${p}`, import.meta.url), 'utf8'));
 const library = await read('content/assay.json');
 const CONCEPTS = (await readdir(new URL('../../content/concepts/', import.meta.url))).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
-const { errors, model } = joinMap(await read('content/maps/less.json'), { library, concepts: CONCEPTS });
+const { errors, model } = joinMap(await read('scripts/test/fixtures/example-map.json'), { library, concepts: CONCEPTS });
 
-test('the LESS map joins with its evidence', () => {
+test('the example map joins with its evidence', () => {
   assert.deepEqual(errors, []);
 });
 

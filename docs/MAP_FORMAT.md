@@ -15,7 +15,7 @@ status. The verdict engine (`scripts/lib/verdict.mjs`) gives the status from
 the evidence.
 
 A scheme map is that scheme's page, `schemes/<id>.html`, in place of a
-manifest (`content/maps/less.json` is the example). The page starts small:
+manifest (`scripts/test/fixtures/example-map.json` is an example). The page starts small:
 the scheme's name, one line, and the map, whose boxes are links to the
 blocks. Selecting a box shows that block alone, with its purpose and its
 goals' verdicts; its layers (how it works, goals and evidence, connections)
@@ -110,7 +110,7 @@ status belongs to the verdict, which comes from the evidence.
 ## Edges
 
 ```json
-{ "from": "forgery", "to": "mce", "type": "reduces-to", "basis": "less-shape-bound" }
+{ "from": "forgery", "to": "mce", "type": "reduces-to", "basis": "multikey-canon-bound" }
 ```
 
 | `type` | Means | Ends on | Needs `basis` or `reading` |

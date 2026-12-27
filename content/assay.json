@@ -259,13 +259,13 @@
         "Assay.SparseChallenge.card": "Proved"
       }
     },
-    "less-shape-bound": {
+    "multikey-canon-bound": {
       "status": "proved",
       "module": "Assay/Signature.lean",
       "declarations": [
         "Assay.mkCanonSignatureSparse_euf_cma_bound"
       ],
-      "statement": "EUF-CMA bound in the random-oracle model for the LESS shape, with challenge term 1 / (C(t, w) · n^w). It bounds forgery by the multi-target problem modulo the second action; security is under the assumption that this problem is hard for the key distribution.",
+      "statement": "EUF-CMA bound in the random-oracle model for multi-key signatures with canonical-form commitments and fixed-weight challenges, with challenge term 1 / (C(t, w) · n^w). It bounds forgery by the multi-target problem modulo the second action; security is under the assumption that this problem is hard for the key distribution.",
       "lines": {
         "Assay.mkCanonSignatureSparse_euf_cma_bound": 621
       },
@@ -273,14 +273,14 @@
         "Assay.mkCanonSignatureSparse_euf_cma_bound": "Proved (a bound on the multi-target problem modulo `H`)"
       }
     },
-    "less-shape-two-key": {
+    "multikey-canon-two-key": {
       "status": "proved",
       "module": "Assay/Problem/GroupAction.lean",
       "declarations": [
         "Assay.mkCanonSelfReduction_bound",
         "Assay.mkCanonSignatureSparse_euf_cma_twoKey_bound"
       ],
-      "statement": "The multi-target problem is at most twice as easy as the one-key problem, so the LESS-shaped bound holds on the one-key problem; security is under the assumption that the one-key problem is hard for the key distribution.",
+      "statement": "The multi-target problem is at most twice as easy as the one-key problem, so that bound holds on the one-key problem; security is under the assumption that the one-key problem is hard for the key distribution.",
       "lines": {
         "Assay.mkCanonSelfReduction_bound": 224,
         "Assay.mkCanonSignatureSparse_euf_cma_twoKey_bound": 309

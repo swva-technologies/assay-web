@@ -6,7 +6,7 @@
    <figure data-figure="fiat-shamir">. */
 
 import { h } from '../lib/svg.js?v=207e5c0fa6bc';
-import { challengeCount, log2Big, expandChallenge, digestOf, flipBit, LESS_SETS } from '../lib/challenge.js?v=11f6c824e7d4';
+import { challengeCount, log2Big, expandChallenge, digestOf, flipBit } from '../lib/challenge.js?v=2aa801052aa8';
 import { toHex } from '../lib/keccak.js?v=91bacdae7643';
 
 // The challenge the first part draws: small enough to show every round.
@@ -43,15 +43,10 @@ export function mount(figure) {
   const hashOut = h('div', { class: 'fs-out', 'aria-live': 'polite' });
 
   // Part 2: count the challenges.
-  const preset = h('select', { id: 'fs-preset' }, [
-    h('option', { value: '' }, ['Your own']),
-    ...LESS_SETS.map((s, i) => h('option', { value: String(i), selected: i === 2 }, [s.set])),
-  ]);
-  const tIn = number('fs-t', 45, 1, 1024);
-  const wIn = number('fs-w', 34, 0, 1024);
-  const nIn = number('fs-n', 7, 1, 255);
+  const tIn = number('fs-t', 128, 1, 1024);
+  const wIn = number('fs-w', 32, 0, 1024);
+  const nIn = number('fs-n', 3, 1, 255);
   const countControls = h('div', { class: 'controls' }, [
-    h('label', { for: 'fs-preset' }, ['Parameters ', preset]),
     h('label', { for: 'fs-t' }, ['Rounds t ', tIn]),
     h('label', { for: 'fs-w' }, ['Opened w ', wIn]),
     h('label', { for: 'fs-n' }, ['Keys n ', nIn]),
@@ -103,12 +98,7 @@ export function mount(figure) {
 
   message.addEventListener('input', renderHash);
   bit.addEventListener('input', renderHash);
-  preset.addEventListener('change', () => {
-    const s = LESS_SETS[Number(preset.value)];
-    if (preset.value !== '' && s) { tIn.value = String(s.t); wIn.value = String(s.w); nIn.value = String(s.n); }
-    renderCount();
-  });
-  for (const input of [tIn, wIn, nIn]) input.addEventListener('input', () => { preset.value = ''; renderCount(); });
+  for (const input of [tIn, wIn, nIn]) input.addEventListener('input', renderCount);
   renderHash();
   renderCount();
 }
