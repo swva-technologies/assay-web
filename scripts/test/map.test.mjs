@@ -121,6 +121,7 @@ const REFUSED = [
   ['a wrong schema', (m) => { m.schema = 'assay-web/map@0'; }, /schema must be/],
   ['a sourced claim from no source', (m) => { m.claims = { 'ex-a': { ...{ source: 'ex', status: 'proved', module: 'Ex/A.lean', declarations: ['Ex.a'], statement: 'A result.', surface: { 'Ex.a': 'Proved' } }, source: 'nowhere' } }; m.sources = { ex: { repository: 'example/model', commit: 'c'.repeat(40) } }; }, /source "nowhere" is not in/],
   ['a sourced claim that shadows a library claim', (m) => { m.sources = { ex: { repository: 'example/model', commit: 'c'.repeat(40) } }; m.claims = { 'seed-tree': { source: 'ex', status: 'proved', module: 'Ex/A.lean', declarations: ['Ex.a'], statement: 'A result.', surface: { 'Ex.a': 'Proved' } } }; }, /Assay's library has a claim of that id/],
+  ['a sourced claim cited as context', (m) => { m.sources = { ex: { repository: 'example/model', commit: 'c'.repeat(40) } }; m.claims = { 'ex-a': { source: 'ex', status: 'proved', module: 'Ex/A.lean', declarations: ['Ex.a'], statement: 'A result.', surface: { 'Ex.a': 'Proved' }, lines: { 'Ex.a': 1 } } }; m.blocks[3].context = ['ex-a']; }, /context cites Assay's library only/],
   ['an ungrounded sourced claim', (m) => { m.sources = { ex: { repository: 'example/model', commit: 'c'.repeat(40) } }; m.claims = { 'ex-a': { ...{ source: 'ex', status: 'proved', module: 'Ex/A.lean', declarations: ['Ex.a'], statement: 'A result.', surface: { 'Ex.a': 'Proved' } }, surface: undefined } }; m.blocks[0].goals[0].establishedBy = ['ex-a']; }, /not grounded for Ex.a/],
 ];
 

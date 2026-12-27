@@ -339,7 +339,12 @@ export function joinMap(m, { library, concepts = [], derived: snapshot = null, s
 
   const blocks = m.blocks.map((b, i) => {
     const at = `blocks[${i}]`;
-    for (const [j, id] of (b.context ?? []).entries()) cite(id, `${at}.context[${j}]`);
+    for (const [j, id] of (b.context ?? []).entries()) {
+      // Context is what Assay's library says a block is; a source's own
+      // results are evidence for goals, never context.
+      if (has(sourcedClaims, id)) errors.push(`${at}.context[${j}]: ${id} is one of the map's claims; context cites Assay's library only`);
+      else cite(id, `${at}.context[${j}]`);
+    }
     const goals = (b.goals ?? []).map((g, j) => {
       const gat = `${at}.goals[${j}]`;
       const evidence = [];

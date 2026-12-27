@@ -37,7 +37,7 @@ for (const name of (await readdir(join(ROOT, 'content/schemes')).catch((e) => (e
 const firstMap = files.length;
 for (const name of (await readdir(join(ROOT, 'content/maps'))).filter((n) => n.endsWith('.json')).sort()) {
   const m = JSON.parse(await readFile(join(ROOT, 'content/maps', name), 'utf8'));
-  if (m.claims) files.push([`content/maps/${name}`, m]);
+  if (m.claims || m.sources) files.push([`content/maps/${name}`, m]);
 }
 const library = files[0][1];
 
@@ -50,7 +50,7 @@ for (const [path, m] of files.slice(1, firstMap)) {
 }
 // A map's own claims: results of its source repositories, cited by id.
 for (const [path, m] of files.slice(firstMap)) {
-  for (const [id, c] of Object.entries(m.claims)) {
+  for (const [id, c] of Object.entries(m.claims ?? {})) {
     const source = m.sources?.[c.source];
     if (!source) { console.error(`${path}: claim ${id} cites source ${c.source}, which the map does not list`); process.exit(1); }
     work.push({ claim: c, source, path });
@@ -64,6 +64,15 @@ for (const item of work) {
   if (!bySource.has(key)) bySource.set(key, []);
   bySource.get(key).push(item);
 }
+// Every declared source is fetched anonymously, cited or not: declaring one
+// lets a page name and link it (scripts/test/site.test.mjs), so declaring is
+// a claim that it is public.
+for (const [, m] of files.slice(1)) {
+  for (const s of Object.values(m.sources ?? {})) {
+    const key = `${s.repository}@${s.commit}`;
+    if (!bySource.has(key)) bySource.set(key, []);
+  }
+}
 for (const [key, items] of bySource) {
   const [repository, commit] = key.split('@');
   let co;
@@ -73,6 +82,7 @@ for (const [key, items] of bySource) {
     problems.push(`${key}: cannot fetch (${error.message.split('\n')[0]}); cited sources must be public`);
     continue;
   }
+  if (items.length === 0) continue; // declared, fetched, and cited nowhere
   try {
     // The repository's API table at the same commit: the status of every
     // headline. Assay names its table in content/assay.json; a source
@@ -85,7 +95,9 @@ for (const [key, items] of bySource) {
     } catch {
       problems.push(`${key}: no status table ${statusSource}; a cited repository must give each result's status`);
     }
-    if (table && table.length < 20) problems.push(`${key}: ${statusSource} has ${table.length} rows; has its format changed?`);
+    // Assay's table is long; a short one means its layout moved. A source's
+    // table may be short, and each cited row is checked below either way.
+    if (table && repository === library.assay.repository && table.length < 20) problems.push(`${key}: ${statusSource} has ${table.length} rows; has its format changed?`);
     for (const { claim } of items) {
       if (table) {
         const { problems: statusProblems, surface } = crossCheck(claim, table);
