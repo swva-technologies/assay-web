@@ -12,6 +12,8 @@
      bits       a bit or byte string as labelled fields, to scale
      tree       a binary tree in heap order, complete or truncated
      stack      layers of boxes and the imports allowed between them
+     scene      who holds what, what is done and what travels, with icons
+     tape       byte strings to one scale, as ribbons that wrap
 
    Only flow takes coordinates; the others are laid out from their content.
    Roles carry meaning and are named in the legend under each figure:
@@ -25,9 +27,11 @@ import * as matrix from './figures/matrix.mjs';
 import * as bits from './figures/bits.mjs';
 import * as tree from './figures/tree.mjs';
 import * as stack from './figures/stack.mjs';
+import * as scene from './figures/scene.mjs';
+import * as tape from './figures/tape.mjs';
 
 export { ROLES, ROLE_LABELS, rolesUsed };
-export const FIGURE_TYPES = { flow, sequence, matrix, bits, tree, stack };
+export const FIGURE_TYPES = { flow, sequence, matrix, bits, tree, stack, scene, tape };
 
 /** Problems with a figure spec, as strings; empty when it can be drawn. */
 export function checkFigure(spec, where = 'figure') {
@@ -55,9 +59,12 @@ export function renderFigure(spec, id) {
   ].join('\n');
 }
 
-/** The legend for the roles a figure uses; empty when it uses none. */
-export function legendHtml(spec) {
-  const used = rolesUsed(spec);
+/** The legend for the roles a figure uses; empty when it uses none.
+    Several figures that share one legend (a story's steps) are given as a
+    list, and the legend names every role any of them uses. */
+export function legendHtml(spec, label = 'Colours in this figure') {
+  const all = new Set([].concat(spec).flatMap((x) => rolesUsed(x)));
+  const used = ROLES.filter((r) => all.has(r));
   if (!used.length) return '';
-  return `<ul class="legend" aria-label="Colours in this figure">${used.map((r) => `<li><span class="swatch swatch-${r}"></span>${ROLE_LABELS[r]}</li>`).join('')}</ul>`;
+  return `<ul class="legend" aria-label="${label}">${used.map((r) => `<li><span class="swatch swatch-${r}"></span>${ROLE_LABELS[r]}</li>`).join('')}</ul>`;
 }

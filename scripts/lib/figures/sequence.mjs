@@ -9,7 +9,7 @@
        { "at": "verifier", "label": "draw a challenge", "lines": ["…"], "role" }  // a step on one side
      ] } */
 
-import { esc, isId, isText, checkRole, textWidth, boxRole, textRole, arrowMarker, centred, MAX_WIDTH, MAX_HEIGHT } from './common.mjs';
+import { esc, isId, isText, checkRole, textWidth, boxRole, textRole, HEAD, centred, MAX_WIDTH, MAX_HEIGHT } from './common.mjs';
 
 const PAD = 16;
 const HEAD_H = 40;
@@ -76,8 +76,8 @@ export function draw(spec, id) {
   const col = columnWidth(spec);
   const { height } = size(spec);
   const cx = (i) => PAD + col * i + col / 2;
-  const marker = `${id}-arrow`;
-  const parts = [arrowMarker(marker)];
+  const marker = HEAD;
+  const parts = [];
   const bottom = height - PAD;
   spec.parties.forEach((p, i) => {
     parts.push(`<line class="dg-lifeline" x1="${cx(i)}" y1="${PAD + HEAD_H}" x2="${cx(i)}" y2="${bottom}"/>`);

@@ -1,0 +1,80 @@
+{
+  "type": "scene",
+  "title": "Who holds what when a message is signed",
+  "description": "Two columns, the signer and anyone else. The signer holds a secret key and sends everyone the public key that goes with it. The signer then signs a message, which uses the secret key, and sends the message with its signature. Anyone can verify the signature, which uses only the public key.",
+  "columns": [
+    {
+      "id": "signer",
+      "label": "Signer",
+      "role": "secret"
+    },
+    {
+      "id": "anyone",
+      "label": "Anyone",
+      "role": "public"
+    }
+  ],
+  "rows": [
+    {
+      "items": [
+        {
+          "at": "signer",
+          "icon": "key",
+          "label": "secret key",
+          "role": "secret"
+        }
+      ]
+    },
+    {
+      "send": {
+        "from": "signer",
+        "to": "anyone",
+        "icon": "lock",
+        "label": "public key",
+        "role": "public"
+      }
+    },
+    {
+      "items": [
+        {
+          "at": "signer",
+          "icon": "document",
+          "label": "message"
+        }
+      ],
+      "flow": false
+    },
+    {
+      "step": {
+        "at": "signer",
+        "icon": "pen",
+        "label": "sign",
+        "lines": [
+          "uses the",
+          "secret key"
+        ],
+        "role": "secret"
+      }
+    },
+    {
+      "send": {
+        "from": "signer",
+        "to": "anyone",
+        "icon": "stamp",
+        "label": "message and signature"
+      }
+    },
+    {
+      "step": {
+        "at": "anyone",
+        "icon": "check",
+        "label": "verify",
+        "lines": [
+          "uses the",
+          "public key"
+        ],
+        "role": "proof"
+      }
+    }
+  ]
+}

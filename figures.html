@@ -22,9 +22,9 @@
   <link rel="icon" href="favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="css/assay.css?v=5284867fb4fa">
-  <script src="js/theme.js?v=ef816087da08"></script>
-  <script type="module" src="js/app.js?v=f14739465126"></script>
+  <link rel="stylesheet" href="css/assay.css?v=03004064374a">
+  <script src="js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="js/app.js?v=f4eeb36435c5"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -33,22 +33,16 @@
       <a class="brand" href="index.html"><img class="brand-logo on-light" src="images/logo-light.png?v=c5f990b01b82" alt="Assay, explained: overview" width="77" height="120"><img class="brand-logo on-dark" src="images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, explained: overview" width="77" height="120"></a>
       <nav class="site-nav" aria-label="Main">
         <ul>
-          <li><a href="index.html">Overview</a></li>
-          <li><a href="how-it-works.html">How Assay works</a></li>
+          <li><a href="start.html"><span class="nav-long">Start here</span><span class="nav-short">Start</span></a></li>
           <li><a href="schemes/index.html">Schemes</a></li>
           <li><a href="concepts/index.html">Concepts</a></li>
+          <li><a href="how-it-works.html"><span class="nav-long">How Assay works</span><span class="nav-short">Assay</span></a></li>
         </ul>
       </nav>
-      <div class="header-tools">
-        <div id="reading-level" class="segmented" role="group" aria-label="Reading level" hidden>
-          <button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button>
-          <button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button>
-        </div>
-        <button id="theme-toggle" class="toggle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span class="visually-hidden">Dark theme</span></button>
-      </div>
     </div>
   </header>
   <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-atom" viewBox="0 0 24 24"><path d="M3 12a9 3.8 0 0 0 18 0a9 3.8 0 0 0-18 0"/><path transform="rotate(60 12 12)" d="M3 12a9 3.8 0 0 0 18 0a9 3.8 0 0 0-18 0"/><path transform="rotate(-60 12 12)" d="M3 12a9 3.8 0 0 0 18 0a9 3.8 0 0 0-18 0"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-bits" viewBox="0 0 24 24"><path d="M7 4.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M12 4.3v6.4M17 4.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M7 13.3v6.4M12 13.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M17 13.3v6.4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M7.5 12.3l3 3 6-6.3"/></symbol><symbol id="i-cipher" viewBox="0 0 24 24"><path d="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM7.5 9H10c2 0 2 6 4 6h2.5M7.5 15H10c2 0 2-6 4-6h2.5M15.2 7.6L16.6 9l-1.4 1.4M15.2 13.6l1.4 1.4-1.4 1.4"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M8.5 7l-5 5 5 5M15.5 7l5 5-5 5M13.5 5l-3 14"/></symbol><symbol id="i-computer" viewBox="0 0 24 24"><path d="M4.5 5h15A1.5 1.5 0 0 1 21 6.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 14.5v-8A1.5 1.5 0 0 1 4.5 5zM8 20h8M12 16v4"/></symbol><symbol id="i-cross" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M8.5 8.5l7 7M15.5 8.5l-7 7"/></symbol><symbol id="i-curve" viewBox="0 0 24 24"><path d="M4 4v16h16M5.5 16C9 4 12 20 15 12s3.5-6 4.5-6"/></symbol><symbol id="i-dice" viewBox="0 0 24 24"><path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></symbol><symbol id="i-document" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></symbol><symbol id="i-envelope" viewBox="0 0 24 24"><path d="M4.5 6h15A1.5 1.5 0 0 1 21 7.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-10A1.5 1.5 0 0 1 4.5 6zM3.5 7L12 13.5 20.5 7"/><circle cx="12" cy="16" r="1.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-envelope-open" viewBox="0 0 24 24"><path d="M3 10v9.5h18V10M3 10l9-6.5 9 6.5M3 10l9 5.5 9-5.5"/></symbol><symbol id="i-equal" viewBox="0 0 24 24"><path d="M6 9.5h12M6 14.5h12"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12C5.5 6.5 18.5 6.5 21.5 12 18.5 17.5 5.5 17.5 2.5 12zM9.2 12a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M2.5 12C5.5 6.5 18.5 6.5 21.5 12 18.5 17.5 5.5 17.5 2.5 12zM9.2 12a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M4 4l16 16"/></symbol><symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.5 3.5h5M10.5 3.5V9L5 19a1.2 1.2 0 0 0 1 1.8h12a1.2 1.2 0 0 0 1-1.8L13.5 9V3.5M7.6 15h8.8"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></symbol><symbol id="i-line" viewBox="0 0 24 24"><path d="M4 4v16h16M6 17L19 6"/><circle cx="13.1" cy="11" r="1.8" fill="currentColor" stroke="none"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol><symbol id="i-mountain" viewBox="0 0 24 24"><path d="M3 19.5L9.5 7l4 7 2.5-3.5 5 9z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14.5 6L18 9.5"/></symbol><symbol id="i-people" viewBox="0 0 24 24"><path d="M5.5 9a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M2.5 19.5c0-3.8 2.6-6 6-6s6 2.2 6 6M14 7.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M16.2 12.2c3.1 0 5.3 2 5.3 5.3"/></symbol><symbol id="i-person" viewBox="0 0 24 24"><path d="M8.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0M5 20c0-4.5 3-7 7-7s7 2.5 7 7"/></symbol><symbol id="i-question" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M9.3 9.6a2.8 2.8 0 1 1 3.9 2.6c-.8.5-1.2 1-1.2 2"/><circle cx="12" cy="17.2" r="1" fill="currentColor" stroke="none"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol><symbol id="i-seed" viewBox="0 0 24 24"><path d="M12 21V11M12 14c-4 0-6-2.5-6-6 4 0 6 2.5 6 6zM12 11c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6z"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3 8-7.5 9.5-4.5-1.5-7.5-5-7.5-9.5V6z"/></symbol><symbol id="i-stack" viewBox="0 0 24 24"><path d="M5 4.5h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zM5 10h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zM5 15.5h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"/></symbol><symbol id="i-stamp" viewBox="0 0 24 24"><path d="M6.5 9.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M8.8 14.1L7.5 21l4.5-2.5 4.5 2.5-1.3-6.9M9.7 9.6l1.7 1.7 3-3.2"/></symbol><symbol id="i-sum" viewBox="0 0 24 24"><path d="M17.5 6V4.5h-11L13 12l-6.5 7.5h11V18"/></symbol><symbol id="i-tree" viewBox="0 0 24 24"><path d="M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M5 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M15 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M2.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M7.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M12.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M17.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M10.8 6.6L8.2 10.4M13.2 6.6l2.6 3.8M6.3 13.9L5 17.4M7.7 13.9L9 17.4M16.3 13.9L15 17.4M17.7 13.9l1.3 3.5"/></symbol><symbol id="i-xor" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M12 3.5v17M3.5 12h17"/></symbol></defs></svg>
 <div class="container">
       <header class="page-head">
         <p class="eyebrow">For authors</p>
@@ -64,7 +58,6 @@
             <div class="figure-scroll">
 <svg class="diagram dg-sequence" width="408" height="456" viewBox="0 0 408 456" role="img" aria-labelledby="figure-gallery-sequence-title figure-gallery-sequence-desc">
 <title id="figure-gallery-sequence-title">An identification round</title><desc id="figure-gallery-sequence-desc">The prover sends a commitment to the verifier. The verifier draws a random challenge and sends it back. The prover answers with a response computed from its secret, the commitment&#39;s randomness and the challenge. The verifier checks the response against the public key, the commitment and the challenge.</desc>
-<defs><marker id="figure-gallery-sequence-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
 <line class="dg-lifeline" x1="110" y1="56" x2="110" y2="440"/>
 <g class="dg-node" data-node="prover"><rect class="dg-box dg-secret dg-thick" x="24" y="16" width="172" height="40" rx="8"/>
 <text class="dg-title dg-secret-text" x="110" y="42" text-anchor="middle">Prover</text></g>
@@ -75,14 +68,14 @@
 <text class="dg-step dg-hash-text" x="110" y="95" text-anchor="middle">pick fresh randomness</text>
 <text class="dg-small" x="110" y="117" text-anchor="middle">compute the commitment</text>
 </g>
-<path class="dg-arrow" d="M114 172H292" marker-end="url(#figure-gallery-sequence-arrow)"/>
+<path class="dg-arrow" d="M114 172H292" marker-end="url(#dg-head)"/>
 <text class="dg-step" x="204" y="163" text-anchor="middle">commitment</text>
 <g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="210" y="196" width="176" height="34" rx="6"/>
 <text class="dg-step dg-hash-text" x="298" y="217" text-anchor="middle">draw a challenge</text>
 </g>
-<path class="dg-arrow" d="M294 272H116" marker-end="url(#figure-gallery-sequence-arrow)"/>
+<path class="dg-arrow" d="M294 272H116" marker-end="url(#dg-head)"/>
 <text class="dg-step" x="204" y="263" text-anchor="middle">challenge</text>
-<path class="dg-arrow" d="M114 342H292" marker-end="url(#figure-gallery-sequence-arrow)"/>
+<path class="dg-arrow" d="M114 342H292" marker-end="url(#dg-head)"/>
 <text class="dg-step" x="204" y="311" text-anchor="middle">response</text>
 <text class="dg-small" x="204" y="333" text-anchor="middle">uses the secret key</text>
 <g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="210" y="366" width="176" height="56" rx="6"/>
@@ -363,49 +356,49 @@
         <p>A tree of <code>depth</code> 1 to 6, its nodes numbered as in Assay’s <code>Assay.Vole.HeapOrder</code>: the root is 1 and node <var>i</var> has children 2<var>i</var> and 2<var>i</var> + 1. <code>leaves</code> truncates it to the first leaves; <code>roles</code> and <code>labels</code> are keyed by node number.</p>
         <figure class="figure" id="figure-gallery-tree">
             <div class="figure-scroll">
-<svg class="diagram dg-tree" width="304" height="248" viewBox="0 0 304 248" role="img" aria-labelledby="figure-gallery-tree-title figure-gallery-tree-desc">
+<svg class="diagram dg-tree" width="280" height="240" viewBox="0 0 280 240" role="img" aria-labelledby="figure-gallery-tree-title figure-gallery-tree-desc">
 <title id="figure-gallery-tree-title">Revealing every leaf but one</title><desc id="figure-gallery-tree-desc">A binary tree of depth 3 truncated to six leaves, numbered 0 to 5. Leaf 2 stays hidden. Three nodes are published: leaf 3, the parent of leaves 0 and 1, and the root&#39;s right child, above leaves 4 and 5. From them every leaf except leaf 2 can be recomputed, and leaf 2 cannot.</desc>
-<path class="dg-tree-edge" d="M152 42L84 72"/>
-<path class="dg-tree-edge" d="M152 42L220 72"/>
-<path class="dg-tree-edge" d="M84 98L50 128"/>
-<path class="dg-tree-edge" d="M84 98L118 128"/>
-<path class="dg-tree-edge" d="M220 98L186 128"/>
-<path class="dg-tree-edge" d="M50 154L33 184"/>
-<path class="dg-tree-edge" d="M50 154L67 184"/>
-<path class="dg-tree-edge" d="M118 154L101 184"/>
-<path class="dg-tree-edge" d="M118 154L135 184"/>
-<path class="dg-tree-edge" d="M186 154L169 184"/>
-<path class="dg-tree-edge" d="M186 154L203 184"/>
-<g class="dg-node" data-node="1"><rect class="dg-box" x="139" y="16" width="26" height="26" rx="5"/>
+<path class="dg-tree-edge" d="M140 38L76 68"/>
+<path class="dg-tree-edge" d="M140 38L204 68"/>
+<path class="dg-tree-edge" d="M76 94L44 124"/>
+<path class="dg-tree-edge" d="M76 94L108 124"/>
+<path class="dg-tree-edge" d="M204 94L172 124"/>
+<path class="dg-tree-edge" d="M44 150L28 180"/>
+<path class="dg-tree-edge" d="M44 150L60 180"/>
+<path class="dg-tree-edge" d="M108 150L92 180"/>
+<path class="dg-tree-edge" d="M108 150L124 180"/>
+<path class="dg-tree-edge" d="M172 150L156 180"/>
+<path class="dg-tree-edge" d="M172 150L188 180"/>
+<g class="dg-node" data-node="1"><rect class="dg-box" x="128" y="12" width="24" height="26" rx="5"/>
 </g>
-<g class="dg-node" data-node="2"><rect class="dg-box" x="71" y="72" width="26" height="26" rx="5"/>
+<g class="dg-node" data-node="2"><rect class="dg-box" x="64" y="68" width="24" height="26" rx="5"/>
 </g>
-<g class="dg-node" data-node="3"><rect class="dg-box dg-proof dg-thick dg-fill-proof" x="207" y="72" width="26" height="26" rx="5"/>
+<g class="dg-node" data-node="3"><rect class="dg-box dg-proof dg-thick dg-fill-proof" x="192" y="68" width="24" height="26" rx="5"/>
 </g>
-<g class="dg-node" data-node="4"><rect class="dg-box dg-proof dg-thick dg-fill-proof" x="37" y="128" width="26" height="26" rx="5"/>
+<g class="dg-node" data-node="4"><rect class="dg-box dg-proof dg-thick dg-fill-proof" x="32" y="124" width="24" height="26" rx="5"/>
 </g>
-<g class="dg-node" data-node="5"><rect class="dg-box" x="105" y="128" width="26" height="26" rx="5"/>
+<g class="dg-node" data-node="5"><rect class="dg-box" x="96" y="124" width="24" height="26" rx="5"/>
 </g>
-<g class="dg-node" data-node="6"><rect class="dg-box" x="173" y="128" width="26" height="26" rx="5"/>
+<g class="dg-node" data-node="6"><rect class="dg-box" x="160" y="124" width="24" height="26" rx="5"/>
 </g>
-<g class="dg-node" data-node="8"><rect class="dg-box" x="20" y="184" width="26" height="26" rx="5"/>
+<g class="dg-node" data-node="8"><rect class="dg-box" x="16" y="180" width="24" height="26" rx="5"/>
 </g>
-<g class="dg-node" data-node="9"><rect class="dg-box" x="54" y="184" width="26" height="26" rx="5"/>
+<g class="dg-node" data-node="9"><rect class="dg-box" x="48" y="180" width="24" height="26" rx="5"/>
 </g>
-<g class="dg-node" data-node="10"><rect class="dg-box dg-secret dg-thick dg-fill-secret" x="88" y="184" width="26" height="26" rx="5"/>
+<g class="dg-node" data-node="10"><rect class="dg-box dg-secret dg-thick dg-fill-secret" x="80" y="180" width="24" height="26" rx="5"/>
 </g>
-<g class="dg-node" data-node="11"><rect class="dg-box dg-proof dg-thick dg-fill-proof" x="122" y="184" width="26" height="26" rx="5"/>
+<g class="dg-node" data-node="11"><rect class="dg-box dg-proof dg-thick dg-fill-proof" x="112" y="180" width="24" height="26" rx="5"/>
 </g>
-<g class="dg-node" data-node="12"><rect class="dg-box" x="156" y="184" width="26" height="26" rx="5"/>
+<g class="dg-node" data-node="12"><rect class="dg-box" x="144" y="180" width="24" height="26" rx="5"/>
 </g>
-<g class="dg-node" data-node="13"><rect class="dg-box" x="190" y="184" width="26" height="26" rx="5"/>
+<g class="dg-node" data-node="13"><rect class="dg-box" x="176" y="180" width="24" height="26" rx="5"/>
 </g>
-<text class="dg-small" x="33" y="226" text-anchor="middle">0</text>
-<text class="dg-small" x="67" y="226" text-anchor="middle">1</text>
-<text class="dg-small" x="101" y="226" text-anchor="middle">2</text>
-<text class="dg-small" x="135" y="226" text-anchor="middle">3</text>
-<text class="dg-small" x="169" y="226" text-anchor="middle">4</text>
-<text class="dg-small" x="203" y="226" text-anchor="middle">5</text>
+<text class="dg-small" x="28" y="222" text-anchor="middle">0</text>
+<text class="dg-small" x="60" y="222" text-anchor="middle">1</text>
+<text class="dg-small" x="92" y="222" text-anchor="middle">2</text>
+<text class="dg-small" x="124" y="222" text-anchor="middle">3</text>
+<text class="dg-small" x="156" y="222" text-anchor="middle">4</text>
+<text class="dg-small" x="188" y="222" text-anchor="middle">5</text>
 </svg>
             </div>
             <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-proof"></span>checks</li></ul>
@@ -434,10 +427,9 @@
             <div class="figure-scroll">
 <svg class="diagram dg-stack" width="560" height="268" viewBox="0 0 560 268" role="img" aria-labelledby="figure-gallery-stack-title figure-gallery-stack-desc">
 <title id="figure-gallery-stack-title">A layered library</title><desc id="figure-gallery-stack-desc">Three layers. The protocols layer may import the primitives and the arithmetic layer; the primitives may import the arithmetic. Nothing imports upwards.</desc>
-<defs><marker id="figure-gallery-stack-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
-<path class="dg-arrow" d="M184.66666666666666 64C184.66666666666666 87 269 87 269 106" marker-end="url(#figure-gallery-stack-arrow)"/>
-<path class="dg-arrow" d="M353.3333333333333 64V81H540V183H353.3333333333333V200" marker-end="url(#figure-gallery-stack-arrow)"/>
-<path class="dg-arrow" d="M269 158C269 181 184.66666666666666 181 184.66666666666666 200" marker-end="url(#figure-gallery-stack-arrow)"/>
+<path class="dg-arrow" d="M184.66666666666666 64C184.66666666666666 87 269 87 269 106" marker-end="url(#dg-head)"/>
+<path class="dg-arrow" d="M353.3333333333333 64V81H540V183H353.3333333333333V200" marker-end="url(#dg-head)"/>
+<path class="dg-arrow" d="M269 158C269 181 184.66666666666666 181 184.66666666666666 200" marker-end="url(#dg-head)"/>
 <g class="dg-node" data-node="protocols"><rect class="dg-box dg-proof dg-thick" x="16" y="16" width="506" height="48" rx="8"/>
 <text class="dg-title dg-proof-text" x="269" y="37" text-anchor="middle">Protocols</text>
 <text class="dg-small" x="269" y="55" text-anchor="middle">signatures, proofs</text>
@@ -508,237 +500,501 @@
 }</code></pre></details>
       </section>
 
+      <section aria-labelledby="scene">
+        <h2 id="scene">Scene: who holds what, with icons</h2>
+        <p>Rows read from top to bottom: things held (<code>items</code>, each an <code>icon</code> from the site’s set or a <code>glyph</code> of up to three characters, with a label), one operation (<code>step</code>) or something that travels between two <code>columns</code> (<code>send</code>). With no columns a scene is one column: data in, a transformation, data out. An arrow joins two rows down each column both touch; <code>"flow": false</code> on a row leaves it out. A scene is 280 pixels wide unless it gives a <code>width</code>, so it fits a 320-pixel phone at its own size.</p>
+        <figure class="figure" id="figure-gallery-scene">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="530" viewBox="0 0 280 530" role="img" aria-labelledby="figure-gallery-scene-title figure-gallery-scene-desc">
+<title id="figure-gallery-scene-title">Who holds what when a message is signed</title><desc id="figure-gallery-scene-desc">Two columns, the signer and anyone else. The signer holds a secret key and sends everyone the public key that goes with it. The signer then signs a message, which uses the secret key, and sends the message with its signature. Anyone can verify the signature, which uses only the public key.</desc>
+<rect class="dg-lane" x="10" y="8" width="128" height="514" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Signer</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="514" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">Anyone</text>
+<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="58"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="54" y="44" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-key" x="62" y="52" width="24" height="24"/>
+<text class="dg-item" x="74" y="99" text-anchor="middle">secret key</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 106V120" marker-end="url(#dg-head-s)"/>
+<rect class="dg-tile dg-public dg-tint-public" x="124" y="124" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-lock" x="128" y="128" width="24" height="24"/>
+<text class="dg-item" x="140" y="172" text-anchor="middle">public key</text>
+<path class="dg-arrow dg-public" d="M54 183H226" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="210" width="132" height="58"/>
+<rect class="dg-tile" x="54" y="210" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="62" y="218" width="24" height="24"/>
+<text class="dg-item" x="74" y="265" text-anchor="middle">message</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 272V286" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-secret dg-thick" x="12" y="290" width="124" height="60" rx="8"/>
+<use class="dg-icon" href="#i-pen" x="22" y="308" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="90" y="309" text-anchor="middle">sign</text>
+<text class="dg-small" x="90" y="325" text-anchor="middle">uses the</text>
+<text class="dg-small" x="90" y="341" text-anchor="middle">secret key</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 354V368" marker-end="url(#dg-head-s)"/>
+<rect class="dg-tile" x="124" y="372" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-stamp" x="128" y="376" width="24" height="24"/>
+<text class="dg-item" x="140" y="420" text-anchor="middle">message and signature</text>
+<path class="dg-arrow" d="M54 431H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 440V454" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="144" y="458" width="124" height="60" rx="8"/>
+<use class="dg-icon" href="#i-check" x="154" y="476" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="222" y="477" text-anchor="middle">verify</text>
+<text class="dg-small" x="222" y="493" text-anchor="middle">uses the</text>
+<text class="dg-small" x="222" y="509" text-anchor="middle">public key</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-proof"></span>checks</li></ul>
+            <figcaption>Signing and verifying, in general form.</figcaption>
+          </figure>
+        <details class="figure-source"><summary>The JSON for this figure</summary><pre><code>{
+  &quot;type&quot;: &quot;scene&quot;,
+  &quot;title&quot;: &quot;Who holds what when a message is signed&quot;,
+  &quot;description&quot;: &quot;Two columns, the signer and anyone else. The signer holds a secret key and sends everyone the public key that goes with it. The signer then signs a message, which uses the secret key, and sends the message with its signature. Anyone can verify the signature, which uses only the public key.&quot;,
+  &quot;columns&quot;: [
+    {
+      &quot;id&quot;: &quot;signer&quot;,
+      &quot;label&quot;: &quot;Signer&quot;,
+      &quot;role&quot;: &quot;secret&quot;
+    },
+    {
+      &quot;id&quot;: &quot;anyone&quot;,
+      &quot;label&quot;: &quot;Anyone&quot;,
+      &quot;role&quot;: &quot;public&quot;
+    }
+  ],
+  &quot;rows&quot;: [
+    {
+      &quot;items&quot;: [
+        {
+          &quot;at&quot;: &quot;signer&quot;,
+          &quot;icon&quot;: &quot;key&quot;,
+          &quot;label&quot;: &quot;secret key&quot;,
+          &quot;role&quot;: &quot;secret&quot;
+        }
+      ]
+    },
+    {
+      &quot;send&quot;: {
+        &quot;from&quot;: &quot;signer&quot;,
+        &quot;to&quot;: &quot;anyone&quot;,
+        &quot;icon&quot;: &quot;lock&quot;,
+        &quot;label&quot;: &quot;public key&quot;,
+        &quot;role&quot;: &quot;public&quot;
+      }
+    },
+    {
+      &quot;items&quot;: [
+        {
+          &quot;at&quot;: &quot;signer&quot;,
+          &quot;icon&quot;: &quot;document&quot;,
+          &quot;label&quot;: &quot;message&quot;
+        }
+      ],
+      &quot;flow&quot;: false
+    },
+    {
+      &quot;step&quot;: {
+        &quot;at&quot;: &quot;signer&quot;,
+        &quot;icon&quot;: &quot;pen&quot;,
+        &quot;label&quot;: &quot;sign&quot;,
+        &quot;lines&quot;: [
+          &quot;uses the&quot;,
+          &quot;secret key&quot;
+        ],
+        &quot;role&quot;: &quot;secret&quot;
+      }
+    },
+    {
+      &quot;send&quot;: {
+        &quot;from&quot;: &quot;signer&quot;,
+        &quot;to&quot;: &quot;anyone&quot;,
+        &quot;icon&quot;: &quot;stamp&quot;,
+        &quot;label&quot;: &quot;message and signature&quot;
+      }
+    },
+    {
+      &quot;step&quot;: {
+        &quot;at&quot;: &quot;anyone&quot;,
+        &quot;icon&quot;: &quot;check&quot;,
+        &quot;label&quot;: &quot;verify&quot;,
+        &quot;lines&quot;: [
+          &quot;uses the&quot;,
+          &quot;public key&quot;
+        ],
+        &quot;role&quot;: &quot;proof&quot;
+      }
+    }
+  ]
+}</code></pre></details>
+        <h3 id="icons">The icons</h3>
+        <p>A figure names an icon; it never ships a drawing of its own. Each icon is drawn in ink on a tile, and the tile takes the item’s role.</p>
+        <figure class="figure" id="figure-gallery-icons">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="320" height="954" viewBox="0 0 320 954" role="img" aria-labelledby="figure-gallery-icons-title figure-gallery-icons-desc">
+<title id="figure-gallery-icons-title">The icons a scene can name</title><desc id="figure-gallery-icons-desc">Every icon of the set, each in a tile with its name under it: person, people, key, lock, envelope, envelope-open, document, stamp, pen, eye, eye-off, dice, hash, seed, tree, bits, stack, grid, cipher, xor, sum, equal, repeat, line, curve, code, flask, computer, atom, check, cross, question, shield, mountain.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="38.666666666666664" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-person" x="46.666666666666664" y="16" width="24" height="24"/>
+<text class="dg-item" x="58.666666666666664" y="63" text-anchor="middle">person</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="109.33333333333333" y="8" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="140" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-people" x="148" y="16" width="24" height="24"/>
+<text class="dg-item" x="160" y="63" text-anchor="middle">people</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="210.66666666666666" y="8" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="241.33333333333331" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-key" x="249.33333333333331" y="16" width="24" height="24"/>
+<text class="dg-item" x="261.3333333333333" y="63" text-anchor="middle">key</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="8" y="88" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="38.666666666666664" y="88" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-lock" x="46.666666666666664" y="96" width="24" height="24"/>
+<text class="dg-item" x="58.666666666666664" y="143" text-anchor="middle">lock</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="109.33333333333333" y="88" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="140" y="88" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope" x="148" y="96" width="24" height="24"/>
+<text class="dg-item" x="160" y="143" text-anchor="middle">envelope</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="210.66666666666666" y="88" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="241.33333333333331" y="88" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope-open" x="249.33333333333331" y="96" width="24" height="24"/>
+<text class="dg-item" x="261.3333333333333" y="143" text-anchor="middle">envelope-open</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="8" y="168" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="38.666666666666664" y="168" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="46.666666666666664" y="176" width="24" height="24"/>
+<text class="dg-item" x="58.666666666666664" y="223" text-anchor="middle">document</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="109.33333333333333" y="168" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="140" y="168" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-stamp" x="148" y="176" width="24" height="24"/>
+<text class="dg-item" x="160" y="223" text-anchor="middle">stamp</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="210.66666666666666" y="168" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="241.33333333333331" y="168" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-pen" x="249.33333333333331" y="176" width="24" height="24"/>
+<text class="dg-item" x="261.3333333333333" y="223" text-anchor="middle">pen</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="8" y="248" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="38.666666666666664" y="248" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-eye" x="46.666666666666664" y="256" width="24" height="24"/>
+<text class="dg-item" x="58.666666666666664" y="303" text-anchor="middle">eye</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="109.33333333333333" y="248" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="140" y="248" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-eye-off" x="148" y="256" width="24" height="24"/>
+<text class="dg-item" x="160" y="303" text-anchor="middle">eye-off</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="210.66666666666666" y="248" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="241.33333333333331" y="248" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-dice" x="249.33333333333331" y="256" width="24" height="24"/>
+<text class="dg-item" x="261.3333333333333" y="303" text-anchor="middle">dice</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="8" y="328" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="38.666666666666664" y="328" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-hash" x="46.666666666666664" y="336" width="24" height="24"/>
+<text class="dg-item" x="58.666666666666664" y="383" text-anchor="middle">hash</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="109.33333333333333" y="328" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="140" y="328" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-seed" x="148" y="336" width="24" height="24"/>
+<text class="dg-item" x="160" y="383" text-anchor="middle">seed</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="210.66666666666666" y="328" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="241.33333333333331" y="328" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-tree" x="249.33333333333331" y="336" width="24" height="24"/>
+<text class="dg-item" x="261.3333333333333" y="383" text-anchor="middle">tree</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="8" y="408" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="38.666666666666664" y="408" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="46.666666666666664" y="416" width="24" height="24"/>
+<text class="dg-item" x="58.666666666666664" y="463" text-anchor="middle">bits</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="109.33333333333333" y="408" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="140" y="408" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-stack" x="148" y="416" width="24" height="24"/>
+<text class="dg-item" x="160" y="463" text-anchor="middle">stack</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="210.66666666666666" y="408" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="241.33333333333331" y="408" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="249.33333333333331" y="416" width="24" height="24"/>
+<text class="dg-item" x="261.3333333333333" y="463" text-anchor="middle">grid</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="8" y="488" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="38.666666666666664" y="488" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-cipher" x="46.666666666666664" y="496" width="24" height="24"/>
+<text class="dg-item" x="58.666666666666664" y="543" text-anchor="middle">cipher</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="109.33333333333333" y="488" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="140" y="488" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-xor" x="148" y="496" width="24" height="24"/>
+<text class="dg-item" x="160" y="543" text-anchor="middle">xor</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="210.66666666666666" y="488" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="241.33333333333331" y="488" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-sum" x="249.33333333333331" y="496" width="24" height="24"/>
+<text class="dg-item" x="261.3333333333333" y="543" text-anchor="middle">sum</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="8" y="568" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="38.666666666666664" y="568" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-equal" x="46.666666666666664" y="576" width="24" height="24"/>
+<text class="dg-item" x="58.666666666666664" y="623" text-anchor="middle">equal</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="109.33333333333333" y="568" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="140" y="568" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-repeat" x="148" y="576" width="24" height="24"/>
+<text class="dg-item" x="160" y="623" text-anchor="middle">repeat</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="210.66666666666666" y="568" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="241.33333333333331" y="568" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-line" x="249.33333333333331" y="576" width="24" height="24"/>
+<text class="dg-item" x="261.3333333333333" y="623" text-anchor="middle">line</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="8" y="648" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="38.666666666666664" y="648" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-curve" x="46.666666666666664" y="656" width="24" height="24"/>
+<text class="dg-item" x="58.666666666666664" y="703" text-anchor="middle">curve</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="109.33333333333333" y="648" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="140" y="648" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-code" x="148" y="656" width="24" height="24"/>
+<text class="dg-item" x="160" y="703" text-anchor="middle">code</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="210.66666666666666" y="648" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="241.33333333333331" y="648" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-flask" x="249.33333333333331" y="656" width="24" height="24"/>
+<text class="dg-item" x="261.3333333333333" y="703" text-anchor="middle">flask</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="8" y="728" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="38.666666666666664" y="728" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-computer" x="46.666666666666664" y="736" width="24" height="24"/>
+<text class="dg-item" x="58.666666666666664" y="783" text-anchor="middle">computer</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="109.33333333333333" y="728" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="140" y="728" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-atom" x="148" y="736" width="24" height="24"/>
+<text class="dg-item" x="160" y="783" text-anchor="middle">atom</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="210.66666666666666" y="728" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="241.33333333333331" y="728" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-check" x="249.33333333333331" y="736" width="24" height="24"/>
+<text class="dg-item" x="261.3333333333333" y="783" text-anchor="middle">check</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="8" y="808" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="38.666666666666664" y="808" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-cross" x="46.666666666666664" y="816" width="24" height="24"/>
+<text class="dg-item" x="58.666666666666664" y="863" text-anchor="middle">cross</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="109.33333333333333" y="808" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="140" y="808" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-question" x="148" y="816" width="24" height="24"/>
+<text class="dg-item" x="160" y="863" text-anchor="middle">question</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="210.66666666666666" y="808" width="101.33333333333333" height="58"/>
+<rect class="dg-tile" x="241.33333333333331" y="808" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-shield" x="249.33333333333331" y="816" width="24" height="24"/>
+<text class="dg-item" x="261.3333333333333" y="863" text-anchor="middle">shield</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="8" y="888" width="304" height="58"/>
+<rect class="dg-tile" x="140" y="888" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-mountain" x="148" y="896" width="24" height="24"/>
+<text class="dg-item" x="160" y="943" text-anchor="middle">mountain</text>
+</g>
+</svg>
+            </div>
+            <figcaption>Every icon, with the name a scene uses for it.</figcaption>
+          </figure>
+      </section>
+
+      <section aria-labelledby="tape">
+        <h2 id="tape">Tape: byte strings to one scale</h2>
+        <p>One to four <code>strings</code> of bytes or bits, each a list of <code>parts</code> with a <code>length</code>, drawn as ribbons that wrap like text at <code>perRow</code> units to a row. Every string uses the same scale, so a short key and a long signature compare honestly on a narrow screen. Parts are numbered within their string, and the key under each ribbon lists every part with its size; <code>"key": false</code> leaves the key to the page around the figure.</p>
+        <figure class="figure" id="figure-gallery-tape">
+            <div class="figure-scroll">
+<svg class="diagram dg-tape" width="280" height="279" viewBox="0 0 280 279" role="img" aria-labelledby="figure-gallery-tape-title figure-gallery-tape-desc">
+<title id="figure-gallery-tape-title">A key and a signature to one scale</title><desc id="figure-gallery-tape-desc">An example layout, not a scheme’s. A public key of 32 bytes is two parts of 16 bytes. A signature of 1,000 bytes is a 32-byte salt, 400 bytes of commitments, 536 bytes of responses and a 32-byte challenge. Both are drawn with 256 bytes to a row, so the key is an eighth of a row and the signature fills almost four rows.</desc>
+<text class="dg-title" x="8" y="23">Public key</text>
+<text class="dg-small" x="272" y="23" text-anchor="end">32 bytes</text>
+<rect class="dg-part dg-public dg-tint-public" x="8" y="30" width="16.5" height="14" rx="0"/>
+<rect class="dg-part dg-public dg-tint-public" x="24.5" y="30" width="16.5" height="14" rx="0"/>
+<text class="dg-part-number" x="12" y="41">1</text>
+<text class="dg-part-number" x="28.5" y="41">2</text>
+<rect class="dg-part dg-public dg-tint-public" x="8" y="55" width="11" height="11" rx="2"/>
+<text class="dg-small dg-key" x="26" y="65">1  seed</text>
+<text class="dg-small" x="272" y="65" text-anchor="end">16 bytes</text>
+<rect class="dg-part dg-public dg-tint-public" x="8" y="73" width="11" height="11" rx="2"/>
+<text class="dg-small dg-key" x="26" y="83">2  value</text>
+<text class="dg-small" x="272" y="83" text-anchor="end">16 bytes</text>
+<text class="dg-title" x="8" y="119">Signature</text>
+<text class="dg-small" x="272" y="119" text-anchor="end">1,000 bytes</text>
+<rect class="dg-part dg-hash dg-tint-hash" x="8" y="126" width="33" height="14" rx="0"/>
+<rect class="dg-part" x="41" y="126" width="231" height="14" rx="0"/>
+<rect class="dg-part" x="8" y="143" width="181.5" height="14" rx="0"/>
+<rect class="dg-part dg-proof dg-tint-proof" x="189.5" y="143" width="82.5" height="14" rx="0"/>
+<rect class="dg-part dg-proof dg-tint-proof" x="8" y="160" width="264" height="14" rx="0"/>
+<rect class="dg-part dg-proof dg-tint-proof" x="8" y="177" width="206.25" height="14" rx="0"/>
+<rect class="dg-part dg-hash dg-tint-hash" x="214.25" y="177" width="33" height="14" rx="0"/>
+<text class="dg-part-number" x="12" y="137">1</text>
+<text class="dg-part-number" x="45" y="137">2</text>
+<text class="dg-part-number" x="193.5" y="154">3</text>
+<text class="dg-part-number" x="218.25" y="188">4</text>
+<rect class="dg-part dg-hash dg-tint-hash" x="8" y="202" width="11" height="11" rx="2"/>
+<text class="dg-small dg-key" x="26" y="212">1  salt</text>
+<text class="dg-small" x="272" y="212" text-anchor="end">32 bytes</text>
+<rect class="dg-part" x="8" y="220" width="11" height="11" rx="2"/>
+<text class="dg-small dg-key" x="26" y="230">2  commitments</text>
+<text class="dg-small" x="272" y="230" text-anchor="end">400 bytes</text>
+<rect class="dg-part dg-proof dg-tint-proof" x="8" y="238" width="11" height="11" rx="2"/>
+<text class="dg-small dg-key" x="26" y="248">3  responses</text>
+<text class="dg-small" x="272" y="248" text-anchor="end">536 bytes</text>
+<rect class="dg-part dg-hash dg-tint-hash" x="8" y="256" width="11" height="11" rx="2"/>
+<text class="dg-small dg-key" x="26" y="266">4  challenge</text>
+<text class="dg-small" x="272" y="266" text-anchor="end">32 bytes</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-hash"></span>hashing and randomness</li><li><span class="swatch swatch-proof"></span>checks</li></ul>
+            <figcaption>An example layout: a 32-byte key beside a 1,000-byte signature, 256 bytes to a row.</figcaption>
+          </figure>
+        <details class="figure-source"><summary>The JSON for this figure</summary><pre><code>{
+  &quot;type&quot;: &quot;tape&quot;,
+  &quot;title&quot;: &quot;A key and a signature to one scale&quot;,
+  &quot;description&quot;: &quot;An example layout, not a scheme’s. A public key of 32 bytes is two parts of 16 bytes. A signature of 1,000 bytes is a 32-byte salt, 400 bytes of commitments, 536 bytes of responses and a 32-byte challenge. Both are drawn with 256 bytes to a row, so the key is an eighth of a row and the signature fills almost four rows.&quot;,
+  &quot;unit&quot;: &quot;byte&quot;,
+  &quot;perRow&quot;: 256,
+  &quot;strings&quot;: [
+    {
+      &quot;label&quot;: &quot;Public key&quot;,
+      &quot;parts&quot;: [
+        {
+          &quot;label&quot;: &quot;seed&quot;,
+          &quot;length&quot;: 16,
+          &quot;role&quot;: &quot;public&quot;
+        },
+        {
+          &quot;label&quot;: &quot;value&quot;,
+          &quot;length&quot;: 16,
+          &quot;role&quot;: &quot;public&quot;
+        }
+      ]
+    },
+    {
+      &quot;label&quot;: &quot;Signature&quot;,
+      &quot;parts&quot;: [
+        {
+          &quot;label&quot;: &quot;salt&quot;,
+          &quot;length&quot;: 32,
+          &quot;role&quot;: &quot;hash&quot;
+        },
+        {
+          &quot;label&quot;: &quot;commitments&quot;,
+          &quot;length&quot;: 400
+        },
+        {
+          &quot;label&quot;: &quot;responses&quot;,
+          &quot;length&quot;: 536,
+          &quot;role&quot;: &quot;proof&quot;
+        },
+        {
+          &quot;label&quot;: &quot;challenge&quot;,
+          &quot;length&quot;: 32,
+          &quot;role&quot;: &quot;hash&quot;
+        }
+      ]
+    }
+  ]
+}</code></pre></details>
+      </section>
+
       <section aria-labelledby="flow">
         <h2 id="flow">Flow: boxes and arrows at your coordinates</h2>
         <p>The one type laid out by hand: <code>nodes</code> with <code>x</code>, <code>y</code>, <code>w</code>, <code>h</code> in the figure’s <code>width</code> × <code>height</code>, <code>edges</code> between them, and optional background <code>lanes</code>. Use it when no other type fits; the overview of Assay on the home page is one.</p>
         <figure class="figure" id="figure-pipeline">
             <div class="figure-scroll">
-<svg class="diagram dg-flow" width="880" height="330" viewBox="0 0 880 330" role="img" aria-labelledby="figure-pipeline-title figure-pipeline-desc">
-<title id="figure-pipeline-title">The Assay pipeline</title><desc id="figure-pipeline-desc">The specification document, the C reference implementation and the known-answer files feed one executable Lean model. The model is checked three ways: against the known-answer files byte for byte, against the C reference on fresh and modified inputs, and by theorems stated on the same definitions. All three run in continuous integration behind shared gates.</desc>
-<defs><marker id="figure-pipeline-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>
-<rect class="dg-lane" x="5" y="5" width="200" height="320" rx="8"/>
-<text class="dg-small dg-lane-label" x="15" y="23">The specification</text>
-<path class="dg-arrow" d="M190 70C217.5 70 217.5 165 241 165" marker-end="url(#figure-pipeline-arrow)"/>
-<path class="dg-arrow" d="M190 165C217.5 165 217.5 165 241 165" marker-end="url(#figure-pipeline-arrow)"/>
-<path class="dg-arrow" d="M190 267.5C217.5 267.5 217.5 165 241 165" marker-end="url(#figure-pipeline-arrow)"/>
-<path class="dg-arrow" d="M425 165C447.5 165 447.5 60 466 60" marker-end="url(#figure-pipeline-arrow)"/>
-<path class="dg-arrow" d="M425 165C447.5 165 447.5 165 466 165" marker-end="url(#figure-pipeline-arrow)"/>
-<path class="dg-arrow" d="M425 165C447.5 165 447.5 270 466 270" marker-end="url(#figure-pipeline-arrow)"/>
-<path class="dg-arrow" d="M690 60C712.5 60 712.5 165 731 165" marker-end="url(#figure-pipeline-arrow)"/>
-<path class="dg-arrow" d="M690 165C712.5 165 712.5 165 731 165" marker-end="url(#figure-pipeline-arrow)"/>
-<path class="dg-arrow" d="M690 270C712.5 270 712.5 165 731 165" marker-end="url(#figure-pipeline-arrow)"/>
-<g class="dg-node" data-node="doc">
-<rect class="dg-box dg-public dg-thick" x="20" y="35" width="170" height="70" rx="8"/>
-<text class="dg-title dg-public-text" x="105" y="65" text-anchor="middle">Document</text>
-<text class="dg-small" x="105" y="85" text-anchor="middle">the specification (PDF)</text>
+<svg class="diagram dg-scene" width="280" height="404" viewBox="0 0 280 404" role="img" aria-labelledby="figure-pipeline-title figure-pipeline-desc">
+<title id="figure-pipeline-title">How Assay checks a specification</title><desc id="figure-pipeline-desc">The specification document, the C reference implementation and the known-answer files feed one executable Lean model. The model is checked three ways: against the known-answer files byte for byte, against the C reference on fresh and modified inputs, and by theorems stated on the same definitions. All three run in continuous integration behind shared gates.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="88" height="58"/>
+<rect class="dg-tile" x="32" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="40" y="16" width="24" height="24"/>
+<text class="dg-item" x="52" y="63" text-anchor="middle">document</text>
 </g>
-<g class="dg-node" data-node="ref">
-<rect class="dg-box dg-public dg-thick" x="20" y="130" width="170" height="70" rx="8"/>
-<text class="dg-title dg-public-text" x="105" y="160" text-anchor="middle">Reference code</text>
-<text class="dg-small" x="105" y="180" text-anchor="middle">in C, NIST’s API</text>
+<g class="dg-node"><rect class="dg-slot" x="96" y="8" width="88" height="58"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-code" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">C reference</text>
 </g>
-<g class="dg-node" data-node="kat">
-<rect class="dg-box dg-public dg-thick" x="20" y="225" width="170" height="85" rx="8"/>
-<text class="dg-title dg-public-text" x="105" y="253.5" text-anchor="middle">Known answers</text>
-<text class="dg-small" x="105" y="273.5" text-anchor="middle">.rsp files, or</text>
-<text class="dg-small" x="105" y="291.5" text-anchor="middle">ACVP vector sets</text>
+<g class="dg-node"><rect class="dg-slot" x="184" y="8" width="88" height="58"/>
+<rect class="dg-tile" x="208" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-flask" x="216" y="16" width="24" height="24"/>
+<text class="dg-item" x="228" y="63" text-anchor="middle">answer files</text>
 </g>
-<g class="dg-node" data-node="model">
-<rect class="dg-box" x="245" y="105" width="180" height="120" rx="8"/>
-<text class="dg-title" x="335" y="142" text-anchor="middle">Executable model</text>
-<text class="dg-small" x="335" y="162" text-anchor="middle">in Lean: key generation,</text>
-<text class="dg-small" x="335" y="180" text-anchor="middle">signing, verification</text>
-<text class="dg-small" x="335" y="198" text-anchor="middle">on bytes</text>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="88" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-computer" x="22" y="98" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">one executable model</text>
+<text class="dg-small" x="156" y="123" text-anchor="middle">in Lean, on bytes</text>
 </g>
-<g class="dg-node" data-node="katcheck">
-<rect class="dg-box dg-proof dg-thick" x="470" y="20" width="220" height="80" rx="8"/>
-<text class="dg-title dg-proof-text" x="580" y="46" text-anchor="middle">Known-answer tests</text>
-<text class="dg-small" x="580" y="66" text-anchor="middle">keys, signatures, verdicts:</text>
-<text class="dg-small" x="580" y="84" text-anchor="middle">byte for byte</text>
+<path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="154" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-flask" x="22" y="164" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="173" text-anchor="middle">known-answer tests</text>
+<text class="dg-small" x="156" y="189" text-anchor="middle">byte for byte</text>
 </g>
-<g class="dg-node" data-node="diff">
-<rect class="dg-box dg-proof dg-thick" x="470" y="125" width="220" height="80" rx="8"/>
-<text class="dg-title dg-proof-text" x="580" y="151" text-anchor="middle">Differential tests</text>
-<text class="dg-small" x="580" y="171" text-anchor="middle">against the C reference on</text>
-<text class="dg-small" x="580" y="189" text-anchor="middle">fresh and tampered inputs</text>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="220" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-equal" x="22" y="230" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="239" text-anchor="middle">differential tests</text>
+<text class="dg-small" x="156" y="255" text-anchor="middle">against the C reference</text>
 </g>
-<g class="dg-node" data-node="thm">
-<rect class="dg-box dg-proof dg-thick" x="470" y="230" width="220" height="80" rx="8"/>
-<text class="dg-title dg-proof-text" x="580" y="256" text-anchor="middle">Theorems</text>
-<text class="dg-small" x="580" y="276" text-anchor="middle">correctness, and bounds</text>
-<text class="dg-small" x="580" y="294" text-anchor="middle">under named assumptions</text>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="286" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-check" x="22" y="296" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="305" text-anchor="middle">theorems</text>
+<text class="dg-small" x="156" y="321" text-anchor="middle">on the same definitions</text>
 </g>
-<g class="dg-node" data-node="gates">
-<rect class="dg-box" x="735" y="85" width="135" height="160" rx="8"/>
-<text class="dg-title" x="802.5" y="124" text-anchor="middle">Shared gates</text>
-<text class="dg-small" x="802.5" y="144" text-anchor="middle">no sorry</text>
-<text class="dg-small" x="802.5" y="162" text-anchor="middle">no new axioms</text>
-<text class="dg-small" x="802.5" y="180" text-anchor="middle">axiom audit</text>
-<text class="dg-small" x="802.5" y="198" text-anchor="middle">headline freeze</text>
-<text class="dg-small" x="802.5" y="216" text-anchor="middle">no warnings</text>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="352" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-shield" x="22" y="362" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="371" text-anchor="middle">shared gates</text>
+<text class="dg-small" x="156" y="387" text-anchor="middle">no sorry, no new axioms</text>
 </g>
 </svg>
             </div>
-            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-proof"></span>checks</li></ul>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-proof"></span>checks</li></ul>
             <figcaption>How Assay checks a model, from the home page.</figcaption>
           </figure>
         <details class="figure-source"><summary>The JSON for this figure</summary><pre><code>{
-  &quot;type&quot;: &quot;flow&quot;,
-  &quot;title&quot;: &quot;The Assay pipeline&quot;,
+  &quot;type&quot;: &quot;scene&quot;,
+  &quot;title&quot;: &quot;How Assay checks a specification&quot;,
   &quot;description&quot;: &quot;The specification document, the C reference implementation and the known-answer files feed one executable Lean model. The model is checked three ways: against the known-answer files byte for byte, against the C reference on fresh and modified inputs, and by theorems stated on the same definitions. All three run in continuous integration behind shared gates.&quot;,
-  &quot;width&quot;: 880,
-  &quot;height&quot;: 330,
-  &quot;lanes&quot;: [
+  &quot;rows&quot;: [
     {
-      &quot;x&quot;: 5,
-      &quot;y&quot;: 5,
-      &quot;w&quot;: 200,
-      &quot;h&quot;: 320,
-      &quot;label&quot;: &quot;The specification&quot;
-    }
-  ],
-  &quot;nodes&quot;: [
-    {
-      &quot;id&quot;: &quot;doc&quot;,
-      &quot;x&quot;: 20,
-      &quot;y&quot;: 35,
-      &quot;w&quot;: 170,
-      &quot;h&quot;: 70,
-      &quot;title&quot;: &quot;Document&quot;,
-      &quot;lines&quot;: [
-        &quot;the specification (PDF)&quot;
-      ],
-      &quot;role&quot;: &quot;public&quot;
-    },
-    {
-      &quot;id&quot;: &quot;ref&quot;,
-      &quot;x&quot;: 20,
-      &quot;y&quot;: 130,
-      &quot;w&quot;: 170,
-      &quot;h&quot;: 70,
-      &quot;title&quot;: &quot;Reference code&quot;,
-      &quot;lines&quot;: [
-        &quot;in C, NIST’s API&quot;
-      ],
-      &quot;role&quot;: &quot;public&quot;
-    },
-    {
-      &quot;id&quot;: &quot;kat&quot;,
-      &quot;x&quot;: 20,
-      &quot;y&quot;: 225,
-      &quot;w&quot;: 170,
-      &quot;h&quot;: 85,
-      &quot;title&quot;: &quot;Known answers&quot;,
-      &quot;lines&quot;: [
-        &quot;.rsp files, or&quot;,
-        &quot;ACVP vector sets&quot;
-      ],
-      &quot;role&quot;: &quot;public&quot;
-    },
-    {
-      &quot;id&quot;: &quot;model&quot;,
-      &quot;x&quot;: 245,
-      &quot;y&quot;: 105,
-      &quot;w&quot;: 180,
-      &quot;h&quot;: 120,
-      &quot;title&quot;: &quot;Executable model&quot;,
-      &quot;lines&quot;: [
-        &quot;in Lean: key generation,&quot;,
-        &quot;signing, verification&quot;,
-        &quot;on bytes&quot;
+      &quot;items&quot;: [
+        {
+          &quot;icon&quot;: &quot;document&quot;,
+          &quot;label&quot;: &quot;document&quot;
+        },
+        {
+          &quot;icon&quot;: &quot;code&quot;,
+          &quot;label&quot;: &quot;C reference&quot;
+        },
+        {
+          &quot;icon&quot;: &quot;flask&quot;,
+          &quot;label&quot;: &quot;answer files&quot;
+        }
       ]
     },
     {
-      &quot;id&quot;: &quot;katcheck&quot;,
-      &quot;x&quot;: 470,
-      &quot;y&quot;: 20,
-      &quot;w&quot;: 220,
-      &quot;h&quot;: 80,
-      &quot;title&quot;: &quot;Known-answer tests&quot;,
-      &quot;lines&quot;: [
-        &quot;keys, signatures, verdicts:&quot;,
-        &quot;byte for byte&quot;
-      ],
-      &quot;role&quot;: &quot;proof&quot;
+      &quot;step&quot;: {
+        &quot;icon&quot;: &quot;computer&quot;,
+        &quot;label&quot;: &quot;one executable model&quot;,
+        &quot;lines&quot;: [
+          &quot;in Lean, on bytes&quot;
+        ]
+      }
     },
     {
-      &quot;id&quot;: &quot;diff&quot;,
-      &quot;x&quot;: 470,
-      &quot;y&quot;: 125,
-      &quot;w&quot;: 220,
-      &quot;h&quot;: 80,
-      &quot;title&quot;: &quot;Differential tests&quot;,
-      &quot;lines&quot;: [
-        &quot;against the C reference on&quot;,
-        &quot;fresh and tampered inputs&quot;
-      ],
-      &quot;role&quot;: &quot;proof&quot;
+      &quot;step&quot;: {
+        &quot;icon&quot;: &quot;flask&quot;,
+        &quot;label&quot;: &quot;known-answer tests&quot;,
+        &quot;lines&quot;: [
+          &quot;byte for byte&quot;
+        ],
+        &quot;role&quot;: &quot;proof&quot;
+      }
     },
     {
-      &quot;id&quot;: &quot;thm&quot;,
-      &quot;x&quot;: 470,
-      &quot;y&quot;: 230,
-      &quot;w&quot;: 220,
-      &quot;h&quot;: 80,
-      &quot;title&quot;: &quot;Theorems&quot;,
-      &quot;lines&quot;: [
-        &quot;correctness, and bounds&quot;,
-        &quot;under named assumptions&quot;
-      ],
-      &quot;role&quot;: &quot;proof&quot;
+      &quot;step&quot;: {
+        &quot;icon&quot;: &quot;equal&quot;,
+        &quot;label&quot;: &quot;differential tests&quot;,
+        &quot;lines&quot;: [
+          &quot;against the C reference&quot;
+        ],
+        &quot;role&quot;: &quot;proof&quot;
+      },
+      &quot;flow&quot;: false
     },
     {
-      &quot;id&quot;: &quot;gates&quot;,
-      &quot;x&quot;: 735,
-      &quot;y&quot;: 85,
-      &quot;w&quot;: 135,
-      &quot;h&quot;: 160,
-      &quot;title&quot;: &quot;Shared gates&quot;,
-      &quot;lines&quot;: [
-        &quot;no sorry&quot;,
-        &quot;no new axioms&quot;,
-        &quot;axiom audit&quot;,
-        &quot;headline freeze&quot;,
-        &quot;no warnings&quot;
-      ]
-    }
-  ],
-  &quot;edges&quot;: [
-    {
-      &quot;from&quot;: &quot;doc&quot;,
-      &quot;to&quot;: &quot;model&quot;
+      &quot;step&quot;: {
+        &quot;icon&quot;: &quot;check&quot;,
+        &quot;label&quot;: &quot;theorems&quot;,
+        &quot;lines&quot;: [
+          &quot;on the same definitions&quot;
+        ],
+        &quot;role&quot;: &quot;proof&quot;
+      },
+      &quot;flow&quot;: false
     },
     {
-      &quot;from&quot;: &quot;ref&quot;,
-      &quot;to&quot;: &quot;model&quot;
-    },
-    {
-      &quot;from&quot;: &quot;kat&quot;,
-      &quot;to&quot;: &quot;model&quot;
-    },
-    {
-      &quot;from&quot;: &quot;model&quot;,
-      &quot;to&quot;: &quot;katcheck&quot;
-    },
-    {
-      &quot;from&quot;: &quot;model&quot;,
-      &quot;to&quot;: &quot;diff&quot;
-    },
-    {
-      &quot;from&quot;: &quot;model&quot;,
-      &quot;to&quot;: &quot;thm&quot;
-    },
-    {
-      &quot;from&quot;: &quot;katcheck&quot;,
-      &quot;to&quot;: &quot;gates&quot;
-    },
-    {
-      &quot;from&quot;: &quot;diff&quot;,
-      &quot;to&quot;: &quot;gates&quot;
-    },
-    {
-      &quot;from&quot;: &quot;thm&quot;,
-      &quot;to&quot;: &quot;gates&quot;
+      &quot;step&quot;: {
+        &quot;icon&quot;: &quot;shield&quot;,
+        &quot;label&quot;: &quot;shared gates&quot;,
+        &quot;lines&quot;: [
+          &quot;no sorry, no new axioms&quot;
+        ]
+      },
+      &quot;flow&quot;: false
     }
   ]
 }</code></pre></details>
@@ -749,6 +1005,7 @@
     <div class="container">
       <p>An explainer for <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer"><code>c717797</code></a>, from published sources only.</p>
       <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+      <p class="footer-tools"><button id="theme-toggle" class="toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg> Dark theme</button></p>
     </div>
   </footer>
 </body>

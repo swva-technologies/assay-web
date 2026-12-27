@@ -113,6 +113,8 @@ site) draws an example of each type with its JSON.
 | `bits` | `fields` of a `bit` or `byte` string, each `length` × `scale` pixels wide; optional `value` and `size` | to scale |
 | `tree` | a binary tree of `depth` 1–6 in heap order (root 1, children 2i and 2i + 1), optionally truncated to its first `leaves`; `roles`, `labels` by node | from the depth |
 | `stack` | `layers`, top first, of boxes, and `imports` from a box to a box in a lower layer | from the layers |
+| `scene` | who holds what, top to bottom: `rows` of `items` (an `icon` from the site's set, or a `glyph` of up to three characters, with a `label` and optional `sub`), one `step`, or a `send` between two of 2–3 optional `columns`; arrows join rows down the columns both touch | from the rows, 280 pixels wide unless `width` says otherwise |
+| `tape` | 1–4 `strings` of bytes or bits as ribbons that wrap at `perRow` units, every string to the same scale; `parts` with a `length`, numbered (on a leader when a part is too narrow), and a key with each part's size (`"key": false` leaves the key to the page) | to scale |
 | `flow` | `nodes` and `edges` at your coordinates, optional `lanes` | by hand |
 
 ```json
@@ -126,6 +128,41 @@ site) draws an example of each type with its JSON.
             { "at": "verifier", "label": "draw a challenge", "role": "hash" }]
 }
 ```
+
+A `scene` is the type for a mechanism or a step of a story: what goes in, what
+is done, what comes out, and who holds each thing. It is narrow on purpose, so
+it is drawn at its own size on a phone:
+
+```json
+{
+  "type": "scene",
+  "title": "Encrypting one block",
+  "description": "A key and an input block go into the cipher, and an output block comes out.",
+  "rows": [
+    { "items": [{ "icon": "key", "label": "key", "sub": "k", "role": "secret" },
+                { "glyph": "x", "label": "input", "role": "public" }] },
+    { "step": { "icon": "cipher", "label": "encrypt" } },
+    { "items": [{ "glyph": "y", "label": "output", "role": "public" }] }
+  ]
+}
+```
+
+The icons are listed, drawn, in the figure gallery (`ICONS` in
+`scripts/lib/figures/icons.mjs`): people (`person`, `people`), things kept or
+shown (`key`, `lock`, `envelope`, `envelope-open`, `document`, `stamp`, `pen`,
+`eye`, `eye-off`), randomness and data (`dice`, `hash`, `seed`, `tree`, `bits`,
+`stack`, `grid`), operations (`cipher`, `xor`, `sum`, `equal`, `repeat`, `line`,
+`curve`, `code`, `flask`, `computer`, `atom`) and outcomes (`check`, `cross`,
+`question`, `shield`, `mountain`). An icon is a picture of a kind of thing, not
+a claim: the label says what the thing is.
+
+Practical limits of a scene, which the build enforces by measuring: with two
+columns a column is about 130 pixels wide, so a step `at` one column fits two
+short words a line (leave out its icon to gain room), and a `send` label fits
+about 28 characters. Rows are joined by arrows down the columns they share;
+`"flow": false` on a row leaves the arrow into it out, for rows that are not
+a sequence. To show several parties, prefer one scene per exchange to one
+tall scene.
 
 Use `flow` only when no other type fits:
 
@@ -143,7 +180,10 @@ Use `flow` only when no other type fits:
 ```
 
 Roles: `secret`, `public`, `hash` (hashing and randomness), `proof` (checks),
-`neutral`. The legend under a figure names the roles it uses. Figures are
+`neutral`. The legend under a figure names the roles it uses (a story's
+steps share one legend above the acts). An icon's drawing and an arrowhead
+are written once a page, in a sheet at the top of the page's content, and
+every figure refers to them. Figures are
 drawn at 1:1 and scroll sideways on a narrow screen rather than shrink, up to
 1600 × 2000 pixels. The checker refuses text it estimates too wide for its
 box or field, a box outside a flow's view box, ranges outside a matrix and

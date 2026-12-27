@@ -6,7 +6,7 @@
      "nodes": [ { "id", "x", "y", "w", "h", "title", "lines": ["…"], "role" } ],
      "edges": [ { "from", "to", "label", "role", "dashed": true } ] } */
 
-import { esc, isNum, isId, checkRole, textWidth, boxRole, textRole, arrowMarker, MAX_WIDTH, MAX_HEIGHT } from './common.mjs';
+import { esc, isNum, isId, checkRole, textWidth, boxRole, textRole, HEAD, MAX_WIDTH, MAX_HEIGHT } from './common.mjs';
 
 export function check(spec, where) {
   const errors = [];
@@ -66,8 +66,8 @@ function anchor(a, b) {
 }
 
 export function draw(spec, id) {
-  const marker = `${id}-arrow`;
-  const parts = [arrowMarker(marker)];
+  const marker = HEAD;
+  const parts = [];
   for (const lane of spec.lanes ?? []) {
     parts.push(`<rect class="dg-lane" x="${lane.x}" y="${lane.y}" width="${lane.w}" height="${lane.h}" rx="8"/>`);
     parts.push(`<text class="dg-small dg-lane-label" x="${lane.x + 10}" y="${lane.y + 18}">${esc(lane.label)}</text>`);

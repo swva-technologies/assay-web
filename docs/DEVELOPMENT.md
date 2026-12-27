@@ -49,8 +49,8 @@ writes static HTML. Everything that turns content into markup lives here:
 | `scripts/lib/publish.mjs` | The list of published files. |
 | `scripts/lib/render.mjs` | The page shell (head, header, footer), the scheme pages and the concept pages. |
 | `scripts/lib/markup.mjs` | The inline text markup: the only way content text becomes HTML. Escapes everything else. |
-| `scripts/lib/figure.mjs` | Declarative diagrams: checks a figure and draws it as SVG, with its legend. |
-| `scripts/lib/figures/` | One module per figure type (`flow`, `sequence`, `matrix`, `bits`, `tree`, `stack`) and their shared helpers. |
+| `scripts/lib/figure.mjs` | Declarative diagrams: checks a figure and draws it as SVG, with its legend. An icon is a reference to a symbol and an arrowhead to a marker; the page shell (`sheet` in `render.mjs`) writes each one the page uses once, at the top of `<main>`. |
+| `scripts/lib/figures/` | One module per figure type (`flow`, `sequence`, `matrix`, `bits`, `tree`, `stack`, `scene`, `tape`), the icon set a scene names (`icons.mjs`) and their shared helpers. |
 | `scripts/lib/schema.mjs` | The scheme manifest and concept page formats and their checks. |
 | `scripts/lib/map.mjs` | The map format (`assay-web/map@1`, [`MAP_FORMAT.md`](MAP_FORMAT.md)): its checks, and the join with the evidence that refuses contradictions. |
 | `scripts/lib/verdict.mjs` | The verdict model: from a goal's evidence to what it establishes, in Assay's vocabulary. |
@@ -87,11 +87,13 @@ complete without script.
 
 | File | Role |
 | --- | --- |
-| `js/theme.js` | Classic script in `<head>`: applies the theme before first paint; the toggle. |
+| `js/theme.js` | Classic script in `<head>`: applies the theme before first paint and marks the page as scripted (`.js`), which is how the stylesheet shows the controls that need script (the theme toggle in the footer, the reading level, tabs) with no layout shift. |
 | `images/logo-{light,dark}.png`, `favicon.{svg,png}`, `apple-touch-icon.png` | Assay's logo, from Assay's `assets/` (`Assay_logo_1024.png` and `Assay_logo_1024_dark.png` at `346dace`), cropped and scaled. The header shows the black mark on the light theme and the white one on the dark theme (the toggle, else the system's). `favicon.svg` holds both and follows the system's colour scheme; `favicon.png` (light) is for browsers without SVG icons, and the touch icon is black on white. To update them, crop the new files the same way and rebuild: the build versions each file. |
-| `js/app.js` | Module: the Plain/Precise switch, opening a linked precise layer, mounting interactive figures from a fixed table. |
+| `js/app.js` | Module: the Plain/Precise switch, a story's tabs (`[data-tabs]`), the anatomy's chooser (`select[data-anatomy-for]`), opening whatever a link lands in (an act, a card, a layer), mounting interactive figures from a fixed table. |
+| `js/anatomy.js` | Draws a scheme's anatomy for the parameter set a reader picks, from the lengths the page carries; loaded when the chooser is first used. |
+| `js/lib/tape.js` | The `tape` figure's layout as shapes, with no DOM: the build draws from it (`scripts/lib/figures/tape.mjs`) and so does `js/anatomy.js`, so both draw the same. |
 | `js/lib/svg.js` | Builds DOM and SVG node by node; refuses `on*` and `style` attributes. |
-| `js/map.js` | A map's focus: selection by click, keyboard or `#block` link, neighbours lit, the block shown alone, Escape and the back button return; pointing at or focusing a box previews its lines and neighbours. Logic in `js/lib/map.js` (unit-tested). |
+| `js/map.js` | A map's focus: a click, a tap or Enter selects a box in place, lights it, its lines and its neighbours, and shows what the block is under the map, with the link to its card; a `#block` link marks that block too; Escape clears; pointing at or focusing a box previews its lines. With script the map draws one block's lines at a time; without it, every line. Logic in `js/lib/map.js` (unit-tested). |
 | `js/lib/*.js` | Pure logic of the interactive figures, no DOM (unit-tested): `seed-tree.js` (covers of complete and truncated trees), `monomial.js` (the toy identification round over `F_7`), `keccak.js` (SHA-3 and SHAKE), `challenge.js` (fixed-weight challenges), `gf2n.js` (binary-field multiplication), `aes.js` and `nist-drbg.js` (AES-256 and the NIST harness's CTR_DRBG, its draws per test), `toy-scheme.js` (Assay's toy scheme from its harness self-test), `security-level.js` (Assay's `Term.Within` and `Bound.Meets` on exact integers). |
 | `js/figures/*.js` | Each interactive figure's drawing and input, exporting `mount(figure)`. |
 
@@ -107,7 +109,7 @@ Edit `content/pages/<name>.html`. The first lines are front matter:
 ```html
 <!-- title: How Assay works — Assay, explained -->
 <!-- description: One sentence for search results. -->
-<!-- nav: how -->            (overview | how | schemes: the nav item to mark)
+<!-- nav: how -->            (start | schemes | concepts | how: the nav item to mark; overview or none marks nothing)
 ```
 
 The rest is the page body, inside `<main>`. Three placeholders are filled by
@@ -117,6 +119,8 @@ the build:
   from `content/assay.json`, with its status chip and links;
 - `<!-- schemes:cards -->`: a card per scheme manifest;
 - `<!-- figure:NAME caption text -->`: the diagram `content/figures/NAME.json`.
+- `<!-- icon:NAME -->`: an icon of the site's set, beside words that say the
+  same (it is decoration: hidden from assistive technology).
 
 Then `node scripts/build.mjs` and commit the source and the output together.
 
@@ -152,6 +156,28 @@ as the scheme's page (`schemes/<id>.html`); keep box titles short, since the
 build refuses a word wider than a box on a phone. Run the browser probe after
 changing a map.
 
+A scheme page leads with pictures. To make one picture-led, as FAEST's is:
+
+1. **Give every block a `figure` and an `icon`.** The figure is the
+   mechanism: what goes in, what is done, what comes out. Start from a
+   `scene` (rows of things held, one operation, or something sent between two
+   columns), 280 pixels wide, with at most three words in a label; use a
+   `tree` or a `tape` where the block is a tree or a string. Write the
+   `description` as the full text alternative. Draw only what the block's
+   plain and precise text already say, or what the specification section in
+   `specRef` says; if unsure, draw less.
+2. **Write the `story`**: acts (make keys, sign, verify), each a few steps of
+   one figure and two or three sentences, naming the blocks that do the step.
+   Add an `analogy` only where it is accurate, and `exact` for the precise
+   statement.
+3. **Add the `anatomy`**: give the size checks of the scheme their `parts`
+   (`scripts/lib/checks.mjs`, with a test against the published table), then
+   label the parts in the map.
+
+`node scripts/build.mjs` refuses a label that does not fit its box and says
+by how much. Look at the result at 390 and 1280 pixels, in both themes, and
+run the browser probe.
+
 The map of Assay (`content/maps/assay.json`) is drawn as `how-it-works.html`.
 Its blocks own Assay's modules and files (`owns`), so the build also refuses
 a module that declares something and no block owns, and a `uses` edge the
@@ -167,7 +193,9 @@ maintainers, not submitted, and cite only the claims of `content/assay.json`,
 by id. Fields, checked by `checkConcept` in `scripts/lib/schema.mjs`:
 
 - `id`, `order` (position in the list), `title`, `summary`, optional `intro`
-  and `limits` (text blocks).
+  and `limits` (text blocks), and optionally `icon`, one of the site's icons
+  (`scripts/lib/figures/icons.mjs`), shown beside the title and on the
+  concept's card in the lists.
 - `references`: the sources the precise layers follow, by key, each with
   `label` (short, shown in the source line), `title`, `date` (`YYYY` or
   `YYYY-MM-DD`), an https `url` and optionally `version`.
@@ -176,7 +204,23 @@ by id. Fields, checked by `checkConcept` in `scripts/lib/schema.mjs`:
   has a `specRef` that names its references as `[key]`, for example
   `"[fips197] §4.2"`; the page links each key to its reference, and the build
   refuses a key the page does not list.
+- A section may also have a `lead`, the section in one plain sentence (text
+  with marks, at most 200 characters once drawn, and no status word: a status
+  belongs to the claims the section cites), and a `figureCaption` under its
+  figure (it needs a `figure`). Every section of the site's own concept pages
+  has a lead and a figure, and `concepts.test.mjs` holds them to that.
 - `provenance`: `author`, and optionally `reviewed` for the whole page.
+
+A concept page is picture-led like a scheme page (plan §0.1). Under the title
+a row of jump links names the numbered sections. Each section is a card that
+reads in this order: its number and title, the lead, the picture (the
+`figure`, then the `interactive` figure if it has one) beside the plain text
+from 60rem and above it on a phone, the precise text behind its fold, and
+what Assay proves or checks about it. A picture shows only what the section's
+text or its cited source says; a worked example in a figure (a product of two
+bytes, a count of challenges) is computed, and its description says the same
+in sentences. Keep a plain paragraph to a few sentences: split a long one at
+a sentence boundary rather than rewrite it.
 
 The page lists the scheme blocks that build on it, and `check-reviews.mjs`
 holds its review records to their text as for a scheme block (a new edition
@@ -363,6 +407,20 @@ classes with a `forced-colors` rule, and the type to `SCHEME_MANIFEST.md`.
   colour as a stripe. The line's type stays in its dash pattern, and focus or
   the pointer lights a block's lines, so colour is never the only cue. Lines
   meet a box at points spread across its side (`map-layout.mjs` `ports`).
+- The header holds the logo and the navigation and nothing else, in one row
+  at every width. A control goes on the page it controls (the reading level, in the
+  page head, above everything it opens)
+  or in the footer (the theme).
+- A control that needs script is in the markup without `hidden` and shown by
+  a `.js` rule (`js/theme.js` sets the class before first paint), so the page
+  does not shift when the scripts load; `@media print` hides it.
+- Figures are drawn for a phone: the `scene` and `tape` types are 280 pixels
+  wide by default, and so are a `tree` of eight leaves and a `matrix` of
+  eight narrow columns with a short row label, so they fit a 320-pixel
+  screen at 1:1; the probe checks that they do not scroll there. A table of
+  a few long cells takes the class `stacked` and a `data-label` on each
+  cell, and reads as one card a row on a phone. Beside text, a figure sits in a column of its own from
+  56rem to 60rem up, and above the text below that.
 - Collapsibles: every `<summary>` is styled once, site-wide, as a control:
   outline, chevron, "Show" or "Hide", hover and focus states. Do not restyle
   one as a heading.
@@ -381,7 +439,7 @@ node scripts/smoke.mjs        # browser probe, against the local server
 | Test | Holds |
 | --- | --- |
 | `markup.test.mjs` | Escaping; the markup constructs; refused link schemes. |
-| `figure.test.mjs` | Every figure type: its gallery example passes and draws inside its size, its refusals (fit, ranges, truncation, upward imports), legends from the roles used, escaping of every string. |
+| `figure.test.mjs` | Every figure type: its gallery example passes and draws inside its size, its refusals (fit, ranges, truncation, upward imports), legends from the roles used, escaping of every string; no class a figure writes text with is left unfilled by the stylesheet. |
 | `lean.test.mjs` | Namespace-aware declaration lookup; a declaration's statement up to its body. |
 | `api-surface.test.mjs` | Reading Assay's API table in all its shapes; an overstated chip, a missing or misfiled name, an unlisted definition each fail. |
 | `reviews.test.mjs` | A review holds while its text is unchanged and fails when the block (or a concept section) or a claim it cites changes. |
@@ -391,9 +449,9 @@ node scripts/smoke.mjs        # browser probe, against the local server
 | `challenge.test.mjs` | `C(t, w) · n^w` against enumeration; the count against the example map's column; the expansion's weight and range. |
 | `verdict.test.mjs` | Every combination of evidence against the verdict rules; qualifiers, assumptions, warnings. |
 | `checks.test.mjs` | Recomputed checks: the example map's figures, the exact boundary at `2^λ`, refusals. |
-| `map.test.mjs` | The map format and its join: each contradiction refused, verdicts and outline on a fixture. |
-| `map-layout.test.mjs` | Every layout of the example map (`scripts/test/fixtures/example-map.json`): boxes inside and apart, text inside boxes, edges from box to box and never under a box between; the page's starting state; focus logic. |
-| `concepts.test.mjs` | Every concept page passes its checks; its refusals (unknown claim, unlisted reference, missing source); `concept` only in manifest 1.1 and only for a page that exists; the links both ways in the built pages. |
+| `map.test.mjs` | The map format and its join: each contradiction refused, verdicts and outline on a fixture; a story's and an anatomy's refusals; an anatomy's lengths against the size checks. |
+| `map-layout.test.mjs` | Every layout of the example map (`scripts/test/fixtures/example-map.json`): boxes inside and apart, text inside boxes, edges from box to box and never under a box between; the page's structure (cards closed, the map after them, one text per block for its focus); the scheme pages (story, anatomy, a picture for every block) and the page of Assay (story, a picture for every part); focus logic. |
+| `concepts.test.mjs` | Every concept page passes its checks; its refusals (unknown claim, unlisted reference, missing source, unknown icon, a lead too long or with a status word, a caption without a figure); every section has a lead and a figure; the built page's order (lead, picture, text), its jump links and the pictured cards of the lists; `concept` only in manifest 1.1 and only for a page that exists; the links both ways in the built pages. |
 | `gf2n.test.mjs` | FIPS 197's examples, the whole `F_{2^8}` table against a slow reference, inverses, the steps the figure shows. |
 | `nist-drbg.test.mjs` | AES-256 against FIPS 197's appendices A.3 and C.3; the harness's seed and message of test 0, which every NIST signature file shares and Assay's self-test checks; the toy scheme's keys, signatures and refusals. |
 | `scheme-ingest.test.mjs` | The scheme ingest on the template fixture (its pins, modules, table, contract), the committed report, and in-memory variants: disagreeing pins and toolchain, statuses with named hypotheses and the freeze, missing declarations, failing gates and checks, drift, parameter sets, the parsers alone. |
@@ -404,7 +462,7 @@ node scripts/smoke.mjs        # browser probe, against the local server
 | `submission.test.mjs` | The strict reader on every content file and its refusals; the pointer and its links to its map and snapshot; the draft of a fixture repository with a module added (blocks, ownership, suggested goals, no status word, budgets); the join of a scheme map with its snapshot and each mismatch it refuses; module titles shown without links. |
 | `fuzz.test.mjs` | Seeded fuzzing: the inline markup and text blocks on hostile text (no element, attribute or link it did not earn), the map renderer on overlays with hostile text (refused, or drawn safely), and the strict reader against `JSON.parse` on mutated content. |
 | `contrast.test.mjs` | Token contrast in both themes. |
-| `weight.test.mjs` | Script budgets, counting each module with its static imports: the pages' own scripts (theme, app, the map's focus) under 16 KiB; each built page's first load, with the figures it shows outside any layer, under 32 KiB (a figure inside a layer loads when the layer opens); the map's focus under 8 KiB; each interactive figure under 24 KiB. |
+| `weight.test.mjs` | Script budgets, counting each module with its static imports: the pages' own scripts (theme, app, the map's focus) under 16 KiB; each built page's first load, with the figures it shows outside any layer, under 32 KiB (a figure inside a layer loads when the layer opens); the map's focus under 8 KiB; each interactive figure under 24 KiB. Page budgets by kind, as served and compressed: a map page (a scheme, Assay) under 272 KiB and 46 KiB, a concept page under 40 KiB and 9 KiB, the figure gallery under 80 KiB and 14 KiB, any other page under 36 KiB and 8 KiB; the stylesheet under 52 KiB. A page draws each icon and arrowhead once and its anatomy for one parameter set. |
 
 The browser probe needs Playwright: `npm install --no-save playwright-core`
 and set `SMOKE_CHANNEL=chrome` to use an installed Chrome, or use a global
@@ -414,12 +472,11 @@ origin, sideways overflow (with every *Precisely* layer open), diagram text
 outside its box or its drawing or on top of other text, and any
 asset requested without its version or answered
 with an error, a map's layout wider than its frame or its text outside its
-boxes, in forced colours that an expandable section keeps its outline and a selected box stands out, prints two map pages with a block selected (every block and every layer prints, the header and hint do not, no line faded), then loads two missing pages (one nested) to check the 404 page
-is styled and links back into the site, and exercises the map (one Tab stop, the arrow keys moving it, Tab leaving the map; every box named with its evidence and described by its connections, the map by the keyboard hint; a box selects
-its block alone and lights its neighbours; pointing at a box lights only its lines; a collapsible shows its chevron and "Show"; the block's purpose fits two lines
-and its layers start closed; Escape, the arrow keys, a link to a goal and the
-back button; every edge inside the drawing and off the lanes' titles; on the
+boxes, in forced colours that an expandable section keeps its outline and a selected box stands out, prints three map pages (every block, every act of a story, every layer and every line of the map prints; the header and hint do not), then loads two missing pages (one nested) to check the 404 page
+is styled and links back into the site, and exercises the map (one Tab stop, the arrow keys moving it, Tab leaving the map; every box named with its evidence and described by its connections, the map by the keyboard hint; every card showing and no line drawn at the start; a box selected in place, with its lines drawn, its neighbours lit and what it is under the map; the link from there opening the card, and the card's link back selecting the block; pointing at a box drawing only its lines; a collapsible showing its chevron and "Show"; a closed card's sentence within three lines and its layers closed; an open card taking its row; Escape, the arrow keys, Enter, a link to a goal;
+every edge inside the drawing and off the lanes' titles; on the
 Assay map, a link into a block's layer and the gates' results),
+a scheme page (the story's tabs, "Next" and a link to a step; the anatomy's chooser drawing another parameter set from the page's data, named, captioned and inside its frame; a picture in every block), the other scheme page and the page of Assay (story, chooser, pictures), every concept page (a lead and a drawn picture in every section, every figure text painted, jump links that lead somewhere) and the lists (an icon on every card), the header (the logo and the navigation alone, one row, four entries that fit at 360 pixels), the page without script (every act, every line of the map, no control that needs script),
 the reading-level switch, the theme toggle and every interactive figure: the
 seed tree (complete and truncated), the identification round (an honest prover
 always passes, a cheater about half the time), Fiat–Shamir (a flipped bit

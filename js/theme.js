@@ -27,9 +27,9 @@
   }
 
   apply(saved() || systemTheme());
-  // Module scripts will run (js/map.js among them): the map's panel shows
-  // only the selected block from the first paint, instead of listing every
-  // block until js/map.js loads and then hiding them, which moved the page.
+  // Module scripts will run: the stylesheet shows what only script can work
+  // (the reading level, a story's tabs, a map that draws one block's lines)
+  // from the first paint, instead of changing the page once they load.
   if ('noModule' in document.createElement('script')) {
     root.classList.add('js');
     // A script that fails to load (the app, the map, an import of theirs)

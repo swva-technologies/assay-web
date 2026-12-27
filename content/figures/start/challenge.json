@@ -1,0 +1,57 @@
+{
+  "type": "scene",
+  "title": "Proving knowledge by answering a challenge",
+  "description": "Two columns, the prover and the verifier. The prover sends a commitment. The verifier sends back a random challenge. The prover sends a response that uses its secret, and the verifier checks the response against the commitment, the challenge and the public key.",
+  "columns": [
+    {
+      "id": "prover",
+      "label": "Prover",
+      "role": "secret"
+    },
+    {
+      "id": "verifier",
+      "label": "Verifier",
+      "role": "public"
+    }
+  ],
+  "rows": [
+    {
+      "send": {
+        "from": "prover",
+        "to": "verifier",
+        "icon": "envelope",
+        "label": "commitment",
+        "role": "hash"
+      }
+    },
+    {
+      "send": {
+        "from": "verifier",
+        "to": "prover",
+        "icon": "dice",
+        "label": "random challenge",
+        "role": "hash"
+      }
+    },
+    {
+      "send": {
+        "from": "prover",
+        "to": "verifier",
+        "icon": "pen",
+        "label": "response",
+        "sub": "uses the secret",
+        "role": "secret"
+      }
+    },
+    {
+      "step": {
+        "at": "verifier",
+        "label": "check",
+        "lines": [
+          "accept or reject"
+        ],
+        "role": "proof"
+      }
+    }
+  ]
+}

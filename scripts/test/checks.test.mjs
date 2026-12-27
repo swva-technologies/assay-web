@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { runCheck, CHECKS } from '../../scripts/lib/checks.mjs';
+import { runCheck, checkParts, CHECKS } from '../../scripts/lib/checks.mjs';
 
 const table = (rows) => ({ caption: 'x', columns: ['set', 'category', 't', 'w', 's'].map((key) => ({ key, label: key })), rows });
 
@@ -57,6 +57,31 @@ test('FAEST sizes: Table 3.2 of the specification, and a hand count', async () =
   assert.throws(() => runCheck('faest-public-key-size', rowsTable([{ set: 'x', variant: 'AES', lambda: 128, pk: 32 }])), /variant/);
 });
 
+test('FAEST sizes: the parts a signature and a public key are made of', async () => {
+  const faest = JSON.parse(await readFile(new URL('../../content/maps/faest.json', import.meta.url), 'utf8'));
+  // Every set: the parts are whole bytes and add up to the table's size.
+  for (const [id, column] of [['faest-signature-size', 'sig'], ['faest-public-key-size', 'pk']]) {
+    const sets = checkParts(id, faest.parameters);
+    assert.equal(sets.length, 12);
+    sets.forEach((s, i) => {
+      assert.ok(s.parts.every((p) => p.bits > 0n && p.bits % 8n === 0n), `${s.set}: whole bytes`);
+      assert.equal(Number(s.parts.reduce((n, p) => n + p.bits, 0n)) / 8, faest.parameters.rows[i][column], `${s.set}: ${column}`);
+    });
+  }
+  // FAEST-128s by hand, in bytes, in the order §8.2 lists the fields:
+  // τ − 1 = 10 corrections of ℓ = 960 bits; 10 rows of 312 gate-correction
+  // bits; ũ, four field elements; d, ℓ bits; six proof elements; the opening,
+  // T_open = 102 nodes and 11 leaf commitments of 3λ bits; chall3; iv; ctr.
+  const bytes = Object.fromEntries(checkParts('faest-signature-size', faest.parameters)[0].parts.map((p) => [p.key, Number(p.bits) / 8]));
+  assert.deepEqual(bytes, { corrections: 1200, 'gate-corrections': 390, 'vole-check': 64, witness: 120, proof: 96, opening: 2160, challenge: 16, iv: 16, counter: 4 });
+  // The public key is x then y: one block and β blocks for FAEST, λ bits each for FAEST-EM.
+  const pk = Object.fromEntries(checkParts('faest-public-key-size', faest.parameters).map((s) => [s.set, s.parts.map((p) => Number(p.bits) / 8)]));
+  assert.deepEqual(pk['FAEST-128s'], [16, 16]);
+  assert.deepEqual(pk['FAEST-256f'], [16, 32]);
+  assert.deepEqual(pk['FAEST-EM-256s'], [32, 32]);
+  assert.throws(() => checkParts('sdith-soundness', faest.parameters), /does not say what its size is made of/);
+});
+
 test('SDitH: Tables 4 and 5 of the specification, and hand counts', async () => {
   const rowsTable = (rows) => ({ caption: 'x', columns: Object.keys(rows[0]).map((key) => ({ key, label: key })), rows });
   const sdith = JSON.parse(await readFile(new URL('../../content/maps/sdith.json', import.meta.url), 'utf8'));
@@ -79,6 +104,26 @@ test('SDitH: Tables 4 and 5 of the specification, and hand counts', async () => 
   assert.equal(runCheck('sdith-secret-key-size', rowsTable([{ set: 'x', lambda: 128, codim: 432, w: 56, mu: '4,4,4,3', sk: 147 }])).meets, true);
   // L3: 73 · 12 = 876 witness bits, so 1660 bits round up to 208 bytes.
   assert.equal(runCheck('sdith-secret-key-size', rowsTable([{ set: 'x', lambda: 192, codim: 592, w: 73, mu: '4,4,4,4', sk: 208 }])).meets, true);
+  // The parts each size is the sum of, in the order the fields are encoded.
+  for (const [id, column] of [['sdith-public-key-size', 'pk'], ['sdith-secret-key-size', 'sk'], ['sdith-signature-size', 'sig']]) {
+    const sets = checkParts(id, sdith.parameters);
+    assert.equal(sets.length, 12);
+    sets.forEach((s, i) => {
+      assert.ok(s.parts.every((p) => p.bits > 0n && p.bits % 8n === 0n), `${s.set}: whole bytes`);
+      assert.equal(Number(s.parts.reduce((n, p) => n + p.bits, 0n)) / 8, sdith.parameters.rows[i][column], `${s.set}: ${column}`);
+    });
+  }
+  const inBytes = (id, i = 0) => Object.fromEntries(checkParts(id, sdith.parameters)[i].parts.map((p) => [p.key, Number(p.bits) / 8]));
+  // SDitH3-L1-gf2-short by hand, in bytes (§4.2 and Algorithms 3, 8, 10, 11):
+  // salt λ; h_piop 2λ; 10 corrections of 616 + 384 + 144 bits; α′_plain of
+  // λ + B = 144 bits; Δ_wit of 616 bits; the 32-bit counter; T_open = 109
+  // nodes of λ bits; 11 leaf commitments of 2λ bits; α_2, α_3, α_4.
+  assert.deepEqual(inBytes('sdith-signature-size'), { salt: 16, hash: 32, corrections: 1430, consistency: 18, witness: 77, counter: 4, nodes: 1744, commitments: 352, coefficients: 48 });
+  assert.deepEqual(inBytes('sdith-public-key-size'), { seed: 16, syndrome: 54 });
+  assert.deepEqual(inBytes('sdith-secret-key-size'), { seed: 16, syndrome: 54, witness: 77 });
+  // L3: the witness is 876 bits; its part is 110 bytes, four of whose bits pad the key.
+  assert.equal(sdith.parameters.rows[2].set, 'SDitH3-L3-gf2-short');
+  assert.deepEqual(inBytes('sdith-secret-key-size', 2), { seed: 24, syndrome: 74, witness: 110 });
   // Soundness: 11 · 11 − log2 4 + 9 = 128 exactly; one grinding bit less misses.
   const snd = (wpow) => runCheck('sdith-soundness', rowsTable([{ set: 'x', lambda: 128, tau: 11, kappa: 11, wpow, mu: '4,4,4,3' }])).meets;
   assert.equal(snd(9), true);

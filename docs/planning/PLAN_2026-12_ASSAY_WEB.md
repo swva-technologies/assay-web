@@ -36,6 +36,77 @@ vocabulary and never a stronger word, published sources only, no runtime
 dependencies, strict CSP, mobile first, accessible, Codex review before a pull
 request is called ready.
 
+## 0.1 The picture-led redesign (2026-12-27)
+
+Adam asked for a redesign: the site was not focused enough on visually
+descriptive presentations of the schemes and their building blocks, it has to
+work for a lay reader as well as for an expert, and it has to be designed for a
+phone first. This section says what changed; where it differs from §1.0 and
+§6 below, this section is the current design.
+
+- **Pictures lead, the map follows.** A scheme page reads: the scheme in
+  pictures (a *story* of acts, usually make keys, sign and verify, each a few
+  steps with one figure a step), what a key and a signature are made of (an
+  *anatomy*, drawn to one scale for every parameter set), the building blocks
+  as cards, then the map of how the blocks fit, then the overview for
+  specialists, the parameter table and the limits. The map is no longer the
+  way into the blocks: every card shows from the start, and the map draws one
+  block's lines at a time (the selected block's, or the box under the pointer
+  or the keyboard), so its starting view has no crossing lines. Selecting a
+  box stays on the map and shows, under it, what the block is and the link to
+  its card. Without JavaScript every line is drawn and each box links to its
+  card.
+- **A card per block.** A card shows the block's kind, an icon, its title,
+  its one sentence and its goals' verdicts, as the verdict engine gives them.
+  One fold, "How it works", holds the rest in reading order: the block's
+  picture, the plain text, the precise text (a second fold, which the
+  Plain/Precise switch opens), what Assay proves or checks about it, what it
+  is made of, and its connections. A link to anything inside a card opens the
+  card. The budget of §1.0 for a block's sentence, two lines on a desktop,
+  was for a panel as wide as the page; cards sit two to a row from 52rem, so
+  the probe now allows three lines.
+- **For a lay reader.** "Start here" explains a signature, post-quantum, the
+  three ideas the schemes share and the verdict words in five pictures, and
+  is the first entry of the navigation. An analogy is allowed where it is
+  accurate, is marked "Analogy" on the page, and never replaces the exact
+  statement, which is one tap away ("Exactly"). The format refuses a status
+  word in a story, as it does in a goal.
+- **Phone first.** Every new figure type is 280 pixels wide by default and is
+  drawn at 1:1. The header is the logo and the navigation alone, in one row
+  at every width (Adam's rule); the theme toggle is in the footer and the
+  reading level sits on the pages that have two levels.
+- **Nothing is typed that can be computed.** The anatomy's lengths come from
+  the parts of the size checks (`checkParts` in `scripts/lib/checks.mjs`),
+  which the build also checks against the specification's published sizes; a
+  map only labels the parts.
+- **Done in the first phase:** the design system, FAEST as the exemplar
+  (story, anatomy, a figure for each of its 16 blocks), the home page and
+  "Start here".
+- **Done in the second phase:** SDitH to the same standard (a story in three
+  acts, its two keys and a signature drawn from the parts of its three size
+  checks for all twelve parameter sets, a figure for each of its 16 blocks);
+  the page of Assay (a story of how a scheme is checked, in four acts, and a
+  figure for each of its 11 parts); the concept pages (jump links, numbered
+  section cards, a one-sentence lead and a figure for each of the 17
+  sections, long paragraphs split at sentence boundaries with no sentence
+  changed, the interactive figures kept); and icons on the cards and tables
+  of the home page, the schemes list and the concepts list.
+- **Done in the third phase:** page weight (a page draws each icon and
+  arrowhead once and refers to it; an anatomy is drawn for one parameter set
+  and redrawn by script from the lengths the page carries; a story has one
+  key for its colours; budgets for each kind of page and for the stylesheet
+  in `scripts/test/weight.test.mjs`); polish (the Plain/Precise switch in the
+  page head, above the story; a ribbon drawn as rows of boxes, with narrow
+  parts numbered on leaders; small trees, vectors and matrices that fit a
+  320-pixel phone; the schemes table as cards on a phone; an open card no
+  longer leaves a gap beside the card before it); and a read of every new
+  figure and sentence against the specifications and Assay's source, with
+  the figures that said more than their source redrawn to say less.
+- **Still open:** the owner's review. None of the new text is recorded as
+  reviewed. On a slow phone the first layout of a scheme page is still one
+  task of about 60 ms at four times CPU slowdown; it does not depend on the
+  page's length.
+
 ## 1. The product
 
 ### 1.0 Starting states and drilling down

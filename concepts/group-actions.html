@@ -22,9 +22,9 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=5284867fb4fa">
-  <script src="../js/theme.js?v=ef816087da08"></script>
-  <script type="module" src="../js/app.js?v=f14739465126"></script>
+  <link rel="stylesheet" href="../css/assay.css?v=03004064374a">
+  <script src="../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -33,70 +33,122 @@
       <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../images/logo-light.png?v=c5f990b01b82" alt="Assay, explained: overview" width="77" height="120"><img class="brand-logo on-dark" src="../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, explained: overview" width="77" height="120"></a>
       <nav class="site-nav" aria-label="Main">
         <ul>
-          <li><a href="../index.html">Overview</a></li>
-          <li><a href="../how-it-works.html">How Assay works</a></li>
+          <li><a href="../start.html"><span class="nav-long">Start here</span><span class="nav-short">Start</span></a></li>
           <li><a href="../schemes/index.html">Schemes</a></li>
           <li><a href="../concepts/index.html" aria-current="page">Concepts</a></li>
+          <li><a href="../how-it-works.html"><span class="nav-long">How Assay works</span><span class="nav-short">Assay</span></a></li>
         </ul>
       </nav>
-      <div class="header-tools">
-        <div id="reading-level" class="segmented" role="group" aria-label="Reading level" hidden>
-          <button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button>
-          <button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button>
-        </div>
-        <button id="theme-toggle" class="toggle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span class="visually-hidden">Dark theme</span></button>
-      </div>
     </div>
   </header>
   <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol></defs></svg>
     <div class="container">
       <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Concepts</a></li><li aria-current="page">Group actions and the identification round</li></ol></nav>
       <header class="page-head">
         <p class="eyebrow">Concept</p>
-        <h1>Group actions and the identification round</h1>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-repeat"/></svg></span> Group actions and the identification round</h1>
         <p class="lede">How a signer proves it knows a secret map between two public objects, one coin flip at a time, without showing the map, run here on a toy code.</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="Reading level">
+            <span class="reading-level-label">Read it</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button></span>
+          </div>
       </header>
-      <div class="with-toc">
-        <nav class="toc" aria-label="On this page">
-          <ol>
-            <li><a href="#actions">Moves on objects</a></li>
-            <li><a href="#round">One round: answering a coin flip</a></li>
-            <li><a href="#toy">The toy in the figure</a></li>
-            <li><a href="#limits">What this page does not claim</a></li>
-            <li><a href="#provenance">Where this page comes from</a></li>
-          </ol>
-        </nav>
-        <div>
+      <nav class="page-jump" id="page-jump" aria-label="On this page"><ul><li><a href="#actions">1 Moves on objects</a></li><li><a href="#round">2 One round: answering a coin flip</a></li><li><a href="#toy">3 The toy in the figure</a></li><li><a href="#limits">Limits</a></li><li><a href="#provenance">Sources</a></li></ul></nav>
+      <div class="concept-body">
         
-        <article class="block" id="actions" aria-labelledby="actions-title">
-          <h3 id="actions-title"><span class="block-number">01</span> Moves on objects</h3>
-          
-          
-          
-          <p class="provenance review">Not yet reviewed.</p>
-          <div class="plain"><p>A <em>group action</em> is a set of moves that act on objects. Doing one move and then another is again a move, doing nothing is a move, and every move can be undone. For linear codes, the objects are codes and the moves shuffle and rescale the positions of every word.</p>
-<p>Two objects are <em>equivalent</em> when some move carries one to the other. Given two equivalent objects, it can be easy to check a proposed move and hard to find one. That gap is what a signature built on a group action rests on: the secret key is a move, and the public key is an object together with where the move takes it.</p></div>
+        <article class="block concept-section" id="actions" aria-labelledby="actions-title">
+          <h2 class="section-title" id="actions-title"><span class="step-n">1</span> Moves on objects</h2>
+          <p class="section-lead">The secret key is a move, and the public key is an object together with where the move takes it.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="actions-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="246" viewBox="0 0 280 246" role="img" aria-labelledby="actions-figure-title actions-figure-desc">
+<title id="actions-figure-title">A move carries one object to another</title><desc id="actions-figure-desc">A public object x₀ and a secret move g. Applying the move to x₀ gives the object x₁ = g·x₀, which is public too. The public key is the pair of objects and the secret key is the move.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="73"/>
+<rect class="dg-tile dg-public dg-tint-public" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="62" y="16" width="24" height="24"/>
+<text class="dg-item" x="74" y="63" text-anchor="middle">object x₀</text>
+<text class="dg-small" x="74" y="78" text-anchor="middle">public</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="73"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-key" x="194" y="16" width="24" height="24"/>
+<text class="dg-item" x="206" y="63" text-anchor="middle">move g</text>
+<text class="dg-small" x="206" y="78" text-anchor="middle">the secret key</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="103" width="256" height="40" rx="8"/>
+<use class="dg-icon" href="#i-repeat" x="22" y="111" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">apply the move</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="264" height="73"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="128" y="173" width="24" height="24"/>
+<text class="dg-item" x="140" y="220" text-anchor="middle">object x₁ = g·x₀</text>
+<text class="dg-small" x="140" y="235" text-anchor="middle">public</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-public"></span>public</li></ul>
+            <figcaption>It can be easy to check a proposed move and hard to find one.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>A <em>group action</em> is a set of moves that act on objects. Doing one move and then another is again a move, doing nothing is a move, and every move can be undone.</p>
+<p>For linear codes, the objects are codes and the moves shuffle and rescale the positions of every word.</p>
+<p>Two objects are <em>equivalent</em> when some move carries one to the other.</p>
+<p>Given two equivalent objects, it can be easy to check a proposed move and hard to find one. That gap is what a signature built on a group action rests on: the secret key is a move, and the public key is an object together with where the move takes it.</p></div>
           <details class="precise" id="actions-precise">
             <summary>Precisely</summary>
             <p>A group <span class="math">G</span> acts on a set <span class="math">X</span> by <span class="math">(g, x) ↦ g·x</span> with <span class="math">1·x = x</span> and <span class="math">(g h)·x = g·(h·x)</span>. The orbit of <span class="math">x</span> is <span class="math">G·x = {g·x : g ∈ G}</span>; two points are equivalent when they lie in one orbit. The relation behind the signatures is <span class="math">R = {((x<sub>0</sub>, x<sub>1</sub>), g) : g·x<sub>0</sub> = x<sub>1</sub>}</span>, and finding a witness <span class="math">g</span> for a given pair is the search problem the key distribution makes hard, or not.</p>
 <p>For linear codes, <span class="math">G</span> is the group of <span class="math">n × n</span> monomial matrices over <span class="math">F<sub>q</sub></span> (a permutation times an invertible diagonal matrix), acting on <span class="math">k</span>-dimensional codes <span class="math">C ⊆ F<sub>q</sub><sup>n</sup></span> by <span class="math">C ↦ C Q</span>. A code is written by a generator matrix, and its reduced row echelon form is a canonical form for row operations, so <span class="math">RREF(G Q)</span> names the code <span class="math">C Q</span> whatever generator matrix <span class="math">G</span> of <span class="math">C</span> was used.</p>
             <p class="provenance">Source: <a href="https://doi.org/10.1007/3-540-38424-3_7" rel="noopener noreferrer">Brassard and Yung, 1990</a> for group actions as a basis for cryptography</p>
           </details>
+          <p class="provenance review">Not yet reviewed.</p></div></div>
           <div class="in-assay">
-            <h4>What Assay proves or checks about it</h4>
+            <h3>What Assay proves or checks about it</h3>
             <ul class="claims"><li data-claim="assay:linear-codes"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Hardness/LinearCode.lean#L82" rel="noopener noreferrer">Assay.ArePermEquivalentLinear</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Hardness/LinearCode.lean#L209" rel="noopener noreferrer">Assay.AreMonomialEquivalentLinear</a></span> <span class="decl-module">(<code>Assay/Hardness/LinearCode.lean</code>)</span><br>Linear codes as subspaces, with permutation and monomial equivalence and their basic laws.</div></li><li data-claim="assay:mce-problem"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/CodeEquivalence.lean#L101" rel="noopener noreferrer">Assay.mceGenerable</a> <span class="decl-kind">(definition)</span>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/CodeEquivalence.lean#L91" rel="noopener noreferrer">Assay.exists_mceRel_iff</a></span> <span class="decl-module">(<code>Assay/Problem/CodeEquivalence.lean</code>)</span><br>Monomial code equivalence as a search problem on a key distribution; an instance has a solution exactly when its codes are monomially equivalent. The problem is a definition: no hardness is assumed.<br><span class="table-status">Assay’s table: Proved; <code>mceGenerable</code> is a definition</span></div></li><li data-claim="assay:canonical-form"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/GroupAction/Canonical.lean#L59" rel="noopener noreferrer">Assay.CanonicalForm</a></span> <span class="decl-module">(<code>Assay/GroupAction/Canonical.lean</code>)</span><br>A canonical form picks one point per orbit: two points get the same form exactly when they lie in one orbit.</div></li><li data-claim="assay:gi-to-mce"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Hardness/GraphCode.lean#L795" rel="noopener noreferrer">Assay.GraphCode.graphCode_reducesToMonomialCE</a></span> <span class="decl-module">(<code>Assay/Hardness/GraphCode.lean</code>)</span><br>Graph isomorphism reduces to monomial equivalence of linear codes over every field, by a uniform projection. A worst-case reduction: not evidence of average-case hardness.<br><span class="table-status">Assay’s table: Proved by <code>GraphCode.graphCode_reducesToMonomialCE</code></span></div></li></ul>
           </div>
         </article>
-<article class="block" id="round" aria-labelledby="round-title">
-          <h3 id="round-title"><span class="block-number">02</span> One round: answering a coin flip</h3>
-          
-          
-          <figure class="interactive" data-figure="identification-round">
+        <article class="block concept-section" id="round" aria-labelledby="round-title">
+          <h2 class="section-title" id="round-title"><span class="step-n">2</span> One round: answering a coin flip</h2>
+          <p class="section-lead">The prover commits with a fresh random move, the verifier flips a coin, and the prover answers with a move the verifier can check.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="round-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="364" viewBox="0 0 280 364" role="img" aria-labelledby="round-figure-title round-figure-desc">
+<title id="round-figure-title">One round between a prover and a verifier</title><desc id="round-figure-desc">The prover picks a fresh random move Q̃ and sends the commitment: where Q̃ takes the public code G₀. The verifier flips a coin and sends 0 or 1. The prover sends a move: Q̃ on 0, and Q⁻¹Q̃ on 1. The verifier checks that the move takes G₀, on 0, or G₁, on 1, to the commitment.</desc>
+<rect class="dg-lane" x="10" y="8" width="128" height="348" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Prover</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="348" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">Verifier</text>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="44" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="74" y="63" text-anchor="middle">pick a move Q̃</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 76V90" marker-end="url(#dg-head-s)"/>
+<text class="dg-item" x="140" y="106" text-anchor="middle">commitment</text>
+<text class="dg-small" x="140" y="121" text-anchor="middle">where Q̃ takes G₀</text>
+<path class="dg-arrow" d="M54 132H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 141V155" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="144" y="159" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="206" y="178" text-anchor="middle">flip a coin</text>
+</g>
+<path class="dg-arrow dg-flow" d="M206 191V205" marker-end="url(#dg-head-s)"/>
+<text class="dg-item" x="140" y="221" text-anchor="middle">0 or 1</text>
+<path class="dg-arrow" d="M226 232H54" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M74 241V255" marker-end="url(#dg-head-s)"/>
+<text class="dg-item" x="140" y="271" text-anchor="middle">a move</text>
+<text class="dg-small" x="140" y="286" text-anchor="middle">Q̃ on 0, Q⁻¹Q̃ on 1</text>
+<path class="dg-arrow" d="M54 297H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 306V320" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="144" y="324" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="206" y="343" text-anchor="middle">check the move</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-hash"></span>hashing and randomness</li><li><span class="swatch swatch-proof"></span>checks</li></ul>
+            <figcaption>The round in three messages. The figure below runs it on a toy code.</figcaption>
+          </figure><figure class="interactive" data-figure="identification-round">
             <p class="readout">Interactive figure: one identification round on a toy code over F_7, honest or cheating. It needs JavaScript; the text below explains the same thing.</p>
-          </figure>
-          <p class="provenance review">Not yet reviewed.</p>
-          <div class="plain"><p>The prover knows a move <span class="math">Q</span> that carries the public code <span class="math">G<sub>0</sub></span> to the public code <span class="math">G<sub>1</sub></span>. It picks a fresh random move <span class="math">Q̃</span> and sends where <span class="math">Q̃</span> takes <span class="math">G<sub>0</sub></span>: the commitment. The verifier flips a coin. On 0 the prover sends <span class="math">Q̃</span>, which takes <span class="math">G<sub>0</sub></span> to the commitment. On 1 it sends <span class="math">Q<sup>−1</sup> Q̃</span>: first undo the secret, then apply <span class="math">Q̃</span>, which takes <span class="math">G<sub>1</sub></span> to the commitment. The verifier checks the move it got.</p>
-<p>Either answer alone is a uniformly random move, so it says nothing about <span class="math">Q</span>. A prover without <span class="math">Q</span> can prepare for one side of the coin, never both: answering both for one commitment would mean holding two moves whose combination carries <span class="math">G<sub>0</sub></span> to <span class="math">G<sub>1</sub></span>, which is a secret key. So a cheater is caught half the time. Try it: switch the prover to a cheating one and run a thousand rounds.</p></div>
+          </figure></div><div class="block-text"><div class="plain"><p>The prover knows a move <span class="math">Q</span> that carries the public code <span class="math">G<sub>0</sub></span> to the public code <span class="math">G<sub>1</sub></span>. It picks a fresh random move <span class="math">Q̃</span> and sends where <span class="math">Q̃</span> takes <span class="math">G<sub>0</sub></span>: the commitment.</p>
+<p>The verifier flips a coin. On 0 the prover sends <span class="math">Q̃</span>, which takes <span class="math">G<sub>0</sub></span> to the commitment. On 1 it sends <span class="math">Q<sup>−1</sup> Q̃</span>: first undo the secret, then apply <span class="math">Q̃</span>, which takes <span class="math">G<sub>1</sub></span> to the commitment. The verifier checks the move it got.</p>
+<p>Either answer alone is a uniformly random move, so it says nothing about <span class="math">Q</span>.</p>
+<p>A prover without <span class="math">Q</span> can prepare for one side of the coin, never both: answering both for one commitment would mean holding two moves whose combination carries <span class="math">G<sub>0</sub></span> to <span class="math">G<sub>1</sub></span>, which is a secret key. So a cheater is caught half the time.</p>
+<p>Try it: switch the prover to a cheating one and run a thousand rounds.</p></div>
           <details class="precise" id="round-precise">
             <summary>Precisely</summary>
             <p>With the action written on the left as in Assay: commit <span class="math">a = h·x<sub>0</sub></span> for uniform <span class="math">h ∈ G</span>; challenge <span class="math">c ∈ {0, 1}</span>; respond <span class="math">r = h</span> for <span class="math">c = 0</span> and <span class="math">r = h g<sup>−1</sup></span> for <span class="math">c = 1</span>; accept iff <span class="math">r·x<sub>c</sub> = a</span>. The figure writes the same round with matrices on the right: <span class="math">A = RREF(G<sub>0</sub> Q̃)</span>, <span class="math">r = Q̃</span> or <span class="math">Q<sup>−1</sup> Q̃</span>, and the check <span class="math">RREF(G<sub>c</sub> r) = A</span>.</p>
@@ -104,27 +156,47 @@
 <p>A variant commits to a canonical form of the object under a second, commuting action rather than to the object itself, which lets a response reveal less than a whole move; Assay proves the same three properties for that variant.</p>
             <p class="provenance">Source: <a href="https://doi.org/10.1145/116825.116852" rel="noopener noreferrer">Goldreich, Micali and Wigderson, 1991</a> for the round, there on graph isomorphism</p>
           </details>
+          <p class="provenance review">Not yet reviewed.</p></div></div>
           <div class="in-assay">
-            <h4>What Assay proves or checks about it</h4>
+            <h3>What Assay proves or checks about it</h3>
             <ul class="claims"><li data-claim="assay:ga-sigma"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/Basic.lean#L80" rel="noopener noreferrer">Assay.gaSigma_perfectlyComplete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/Basic.lean#L96" rel="noopener noreferrer">Assay.gaSigma_speciallySound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/Basic.lean#L132" rel="noopener noreferrer">Assay.gaSigma_perfectHVZK</a></span> <span class="decl-module">(<code>Assay/Sigma/Basic.lean</code>)</span><br>The one-bit group-action identification round is complete, specially sound and perfectly honest-verifier zero-knowledge.</div></li><li data-claim="assay:canon-sigma"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/Canonical.lean#L106" rel="noopener noreferrer">Assay.canonSigma_perfectlyComplete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/Canonical.lean#L117" rel="noopener noreferrer">Assay.canonSigma_speciallySound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Sigma/Canonical.lean#L158" rel="noopener noreferrer">Assay.canonSigma_perfectHVZK</a></span> <span class="decl-module">(<code>Assay/Sigma/Canonical.lean</code>)</span><br>The same three properties when commitments are canonical forms under a second, commuting action.</div></li></ul>
           </div>
         </article>
-<article class="block" id="toy" aria-labelledby="toy-title">
-          <h3 id="toy-title"><span class="block-number">03</span> The toy in the figure</h3>
-          
-          
-          
-          <p class="provenance review">Not yet reviewed.</p>
-          <div class="plain"><p>The figure uses codes of length 4 and dimension 2 over the field with 7 elements, written as <span class="math">2 × 4</span> matrices in reduced row echelon form. There are <span class="math">4! · 6<sup>4</sup> = 31{,}104</span> moves. The public code <span class="math">G<sub>0</sub></span> is fixed; 48 moves leave it where it is (among them the six that multiply every position by one nonzero number, which do not change a code), so its orbit holds <span class="math">31{,}104 / 48 = 648</span> codes, and every commitment is one of them.</p>
+        <article class="block concept-section" id="toy" aria-labelledby="toy-title">
+          <h2 class="section-title" id="toy-title"><span class="step-n">3</span> The toy in the figure</h2>
+          <p class="section-lead">The figure runs the round on codes small enough to try every move, so it shows the protocol and not the hardness.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="toy-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="245" height="122" viewBox="0 0 245 122" role="img" aria-labelledby="toy-figure-title toy-figure-desc">
+<title id="toy-figure-title">The toy’s public code G₀</title><desc id="toy-figure-desc">A matrix with two rows and four columns over the field with 7 elements, in reduced row echelon form: the first row is 1, 0, 2, 3 and the second row is 0, 1, 4, 5. The first two columns are the identity.</desc>
+<path class="dg-matrix-bracket" d="M18 14H12V74H18M130 14H136V74H130"/>
+<text class="dg-mono dg-cell" x="29" y="34" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="59" y="34" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="89" y="34" text-anchor="middle">2</text>
+<text class="dg-mono dg-cell" x="119" y="34" text-anchor="middle">3</text>
+<text class="dg-mono dg-cell" x="29" y="64" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="59" y="64" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="89" y="64" text-anchor="middle">4</text>
+<text class="dg-mono dg-cell" x="119" y="64" text-anchor="middle">5</text>
+<path class="dg-brace" d="M17 82V88H131V82"/>
+<text class="dg-small" x="74" y="104" text-anchor="middle">length 4</text>
+<path class="dg-brace" d="M144 17H150V71H144"/>
+<text class="dg-small" x="156" y="48">dimension 2</text>
+</svg>
+            </div>
+            <figcaption>The public code <span class="math">G<sub>0</sub></span> of the figure, with entries modulo 7.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>The figure uses codes of length 4 and dimension 2 over the field with 7 elements, written as <span class="math">2 × 4</span> matrices in reduced row echelon form. There are <span class="math">4! · 6<sup>4</sup> = 31{,}104</span> moves.</p>
+<p>The public code <span class="math">G<sub>0</sub></span> is fixed; 48 moves leave it where it is (among them the six that multiply every position by one nonzero number, which do not change a code), so its orbit holds <span class="math">31{,}104 / 48 = 648</span> codes, and every commitment is one of them.</p>
 <p>A toy this small is no secret: all 31,104 moves can be tried in a moment. It shows the protocol, not the hardness.</p></div>
           <details class="precise" id="toy-precise">
             <summary>Precisely</summary>
             <p>The toy&#39;s code (<code>js/lib/monomial.js</code>) is checked exhaustively by the site&#39;s unit tests: completeness for every secret and every nonce on codes of length 3, special soundness for every pair of accepted answers to one commitment under a sample of secrets, the response to each challenge uniform over the group, and the orbit and stabiliser sizes above. Those are tests of the toy, not the theorems Assay proves for every group action.</p>
             <p class="provenance">Source: <a href="https://doi.org/10.1145/116825.116852" rel="noopener noreferrer">Goldreich, Micali and Wigderson, 1991</a>, for the round the toy follows</p>
           </details>
+          <p class="provenance review">Not yet reviewed.</p></div></div>
           <div class="in-assay">
-            <h4>What Assay proves or checks about it</h4>
-            <p class="provenance">No Assay result is cited for this block yet.</p>
+            <h3>What Assay proves or checks about it</h3>
+            <p class="provenance">No Assay result is cited for this section yet.</p>
           </div>
         </article>
         
@@ -138,7 +210,6 @@
             <dt>Content</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/group-actions.json" rel="noopener noreferrer"><code>content/concepts/group-actions.json</code></a></dd>
           </dl>
         </section>
-        </div>
       </div>
     </div>
   </main>
@@ -146,6 +217,7 @@
     <div class="container">
       <p>An explainer for <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer"><code>c717797</code></a>, from published sources only.</p>
       <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+      <p class="footer-tools"><button id="theme-toggle" class="toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg> Dark theme</button></p>
     </div>
   </footer>
 </body>

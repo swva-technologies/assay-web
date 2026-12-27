@@ -96,6 +96,14 @@ async function visit({ width, height, scheme, js, forced = false }) {
           .slice(0, 3).map((e) => `${e.tagName}.${e.className}`);
         out.push(`page overflows sideways (${culprits.join(', ')})`);
       }
+      // A figure drawn for a phone (a scene, a tape, 280 pixels wide) shows
+      // whole, with no sideways scroll, at every width the probe visits.
+      for (const svg of document.querySelectorAll('svg.dg-scene, svg.dg-tape')) {
+        const frame = svg.closest('.figure-scroll');
+        if (frame && frame.getBoundingClientRect().width > 0 && svg.getBoundingClientRect().width <= 282 && frame.scrollWidth > frame.clientWidth + 1) {
+          out.push(`figure ${svg.closest('figure')?.id}: a ${Math.round(svg.getBoundingClientRect().width)}px figure scrolls sideways in ${frame.clientWidth}px`);
+        }
+      }
       // Every diagram's text: inside the drawing, and no two labels on top of
       // each other (the build's width estimate is only the first check).
       for (const svg of document.querySelectorAll('svg.diagram')) {
@@ -115,11 +123,11 @@ async function visit({ width, height, scheme, js, forced = false }) {
         }
       }
       // A shape with a role is outlined in the role's colour, the colour the
-      // figure's legend shows for it.
+      // figure's legend shows for it (a story's steps share the story's one key).
       // (Not in forced colours, where the system's colours replace roles'.)
       for (const fig of forcedColours ? [] : document.querySelectorAll('figure.figure')) {
         for (const role of ['secret', 'public', 'hash', 'proof']) {
-          const swatch = fig.querySelector(`.swatch-${role}`);
+          const swatch = fig.querySelector(`.swatch-${role}`) ?? fig.closest('.story')?.querySelector(`.story-key .swatch-${role}`);
           for (const shape of fig.querySelectorAll(`svg rect.dg-${role}, svg path.dg-${role}`)) {
             if (!swatch) { out.push(`${fig.id}: a ${role} shape, and no ${role} in the legend`); break; }
             if (getComputedStyle(shape).stroke !== getComputedStyle(swatch).borderTopColor) out.push(`${fig.id}: a ${role} ${shape.getAttribute('class')} is not outlined in the ${role} colour`);
@@ -210,26 +218,28 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
   const context = await browser.newContext({ viewport: { width: 800, height: 1100 } });
   const page = await context.newPage();
   page.on('pageerror', (e) => fail(`print: ${e.message}`));
-  for (const path of ['how-it-works.html#signatures', 'how-it-works.html#kat']) {
+  for (const path of ['how-it-works.html#signatures', 'how-it-works.html#kat', 'schemes/faest.html']) {
     await page.goto(`${BASE}/${path}`, { waitUntil: 'networkidle' });
     await page.emulateMedia({ media: 'print' });
     const r = await page.evaluate(() => ({
       hidden: [...document.querySelectorAll('article.map-block')].filter((a) => a.getBoundingClientRect().height === 0).map((a) => a.id),
       closed: [...document.querySelectorAll('details > :not(summary)')].filter((e) => e.getBoundingClientRect().height === 0).length,
       controls: [...document.querySelectorAll('.site-header, .map-hint')].filter((e) => e.getBoundingClientRect().height > 0).length,
-      dimmed: [...document.querySelectorAll('.map-edge')].filter((e) => e.getBoundingClientRect().width > 0 && getComputedStyle(e).opacity !== '1').length,
+      dimmed: [...document.querySelectorAll('.map-edge')].filter((e) => e.getBoundingClientRect().width > 0 && (getComputedStyle(e).opacity !== '1' || getComputedStyle(e).visibility !== 'visible')).length,
+      acts: [...document.querySelectorAll('.story-act')].filter((a) => a.getBoundingClientRect().height === 0).length,
     }));
     if (r.hidden.length) fail(`print ${path}: blocks ${r.hidden.join(', ')} do not print`);
     if (r.closed) fail(`print ${path}: ${r.closed} layers print closed`);
     if (r.controls) fail(`print ${path}: the header or the map's hint prints`);
-    if (r.dimmed) fail(`print ${path}: ${r.dimmed} map lines print faded`);
+    if (r.dimmed) fail(`print ${path}: ${r.dimmed} map lines print faded or not at all`);
+    if (r.acts) fail(`print ${path}: ${r.acts} acts of the story do not print`);
     await page.emulateMedia({ media: 'screen' });
   }
   await context.close();
 }
 
 // A map whose script fails to load reads as it does without script: every
-// block shows below the map.
+// block shows, and every line of the map is drawn.
 {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
@@ -237,6 +247,8 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
   await page.goto(`${BASE}/how-it-works.html`, { waitUntil: 'networkidle' });
   const shown = await page.$$eval('article.map-block', (as) => [as.length, as.filter((a) => a.getBoundingClientRect().height > 0).length]);
   if (shown[0] === 0 || shown[0] !== shown[1]) fail(`failed map script: ${shown[1]} of ${shown[0]} blocks show`);
+  const undrawn = await page.$$eval('svg.map-large .map-edge', (es) => es.filter((e) => getComputedStyle(e).visibility !== 'visible').length);
+  if (undrawn) fail(`failed map script: ${undrawn} lines of the map are not drawn`);
   await context.close();
 }
 
@@ -264,11 +276,14 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
   await page.reload({ waitUntil: 'networkidle' });
   if (await theme() === before) fail('theme toggle: the choice survives a reload');
 
-  // The map: a starting state with no block shown; a box selects its block
-  // and lights its neighbours; Escape returns; the arrow keys move between
-  // boxes; the back button climbs back to the whole map.
+  // The map: every block's card shows from the start, and the map draws no
+  // line until a box is selected or pointed at; a box selects in place and
+  // lights its neighbours, with what it is under the map; Escape clears;
+  // the arrow keys move between boxes.
   {
-    const shownBlocks = () => page.$$eval('article.map-block', (as) => as.filter((a) => a.getBoundingClientRect().height > 0).map((a) => a.id));
+    const cards = () => page.$$eval('article.map-block', (as) => [as.length, as.filter((a) => a.getBoundingClientRect().height > 0).length]);
+    const info = () => page.$$eval('.map-info-item', (xs) => xs.filter((x) => x.getBoundingClientRect().height > 0).map((x) => x.dataset.for));
+    const drawn = () => page.$$eval('svg.map-large .map-edge', (es) => es.filter((e) => getComputedStyle(e).visibility === 'visible').map((e) => [e.dataset.from, e.dataset.to]));
     // For a screen reader and a keyboard: the map is one Tab stop; each box
     // is described by its connections; the map by the keyboard hint.
     const sr = await page.evaluate(() => {
@@ -289,8 +304,8 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
     for (const r of sr) fail(`map: ${r}`);
     await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
     let presses = 0;
-    while (presses < 40 && !(await page.evaluate(() => document.activeElement?.classList?.contains('map-node')))) { await page.keyboard.press('Tab'); presses += 1; }
-    if (presses === 40) fail('map: Tab never reaches the map');
+    while (presses < 80 && !(await page.evaluate(() => document.activeElement?.classList?.contains('map-node')))) { await page.keyboard.press('Tab'); presses += 1; }
+    if (presses === 80) fail('map: Tab never reaches the map');
     else {
       await page.keyboard.press('ArrowRight');
       const moved = await page.evaluate(() => [document.activeElement?.dataset?.block, document.activeElement?.getAttribute('tabindex')]);
@@ -298,30 +313,65 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
       await page.keyboard.press('Tab');
       if (await page.evaluate(() => document.activeElement?.classList?.contains('map-node'))) fail('map: Tab from a box leaves the map');
     }
-    if ((await shownBlocks()).length !== 0) fail('map: the starting state shows no block');
+    await page.reload({ waitUntil: 'networkidle' });
+    const [all, showing] = await cards();
+    if (all === 0 || all !== showing) fail(`map: every block's card shows from the start (${showing} of ${all})`);
+    if ((await info()).length !== 0) fail('map: nothing is selected at the start');
+    if ((await drawn()).length !== 0) fail(`map: the starting state draws no line (got ${(await drawn()).length})`);
+    // A closed card is short: its sentence takes at most three lines where
+    // cards sit two to a row, and every layer of it is closed.
+    const lines = await page.$eval('#signatures .purpose', (p) => Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight)));
+    if (lines > 3) fail(`map: a block's purpose takes ${lines} lines on a desktop; a closed card allows 3`);
+    if (await page.$$eval('#signatures details', (ds) => ds.filter((d) => d.open).length) !== 0) fail('map: a card starts with its layers closed');
+    // A collapsible looks like a control: a chevron, and "Show" or "Hide".
+    const summary = await page.$eval('#signatures-how > summary', (el) => ({ chevron: getComputedStyle(el, '::before').borderRightStyle, hint: getComputedStyle(el, '::after').content, border: getComputedStyle(el).borderTopStyle }));
+    if (summary.chevron !== 'solid' || !/Show/.test(summary.hint) || summary.border !== 'solid') fail(`summary: no chevron, hint or outline (${JSON.stringify(summary)})`);
+    // An open card takes the whole row; a closed one shares it.
+    const widths = await page.evaluate(() => {
+      const card = document.getElementById('signatures');
+      const closed = card.getBoundingClientRect().width;
+      card.querySelector('.block-fold').open = true;
+      const open = card.getBoundingClientRect().width;
+      card.querySelector('.block-fold').open = false;
+      return [closed, open, card.parentElement.getBoundingClientRect().width];
+    });
+    if (!(widths[0] < widths[2] * 0.6 && widths[1] > widths[2] - 1)) fail(`map: a closed card shares its row and an open one takes it (${widths.map(Math.round)})`);
+
     const map = page.locator('svg.map-large');
+    const address = page.url();
     await map.locator('.map-node[data-block="signatures"]').click();
-    await page.waitForFunction(() => document.getElementById('blocks').classList.contains('has-selection')).catch(() => {});
-    if (!page.url().endsWith('#signatures')) fail('map: a box links its block');
-    if ((await shownBlocks()).join() !== 'signatures') fail(`map: selecting a box shows its block alone (got ${await shownBlocks()})`);
-    if (await page.evaluate(() => document.activeElement?.id) !== 'signatures-title') fail('map: focus moves to the block');
+    if (page.url() !== address) fail('map: selecting a box stays on the map');
+    if ((await info()).join() !== 'signatures') fail(`map: selecting a box shows what it is under the map (got ${await info()})`);
     const near = await map.locator('.map-node.is-near').count();
     const expected = await page.$$eval('svg.map-large .map-edge', (es) => new Set(es.filter((e) => e.dataset.from === 'signatures' || e.dataset.to === 'signatures').map((e) => (e.dataset.from === 'signatures' ? e.dataset.to : e.dataset.from))).size);
     if (near !== expected || near === 0) fail(`map: the block's ${expected} neighbours are lit (got ${near})`);
-    const lines = await page.$eval('#signatures .purpose', (p) => Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight)));
-    if (lines > 2) fail(`map: a block's purpose takes ${lines} lines on a desktop; the starting state allows 2`);
-    if (await page.$$eval('#signatures details', (ds) => ds.filter((d) => d.open).length) !== 0) fail('map: a block opens with its layers closed');
+    const lit = await drawn();
+    if (lit.length === 0 || !lit.every(([from, to]) => from === 'signatures' || to === 'signatures')) fail(`map: the selected block's lines are drawn, and only they (got ${lit.length})`);
+    if (await map.locator('.map-node[data-block="signatures"]').getAttribute('aria-current') !== 'true') fail('map: the selected box is marked current');
     await page.keyboard.press('Escape');
-    await page.waitForFunction(() => !document.getElementById('blocks').classList.contains('has-selection')).catch(() => {});
-    if ((await shownBlocks()).length !== 0) fail('map: Escape returns to the whole map');
+    if ((await info()).length !== 0 || (await drawn()).length !== 0) fail('map: Escape clears the selection');
     if (await page.evaluate(() => document.activeElement?.dataset?.block) !== 'signatures') fail('map: Escape puts focus back on the block\'s box');
     await page.keyboard.press('ArrowLeft');
     const moved = await page.evaluate(() => document.activeElement?.dataset?.block);
     if (!moved || moved === 'signatures') fail('map: the arrow keys move between boxes');
+    await page.keyboard.press('Enter');
+    if ((await info()).join() !== moved) fail(`map: Enter selects the box in focus (got ${await info()})`);
+    // The text under the map leads to the block's card, which opens.
+    await page.click(`#map-info-${moved} a.btn`);
+    await page.waitForFunction((id) => document.getElementById(`${id}-how`).open, moved, { timeout: 2000 }).catch(() => {});
+    await page.waitForTimeout(800); // a smooth scroll
+    if (!page.url().endsWith(`#${moved}`)) fail('map: the selection links its block');
+    if (!(await page.$eval(`#${moved}-how`, (d) => d.open))) fail('map: the link under the map opens the block\'s card');
+    if (!(await page.$eval(`#${moved}`, (a) => { const r = a.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }))) fail('map: the link under the map scrolls to the card');
+    // From a card, "see it among the other blocks" selects it on the map.
+    await page.click('#signatures-how > summary');
+    await page.click('#signatures a[data-on-map]');
+    if ((await info()).join() !== 'signatures') fail(`map: a card's link to the map selects the block (got ${await info()})`);
     // Keyboard focus stays visible on a box the selection also marks: select a
     // block, then walk its box and a neighbour with the keyboard.
     await page.goto(`${BASE}/how-it-works.html#signatures`, { waitUntil: 'networkidle' });
     await page.waitForSelector('.map-svg.has-selection');
+    if (!(await page.$eval('#signatures-how', (d) => d.open))) fail('map: a link to a block opens its card');
     await page.keyboard.press('Shift');
     for (const kind of ['is-selected', 'is-near']) {
       const dash = await page.evaluate((k) => {
@@ -334,31 +384,27 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
     }
     await page.goto(`${BASE}/how-it-works.html`, { waitUntil: 'networkidle' });
     await page.goto(`${BASE}/how-it-works.html#signatures-goal-round`, { waitUntil: 'networkidle' });
-    if ((await shownBlocks()).join() !== 'signatures') fail('map: a link to a goal selects its block');
-    if (!(await page.$eval('#signatures-goals', (d) => d.open))) fail('map: a link to a goal opens its layer');
-    await page.goBack({ waitUntil: 'networkidle' });
-    await page.waitForFunction(() => !document.getElementById('blocks').classList.contains('has-selection')).catch(() => {});
-    if ((await shownBlocks()).length !== 0) fail('map: the back button returns to the whole map');
-    // Pointing at a box lights only its lines and neighbours; pointing away
-    // returns to the whole map.
+    if ((await info()).join() !== 'signatures') fail('map: a link to a goal selects its block');
+    if (!(await page.$eval('#signatures-how', (d) => d.open))) fail('map: a link to a goal opens its card');
+    await page.waitForTimeout(800); // a smooth scroll
+    if (!(await page.$eval('#signatures-goal-round', (a) => { const r = a.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }))) fail('map: a link to a goal scrolls to it');
+    // Pointing at a box draws only its lines and lights its neighbours;
+    // pointing away draws none again.
+    await page.goto(`${BASE}/how-it-works.html`, { waitUntil: 'networkidle' });
     await map.locator('.map-node[data-block="multiround"]').hover();
-    const lit = await page.$$eval('svg.map-large .map-edge.is-lit', (es) => (es.length > 0 && es.every((e) => e.dataset.from === 'multiround' || e.dataset.to === 'multiround')));
-    if (!lit) fail('map: pointing at a box lights its own lines');
+    const hovered = await drawn();
+    if (hovered.length === 0 || !hovered.every(([from, to]) => from === 'multiround' || to === 'multiround')) fail('map: pointing at a box draws its own lines');
     await page.mouse.move(1, 1);
-    if (await page.$eval('svg.map-large', (svg) => svg.classList.contains('has-selection'))) fail('map: pointing away returns to the whole map');
-    // A collapsible looks like a control: a chevron, and "Show" or "Hide".
-    const summary = await page.$eval('#signatures-how > summary', (el) => ({ chevron: getComputedStyle(el, '::before').borderRightStyle, hint: getComputedStyle(el, '::after').content, border: getComputedStyle(el).borderTopStyle }));
-    if (summary.chevron !== 'solid' || !/Show/.test(summary.hint) || summary.border !== 'solid') fail(`summary: no chevron, hint or outline (${JSON.stringify(summary)})`);
+    if ((await drawn()).length !== 0 || await page.$eval('svg.map-large', (svg) => svg.classList.contains('has-selection'))) fail('map: pointing away draws no line');
   }
 
   // The map of Assay: the same component, with layers read from Assay's
   // source; a link to one opens it.
   await page.goto(`${BASE}/how-it-works.html#gates-made`, { waitUntil: 'networkidle' });
   {
-    const shown = await page.$$eval('article.map-block', (as) => as.filter((a) => a.getBoundingClientRect().height > 0).map((a) => a.id));
-    if (shown.join() !== 'gates') fail(`assay map: a link into a block selects it alone (got ${shown})`);
-    if (!(await page.$eval('#gates-made', (d) => d.open))) fail('assay map: a link to a layer opens it');
-    const rows = await page.$$eval('#gates-made tbody tr', (rs) => rs.length);
+    if (!(await page.$eval('#gates-how', (d) => d.open))) fail('assay map: a link to a layer opens its card');
+    if ((await page.$$eval('.map-info-item', (xs) => xs.filter((x) => x.getBoundingClientRect().height > 0).map((x) => x.dataset.for))).join() !== 'gates') fail('assay map: a link into a block selects it on the map');
+    const rows = await page.$$eval('#gates-made tbody tr', (rs) => rs.filter((r) => r.getBoundingClientRect().height > 0).length);
     if (rows < 5) fail(`assay map: the gates' results at the pin are listed (got ${rows} rows)`);
     await page.goto(`${BASE}/how-it-works.html`, { waitUntil: 'networkidle' });
     const nodes = await page.$$eval('svg.map-large .map-node', (ns) => ns.length);
@@ -386,6 +432,194 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
     if (!(await sl.locator('.readout[aria-live]').textContent()).includes('Does not meet 128 bits')) fail('security level: a 2^-128 term with slack 1 fails the check');
     await sl.getByRole('button', { name: 'Remove term 2' }).click();
     if (!(await sl.locator('.readout[aria-live]').textContent()).includes('Meets 128 bits')) fail('security level: removing the term restores the check');
+  }
+
+  // A scheme page: the story shows one act at a time behind its tabs, a
+  // link into another act shows that act, and the anatomy shows the chosen
+  // parameter set's drawing.
+  {
+    await page.goto(`${BASE}/schemes/faest.html`, { waitUntil: 'networkidle' });
+    const acts = () => page.$$eval('.story-act', (as) => as.filter((a) => a.getBoundingClientRect().height > 0).map((a) => a.id));
+    const pressed = () => page.$$eval('.story .tab', (bs) => bs.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.tab));
+    if ((await acts()).join() !== 'story-keys') fail(`story: the first act shows alone at the start (got ${await acts()})`);
+    await page.click('.story .tab[data-tab="story-sign"]');
+    if ((await acts()).join() !== 'story-sign' || (await pressed()).join() !== 'story-sign') fail(`story: a tab shows its act alone (got ${await acts()})`);
+    await page.click('#story-sign .story-next a');
+    await page.waitForFunction(() => document.getElementById('story-verify').classList.contains('is-current'), null, { timeout: 2000 }).catch(() => {});
+    if ((await acts()).join() !== 'story-verify' || (await pressed()).join() !== 'story-verify') fail(`story: "Next" shows the next act (got ${await acts()})`);
+    await page.goto(`${BASE}/schemes/faest.html#story-sign-3`, { waitUntil: 'networkidle' });
+    if ((await acts()).join() !== 'story-sign') fail(`story: a link to a step shows its act (got ${await acts()})`);
+    await page.waitForTimeout(800); // a smooth scroll
+    if (!(await page.$eval('#story-sign-3', (a) => { const r = a.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }))) fail('story: a link to a step scrolls to it');
+    // A step's link to a block opens that block's card.
+    await page.click('#story-sign-3 .step-blocks a');
+    await page.waitForFunction(() => document.getElementById('witness-how').open, null, { timeout: 2000 }).catch(() => {});
+    if (!(await page.$eval('#witness-how', (d) => d.open))) fail('story: a step\'s link to a block opens its card');
+    if ((await page.$$eval('figure.figure', (fs) => fs.filter((f) => f.closest('.story-step')).length)) !== (await page.$$eval('.story-step', (xs) => xs.length))) fail('story: every step has a figure');
+
+    // The page holds one drawing; the chooser draws another set from the
+    // lengths the page carries, with a text alternative and a caption of
+    // its own, inside its frame and with every part's size in the key.
+    const drawn = () => page.$eval('#anatomy-cases', (c) => ({
+      set: c.dataset.case, drawings: c.querySelectorAll('svg.diagram').length, text: c.textContent,
+      named: document.getElementById(c.querySelector('svg').getAttribute('aria-labelledby').split(' ')[0])?.textContent ?? '',
+      caption: c.querySelector('figcaption').textContent,
+      outside: [...c.querySelectorAll('svg text')].filter((t) => { const r = t.getBoundingClientRect(); const f = c.querySelector('svg').getBoundingClientRect(); return r.left < f.left - 1 || r.right > f.right + 1 || r.bottom > f.bottom + 1; }).length,
+    }));
+    let d = await drawn();
+    if (d.set !== 'FAEST-128s' || d.drawings !== 1 || !d.text.includes('4,066 bytes')) fail(`anatomy: the first parameter set is drawn at the start, alone (got ${d.set}, ${d.drawings} drawings)`);
+    await page.selectOption('#anatomy-set', 'FAEST-256f');
+    await page.waitForFunction(() => document.getElementById('anatomy-cases').dataset.case === 'FAEST-256f', null, { timeout: 3000 }).catch(() => {});
+    d = await drawn();
+    if (d.set !== 'FAEST-256f' || d.drawings !== 1) fail(`anatomy: the chooser draws the chosen set (got ${d.set}, ${d.drawings} drawings)`);
+    if (!/20,856 bytes/.test(d.text)) fail('anatomy: the chosen set\'s drawing gives its signature size');
+    if (!d.named.includes('FAEST-256f') || !d.caption.startsWith('FAEST-256f')) fail(`anatomy: the chosen set's drawing is named and captioned for it (got "${d.named}", "${d.caption}")`);
+    if (d.outside) fail(`anatomy: ${d.outside} texts of the chosen set's drawing are outside it`);
+    await page.selectOption('#anatomy-set', 'FAEST-128s');
+    await page.waitForFunction(() => document.getElementById('anatomy-cases').dataset.case === 'FAEST-128s', null, { timeout: 3000 }).catch(() => {});
+    if (!(await drawn()).text.includes('4,066 bytes')) fail('anatomy: choosing the first set again draws it');
+    // Every block has a picture, behind its fold.
+    const bare = await page.$$eval('article.map-block', (as) => as.filter((a) => !a.querySelector('.block-fold .block-picture svg')).map((a) => a.id));
+    if (bare.length) fail(`blocks: ${bare.join(', ')} have no picture`);
+  }
+
+  // The other scheme page, the page of Assay and the concept pages are
+  // picture-led in the same way: SDitH's story and anatomy, Assay's story,
+  // and on a concept page a lead and a drawn picture in every section.
+  {
+    await page.goto(`${BASE}/schemes/sdith.html`, { waitUntil: 'networkidle' });
+    const shown = (sel) => page.$$eval(sel, (as) => as.filter((a) => a.getBoundingClientRect().height > 0).map((a) => a.id || a.dataset.case));
+    if ((await shown('.story-act')).join() !== 'story-keys') fail(`sdith story: the first act shows alone at the start (got ${await shown('.story-act')})`);
+    await page.click('.story .tab[data-tab="story-verify"]');
+    if ((await shown('.story-act')).join() !== 'story-verify') fail(`sdith story: a tab shows its act alone (got ${await shown('.story-act')})`);
+    if ((await page.$$eval('.story-step', (xs) => xs.filter((x) => !x.querySelector('figure.figure svg') || !x.querySelector('.step-blocks a')).length)) !== 0) fail('sdith story: every step has a figure and names its blocks');
+    await page.selectOption('#anatomy-set', 'SDitH3-L1-gf2-short');
+    await page.waitForFunction(() => document.getElementById('anatomy-cases').dataset.case === 'SDitH3-L1-gf2-short', null, { timeout: 3000 }).catch(() => {});
+    if ((await page.$eval('#anatomy-cases', (c) => c.dataset.case)) !== 'SDitH3-L1-gf2-short') fail('sdith anatomy: the chooser draws the chosen set');
+    const text = await page.$eval('#anatomy-cases', (c) => c.textContent);
+    for (const size of ['70 bytes', '147 bytes', '3,721 bytes']) if (!text.includes(size)) fail(`sdith anatomy: the chosen set's drawing does not give ${size}`);
+    const bare = await page.$$eval('article.map-block', (as) => as.filter((a) => !a.querySelector('.block-fold .block-picture svg')).map((a) => a.id));
+    if (bare.length) fail(`sdith blocks: ${bare.join(', ')} have no picture`);
+
+    await page.goto(`${BASE}/how-it-works.html`, { waitUntil: 'networkidle' });
+    if ((await shown('.story-act')).join() !== 'story-problem') fail(`assay story: the first act shows alone at the start (got ${await shown('.story-act')})`);
+    await page.click('.story .tab[data-tab="story-gates"]');
+    if ((await shown('.story-act')).join() !== 'story-gates') fail(`assay story: a tab shows its act alone (got ${await shown('.story-act')})`);
+    if ((await page.$$eval('.story-step', (xs) => xs.filter((x) => !x.querySelector('figure.figure svg')).length)) !== 0) fail('assay story: every step has a figure');
+    const parts = await page.$$eval('article.map-block', (as) => as.filter((a) => !a.querySelector('.block-fold .block-picture svg')).map((a) => a.id));
+    if (parts.length) fail(`assay parts: ${parts.join(', ')} have no picture`);
+
+    for (const path of PAGES.filter((q) => q.startsWith('concepts/') && q !== 'concepts/index.html')) {
+      await page.goto(`${BASE}/${path}`, { waitUntil: 'networkidle' });
+      const r = await page.evaluate(() => {
+        const sections = [...document.querySelectorAll('.concept-section')];
+        const visible = (el) => el && el.getBoundingClientRect().height > 0;
+        return {
+          count: sections.length,
+          bare: sections.filter((x) => !visible(x.querySelector('.section-lead')) || !visible(x.querySelector('.block-picture figure.figure svg'))).map((x) => x.id),
+          // A matrix entry or any other figure text that is in the page but not painted.
+          unpainted: [...document.querySelectorAll('.concept-section svg.diagram text')].filter((t) => t.textContent.trim() && getComputedStyle(t).fill === 'none').length,
+          jumps: [...document.querySelectorAll('.page-jump a')].filter((a) => !document.getElementById(a.getAttribute('href').slice(1))).length,
+        };
+      });
+      if (!r.count) fail(`${path}: no sections`);
+      if (r.bare.length) fail(`${path}: sections ${r.bare.join(', ')} lack a lead or a drawn picture`);
+      if (r.unpainted) fail(`${path}: ${r.unpainted} figure texts are not painted`);
+      if (r.jumps) fail(`${path}: ${r.jumps} jump links lead nowhere`);
+    }
+    for (const path of ['index.html', 'schemes/index.html', 'concepts/index.html']) {
+      await page.goto(`${BASE}/${path}`, { waitUntil: 'networkidle' });
+      const noIcon = await page.$$eval('.card-pictured', (cs) => cs.filter((c) => { const i = c.querySelector('.card-head svg'); return !i || i.getBoundingClientRect().width < 16; }).length);
+      const cards = await page.$$eval('.card-pictured', (cs) => cs.length);
+      if (!cards || noIcon) fail(`${path}: ${cards} pictured cards, ${noIcon} without an icon`);
+    }
+  }
+
+  // The header is the logo and the navigation, in one row; on a phone the
+  // four entries fit without scrolling.
+  for (const width of [320, 360, 390, 1280]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 800 } });
+    const p = await ctx.newPage();
+    for (const path of ['index.html', 'schemes/faest.html']) {
+      await p.goto(`${BASE}/${path}`, { waitUntil: 'networkidle' });
+      const h = await p.evaluate(() => {
+        const bar = document.querySelector('.site-header .container');
+        const nav = bar.querySelector('.site-nav');
+        return {
+          children: [...bar.children].map((c) => `${c.tagName.toLowerCase()}.${c.className}`).join(' '),
+          height: document.querySelector('.site-header').getBoundingClientRect().height,
+          scrolls: nav.scrollWidth > nav.clientWidth + 1,
+          links: [...nav.querySelectorAll('a')].filter((a) => a.getBoundingClientRect().width > 0 && a.textContent.trim()).length,
+          small: [...nav.querySelectorAll('a')].filter((a) => a.getBoundingClientRect().height < 44).length,
+        };
+      });
+      if (h.children !== 'a.brand nav.site-nav') fail(`header ${width}px ${path}: holds ${h.children}, not the logo and the navigation alone`);
+      if (h.height > 60) fail(`header ${width}px ${path}: ${Math.round(h.height)}px tall, more than one row`);
+      if (h.scrolls) fail(`header ${width}px ${path}: the navigation does not fit its row`);
+      if (h.links !== 4) fail(`header ${width}px ${path}: ${h.links} entries show, not four`);
+      if (h.small) fail(`header ${width}px ${path}: ${h.small} entries are under 44px tall`);
+    }
+    await ctx.close();
+  }
+
+  // On the narrowest phone the small figures are whole: an eight-leaf tree,
+  // a toy vector and an eight-column matrix do not scroll sideways. The
+  // listing's table reads as cards, with each cell naming its column. On a
+  // scheme page the Plain/Precise switch comes before the story it opens.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 320, height: 800 } });
+    const p = await ctx.newPage();
+    for (const [path, ids] of [['concepts/seed-trees.html', ['tree-figure', 'cover-figure']], ['concepts/syndrome-decoding.html', ['regular-figure']], ['concepts/binary-fields.html', ['polynomials-figure']]]) {
+      await p.goto(`${BASE}/${path}`, { waitUntil: 'networkidle' });
+      for (const id of ids) {
+        const r = await p.evaluate((figure) => { const box = document.getElementById(figure)?.querySelector('.figure-scroll'); return box ? box.scrollWidth - box.clientWidth : null; }, id);
+        if (r === null) fail(`320px ${path}: no figure ${id}`);
+        else if (r > 1) fail(`320px ${path}: ${id} scrolls sideways by ${r}px`);
+      }
+    }
+    await p.goto(`${BASE}/schemes/index.html`, { waitUntil: 'networkidle' });
+    const t = await p.evaluate(() => {
+      const wrap = document.querySelector('table.stacked').closest('.table-wrap');
+      const cell = document.querySelector('table.stacked td');
+      return { over: wrap.scrollWidth - wrap.clientWidth, label: getComputedStyle(cell, '::before').content, block: getComputedStyle(cell).display };
+    });
+    if (t.over > 1) fail(`320px schemes: the table scrolls sideways by ${t.over}px`);
+    if (t.block !== 'block' || !/Family/.test(t.label)) fail(`320px schemes: a cell is not a labelled line of a card (${t.block}, ${t.label})`);
+    await p.goto(`${BASE}/schemes/faest.html`, { waitUntil: 'networkidle' });
+    const order = await p.evaluate(() => {
+      const level = document.getElementById('reading-level');
+      return { one: document.querySelectorAll('.reading-level').length, before: !!(level.compareDocumentPosition(document.getElementById('story')) & Node.DOCUMENT_POSITION_FOLLOWING), shown: level.getBoundingClientRect().height > 0 };
+    });
+    if (order.one !== 1 || !order.before || !order.shown) fail(`scheme page: one reading-level switch, shown, before the story (got ${JSON.stringify(order)})`);
+    await ctx.close();
+  }
+
+  // Without script a scheme page reads top to bottom: every act of the
+  // story, every line of the map, and no control that needs script.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, javaScriptEnabled: false });
+    const p = await ctx.newPage();
+    await p.goto(`${BASE}/schemes/faest.html`, { waitUntil: 'networkidle' });
+    const r = await p.evaluate(() => {
+      const shows = (e) => e.getBoundingClientRect().height > 0;
+      return {
+        acts: [...document.querySelectorAll('.story-act')].filter((a) => !shows(a)).length,
+        headings: [...document.querySelectorAll('.story-act > h3')].filter((h) => h.getBoundingClientRect().width < 20).length,
+        controls: [...document.querySelectorAll('.tabs, .pick, #reading-level, .footer-tools, .map-info, .map-hint')].filter(shows).length,
+        cases: [...document.querySelectorAll('#anatomy-cases svg.diagram')].filter(shows).length,
+        sizes: document.querySelectorAll('.anatomy details table tbody tr').length,
+        undrawn: [...document.querySelectorAll('svg.map-narrow .map-edge')].filter((e) => getComputedStyle(e).visibility !== 'visible').length,
+        links: [...document.querySelectorAll('svg.map-narrow a.map-node')].filter((a) => !/^#/.test(a.getAttribute('href') ?? '')).length,
+      };
+    });
+    if (r.acts) fail(`no-js: ${r.acts} acts of the story are hidden`);
+    if (r.headings) fail(`no-js: ${r.headings} acts have no visible heading`);
+    if (r.controls) fail(`no-js: ${r.controls} controls that need script show`);
+    if (r.cases !== 1) fail(`no-js: ${r.cases} parameter sets are drawn in the anatomy, not one`);
+    if (r.sizes !== 24) fail(`no-js: the table of sizes has ${r.sizes} rows, not one per parameter set and string`);
+    if (r.undrawn) fail(`no-js: ${r.undrawn} lines of the map are not drawn`);
+    if (r.links) fail(`no-js: ${r.links} boxes of the map are not links to their blocks`);
+    await ctx.close();
   }
 
   await page.goto(`${BASE}/concepts/seed-trees.html`, { waitUntil: 'networkidle' });

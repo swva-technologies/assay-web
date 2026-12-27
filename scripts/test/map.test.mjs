@@ -167,6 +167,79 @@ test('checkMap alone reports shape problems without the library', () => {
   assert.deepEqual(checkMap(null), ['map must be an object']);
 });
 
+/* The story and the anatomy (docs/MAP_FORMAT.md): pictures first, with the
+   same rules as the rest of a map. */
+const scene = { type: 'scene', title: 'A key', description: 'The signer holds a key.', rows: [{ items: [{ icon: 'key', label: 'key' }] }] };
+const story = () => ({
+  intro: 'The scheme in pictures.',
+  acts: [{ id: 'sign', title: 'Sign', summary: 'The signer answers a challenge.', steps: [{ title: 'Commit', text: 'The signer commits.', figure: scene, blocks: ['sign'] }] }],
+});
+
+test('a story: every step has a picture, names real blocks, and gives no status', () => {
+  const ok = fixture();
+  ok.story = story();
+  assert.deepEqual(joinMap(ok, { library }).errors, []);
+  assert.equal(joinMap(ok, { library }).model.story.acts[0].steps[0].blocks[0], 'sign');
+
+  const refuse = (change, pattern) => {
+    const m = fixture();
+    m.story = story();
+    change(m.story);
+    assert.match(joinMap(m, { library }).errors.join('\n'), pattern);
+  };
+  refuse((s) => { delete s.acts[0].steps[0].figure; }, /a step has a figure/);
+  refuse((s) => { s.acts[0].steps[0].blocks = ['nowhere']; }, /"nowhere" is not a block of this map/);
+  refuse((s) => { s.acts[0].steps[0].text = 'This step is proved.'; }, /says "proved"; a status is the verdict's to give/);
+  refuse((s) => { s.acts[0].steps[0].analogy = 'A verified seal.'; }, /says "verified"/);
+  refuse((s) => { s.acts[0].steps[0].figure = { ...scene, rows: [{ items: [{ icon: 'unicorn', label: 'key' }] }] }; }, /icon/);
+  refuse((s) => { s.acts.push({ ...s.acts[0] }); }, /duplicate id sign/);
+  refuse((s) => { s.acts[0].summary = 'x'.repeat(BUDGETS.actSummary + 1); }, /summary/);
+  refuse((s) => { s.acts = []; }, /story\.acts lists 1 to 5 acts/);
+});
+
+test('an anatomy: its parts are the size check’s, in order, with the check’s lengths', async () => {
+  const faest = JSON.parse(await readFile(new URL('../../content/maps/faest.json', import.meta.url), 'utf8'));
+  const concepts = faest.blocks.map((b) => b.concept).filter(Boolean);
+  const { errors, model } = joinMap(faest, { library, concepts });
+  assert.deepEqual(errors, []);
+  assert.equal(model.anatomy.sets.length, faest.parameters.rows.length);
+  for (const [i, set] of model.anatomy.sets.entries()) {
+    const row = faest.parameters.rows[i];
+    assert.equal(set.set, row.set);
+    const [pk, sig] = set.strings;
+    // A string's total is the sum of its parts and the table's size.
+    assert.equal(pk.total, row.pk);
+    assert.equal(sig.total, row.sig);
+    for (const s of set.strings) assert.equal(s.parts.reduce((n, p) => n + p.length, 0), s.total);
+  }
+  const refuse = (change, pattern) => {
+    const m = structuredClone(faest);
+    change(m.anatomy);
+    assert.match(joinMap(m, { library, concepts }).errors.join('\n'), pattern);
+  };
+  refuse((a) => { a.strings[1].parts.reverse(); }, /anatomy\.strings\[1\]/);
+  refuse((a) => { a.strings[1].parts.pop(); }, /anatomy\.strings\[1\]/);
+  refuse((a) => { a.strings[0].check = 'sdith-soundness'; }, /anatomy\.strings\[0\]/);
+  refuse((a) => { a.strings[0].parts[0].block = 'nowhere'; }, /nowhere/);
+  refuse((a) => { a.unit = 'nibble'; }, /anatomy\.unit/);
+});
+
+test('a block’s icon is one of the site’s set', () => {
+  const m = fixture();
+  m.blocks[0].icon = 'key';
+  assert.deepEqual(joinMap(m, { library }).errors, []);
+  m.blocks[0].icon = 'unicorn';
+  assert.match(joinMap(m, { library }).errors.join('\n'), /icon/);
+});
+
+test('a map’s own icon, shown on its card, is one of the site’s set', () => {
+  const m = fixture();
+  m.icon = 'grid';
+  assert.deepEqual(joinMap(m, { library }).errors, []);
+  m.icon = 'unicorn';
+  assert.match(joinMap(m, { library }).errors.join('\n'), /^icon must be one of/m);
+});
+
 test('a goal cites a result from a source repository, linked at that repository\'s commit', () => {
   const m = fixture();
   m.sources = { ex: { repository: 'example/model', commit: 'c'.repeat(40) } };

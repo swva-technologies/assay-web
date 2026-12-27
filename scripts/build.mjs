@@ -28,7 +28,7 @@ import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkManifest, checkClaim, checkConcept } from './lib/schema.mjs';
-import { page, pageUrl, stampClaims, schemePage, schemesIndex, schemeCards, figureHtml, conceptPage, conceptsIndex, conceptCards } from './lib/render.mjs';
+import { page, pageUrl, stampClaims, schemePage, schemesIndex, schemeCards, figureHtml, conceptPage, conceptsIndex, conceptCards, iconHtml } from './lib/render.mjs';
 import { checkFigure } from './lib/figure.mjs';
 import { joinMap } from './lib/map.mjs';
 import { checkSubmission, submissionProblems, checkSchemeSnapshot } from './lib/submission.mjs';
@@ -168,6 +168,8 @@ async function build() {
     let body = stampClaims(fm.body, library)
       .replace('<!-- schemes:cards -->', schemeCards(schemes, 'schemes/'))
       .replace('<!-- concepts:cards -->', conceptCards(concepts, 'concepts/'));
+    // <!-- icon:NAME --> draws an icon of the site's set.
+    body = body.replace(/<!-- icon:([a-z][a-z-]*) -->/g, (_, icon) => iconHtml(icon));
     // <!-- figure:NAME caption --> draws content/figures/NAME.json, and
     // <!-- figure-source:NAME --> shows that JSON (the figure gallery).
     for (const [mark, figName] of [...body.matchAll(/<!-- figure-source:([a-z][\w-]*(?:\/[a-z][\w-]*)?) -->/g)]) {
@@ -246,7 +248,7 @@ async function build() {
     root: '../',
     path: 'concepts/index.html',
     title: 'Concepts — Assay, explained',
-    description: 'Ideas several post-quantum signature schemes share, each on its own page with a figure to try and what Assay proves about it.',
+    description: 'Ideas several post-quantum signature schemes share, each on its own page with a picture for every section and what Assay proves about it.',
     current: 'concepts',
     body: conceptsIndex(concepts, schemes),
     library, site, versions,

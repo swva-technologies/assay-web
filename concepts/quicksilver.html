@@ -22,9 +22,9 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=5284867fb4fa">
-  <script src="../js/theme.js?v=ef816087da08"></script>
-  <script type="module" src="../js/app.js?v=f14739465126"></script>
+  <link rel="stylesheet" href="../css/assay.css?v=03004064374a">
+  <script src="../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -33,50 +33,72 @@
       <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../images/logo-light.png?v=c5f990b01b82" alt="Assay, explained: overview" width="77" height="120"><img class="brand-logo on-dark" src="../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, explained: overview" width="77" height="120"></a>
       <nav class="site-nav" aria-label="Main">
         <ul>
-          <li><a href="../index.html">Overview</a></li>
-          <li><a href="../how-it-works.html">How Assay works</a></li>
+          <li><a href="../start.html"><span class="nav-long">Start here</span><span class="nav-short">Start</span></a></li>
           <li><a href="../schemes/index.html">Schemes</a></li>
           <li><a href="../concepts/index.html" aria-current="page">Concepts</a></li>
+          <li><a href="../how-it-works.html"><span class="nav-long">How Assay works</span><span class="nav-short">Assay</span></a></li>
         </ul>
       </nav>
-      <div class="header-tools">
-        <div id="reading-level" class="segmented" role="group" aria-label="Reading level" hidden>
-          <button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button>
-          <button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button>
-        </div>
-        <button id="theme-toggle" class="toggle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span class="visually-hidden">Dark theme</span></button>
-      </div>
     </div>
   </header>
   <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-cross" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M8.5 8.5l7 7M15.5 8.5l-7 7"/></symbol><symbol id="i-curve" viewBox="0 0 24 24"><path d="M4 4v16h16M5.5 16C9 4 12 20 15 12s3.5-6 4.5-6"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></symbol></defs></svg>
     <div class="container">
       <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Concepts</a></li><li aria-current="page">QuickSilver</li></ol></nav>
       <header class="page-head">
         <p class="eyebrow">Concept</p>
-        <h1>QuickSilver</h1>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-curve"/></svg></span> QuickSilver</h1>
         <p class="lede">The verifier checks a polynomial constraint on values it cannot see. A true constraint always passes; a false one passes for at most as many keys as its degree.</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="Reading level">
+            <span class="reading-level-label">Read it</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button></span>
+          </div>
       </header>
-      <div class="with-toc">
-        <nav class="toc" aria-label="On this page">
-          <ol>
-            <li><a href="#check">Checking a product it cannot see</a></li>
-            <li><a href="#soundness">Why a false constraint is caught</a></li>
-            <li><a href="#used-by">Where the schemes use it</a></li>
-            <li><a href="#limits">What this page does not claim</a></li>
-            <li><a href="#provenance">Where this page comes from</a></li>
-          </ol>
-        </nav>
-        <div>
+      <nav class="page-jump" id="page-jump" aria-label="On this page"><ul><li><a href="#check">1 Checking a product it cannot see</a></li><li><a href="#soundness">2 Why a false constraint is caught</a></li><li><a href="#used-by">In the schemes</a></li><li><a href="#limits">Limits</a></li><li><a href="#provenance">Sources</a></li></ul></nav>
+      <div class="concept-body">
         
-        <article class="block" id="check" aria-labelledby="check-title">
-          <h3 id="check-title"><span class="block-number">01</span> Checking a product it cannot see</h3>
-          
-          
-          
-          <p class="provenance review">Not yet reviewed.</p>
-          <div class="plain"><p>Take one multiplication: the prover claims <span class="math">w<sub>1</sub> · w<sub>2</sub> = w<sub>3</sub></span>. The verifier computes <span class="math">Q<sub>1</sub> Q<sub>2</sub> − Q<sub>3</sub> Δ</span> from its keys. Substituting <span class="math">Q<sub>i</sub> = V<sub>i</sub> + w<sub>i</sub> Δ</span>, this is a polynomial in <span class="math">Δ</span>: <span class="math">V<sub>1</sub> V<sub>2</sub> + (V<sub>1</sub> w<sub>2</sub> + V<sub>2</sub> w<sub>1</sub> − V<sub>3</sub>) Δ + (w<sub>1</sub> w<sub>2</sub> − w<sub>3</sub>) Δ<sup>2</sup></span>.</p>
+        <article class="block concept-section" id="check" aria-labelledby="check-title">
+          <h2 class="section-title" id="check-title"><span class="step-n">1</span> Checking a product it cannot see</h2>
+          <p class="section-lead">The verifier computes one value from its keys and checks that it equals the prover’s two coefficients, evaluated at <span class="math">Δ</span>.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="check-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="314" viewBox="0 0 280 314" role="img" aria-labelledby="check-figure-title check-figure-desc">
+<title id="check-figure-title">Checking one multiplication</title><desc id="check-figure-desc">The prover holds its values and tags, and the verifier holds its keys and Δ. The prover computes the two coefficients A₀ and A₁ and sends them. The verifier computes Q₁Q₂ − Q₃Δ from its keys and checks that it equals A₀ + A₁Δ. The masking the protocol adds to the coefficients is not drawn.</desc>
+<rect class="dg-lane" x="10" y="8" width="128" height="298" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Prover</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="298" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">Verifier</text>
+<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="58"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="54" y="44" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="70" text-anchor="middle">w</text>
+<text class="dg-item" x="74" y="99" text-anchor="middle">values and tags</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="44" width="132" height="58"/>
+<rect class="dg-tile" x="186" y="44" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-key" x="194" y="52" width="24" height="24"/>
+<text class="dg-item" x="206" y="99" text-anchor="middle">keys and Δ</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 106V120" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="124" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="74" y="143" text-anchor="middle">compute A₀, A₁</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 156V170" marker-end="url(#dg-head-s)"/>
+<text class="dg-item" x="140" y="186" text-anchor="middle">A₀, A₁</text>
+<path class="dg-arrow" d="M54 197H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 206V220" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="144" y="224" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="206" y="243" text-anchor="middle">Q₁Q₂ − Q₃Δ</text>
+</g>
+<path class="dg-arrow dg-flow" d="M206 256V270" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="144" y="274" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="206" y="293" text-anchor="middle">= A₀ + A₁Δ ?</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-proof"></span>checks</li></ul>
+            <figcaption>One multiplication, without the masking that the text describes.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>Take one multiplication: the prover claims <span class="math">w<sub>1</sub> · w<sub>2</sub> = w<sub>3</sub></span>. The verifier computes <span class="math">Q<sub>1</sub> Q<sub>2</sub> − Q<sub>3</sub> Δ</span> from its keys. Substituting <span class="math">Q<sub>i</sub> = V<sub>i</sub> + w<sub>i</sub> Δ</span>, this is a polynomial in <span class="math">Δ</span>: <span class="math">V<sub>1</sub> V<sub>2</sub> + (V<sub>1</sub> w<sub>2</sub> + V<sub>2</sub> w<sub>1</sub> − V<sub>3</sub>) Δ + (w<sub>1</sub> w<sub>2</sub> − w<sub>3</sub>) Δ<sup>2</sup></span>.</p>
 <p>The prover knows its values and tags, so it can compute the two lower coefficients, <span class="math">A<sub>0</sub> = V<sub>1</sub> V<sub>2</sub></span> and <span class="math">A<sub>1</sub> = V<sub>1</sub> w<sub>2</sub> + V<sub>2</sub> w<sub>1</sub> − V<sub>3</sub></span>, and send them. The verifier checks that its value equals <span class="math">A<sub>0</sub> + A<sub>1</sub> Δ</span>. If the multiplication is right, the coefficient of <span class="math">Δ<sup>2</sup></span> is zero and the check passes, whatever <span class="math">Δ</span> is.</p>
-<p>Sent as they are, <span class="math">A<sub>0</sub></span> and <span class="math">A<sub>1</sub></span> can reveal the values to a verifier holding <span class="math">Q</span> and <span class="math">Δ</span>: <span class="math">A<sub>0</sub> = (Q<sub>1</sub> − w<sub>1</sub> Δ)(Q<sub>2</sub> − w<sub>2</sub> Δ)</span> takes a different value for each guess of <span class="math">w<sub>1</sub>, w<sub>2</sub></span>. So the protocol adds to each coefficient a share of a random correlation, <span class="math">A<sup>*</sup><sub>0</sub> + A<sup>*</sup><sub>1</sub> Δ = B<sup>*</sup></span>, whose <span class="math">A<sup>*</sup></span> the prover holds and <span class="math">B<sup>*</sup></span> the verifier: the coefficients the verifier receives look uniformly random, and the check stays the same, shifted by <span class="math">B<sup>*</sup></span>.</p></div>
+<p>Sent as they are, <span class="math">A<sub>0</sub></span> and <span class="math">A<sub>1</sub></span> can reveal the values to a verifier holding <span class="math">Q</span> and <span class="math">Δ</span>: <span class="math">A<sub>0</sub> = (Q<sub>1</sub> − w<sub>1</sub> Δ)(Q<sub>2</sub> − w<sub>2</sub> Δ)</span> takes a different value for each guess of <span class="math">w<sub>1</sub>, w<sub>2</sub></span>.</p>
+<p>So the protocol adds to each coefficient a share of a random correlation, <span class="math">A<sup>*</sup><sub>0</sub> + A<sup>*</sup><sub>1</sub> Δ = B<sup>*</sup></span>, whose <span class="math">A<sup>*</sup></span> the prover holds and <span class="math">B<sup>*</sup></span> the verifier: the coefficients the verifier receives look uniformly random, and the check stays the same, shifted by <span class="math">B<sup>*</sup></span>.</p></div>
           <details class="precise" id="check-precise">
             <summary>Precisely</summary>
             <p>For a constraint <span class="math">f</span> of total degree at most <span class="math">d</span> in the values, with homogeneous parts <span class="math">f<sub>k</sub></span>, the verifier computes <span class="math">Σ<sub>k ≤ d</sub> f<sub>k</sub>(Q) · Δ<sup>d − k</sup></span>. On keys <span class="math">Q<sub>i</sub> = V<sub>i</sub> + w<sub>i</sub> Δ</span> this is <span class="math">P(Δ)</span> for a polynomial <span class="math">P</span> of degree at most <span class="math">d</span> that the prover can compute from <span class="math">w</span> and <span class="math">V</span>, and the coefficient of <span class="math">Δ<sup>d</sup></span> in <span class="math">P</span> is <span class="math">f(w)</span>.</p>
@@ -84,18 +106,43 @@
 <p>For zero knowledge the prover sends <span class="math">U<sub>h</sub> = Σ<sub>i</sub> χ<sub>i</sub> A<sub>i,h</sub> + A<sup>*</sup><sub>h</sub></span> for <span class="math">h &lt; d</span>, where <span class="math">χ</span> is the verifier&#39;s random combination of the constraints and <span class="math">Σ<sub>h</sub> A<sup>*</sup><sub>h</sub> Δ<sup>h</sup> = B<sup>*</sup></span> is a random correlation of degree <span class="math">d − 1</span>; the verifier checks <span class="math">Σ<sub>i</sub> χ<sub>i</sub> B<sub>i</sub> + B<sup>*</sup> = Σ<sub>h</sub> U<sub>h</sub> Δ<sup>h</sup></span>, where <span class="math">B<sub>i</sub></span> is its value for constraint <span class="math">i</span>. Assay&#39;s results are about the check, not about the masking.</p>
             <p class="provenance">Source: <a href="https://eprint.iacr.org/2021/076" rel="noopener noreferrer">Yang, Sarkar, Weng and Wang, 2021</a> §5, Figure 5 (steps 3 to 6)</p>
           </details>
+          <p class="provenance review">Not yet reviewed.</p></div></div>
           <div class="in-assay">
-            <h4>What Assay proves or checks about it</h4>
+            <h3>What Assay proves or checks about it</h3>
             <ul class="claims"><li data-claim="assay:quicksilver"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/QuickSilver.lean#L186" rel="noopener noreferrer">Assay.Vole.check_complete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/QuickSilver.lean#L196" rel="noopener noreferrer">Assay.Vole.card_check_le</a></span> <span class="decl-module">(<code>Assay/Vole/QuickSilver.lean</code>)</span><br>QuickSilver is complete, and a false constraint of degree at most d passes for at most d values of Δ.</div></li></ul>
           </div>
         </article>
-<article class="block" id="soundness" aria-labelledby="soundness-title">
-          <h3 id="soundness-title"><span class="block-number">02</span> Why a false constraint is caught</h3>
-          
-          
-          
-          <p class="provenance review">Not yet reviewed.</p>
-          <div class="plain"><p>If the constraint is false, the coefficient of <span class="math">Δ<sup>d</sup></span> is not zero. Whatever <span class="math">d</span> coefficients the prover sends, the difference between the verifier&#39;s value and the prover&#39;s polynomial is then a nonzero polynomial of degree at most <span class="math">d</span>, which has at most <span class="math">d</span> roots. The check passes only when <span class="math">Δ</span> is one of them.</p>
+        <article class="block concept-section" id="soundness" aria-labelledby="soundness-title">
+          <h2 class="section-title" id="soundness-title"><span class="step-n">2</span> Why a false constraint is caught</h2>
+          <p class="section-lead">A false constraint leaves a nonzero polynomial of degree at most <span class="math">d</span>, and the check passes only when <span class="math">Δ</span> is one of its roots.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="soundness-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="235" viewBox="0 0 280 235" role="img" aria-labelledby="soundness-figure-title soundness-figure-desc">
+<title id="soundness-figure-title">A false constraint passes for few values of Δ</title><desc id="soundness-figure-desc">If the constraint is false, the difference between the verifier’s value and the prover’s polynomial is a nonzero polynomial in Δ of degree at most d. It has at most d roots, so the check passes for at most d of the |F| values Δ can take.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="58"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-cross" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">a false constraint</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="88" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-curve" x="22" y="98" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">a nonzero polynomial</text>
+<text class="dg-small" x="156" y="123" text-anchor="middle">of degree at most d in Δ</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="132" height="73"/>
+<rect class="dg-tile" x="54" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="180" text-anchor="middle">≤d</text>
+<text class="dg-item" x="74" y="209" text-anchor="middle">values of Δ pass</text>
+<text class="dg-small" x="74" y="224" text-anchor="middle">its roots</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="154" width="132" height="73"/>
+<rect class="dg-tile" x="186" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="206" y="180" text-anchor="middle">|F|</text>
+<text class="dg-item" x="206" y="209" text-anchor="middle">values of Δ</text>
+<text class="dg-small" x="206" y="224" text-anchor="middle">in all</text>
+</g>
+</svg>
+            </div>
+            <figcaption>For the multiplication above in a field of <span class="math">2<sup>128</sup></span> elements: at most 2 values out of <span class="math">2<sup>128</sup></span>.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>If the constraint is false, the coefficient of <span class="math">Δ<sup>d</sup></span> is not zero. Whatever <span class="math">d</span> coefficients the prover sends, the difference between the verifier&#39;s value and the prover&#39;s polynomial is then a nonzero polynomial of degree at most <span class="math">d</span>, which has at most <span class="math">d</span> roots. The check passes only when <span class="math">Δ</span> is one of them.</p>
 <p>In the multiplication above, a wrong product passes for at most 2 of the field&#39;s values of <span class="math">Δ</span>. With <span class="math">Δ</span> uniform in a field of <span class="math">2<sup>128</sup></span> elements and chosen after the prover&#39;s messages are fixed, that is a chance of at most <span class="math">2<sup>−127</sup></span>.</p></div>
           <details class="precise" id="soundness-precise">
             <summary>Precisely</summary>
@@ -103,8 +150,9 @@
 <p>The reference checks <span class="math">t</span> constraints at once, combined with random coefficients, and states the soundness error <span class="math">(d + t) / p<sup>r</sup></span> for the field of <span class="math">p<sup>r</sup></span> elements: <span class="math">d</span> from the degree, as here, and <span class="math">t</span> from the combination.</p>
             <p class="provenance">Source: <a href="https://eprint.iacr.org/2021/076" rel="noopener noreferrer">Yang, Sarkar, Weng and Wang, 2021</a> §5, Figure 5 and Theorem 3</p>
           </details>
+          <p class="provenance review">Not yet reviewed.</p></div></div>
           <div class="in-assay">
-            <h4>What Assay proves or checks about it</h4>
+            <h3>What Assay proves or checks about it</h3>
             <ul class="claims"><li data-claim="assay:quicksilver"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/QuickSilver.lean#L186" rel="noopener noreferrer">Assay.Vole.check_complete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/QuickSilver.lean#L196" rel="noopener noreferrer">Assay.Vole.card_check_le</a></span> <span class="decl-module">(<code>Assay/Vole/QuickSilver.lean</code>)</span><br>QuickSilver is complete, and a false constraint of degree at most d passes for at most d values of Δ.</div></li><li data-claim="assay:vole-protocol"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/Protocol.lean#L191" rel="noopener noreferrer">Assay.Vole.accepts_honest</a></span> <span class="decl-module">(<code>Assay/Vole/Protocol.lean</code>)</span><br>The generic VOLE-in-the-head proof of polynomial constraints is complete, in the ideal-VOLE model.</div></li></ul>
           </div>
         </article>
@@ -125,7 +173,6 @@
             <dt>Content</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/quicksilver.json" rel="noopener noreferrer"><code>content/concepts/quicksilver.json</code></a></dd>
           </dl>
         </section>
-        </div>
       </div>
     </div>
   </main>
@@ -133,6 +180,7 @@
     <div class="container">
       <p>An explainer for <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer"><code>c717797</code></a>, from published sources only.</p>
       <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+      <p class="footer-tools"><button id="theme-toggle" class="toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg> Dark theme</button></p>
     </div>
   </footer>
 </body>

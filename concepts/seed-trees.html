@@ -22,9 +22,9 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=5284867fb4fa">
-  <script src="../js/theme.js?v=ef816087da08"></script>
-  <script type="module" src="../js/app.js?v=f14739465126"></script>
+  <link rel="stylesheet" href="../css/assay.css?v=03004064374a">
+  <script src="../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -33,67 +33,173 @@
       <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../images/logo-light.png?v=c5f990b01b82" alt="Assay, explained: overview" width="77" height="120"><img class="brand-logo on-dark" src="../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, explained: overview" width="77" height="120"></a>
       <nav class="site-nav" aria-label="Main">
         <ul>
-          <li><a href="../index.html">Overview</a></li>
-          <li><a href="../how-it-works.html">How Assay works</a></li>
+          <li><a href="../start.html"><span class="nav-long">Start here</span><span class="nav-short">Start</span></a></li>
           <li><a href="../schemes/index.html">Schemes</a></li>
           <li><a href="../concepts/index.html" aria-current="page">Concepts</a></li>
+          <li><a href="../how-it-works.html"><span class="nav-long">How Assay works</span><span class="nav-short">Assay</span></a></li>
         </ul>
       </nav>
-      <div class="header-tools">
-        <div id="reading-level" class="segmented" role="group" aria-label="Reading level" hidden>
-          <button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button>
-          <button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button>
-        </div>
-        <button id="theme-toggle" class="toggle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span class="visually-hidden">Dark theme</span></button>
-      </div>
     </div>
   </header>
   <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><symbol id="i-tree" viewBox="0 0 24 24"><path d="M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M5 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M15 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M2.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M7.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M12.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M17.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M10.8 6.6L8.2 10.4M13.2 6.6l2.6 3.8M6.3 13.9L5 17.4M7.7 13.9L9 17.4M16.3 13.9L15 17.4M17.7 13.9l1.3 3.5"/></symbol></defs></svg>
     <div class="container">
       <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Concepts</a></li><li aria-current="page">Seed trees</li></ol></nav>
       <header class="page-head">
         <p class="eyebrow">Concept</p>
-        <h1>Seed trees</h1>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-tree"/></svg></span> Seed trees</h1>
         <p class="lede">One short secret seed grows into a tree whose leaves are the seeds of every round. To reveal many leaves, a signer publishes a few inner nodes instead.</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="Reading level">
+            <span class="reading-level-label">Read it</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button></span>
+          </div>
       </header>
-      <div class="with-toc">
-        <nav class="toc" aria-label="On this page">
-          <ol>
-            <li><a href="#tree">One seed, many seeds</a></li>
-            <li><a href="#cover">Revealing some leaves, hiding others</a></li>
-            <li><a href="#used-by">Where the schemes use it</a></li>
-            <li><a href="#limits">What this page does not claim</a></li>
-            <li><a href="#provenance">Where this page comes from</a></li>
-          </ol>
-        </nav>
-        <div>
+      <nav class="page-jump" id="page-jump" aria-label="On this page"><ul><li><a href="#tree">1 One seed, many seeds</a></li><li><a href="#cover">2 Revealing some leaves, hiding others</a></li><li><a href="#used-by">In the schemes</a></li><li><a href="#limits">Limits</a></li><li><a href="#provenance">Sources</a></li></ul></nav>
+      <div class="concept-body">
         
-        <article class="block" id="tree" aria-labelledby="tree-title">
-          <h3 id="tree-title"><span class="block-number">01</span> One seed, many seeds</h3>
-          
-          
-          
-          <p class="provenance review">Not yet reviewed.</p>
-          <div class="plain"><p>Each round of a signature needs its own random values, and they all come from short seeds. Rather than drawing each seed independently, the signer grows them: a root seed is expanded into two child seeds, each child into two more, and so on, until the leaves are the rounds&#39; seeds. Anyone holding a node&#39;s seed can recompute everything below it, and, if the expansion is a good pseudorandom generator, nothing above it or beside it.</p></div>
+        <article class="block concept-section" id="tree" aria-labelledby="tree-title">
+          <h2 class="section-title" id="tree-title"><span class="step-n">1</span> One seed, many seeds</h2>
+          <p class="section-lead">One root seed is expanded into two child seeds, each child into two more, until the leaves are the rounds’ seeds.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="tree-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-tree" width="280" height="240" viewBox="0 0 280 240" role="img" aria-labelledby="tree-figure-title tree-figure-desc">
+<title id="tree-figure-title">A seed tree for eight rounds</title><desc id="tree-figure-desc">A binary tree of depth 3. The root seed, at the top, is expanded into two child seeds, each of those into two more, and the eight leaves, numbered 0 to 7, are the rounds’ seeds.</desc>
+<path class="dg-tree-edge" d="M140 38L76 68"/>
+<path class="dg-tree-edge" d="M140 38L204 68"/>
+<path class="dg-tree-edge" d="M76 94L44 124"/>
+<path class="dg-tree-edge" d="M76 94L108 124"/>
+<path class="dg-tree-edge" d="M204 94L172 124"/>
+<path class="dg-tree-edge" d="M204 94L236 124"/>
+<path class="dg-tree-edge" d="M44 150L28 180"/>
+<path class="dg-tree-edge" d="M44 150L60 180"/>
+<path class="dg-tree-edge" d="M108 150L92 180"/>
+<path class="dg-tree-edge" d="M108 150L124 180"/>
+<path class="dg-tree-edge" d="M172 150L156 180"/>
+<path class="dg-tree-edge" d="M172 150L188 180"/>
+<path class="dg-tree-edge" d="M236 150L220 180"/>
+<path class="dg-tree-edge" d="M236 150L252 180"/>
+<g class="dg-node" data-node="1"><rect class="dg-box dg-secret dg-thick dg-fill-secret" x="128" y="12" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="2"><rect class="dg-box" x="64" y="68" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="3"><rect class="dg-box" x="192" y="68" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="4"><rect class="dg-box" x="32" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="5"><rect class="dg-box" x="96" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="6"><rect class="dg-box" x="160" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="7"><rect class="dg-box" x="224" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="8"><rect class="dg-box" x="16" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="9"><rect class="dg-box" x="48" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="10"><rect class="dg-box" x="80" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="11"><rect class="dg-box" x="112" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="12"><rect class="dg-box" x="144" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="13"><rect class="dg-box" x="176" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="14"><rect class="dg-box" x="208" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="15"><rect class="dg-box" x="240" y="180" width="24" height="26" rx="5"/>
+</g>
+<text class="dg-small" x="28" y="222" text-anchor="middle">0</text>
+<text class="dg-small" x="60" y="222" text-anchor="middle">1</text>
+<text class="dg-small" x="92" y="222" text-anchor="middle">2</text>
+<text class="dg-small" x="124" y="222" text-anchor="middle">3</text>
+<text class="dg-small" x="156" y="222" text-anchor="middle">4</text>
+<text class="dg-small" x="188" y="222" text-anchor="middle">5</text>
+<text class="dg-small" x="220" y="222" text-anchor="middle">6</text>
+<text class="dg-small" x="252" y="222" text-anchor="middle">7</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li></ul>
+            <figcaption>Holding a node’s seed is enough to recompute every seed below it.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>Each round of a signature needs its own random values, and they all come from short seeds.</p>
+<p>Rather than drawing each seed independently, the signer grows them: a root seed is expanded into two child seeds, each child into two more, and so on, until the leaves are the rounds&#39; seeds.</p>
+<p>Anyone holding a node&#39;s seed can recompute everything below it, and, if the expansion is a good pseudorandom generator, nothing above it or beside it.</p></div>
           <details class="precise" id="tree-precise">
             <summary>Precisely</summary>
             <p>A node is its path from the root, a string of left and right steps. With an expansion <span class="math">expand(s, b)</span> giving a seed&#39;s left (<span class="math">b = 0</span>) and right (<span class="math">b = 1</span>) child, the seed at path <span class="math">b<sub>1</sub> b<sub>2</sub> … b<sub>ℓ</sub></span> is <span class="math">expand(…expand(expand(root, b<sub>1</sub>), b<sub>2</sub>)…, b<sub>ℓ</sub>)</span>. Because this is a function of the path, the seed below a node <span class="math">v</span> along <span class="math">q</span> is the expansion of <span class="math">v</span>&#39;s seed along <span class="math">q</span>: holding <span class="math">v</span>&#39;s seed is enough to recompute every leaf below <span class="math">v</span>.</p>
             <p class="provenance">Source: <a href="https://doi.org/10.1145/6490.6503" rel="noopener noreferrer">Goldreich, Goldwasser and Micali, 1986</a> for the construction</p>
           </details>
+          <p class="provenance review">Not yet reviewed.</p></div></div>
           <div class="in-assay">
-            <h4>What Assay proves or checks about it</h4>
+            <h3>What Assay proves or checks about it</h3>
             <ul class="claims"><li data-claim="assay:seed-tree"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean#L106" rel="noopener noreferrer">Assay.SeedTree.seedAt_eq_descend_of_cover</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean#L167" rel="noopener noreferrer">Assay.SeedTree.exists_inCover_prefix</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean#L152" rel="noopener noreferrer">Assay.SeedTree.mem_of_inCover_prefix</a></span> <span class="decl-module">(<code>Assay/SeedTree.lean</code>)</span><br>Rebuilding from the published cover recovers the seed of every revealed leaf and of no other leaf, for any prefix-free leaf set (complete or truncated trees).</div></li></ul>
           </div>
         </article>
-<article class="block" id="cover" aria-labelledby="cover-title">
-          <h3 id="cover-title"><span class="block-number">02</span> Revealing some leaves, hiding others</h3>
-          
-          
-          <figure class="interactive" data-figure="seed-tree">
+        <article class="block concept-section" id="cover" aria-labelledby="cover-title">
+          <h2 class="section-title" id="cover-title"><span class="step-n">2</span> Revealing some leaves, hiding others</h2>
+          <p class="section-lead">The signer publishes the highest nodes whose leaves are all to be revealed, and the verifier recomputes everything below them.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="cover-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-tree" width="280" height="240" viewBox="0 0 280 240" role="img" aria-labelledby="cover-figure-title cover-figure-desc">
+<title id="cover-figure-title">Publishing six of eight leaves with four seeds</title><desc id="cover-figure-desc">A binary tree of depth 3 with eight leaves, numbered 0 to 7. Leaves 1 and 6 belong to opened rounds and stay hidden. The signer publishes four nodes: leaf 0, the parent of leaves 2 and 3, the parent of leaves 4 and 5, and leaf 7. From them the six revealed leaves can be recomputed, and no published node lies above leaf 1 or leaf 6.</desc>
+<path class="dg-tree-edge" d="M140 38L76 68"/>
+<path class="dg-tree-edge" d="M140 38L204 68"/>
+<path class="dg-tree-edge" d="M76 94L44 124"/>
+<path class="dg-tree-edge" d="M76 94L108 124"/>
+<path class="dg-tree-edge" d="M204 94L172 124"/>
+<path class="dg-tree-edge" d="M204 94L236 124"/>
+<path class="dg-tree-edge" d="M44 150L28 180"/>
+<path class="dg-tree-edge" d="M44 150L60 180"/>
+<path class="dg-tree-edge" d="M108 150L92 180"/>
+<path class="dg-tree-edge" d="M108 150L124 180"/>
+<path class="dg-tree-edge" d="M172 150L156 180"/>
+<path class="dg-tree-edge" d="M172 150L188 180"/>
+<path class="dg-tree-edge" d="M236 150L220 180"/>
+<path class="dg-tree-edge" d="M236 150L252 180"/>
+<g class="dg-node" data-node="1"><rect class="dg-box" x="128" y="12" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="2"><rect class="dg-box" x="64" y="68" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="3"><rect class="dg-box" x="192" y="68" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="4"><rect class="dg-box" x="32" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="5"><rect class="dg-box dg-public dg-thick dg-fill-public" x="96" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="6"><rect class="dg-box dg-public dg-thick dg-fill-public" x="160" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="7"><rect class="dg-box" x="224" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="8"><rect class="dg-box dg-public dg-thick dg-fill-public" x="16" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="9"><rect class="dg-box dg-secret dg-thick dg-fill-secret" x="48" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="10"><rect class="dg-box" x="80" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="11"><rect class="dg-box" x="112" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="12"><rect class="dg-box" x="144" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="13"><rect class="dg-box" x="176" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="14"><rect class="dg-box dg-secret dg-thick dg-fill-secret" x="208" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="15"><rect class="dg-box dg-public dg-thick dg-fill-public" x="240" y="180" width="24" height="26" rx="5"/>
+</g>
+<text class="dg-small" x="28" y="222" text-anchor="middle">0</text>
+<text class="dg-small" x="60" y="222" text-anchor="middle">1</text>
+<text class="dg-small" x="92" y="222" text-anchor="middle">2</text>
+<text class="dg-small" x="124" y="222" text-anchor="middle">3</text>
+<text class="dg-small" x="156" y="222" text-anchor="middle">4</text>
+<text class="dg-small" x="188" y="222" text-anchor="middle">5</text>
+<text class="dg-small" x="220" y="222" text-anchor="middle">6</text>
+<text class="dg-small" x="252" y="222" text-anchor="middle">7</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-public"></span>public</li></ul>
+            <figcaption>Four published seeds stand for six revealed leaves. Leaves 1 and 6 stay hidden. The figure below lets you choose the leaves.</figcaption>
+          </figure><figure class="interactive" data-figure="seed-tree">
             <p class="readout">Interactive figure: GGM seed tree: which seeds a signer publishes. It needs JavaScript; the text below explains the same thing.</p>
-          </figure>
-          <p class="provenance review">Not yet reviewed.</p>
-          <div class="plain"><p>After the challenge, the rounds that were not opened must show their seeds, and the opened ones must keep theirs hidden. The signer publishes the highest nodes all of whose leaves are to be revealed; the verifier recomputes everything below them. A published node never lies above a hidden leaf, so the hidden seeds stay hidden.</p>
+          </figure></div><div class="block-text"><div class="plain"><p>After the challenge, the rounds that were not opened must show their seeds, and the opened ones must keep theirs hidden. The signer publishes the highest nodes all of whose leaves are to be revealed; the verifier recomputes everything below them. A published node never lies above a hidden leaf, so the hidden seeds stay hidden.</p>
 <p>Try it in the figure: draw a challenge, or select rounds to switch them, and watch which nodes the signer has to publish. With 16 rounds and 5 opened, the signer publishes at most 8 seeds, and 6.6 on average, in place of 11.</p>
 <p>When the number of rounds is not a power of two, the tree is truncated: its leaves sit at different depths. The figure draws one way to do it, a complete subtree for each power of two in the number of rounds, hung off a spine. Schemes fix their own layout.</p></div>
           <details class="precise" id="cover-precise">
@@ -103,8 +209,9 @@
 <p>These hold for complete and truncated trees alike, since only prefix-freeness is used.</p>
             <p class="provenance">Source: <a href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean" rel="noopener noreferrer">Assay, SeedTree.lean</a> for the cover and its properties</p>
           </details>
+          <p class="provenance review">Not yet reviewed.</p></div></div>
           <div class="in-assay">
-            <h4>What Assay proves or checks about it</h4>
+            <h3>What Assay proves or checks about it</h3>
             <ul class="claims"><li data-claim="assay:seed-tree"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean#L106" rel="noopener noreferrer">Assay.SeedTree.seedAt_eq_descend_of_cover</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean#L167" rel="noopener noreferrer">Assay.SeedTree.exists_inCover_prefix</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean#L152" rel="noopener noreferrer">Assay.SeedTree.mem_of_inCover_prefix</a></span> <span class="decl-module">(<code>Assay/SeedTree.lean</code>)</span><br>Rebuilding from the published cover recovers the seed of every revealed leaf and of no other leaf, for any prefix-free leaf set (complete or truncated trees).</div></li></ul>
           </div>
         </article>
@@ -125,7 +232,6 @@
             <dt>Content</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/seed-trees.json" rel="noopener noreferrer"><code>content/concepts/seed-trees.json</code></a></dd>
           </dl>
         </section>
-        </div>
       </div>
     </div>
   </main>
@@ -133,6 +239,7 @@
     <div class="container">
       <p>An explainer for <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer"><code>c717797</code></a>, from published sources only.</p>
       <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+      <p class="footer-tools"><button id="theme-toggle" class="toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg> Dark theme</button></p>
     </div>
   </footer>
 </body>

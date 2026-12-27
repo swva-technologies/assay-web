@@ -3,9 +3,10 @@
   "id": "faest",
   "order": 3,
   "title": "FAEST",
+  "icon": "cipher",
   "subject": "scheme",
   "family": "Signature from a block cipher, proved in the head",
-  "summary": "The secret is an AES key; the public key is an input and its encryption. A signature proves knowledge of the key with VOLE in the head.",
+  "summary": "The secret is an AES key; the public key is an input and its encryption. A signature proves that the signer knows the key, without showing it.",
   "scope": "Cited: the FAEST model at a pinned commit, on all twelve sets, and Assay’s generic results. The specification’s own proofs are not checked.",
   "standardisation": "Third-round candidate in NIST’s additional signatures process (May 2026). This page follows the version 3.0 specification.",
   "contentStatus": "complete",
@@ -248,6 +249,699 @@
       }
     ]
   },
+  "story": {
+    "intro": "FAEST in three acts. Each step is one picture; the blocks named under a step are explained further down the page.",
+    "acts": [
+      {
+        "id": "keys",
+        "title": "Make keys",
+        "summary": "The signer picks a secret cipher key, encrypts one random block with it, and publishes the block and its encryption.",
+        "steps": [
+          {
+            "title": "Draw a key and a block",
+            "text": "The signer draws a random key $k$ for the block cipher AES and keeps it secret. It also draws a random block of input $x$, which will be public.",
+            "figure": {
+              "type": "scene",
+              "title": "Drawing the key and the input block",
+              "description": "The signer draws two things at random: a key k, which is secret, and an input block x, which is public.",
+              "rows": [
+                {
+                  "step": {
+                    "icon": "dice",
+                    "label": "draw at random",
+                    "role": "hash"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "key",
+                      "label": "key k",
+                      "sub": "kept secret",
+                      "role": "secret"
+                    },
+                    {
+                      "icon": "bits",
+                      "label": "block x",
+                      "sub": "will be public",
+                      "role": "public"
+                    }
+                  ]
+                }
+              ]
+            },
+            "exact": [
+              "$k ∈ \\{0,1\\}^λ$ is drawn again until its two lowest bits are not both 1, and $x ∈ \\{0,1\\}^{N_{st-bits}}$ is uniform (§8.1). In the FAEST-EM sets the cipher is Rijndael in an Even–Mansour construction."
+            ],
+            "blocks": [
+              "keygen"
+            ]
+          },
+          {
+            "title": "Encrypt the block",
+            "text": "The signer encrypts $x$ under $k$ and gets $y$. The public key is the pair $(x, y)$; the secret key is $k$.",
+            "figure": {
+              "type": "scene",
+              "title": "Encrypting the block with the key",
+              "description": "The key k and the block x go into the cipher, which gives the block y. The pair of x and y is the public key.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "key",
+                      "label": "key k",
+                      "role": "secret"
+                    },
+                    {
+                      "icon": "bits",
+                      "label": "block x",
+                      "role": "public"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "cipher",
+                    "label": "encrypt x with k"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "bits",
+                      "label": "block y",
+                      "sub": "y = Eₖ(x)",
+                      "role": "public"
+                    }
+                  ]
+                }
+              ]
+            },
+            "blocks": [
+              "keygen"
+            ]
+          },
+          {
+            "title": "Publish the pair",
+            "text": "Anyone may hold $(x, y)$. Forging a signature should take finding a key that encrypts $x$ to $y$. That no one can find such a key is an assumption about AES, not a theorem.",
+            "figure": {
+              "type": "scene",
+              "title": "Who holds what after key generation",
+              "description": "Two columns, the signer and anyone else. The signer holds the secret key k and sends the public key, the pair of x and y, to everyone.",
+              "columns": [
+                {
+                  "id": "signer",
+                  "label": "Signer",
+                  "role": "secret"
+                },
+                {
+                  "id": "anyone",
+                  "label": "Anyone",
+                  "role": "public"
+                }
+              ],
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "at": "signer",
+                      "icon": "key",
+                      "label": "key k",
+                      "role": "secret"
+                    }
+                  ]
+                },
+                {
+                  "send": {
+                    "from": "signer",
+                    "to": "anyone",
+                    "icon": "lock",
+                    "label": "public key",
+                    "sub": "(x, y)",
+                    "role": "public"
+                  }
+                }
+              ]
+            },
+            "blocks": [
+              "owf"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sign",
+        "title": "Sign",
+        "summary": "A signature is a proof that the signer knows the key, bound to the message. The signer commits, a hash challenges it three times, and it answers.",
+        "steps": [
+          {
+            "title": "Commit to random bits",
+            "text": "The signer grows one random seed into a tree of seeds and stretches the leaves into a long string of random bits $u$. One hash of the leaves’ commitments fixes all of it before any challenge is known.",
+            "analogy": "A sealed envelope: what is inside is fixed once it is sealed, and nobody reads it until it is opened. Here the seal is a hash.",
+            "figure": {
+              "type": "scene",
+              "title": "Committing to random bits through a tree of seeds",
+              "description": "One random seed is grown into a tree of seeds, and the leaves are stretched into random bits u, which stay secret. A hash of the leaves’ commitments gives one short commitment, which is public.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "seed",
+                      "label": "one random seed",
+                      "role": "secret"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "tree",
+                    "label": "grow a tree",
+                    "lines": [
+                      "stretch its leaves"
+                    ]
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "bits",
+                      "label": "random bits u",
+                      "sub": "secret",
+                      "role": "secret"
+                    },
+                    {
+                      "icon": "envelope",
+                      "label": "commitment",
+                      "sub": "one hash",
+                      "role": "hash"
+                    }
+                  ]
+                }
+              ]
+            },
+            "blocks": [
+              "bavc",
+              "to-vole",
+              "combine",
+              "crt-masks"
+            ]
+          },
+          {
+            "title": "Challenge 1: do the commitments agree?",
+            "text": "The message, the public key, the commitment and the corrections are hashed into the first challenge, which picks a random linear hash. The signer applies it to its committed values and their tags; the result for the values, $ũ$, goes into the signature.",
+            "figure": {
+              "type": "scene",
+              "title": "The first challenge and the consistency check",
+              "description": "Two columns, the signer and the hash. The signer feeds the commitment and the corrections to the hash, which returns challenge 1. The signer then hashes its committed values and tags with the linear hash that the challenge picks.",
+              "columns": [
+                {
+                  "id": "signer",
+                  "label": "Signer",
+                  "role": "secret"
+                },
+                {
+                  "id": "hash",
+                  "label": "Hash",
+                  "role": "hash"
+                }
+              ],
+              "rows": [
+                {
+                  "send": {
+                    "from": "signer",
+                    "to": "hash",
+                    "icon": "envelope",
+                    "label": "commitment",
+                    "sub": "and corrections",
+                    "role": "hash"
+                  }
+                },
+                {
+                  "send": {
+                    "from": "hash",
+                    "to": "signer",
+                    "icon": "dice",
+                    "label": "challenge 1",
+                    "role": "hash"
+                  }
+                },
+                {
+                  "step": {
+                    "at": "signer",
+                    "label": "linear hash",
+                    "lines": [
+                      "of its values",
+                      "and their tags"
+                    ],
+                    "role": "proof"
+                  }
+                }
+              ]
+            },
+            "blocks": [
+              "vole-check",
+              "fiat-shamir"
+            ]
+          },
+          {
+            "title": "Mask the AES computation",
+            "text": "The signer runs the encryption and writes down the bits a checker needs: the witness $w$. It publishes the witness masked by the committed random bits, $d = w ⊕ u$, which commits it to $w$.",
+            "figure": {
+              "type": "scene",
+              "title": "Masking the witness with the committed bits",
+              "description": "The signer runs AES with its key and records the witness w. It adds the committed random bits u to it bit by bit, and the result d is public.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "key",
+                      "label": "key k",
+                      "role": "secret"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "cipher",
+                    "label": "run AES",
+                    "lines": [
+                      "record the witness w"
+                    ]
+                  }
+                },
+                {
+                  "step": {
+                    "icon": "xor",
+                    "label": "add the bits u",
+                    "lines": [
+                      "d = w ⊕ u"
+                    ],
+                    "role": "secret"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "bits",
+                      "label": "masked witness d",
+                      "sub": "in the signature",
+                      "role": "public"
+                    }
+                  ]
+                }
+              ]
+            },
+            "blocks": [
+              "witness"
+            ]
+          },
+          {
+            "title": "Challenge 2: prove the AES equations",
+            "text": "The second challenge, a hash of everything so far, combines the equations that say “$k$ encrypts $x$ to $y$” into one. The signer evaluates it on its committed values and sends the resulting coefficients, masked. A false equation survives for at most 7 values of the hidden point $Δ$.",
+            "analogy": "Checking a long calculation by redoing it at one spot that the person who wrote it could not predict.",
+            "figure": {
+              "type": "scene",
+              "title": "The second challenge and the proof values",
+              "description": "Two columns, the signer and the hash. The signer feeds the masked witness and its consistency values to the hash, which returns challenge 2. The signer combines all AES equations with it into one polynomial and keeps its masked coefficients as the proof values.",
+              "columns": [
+                {
+                  "id": "signer",
+                  "label": "Signer",
+                  "role": "secret"
+                },
+                {
+                  "id": "hash",
+                  "label": "Hash",
+                  "role": "hash"
+                }
+              ],
+              "rows": [
+                {
+                  "send": {
+                    "from": "signer",
+                    "to": "hash",
+                    "icon": "bits",
+                    "label": "masked witness",
+                    "sub": "and check values"
+                  }
+                },
+                {
+                  "send": {
+                    "from": "hash",
+                    "to": "signer",
+                    "icon": "dice",
+                    "label": "challenge 2",
+                    "role": "hash"
+                  }
+                },
+                {
+                  "step": {
+                    "at": "signer",
+                    "label": "one equation",
+                    "lines": [
+                      "out of all",
+                      "the AES ones"
+                    ],
+                    "role": "proof"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "at": "signer",
+                      "icon": "eye-off",
+                      "label": "proof values",
+                      "sub": "masked",
+                      "role": "proof"
+                    }
+                  ]
+                }
+              ]
+            },
+            "blocks": [
+              "aes",
+              "quicksilver"
+            ]
+          },
+          {
+            "title": "Challenge 3: open all seeds but one",
+            "text": "The third challenge is a hash of the proof values. For each of the $τ$ vectors of seeds it names the one seed that stays hidden; together those choices are the key $Δ$. The signer rehashes with a counter until the challenge ends in enough zero bits, then publishes the tree nodes that give back every other seed.",
+            "figure": {
+              "type": "scene",
+              "title": "The third challenge and the opening",
+              "description": "Two columns, the signer and the hash. The signer feeds the proof values and a counter to the hash, which returns challenge 3; the challenge fixes the key Delta. The signer then opens every seed but one of each vector.",
+              "columns": [
+                {
+                  "id": "signer",
+                  "label": "Signer",
+                  "role": "secret"
+                },
+                {
+                  "id": "hash",
+                  "label": "Hash",
+                  "role": "hash"
+                }
+              ],
+              "rows": [
+                {
+                  "send": {
+                    "from": "signer",
+                    "to": "hash",
+                    "icon": "eye-off",
+                    "label": "proof values",
+                    "sub": "and a counter",
+                    "role": "proof"
+                  }
+                },
+                {
+                  "send": {
+                    "from": "hash",
+                    "to": "signer",
+                    "icon": "dice",
+                    "label": "challenge 3",
+                    "sub": "fixes Δ",
+                    "role": "hash"
+                  }
+                },
+                {
+                  "step": {
+                    "at": "signer",
+                    "icon": "envelope-open",
+                    "label": "open seeds",
+                    "lines": [
+                      "all but one",
+                      "per vector"
+                    ],
+                    "role": "hash"
+                  }
+                }
+              ]
+            },
+            "exact": [
+              "$chall_3$ is recomputed with $ctr = 0, 1, …$ until its last $w_{grind}$ bits are zero and the opening takes at most $T_{open}$ nodes (§8.2, lines 20–29). The signature is the corrections $c_i$ and $c_{mult}$, $ũ$, $d$, the proof values $ã_1, …, ã_{d_{zk}−1}$, the opening, $chall_3$, $iv_{pre}$ and $ctr$."
+            ],
+            "blocks": [
+              "challenge",
+              "bavc"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "verify",
+        "title": "Verify",
+        "summary": "The verifier never sees the hidden seeds. It rebuilds its own side from what was opened, recomputes the three challenges, and accepts if the last one matches.",
+        "steps": [
+          {
+            "title": "Rebuild from the opened seeds",
+            "text": "The verifier reads $Δ$ from the third challenge and regrows the trees from the opened nodes, which gives every seed but the hidden ones. From them it computes its own side of the commitments, the keys $Q$, and the commitment hash the signer must have used.",
+            "figure": {
+              "type": "scene",
+              "title": "Rebuilding the verifier’s side from the opening",
+              "description": "From the opened tree nodes and the corrections in the signature, the verifier regrows every seed but the hidden ones and computes two things: its keys Q and the commitment hash.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "envelope-open",
+                      "label": "opened seeds",
+                      "role": "hash"
+                    },
+                    {
+                      "icon": "dice",
+                      "label": "challenge 3",
+                      "sub": "gives Δ",
+                      "role": "hash"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "tree",
+                    "label": "regrow the trees",
+                    "lines": [
+                      "all seeds but the hidden ones"
+                    ]
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "glyph": "Q",
+                      "label": "its keys Q",
+                      "role": "public"
+                    },
+                    {
+                      "icon": "envelope",
+                      "label": "commitment",
+                      "sub": "recomputed",
+                      "role": "hash"
+                    }
+                  ]
+                }
+              ]
+            },
+            "blocks": [
+              "bavc",
+              "to-vole",
+              "combine"
+            ]
+          },
+          {
+            "title": "Replay challenges 1 and 2",
+            "text": "It recomputes the first challenge and applies the same linear hash to its keys. Adding $Δ$ times the signer’s $ũ$ gives the value $D$ that an honest signer’s hashed tags equal, and with $D$ it recomputes the second challenge.",
+            "figure": {
+              "type": "scene",
+              "title": "Recomputing the first two challenges",
+              "description": "The verifier hashes the recomputed commitment into challenge 1, hashes its keys with it and corrects the result by Delta times the signer’s value to get D, and hashes D with the masked witness into challenge 2.",
+              "rows": [
+                {
+                  "step": {
+                    "icon": "hash",
+                    "label": "challenge 1",
+                    "lines": [
+                      "from the commitment"
+                    ],
+                    "role": "hash"
+                  }
+                },
+                {
+                  "step": {
+                    "icon": "equal",
+                    "label": "D = Q̃ + Δ · ũ",
+                    "lines": [
+                      "the same linear hash"
+                    ],
+                    "role": "proof"
+                  }
+                },
+                {
+                  "step": {
+                    "icon": "hash",
+                    "label": "challenge 2",
+                    "lines": [
+                      "from ũ, D and d"
+                    ],
+                    "role": "hash"
+                  }
+                }
+              ]
+            },
+            "blocks": [
+              "vole-check",
+              "fiat-shamir"
+            ]
+          },
+          {
+            "title": "Recover the last value and compare",
+            "text": "The signature leaves out one proof value. The verifier evaluates the AES equations on its own side at $Δ$ and derives the value it must have, then hashes all the proof values with the counter. It accepts exactly when the result is the third challenge in the signature.",
+            "figure": {
+              "type": "scene",
+              "title": "Recovering the missing proof value and comparing challenges",
+              "description": "The verifier evaluates the AES equations at Delta to recover the missing proof value, hashes all proof values with the counter, and accepts if the result equals challenge 3 from the signature.",
+              "rows": [
+                {
+                  "step": {
+                    "icon": "curve",
+                    "label": "evaluate at Δ",
+                    "lines": [
+                      "recover the missing value"
+                    ],
+                    "role": "proof"
+                  }
+                },
+                {
+                  "step": {
+                    "icon": "hash",
+                    "label": "hash the proof values",
+                    "lines": [
+                      "with the counter"
+                    ],
+                    "role": "hash"
+                  }
+                },
+                {
+                  "step": {
+                    "icon": "check",
+                    "label": "equals challenge 3?",
+                    "lines": [
+                      "then accept"
+                    ],
+                    "role": "proof"
+                  }
+                }
+              ]
+            },
+            "exact": [
+              "$ã_0$ comes from ZK.OWFVerify; the verifier returns true if $chall_3$ is the hash of $chall_2 ‖ ã_0 ‖ … ‖ ã_{d_{zk}−1} ‖ ctr$, having first rejected a $chall_3$ whose last $w_{grind}$ bits are not zero (§8.3, Figure 8.3)."
+            ],
+            "blocks": [
+              "quicksilver",
+              "challenge",
+              "verify"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "anatomy": {
+    "intro": "Both strings drawn to one scale, so the lengths compare honestly. Most of a signature is the opening of the seed trees and the corrections; the public key is a sliver.",
+    "unit": "byte",
+    "perRow": 512,
+    "strings": [
+      {
+        "id": "public-key",
+        "label": "Public key",
+        "check": "faest-public-key-size",
+        "parts": [
+          {
+            "key": "input",
+            "label": "Input block x",
+            "text": "the random block that was encrypted",
+            "role": "public",
+            "block": "keygen"
+          },
+          {
+            "key": "output",
+            "label": "Encryption y",
+            "text": "$y = E_k(x)$ under the secret key",
+            "role": "public",
+            "block": "keygen"
+          }
+        ]
+      },
+      {
+        "id": "signature",
+        "label": "Signature",
+        "check": "faest-signature-size",
+        "parts": [
+          {
+            "key": "corrections",
+            "label": "VOLE corrections",
+            "text": "$τ − 1$ vectors that make every small VOLE commit to the same bits",
+            "role": "public",
+            "block": "combine"
+          },
+          {
+            "key": "gate-corrections",
+            "label": "Gate corrections",
+            "text": "one bit for each AND gate of each field mask",
+            "role": "public",
+            "block": "crt-masks"
+          },
+          {
+            "key": "vole-check",
+            "label": "Consistency value ũ",
+            "text": "the linear hash of the committed values, four field elements",
+            "role": "proof",
+            "block": "vole-check"
+          },
+          {
+            "key": "witness",
+            "label": "Masked witness d",
+            "text": "the extended witness added to the committed bits",
+            "role": "public",
+            "block": "witness"
+          },
+          {
+            "key": "proof",
+            "label": "Proof values",
+            "text": "$d_{zk} − 1$ masked coefficients of the combined constraint",
+            "role": "proof",
+            "block": "quicksilver"
+          },
+          {
+            "key": "opening",
+            "label": "Seed opening",
+            "text": "tree nodes that give back every seed but the hidden ones, and the hidden leaves’ commitments",
+            "role": "hash",
+            "block": "bavc"
+          },
+          {
+            "key": "challenge",
+            "label": "Challenge 3",
+            "text": "names the hidden seeds; the verifier recomputes it",
+            "role": "hash",
+            "block": "challenge"
+          },
+          {
+            "key": "iv",
+            "label": "IV seed",
+            "text": "128 bits that, hashed with the message digest, give the IV of the seed expansion",
+            "role": "hash"
+          },
+          {
+            "key": "counter",
+            "label": "Counter",
+            "text": "the count of rehashes that produced the challenge",
+            "role": "hash",
+            "block": "challenge"
+          }
+        ]
+      }
+    ]
+  },
   "lanes": [
     {
       "id": "algorithms",
@@ -274,10 +968,62 @@
       "lane": "algorithms",
       "order": 1,
       "status": "written",
-      "purpose": "Draws a key k and an input x, and publishes x with its encryption y = E_k(x).",
+      "purpose": "Draws a key $k$ and an input $x$, and publishes $x$ with its encryption $y = E_k(x)$.",
+      "icon": "key",
       "plain": [
         "The signer picks a random key and a random input block, encrypts the block with the key, and publishes the input and the output. The key is the secret. Anyone can check a signature against the public pair; forging one should take finding a key that encrypts $x$ to $y$."
       ],
+      "figure": {
+        "type": "scene",
+        "title": "Key generation: what is kept and what is published",
+        "description": "Two columns, the signer and anyone else. The signer draws a key k and a block x, encrypts x with k to get y, keeps k, and sends the pair of x and y to everyone as the public key.",
+        "columns": [
+          {
+            "id": "signer",
+            "label": "Signer",
+            "role": "secret"
+          },
+          {
+            "id": "anyone",
+            "label": "Anyone",
+            "role": "public"
+          }
+        ],
+        "rows": [
+          {
+            "items": [
+              {
+                "at": "signer",
+                "icon": "key",
+                "label": "key k",
+                "sub": "random",
+                "role": "secret"
+              }
+            ]
+          },
+          {
+            "step": {
+              "at": "signer",
+              "label": "y = Eₖ(x)",
+              "lines": [
+                "for a random",
+                "block x"
+              ]
+            }
+          },
+          {
+            "send": {
+              "from": "signer",
+              "to": "anyone",
+              "icon": "lock",
+              "label": "public key",
+              "sub": "(x, y)",
+              "role": "public"
+            }
+          }
+        ]
+      },
+      "figureCaption": "The key never leaves the signer. The public key is the input block and its encryption.",
       "precise": [
         "Sample $k ∈ \\{0,1\\}^λ$ until its two lowest bits are not both 1, then a uniform $x ∈ \\{0,1\\}^{N_{st-bits}}$, and set $y = E_k(x)$; $sk = k$, $pk = (x, y)$. The excluded keys are a device of the proof: at least a quarter of all $y$ then have no valid key, which lets the reduction switch to a public key with no preimage (§10.7).",
         "Encoded, $pk = x ‖ y$ has $N_{st-bits}/8 + β N_{st-bits}/8$ bytes, with $N_{st-bits} = 128$ for FAEST and $λ$ for FAEST-EM, and $β = 2$ for FAEST-192 and FAEST-256, else 1."
@@ -309,9 +1055,90 @@
       "order": 2,
       "status": "written",
       "purpose": "Commits by VOLE, checks consistency, proves the AES constraints, and takes each challenge from a hash.",
+      "icon": "pen",
       "plain": [
         "Signing runs an interactive proof with three challenges and replaces the verifier with a hash. First the signer commits to many random bits through seed trees; the first challenge checks those commitments are consistent. Then it reveals its AES computation masked by those bits; the second challenge combines the constraints into one. Its answer is hashed into the third challenge, which says which seeds stay hidden and fixes the key $Δ$."
       ],
+      "figure": {
+        "type": "scene",
+        "title": "Signing: three challenges, each from a hash",
+        "description": "Two columns, the signer and the hash. The signer commits and passes the commitment to the hash, which returns challenge 1. It passes its consistency values and the masked witness, and the hash returns challenge 2. It passes the proof values, and the hash returns challenge 3, which fixes Delta. Last, the signer opens every seed but one of each vector.",
+        "columns": [
+          {
+            "id": "signer",
+            "label": "Signer",
+            "role": "secret"
+          },
+          {
+            "id": "hash",
+            "label": "Hash",
+            "role": "hash"
+          }
+        ],
+        "rows": [
+          {
+            "send": {
+              "from": "signer",
+              "to": "hash",
+              "label": "commitment, corrections",
+              "role": "hash"
+            }
+          },
+          {
+            "send": {
+              "from": "hash",
+              "to": "signer",
+              "label": "challenge 1",
+              "role": "hash"
+            }
+          },
+          {
+            "send": {
+              "from": "signer",
+              "to": "hash",
+              "label": "check values, masked witness"
+            }
+          },
+          {
+            "send": {
+              "from": "hash",
+              "to": "signer",
+              "label": "challenge 2",
+              "role": "hash"
+            }
+          },
+          {
+            "send": {
+              "from": "signer",
+              "to": "hash",
+              "label": "proof values, counter",
+              "role": "proof"
+            }
+          },
+          {
+            "send": {
+              "from": "hash",
+              "to": "signer",
+              "label": "challenge 3",
+              "sub": "fixes Δ",
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "at": "signer",
+              "icon": "envelope-open",
+              "label": "open seeds",
+              "lines": [
+                "all but one",
+                "per vector"
+              ],
+              "role": "hash"
+            }
+          }
+        ]
+      },
+      "figureCaption": "The hash stands where a verifier would in the interactive proof: each challenge depends on everything the signer has fixed so far.",
       "precise": [
         {
           "steps": [
@@ -351,9 +1178,63 @@
       "order": 3,
       "status": "written",
       "purpose": "Rebuilds the verifier’s side of every commitment from the opening and recomputes the last challenge.",
+      "icon": "check",
       "plain": [
         "The verifier cannot rerun the signer’s steps, because it never sees the hidden seeds. Instead it rebuilds its own side of the commitments from the revealed seeds, recomputes each challenge in turn, recovers the one missing proof value, and accepts if the last challenge it computes is the one in the signature."
       ],
+      "figure": {
+        "type": "scene",
+        "title": "Verification: rebuild, recompute, compare",
+        "description": "The verifier starts from the message, the public key and the signature. It rebuilds its side of the commitments from the opened seeds, recomputes the three challenges in turn, and accepts if the third equals the one in the signature.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "document",
+                "label": "message"
+              },
+              {
+                "icon": "lock",
+                "label": "public key",
+                "role": "public"
+              },
+              {
+                "icon": "stamp",
+                "label": "signature"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "tree",
+              "label": "rebuild its side",
+              "lines": [
+                "from the opened seeds"
+              ]
+            }
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "recompute challenges",
+              "lines": [
+                "1, then 2, then 3"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "check",
+              "label": "challenge 3 matches?",
+              "lines": [
+                "then accept"
+              ],
+              "role": "proof"
+            }
+          }
+        ]
+      },
       "precise": [
         "Reject unless the last $w_{grind}$ bits of $chall_3$ are zero. VOLEReconstruct$(chall_3, decom_I, c, c_{mult}, iv)$ gives $com$, the keys $Q$, the mask keys $q̄_m$ and $Δ$; recompute $chall_1$; hash the keys to $Q̃$ and set $D = Q̃ + Δ · ũ$, which equals $Ṽ$ for an honest signer; recompute $chall_2$ from $D$; ZK.OWFVerify recovers $ã_0$; accept if $H_2^3(chall_2 ‖ ã ‖ ctr) = chall_3$."
       ],
@@ -384,9 +1265,26 @@
       "status": "written",
       "concept": "seed-trees",
       "purpose": "Commits to τ vectors of seeds with one hash, and opens all but one seed of each with a few tree nodes.",
+      "icon": "tree",
       "plain": [
         "One random seed grows into a binary tree whose $L$ leaves are cut into $τ$ vectors. Each leaf yields a seed and a commitment to it, and one hash of all the commitments commits to everything. To open all but one leaf of each vector, the signer publishes the inner nodes that cover exactly the other leaves, plus the commitments of the hidden ones."
       ],
+      "figure": {
+        "type": "tree",
+        "title": "Opening every leaf of a toy tree but two",
+        "description": "A binary tree of depth 3 with eight leaves, numbered 0 to 7. Leaves 2 and 5 stay hidden. Four nodes are published: the parent of leaves 0 and 1, leaf 3, leaf 4, and the parent of leaves 6 and 7. From them every leaf except leaves 2 and 5 can be recomputed, and those two cannot.",
+        "depth": 3,
+        "roles": {
+          "4": "public",
+          "7": "public",
+          "10": "secret",
+          "11": "public",
+          "12": "public",
+          "13": "secret"
+        },
+        "leafLabels": true
+      },
+      "figureCaption": "A toy tree with two hidden leaves, as if for two vectors with one hidden seed each. The four marked nodes are published: every other leaf can be regrown from them, and the hidden ones cannot.",
       "precise": [
         "BAVC.Commit expands a GGM tree with $PRG$ (AES in counter mode, keyed by the node’s seed, with $iv$ and a tweak) to $L = Σ N_i$ leaves; LeafCommit gives each leaf a seed $sd_{i,j}$ and a commitment $com_{i,j}$; $h_i = H_1(com_{i,0} ‖ …)$ and $com = H_1(h_0 ‖ … ‖ h_{τ−1})$.",
         "FAEST’s LeafCommit expands to $4λ$ bits and hashes the last $3λ$ with a universal hash keyed by $H_0(iv)$, $sd · u + x_1$ in $F_{2^{3λ}}$, which binds statistically; FAEST-EM’s takes the leaf seed itself and commits with $PRG$ to $2λ$ bits, which rests on a collision-type assumption on the PRG (Definition 10.13).",
@@ -423,9 +1321,74 @@
       "status": "written",
       "concept": "vole-from-seeds",
       "purpose": "Turns N committed seeds into a VOLE over a small field, whose key is the index of the seed left hidden.",
+      "icon": "sum",
       "plain": [
         "Each seed of a vector is stretched into a long random string. The signer adds them all up, and also adds them up weighted by their index. A verifier who later sees every seed but one, the one at a hidden index, can form its own weighted sum; the three sums then satisfy one linear equation whose key is the hidden index."
       ],
+      "figure": {
+        "type": "scene",
+        "title": "A small VOLE from four seeds",
+        "description": "Four strings, each stretched from a seed and numbered 0 to 3; number 2 is the one that stays hidden. The signer adds all four to get u, and adds them by the bits of their index to get v. The verifier, with every string but the hidden one, computes q. For each bit of the hidden index, q equals v plus that bit times u.",
+        "rows": [
+          {
+            "items": [
+              {
+                "glyph": "r₀",
+                "label": "index 0"
+              },
+              {
+                "glyph": "r₁",
+                "label": "index 1"
+              },
+              {
+                "glyph": "r₂",
+                "label": "index 2",
+                "sub": "hidden",
+                "role": "secret"
+              },
+              {
+                "glyph": "r₃",
+                "label": "index 3"
+              }
+            ],
+            "flow": false
+          },
+          {
+            "step": {
+              "icon": "sum",
+              "label": "signer: sums of all four",
+              "lines": [
+                "plain: u",
+                "by index bits: v"
+              ],
+              "role": "secret"
+            }
+          },
+          {
+            "step": {
+              "icon": "sum",
+              "label": "verifier: sums of three",
+              "lines": [
+                "all but the hidden one: q"
+              ],
+              "role": "public"
+            },
+            "flow": false
+          },
+          {
+            "step": {
+              "icon": "equal",
+              "label": "q = v ⊕ δ · u",
+              "lines": [
+                "δ: a bit of the hidden index"
+              ],
+              "role": "proof"
+            },
+            "flow": false
+          }
+        ]
+      },
+      "figureCaption": "With four seeds the hidden index has two bits, so there are two rows $v$ and two rows $q$. FAEST uses $2^k$ or $2^{k−1}$ seeds per vector.",
       "precise": [
         "With $N = 2^d$ seeds expanded to $r_i ∈ \\{0,1\\}^{ℓ̂}$, the signer computes $u = Σ_i r_i$ and the rows $v_j = Σ_{i: bit_j(i) = 1} r_i$. A verifier given every seed but the one at $Δ$, relabelled by $i ↦ i ⊕ Δ$, computes $q_j$ with $q_j = v_j ⊕ δ_j · u$, where $(δ_j)$ are the bits of $Δ$ (Proposition 5.2). ConvertToVOLE computes the sums by halving, as in Figure 5.6."
       ],
@@ -448,10 +1411,70 @@
       "lane": "commit",
       "order": 3,
       "status": "written",
-      "purpose": "Corrects τ small VOLEs to one committed u, and lifts them to a VOLE over the field with 2^λ elements.",
+      "purpose": "Corrects $τ$ small VOLEs to one committed $u$, and lifts them to a VOLE over the field with $2^λ$ elements.",
+      "icon": "stack",
       "plain": [
         "Each of the $τ$ vectors gives a small VOLE with its own random bits. The signer publishes the differences so that all of them refer to the first one’s bits. Read side by side, the small keys make one long key, and the rows become one VOLE in the large field: a commitment to every bit of $u$ that the verifier can open only once it knows $Δ$."
       ],
+      "figure": {
+        "type": "scene",
+        "title": "From several small VOLEs to one large one",
+        "description": "Several small VOLEs, each with its own random bits. The signer publishes the difference between each one’s bits and the first one’s, after which all of them commit to the same bits u. Their small keys, read side by side, form one long key Delta, and the result is one VOLE in the large field.",
+        "rows": [
+          {
+            "items": [
+              {
+                "glyph": "u₀",
+                "label": "VOLE 0",
+                "role": "secret"
+              },
+              {
+                "glyph": "u₁",
+                "label": "VOLE 1",
+                "role": "secret"
+              },
+              {
+                "glyph": "…",
+                "label": "up to τ − 1"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "xor",
+              "label": "publish corrections",
+              "lines": [
+                "cᵢ = uᵢ − u₀"
+              ],
+              "role": "public"
+            }
+          },
+          {
+            "items": [
+              {
+                "glyph": "u",
+                "label": "one u for all",
+                "role": "secret"
+              },
+              {
+                "glyph": "Δ",
+                "label": "one long key",
+                "sub": "small keys joined"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "line",
+              "label": "lift to the large field",
+              "lines": [
+                "Q = V + u · Δ"
+              ],
+              "role": "proof"
+            }
+          }
+        ]
+      },
       "precise": [
         "The signer sends $c_i = u_i − u_0$ for $i = 1, …, τ−1$. Each instance has $k$ or $k − 1$ bits, with $τ_1 k + τ_0 (k − 1) = λ − w_{grind}$. Concatenating gives $V$ and $Q$ with $λ − w_{grind}$ columns and $Δ$ with $λ − w_{grind}$ bits; a fixed public linear map from the CRT construction lifts $Δ$ and each row to $F_{2^λ}$, after which $Q[i] = V[i] + u[i] · Δ$.",
         "Binding: opening a committed bit to another value means finding $v′ = q − u′Δ$, that is, guessing $Δ$."
@@ -478,9 +1501,64 @@
       "order": 4,
       "status": "written",
       "purpose": "Commits to a few uniform masks in the large field, computing shares of mask × Δ through the Chinese remainder theorem.",
+      "icon": "eye-off",
       "plain": [
         "The proof and the consistency check each need a few random values from the large field to hide what they reveal. Building each from single bits would cost many corrections. Version 3 instead multiplies the mask by $Δ$ as polynomials, piece by piece modulo small coprime polynomials: the small VOLEs already give most of the pieces, and a short circuit of AND gates gives the rest, at one correction bit per gate for each mask."
       ],
+      "figure": {
+        "type": "scene",
+        "title": "A field mask times Δ, piece by piece",
+        "description": "A mask and the key Delta are read as polynomials. Their product is computed in pieces, modulo small coprime polynomials: most pieces come from the small VOLEs, and the rest from a short circuit of AND gates with one correction bit per gate. The Chinese remainder theorem puts the pieces together into the product.",
+        "rows": [
+          {
+            "items": [
+              {
+                "glyph": "û",
+                "label": "a mask",
+                "role": "secret"
+              },
+              {
+                "glyph": "Δ̂",
+                "label": "the key"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "grid",
+              "label": "multiply in pieces",
+              "lines": [
+                "modulo small polynomials"
+              ]
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "stack",
+                "label": "small VOLEs",
+                "sub": "most pieces"
+              },
+              {
+                "icon": "bits",
+                "label": "AND gates",
+                "sub": "1 bit per gate",
+                "role": "public"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "sum",
+              "label": "recombine by CRT",
+              "lines": [
+                "shares of mask × Δ"
+              ],
+              "role": "proof"
+            }
+          }
+        ]
+      },
       "precise": [
         "With $û, Δ̂ ∈ F_2[x]$ the polynomial forms of a mask and of $Δ$, choose pairwise coprime $M_0, …, M_{s−1}$ with $Σ deg M_j + m_∞ = 2λ − w_{grind} − 1$; the residues $ûΔ̂ mod M_j$ and $m_∞$ top coefficients determine $ûΔ̂$. Instance $i$ works in $F_2[x]/(M_i)$ and so yields shares of $(û mod M_i)(Δ̂ mod M_i)$; the other residues come from a bilinear circuit of about $2.5λ$ AND gates, each evaluated with a hash ($H_5$) and one correction bit. A mask is $û = u_{low} + u_{hi} · M_{tree}$, uniform in $F_{2^λ}$ when its parts are.",
         "There are $n_{mask} = d_{zk} + 3$ masks: $d_{zk} − 1$ for the QuickSilver answer, four for the consistency check."
@@ -508,9 +1586,85 @@
       "order": 5,
       "status": "written",
       "purpose": "Hashes the proof to a challenge that fixes Δ and which seeds stay hidden, after grinding and rejection.",
+      "icon": "dice",
       "plain": [
         "The last challenge picks, for each vector, the seed that stays hidden, and those choices together are $Δ$. The signer rehashes with a counter until the challenge ends in $w_{grind}$ zero bits and its opening is short enough. A forger has to pay the same hashes for every attempt, so this work lets the trees be smaller without making a bad challenge more likely per hash."
       ],
+      "figure": {
+        "type": "tape",
+        "title": "The third challenge of FAEST-128s, bit by bit",
+        "description": "The 128 bits of the third challenge for FAEST-128s. Parts 1 to 11, of 11 bits each, are the hidden index of each of the 11 vectors, and together they are Delta. Part 12 is the last 7 bits, which must all be zero.",
+        "unit": "bit",
+        "perRow": 64,
+        "key": false,
+        "strings": [
+          {
+            "label": "Challenge 3",
+            "parts": [
+              {
+                "label": "hidden index 0",
+                "length": 11,
+                "role": "hash"
+              },
+              {
+                "label": "hidden index 1",
+                "length": 11,
+                "role": "hash"
+              },
+              {
+                "label": "hidden index 2",
+                "length": 11,
+                "role": "hash"
+              },
+              {
+                "label": "hidden index 3",
+                "length": 11,
+                "role": "hash"
+              },
+              {
+                "label": "hidden index 4",
+                "length": 11,
+                "role": "hash"
+              },
+              {
+                "label": "hidden index 5",
+                "length": 11,
+                "role": "hash"
+              },
+              {
+                "label": "hidden index 6",
+                "length": 11,
+                "role": "hash"
+              },
+              {
+                "label": "hidden index 7",
+                "length": 11,
+                "role": "hash"
+              },
+              {
+                "label": "hidden index 8",
+                "length": 11,
+                "role": "hash"
+              },
+              {
+                "label": "hidden index 9",
+                "length": 11,
+                "role": "hash"
+              },
+              {
+                "label": "hidden index 10",
+                "length": 11,
+                "role": "hash"
+              },
+              {
+                "label": "zero bits",
+                "length": 7
+              }
+            ]
+          }
+        ]
+      },
+      "figureCaption": "FAEST-128s: parts 1 to 11, of 11 bits each, name the hidden seed of each of the 11 vectors, and together they are $Δ$. Part 12 is the 7 bits that grinding forces to zero.",
       "precise": [
         "$chall_3$ has $λ$ bits. DecodeAllChall3 checks that its last $w_{grind}$ bits are zero and cuts the first $λ − w_{grind}$ into $Δ_0, …, Δ_{τ−1}$ of $k$ or $k − 1$ bits. Rejecting openings over $T_{open}$ draws from the same domain and always rejects some challenges; the specification argues this only makes forgery harder, since each attempt costs a hash and is as likely to be bad as before."
       ],
@@ -537,9 +1691,40 @@
       "order": 1,
       "status": "written",
       "purpose": "Records the key and the S-box values of one AES evaluation as the bits the proof commits to.",
+      "icon": "bits",
       "plain": [
         "To prove it knows the key, the signer runs the encryption and writes down the bits a checker needs: the key, the outputs of the key schedule’s S-boxes, and the full state every second round. Everything else follows from these by linear steps. The signer publishes the witness masked by the committed bits, $d = w ⊕ u$, which commits to it."
       ],
+      "figure": {
+        "type": "tape",
+        "title": "The extended witness of FAEST-128s",
+        "description": "The 960 bits of the extended witness for FAEST-128s: the 128 bits of the key, 320 bits for the outputs of the 40 S-boxes of the key schedule, and 512 bits for the cipher state at every second round.",
+        "unit": "bit",
+        "perRow": 320,
+        "strings": [
+          {
+            "label": "Witness w",
+            "parts": [
+              {
+                "label": "key",
+                "length": 128,
+                "role": "secret"
+              },
+              {
+                "label": "key-schedule S-boxes",
+                "length": 320,
+                "role": "secret"
+              },
+              {
+                "label": "state, every 2nd round",
+                "length": 512,
+                "role": "secret"
+              }
+            ]
+          }
+        ]
+      },
+      "figureCaption": "FAEST-128s, in bits: every part is secret, and the signature carries the whole string masked, $d = w ⊕ u$.",
       "precise": [
         "FAEST.ExtendWitness gives $w ∈ \\{0,1\\}^ℓ$, $ℓ = ℓ_{ke} + β ℓ_{enc}$: $ℓ_{ke} = λ + 8 S_{ke}$ bits for the key and the key-schedule S-box outputs, and $ℓ_{enc} = (R/2 − 1) N_{st-bits}$ for the states of the even rounds. In FAEST-EM the key schedule runs on the public input in the clear, so $ℓ_{ke} = λ$. Publishing $d = w ⊕ u$ lets the verifier move its keys to $q′ = q + d · Δ$, a commitment to $w$."
       ],
@@ -555,9 +1740,63 @@
       "status": "written",
       "concept": "binary-fields",
       "purpose": "Writes ‘k encrypts x to y’ as polynomial equations of degree at most 7 on the committed bits.",
+      "icon": "cipher",
       "plain": [
         "Everything in AES is linear over bits except the S-box inversion. The proof commits to the state at every second round, runs one round forward from it and one round backward from the next committed state, and asks that the two meet. Each S-box output is a degree-7 polynomial in its input, so every equation has degree at most 7."
       ],
+      "figure": {
+        "type": "scene",
+        "title": "Two committed states must meet in the middle",
+        "description": "A committed state of the cipher is run one round forward. The next committed state is run one round backward, through the inverse S-box. The two results must be equal, and each such equation has degree at most 7 in the committed bits.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "grid",
+                "label": "committed state",
+                "sub": "round 2j",
+                "role": "secret"
+              }
+            ],
+            "flow": false
+          },
+          {
+            "step": {
+              "label": "↓ one round forward"
+            },
+            "flow": false
+          },
+          {
+            "step": {
+              "icon": "equal",
+              "label": "must be equal",
+              "lines": [
+                "degree at most 7"
+              ],
+              "role": "proof"
+            },
+            "flow": false
+          },
+          {
+            "step": {
+              "label": "↑ one round backward"
+            },
+            "flow": false
+          },
+          {
+            "items": [
+              {
+                "icon": "grid",
+                "label": "committed state",
+                "sub": "round 2j + 2",
+                "role": "secret"
+              }
+            ],
+            "flow": false
+          }
+        ]
+      },
+      "figureCaption": "Only every second state is committed. The round between two of them is checked from both ends, and every equation has degree at most 7.",
       "precise": [
         "Key schedule: commit to each SubWord output $b$ and require $b̂^2 â − b̂ = 0$ and $â^2 b̂ − â = 0$ in $F_{2^8}$, which force $b̂ = â^{−1}$ or both zero (Proposition 7.4).",
         "Encryption: from a committed even-round state, evaluate forward to the next S-box inputs, and backward from the next committed state (or from $y$) through the inverse S-box; $x^{−1} = x^{254}$ is computed from the Galois conjugates, which are linear in the bits, so both sides have degree at most $d_{zk} = 7$. There are $C = ℓ + 2S_{ke} + β · S_{enc}/2 + 1$ constraints."
@@ -582,9 +1821,74 @@
       "status": "written",
       "concept": "quicksilver",
       "purpose": "Checks all constraints at once at the hidden point Δ, with masks so the answer reveals nothing.",
+      "icon": "line",
       "plain": [
         "Each committed value is a line in $Δ$ that the verifier knows only at one point. Multiplying lines gives polynomials, so the signer can evaluate every constraint on its lines while the verifier evaluates at its point. A hash combines the constraints into one, the signer sends the combined polynomial’s coefficients, masked, and the verifier checks them at $Δ$. A false constraint survives for at most 7 values of $Δ$."
       ],
+      "figure": {
+        "type": "scene",
+        "title": "Lines on one side, one point on the other",
+        "description": "Two columns, the signer and the verifier. The signer holds each committed value as a line; the verifier holds the value of each line at one hidden point Delta. Both evaluate the combined constraint, the signer on lines and the verifier at its point. The signer sends the masked coefficients, and the verifier checks them at Delta.",
+        "columns": [
+          {
+            "id": "signer",
+            "label": "Signer",
+            "role": "secret"
+          },
+          {
+            "id": "verifier",
+            "label": "Verifier",
+            "role": "public"
+          }
+        ],
+        "rows": [
+          {
+            "items": [
+              {
+                "at": "signer",
+                "icon": "line",
+                "label": "lines",
+                "sub": "u · X + v",
+                "role": "secret"
+              },
+              {
+                "at": "verifier",
+                "glyph": "Δ",
+                "label": "one point",
+                "sub": "q = line at Δ",
+                "role": "public"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "curve",
+              "label": "evaluate the constraints",
+              "lines": [
+                "lines multiply to polynomials"
+              ]
+            }
+          },
+          {
+            "send": {
+              "from": "signer",
+              "to": "verifier",
+              "icon": "eye-off",
+              "label": "coefficients",
+              "sub": "masked",
+              "role": "proof"
+            }
+          },
+          {
+            "step": {
+              "at": "verifier",
+              "icon": "check",
+              "label": "check at Δ",
+              "role": "proof"
+            }
+          }
+        ]
+      },
       "precise": [
         "The signer holds $ρ_i(X) = u_i X + v_i$ and the verifier $q_i = ρ_i(Δ)$. Evaluating a degree-$d$ constraint gives the signer a polynomial whose top coefficient is the constraint’s value, and the verifier its value at $Δ$. ZKHash under $chall_2$ combines the $C$ constraints into $f̂$; the signer sends $ã_1, …, ã_{d_{zk}−1}$, masked with the first $d_{zk} − 1$ field masks, and the verifier derives $ã_0$ from its evaluation. A false combined constraint passes for at most $d_{zk}$ values of $Δ$; with the combination the error is about $2^{−λ} + d_{zk} 2^{−λ}$."
       ],
@@ -611,9 +1915,74 @@
       "order": 5,
       "status": "written",
       "purpose": "Hashes the committed values and tags with a random linear hash, so inconsistent corrections are caught.",
+      "icon": "equal",
       "plain": [
         "A cheating signer could send corrections that do not line up, committing to different bits in different small VOLEs. Before learning $Δ$, the signer hashes its committed values and their tags with a random linear hash; the verifier later hashes its keys and checks the same linear equation. A linear hash keeps the equation for an honest signer, and a random one catches a dishonest one."
       ],
+      "figure": {
+        "type": "scene",
+        "title": "The same linear hash on both sides",
+        "description": "Two columns, the signer and the verifier. The signer holds its committed values and tags, the verifier its keys and Delta. Both apply the same random linear hash. The signer sends its hashed values, and the verifier checks that its hashed keys plus Delta times those values equal the signer’s hashed tags.",
+        "columns": [
+          {
+            "id": "signer",
+            "label": "Signer",
+            "role": "secret"
+          },
+          {
+            "id": "verifier",
+            "label": "Verifier",
+            "role": "public"
+          }
+        ],
+        "rows": [
+          {
+            "items": [
+              {
+                "at": "signer",
+                "icon": "bits",
+                "label": "values, tags",
+                "sub": "u and V",
+                "role": "secret"
+              },
+              {
+                "at": "verifier",
+                "icon": "key",
+                "label": "keys",
+                "sub": "Q and Δ",
+                "role": "public"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "the same random linear hash",
+              "role": "hash"
+            }
+          },
+          {
+            "send": {
+              "from": "signer",
+              "to": "verifier",
+              "label": "hashed values ũ",
+              "role": "proof"
+            }
+          },
+          {
+            "step": {
+              "at": "verifier",
+              "label": "Q̃ + Δ · ũ",
+              "lines": [
+                "equals the",
+                "hashed tags?"
+              ],
+              "role": "proof"
+            }
+          }
+        ]
+      },
+      "figureCaption": "In the signature the hashed tags are not sent: the verifier computes the value they must have and feeds it to the hash that gives the next challenge.",
       "precise": [
         "VOLEHash, keyed by $chall_1$, maps the $ℓ + d_{zk} − 1$ committed elements and four masks to four elements of $F_{2^λ}$: five polynomial evaluations combined by a random matrix, plus the masks, which hide the rest. It is $ε_v$-almost universal with $ε_v = 2^{−4λ}(1 + 2^{−4})$ for $ℓ + d_{zk} − 1 ≤ 2^{12}$, and hiding (Lemma 4.6). The check is the one of the KOS OT extension; the specification shows that with a $4λ$-bit output it binds the signer to consistent correlations over $F_{2^λ}$ (§10.6).",
         "It cannot force the committed values to be bits; the proof adds constraints for that."
@@ -644,10 +2013,58 @@
       "order": 3,
       "status": "written",
       "concept": "binary-fields",
-      "purpose": "The fields of 2^8, 2^λ and 2^{3λ} elements the scheme computes in, as polynomials modulo fixed moduli.",
+      "purpose": "The fields of $2^8$, $2^λ$ and $2^{3λ}$ elements the scheme computes in, as polynomials modulo fixed moduli.",
+      "icon": "grid",
       "plain": [
         "AES computes with bytes as elements of a field of 256 elements; the proof works in a field of $2^λ$ elements, and FAEST’s leaf commitments in one of $2^{3λ}$. Each is bit strings multiplied as polynomials and reduced modulo a fixed polynomial, which must be irreducible for the result to be a field."
       ],
+      "figure": {
+        "type": "scene",
+        "title": "Multiplying two bytes in the field of 256 elements",
+        "description": "Two bytes are read as polynomials whose coefficients are their bits, multiplied as polynomials, and reduced modulo the fixed polynomial x to the 8 plus x to the 4 plus x cubed plus x plus 1, which gives a byte again.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "bits",
+                "label": "a byte"
+              },
+              {
+                "icon": "bits",
+                "label": "a byte"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "curve",
+              "label": "read bits as coefficients",
+              "lines": [
+                "01010011 is x⁶ + x⁴ + x + 1"
+              ]
+            }
+          },
+          {
+            "step": {
+              "icon": "grid",
+              "label": "multiply as polynomials",
+              "lines": [
+                "modulo x⁸ + x⁴ + x³ + x + 1"
+              ],
+              "role": "proof"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "bits",
+                "label": "a byte again"
+              }
+            ]
+          }
+        ]
+      },
+      "figureCaption": "The field of 256 elements, with AES’s modulus. The larger fields work the same way, with longer strings and other moduli.",
       "precise": [
         "$P_8 = α^8 + α^4 + α^3 + α + 1$ (AES), $P_{128} = α^{128} + α^7 + α^2 + α + 1$, $P_{192} = α^{192} + α^7 + α^2 + α + 1$, $P_{256} = α^{256} + α^{10} + α^5 + α^2 + 1$, and $P_{384}$, $P_{576}$, $P_{768}$ for $F_{2^{3λ}}$. ByteCombine embeds $F_{2^8}$ in $F_{2^λ}$ through fixed generators (Appendix A.1)."
       ],
@@ -685,9 +2102,60 @@
       "status": "written",
       "concept": "fiat-shamir",
       "purpose": "Replaces the verifier’s three challenges with hashes of everything sent before each one.",
+      "icon": "hash",
       "plain": [
         "The interactive proof has three challenge rounds. Each challenge becomes a hash of the previous challenge and the signer’s latest message, starting from a hash of the public key and the message. Forging then means making a hash answer helpfully, three times over; the security argument bounds that round by round."
       ],
+      "figure": {
+        "type": "scene",
+        "title": "Each challenge is a hash of what came before",
+        "description": "A chain of three hashes. Challenge 1 is a hash of the message, the public key and the signer’s first message. Challenge 2 is a hash of challenge 1 and the signer’s second message. Challenge 3 is a hash of challenge 2 and the signer’s third message.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "document",
+                "label": "message"
+              },
+              {
+                "icon": "lock",
+                "label": "public key",
+                "role": "public"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "challenge 1",
+              "lines": [
+                "with the signer’s 1st message"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "challenge 2",
+              "lines": [
+                "with the signer’s 2nd message"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "challenge 3",
+              "lines": [
+                "with the signer’s 3rd message"
+              ],
+              "role": "hash"
+            }
+          }
+        ]
+      },
       "precise": [
         "$chall_i = H_2^i(chall_{i−1} ‖ msg_i)$ with $chall_0 = μ$, SHAKE128 for $λ = 128$ and SHAKE256 otherwise, domain-separated by a final byte. The signature drops what the verifier can rebuild from $chall_3$ and the opening."
       ],
@@ -710,10 +2178,57 @@
       "order": 1,
       "status": "written",
       "purpose": "Bounds a forger in the random-oracle model: the specification by the one-way function’s pseudorandomness, the model by key recovery.",
+      "icon": "shield",
       "plain": [
         "The specification proves that forging is hard if the hashes behave like random functions and the one-way function looks random on random keys. The proof first removes signing queries by simulating signatures, then swaps the public key for one with no key at all, so that a forgery would have to break the soundness of the proof itself, round by round.",
         "The FAEST model proves its own bound on its executable signatures, with every hash a random oracle: a forger yields a solver that recovers a key of the one-way function, up to the pseudorandomness of the seed trees and stated terms. It assumes nothing is hard; it reads as security if key recovery and the PRG are."
       ],
+      "figure": {
+        "type": "scene",
+        "title": "The steps of the forgery bound",
+        "description": "The argument starts from a forger that may ask for signatures. First its signing queries are answered by simulated signatures. Then the public key is swapped for one that has no key at all. A forgery would then have to break the soundness of the proof, round by round.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "person",
+                "label": "a forger",
+                "sub": "may ask for signatures"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "pen",
+              "label": "simulate the signatures",
+              "lines": [
+                "no key needed"
+              ]
+            }
+          },
+          {
+            "step": {
+              "icon": "lock",
+              "label": "swap the public key",
+              "lines": [
+                "for one with no key"
+              ],
+              "role": "public"
+            }
+          },
+          {
+            "step": {
+              "icon": "shield",
+              "label": "only soundness is left",
+              "lines": [
+                "bounded round by round"
+              ],
+              "role": "proof"
+            }
+          }
+        ]
+      },
+      "figureCaption": "The specification’s bound is the pseudorandomness of the one-way function plus explicit terms, in the random-oracle model.",
       "precise": [
         "Theorem 10.42: with $ρ$ uniform, $H_3$ a PRF and the other hashes random oracles, for at most $2^{64}$ signing queries, $Adv^{EUF-CMA} ≤ 2 Adv^{EUF-KO} + ε_{CMA}$, with $ε_{CMA}$ PRF and PRP terms for the seed derivation and tree, and query terms over $2^{2λ}$, $2^{3λ+64}$, $2^{8λ+64}$, $2^{128+λ}$ and $2^λ$.",
         "Theorem 10.30: $Adv^{EUF-KO} ≤ (1 − |dom|/|cod|)^{−1} · (Adv^{Snd} + Adv^{PRG}_{OWF})$, where the soundness term has the round-by-round term $(Q_{2,1} + Q_{2,2} + Q_{2,3} + 8) d_{zk}/2^λ$, and a leaf-commitment term: $τ(Q_0 + Q_C)/2^λ$ for FAEST, a PRG injectivity term for FAEST-EM. A QROM bound is in §10.11 (Theorem 10.53)."
@@ -745,9 +2260,60 @@
       "order": 2,
       "status": "written",
       "purpose": "The assumption every bound rests on: AES outputs on a random key look random, so the key cannot be found.",
+      "icon": "mountain",
       "plain": [
         "FAEST’s security rests on AES itself: the bound needs $k ↦ E_k(x)$ to look random for a random key, which is implied by AES being a good pseudorandom function. No attack is known that forges without recovering the key. Assay states key recovery for a keyed function as a problem, and assumes nothing about AES."
       ],
+      "figure": {
+        "type": "scene",
+        "title": "Easy one way, assumed hard the other",
+        "description": "From a key k and a block x, encrypting gives y, which is easy. Going back from x and y to a key is assumed to be infeasible; this is an assumption, not a theorem.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "key",
+                "label": "key k",
+                "role": "secret"
+              },
+              {
+                "icon": "bits",
+                "label": "block x",
+                "role": "public"
+              }
+            ],
+            "flow": false
+          },
+          {
+            "step": {
+              "icon": "cipher",
+              "label": "↓ easy: encrypt"
+            },
+            "flow": false
+          },
+          {
+            "items": [
+              {
+                "icon": "bits",
+                "label": "block y",
+                "role": "public"
+              }
+            ],
+            "flow": false
+          },
+          {
+            "step": {
+              "icon": "mountain",
+              "label": "↑ assumed hard",
+              "lines": [
+                "from (x, y) back to a key"
+              ]
+            },
+            "flow": false
+          }
+        ]
+      },
+      "figureCaption": "An assumption, not a result: nothing on this page proves that AES is hard to invert.",
       "precise": [
         "$E_{128}(k, x) = AES128_k(x)$; for $λ = 192, 256$, $E_λ(k, x) = AES_k(x) ‖ AES_k(x ⊕ 1)$, since one block leaves many keys; FAEST-EM uses $E^{EM}_λ(k, x) = Rijndael-λ_x(k) ⊕ k$, an Even–Mansour construction keyed by the public $x$.",
         "The proof needs the PRG security of $E$; §10.2 derives it from PRF security of AES in counter mode and, for FAEST-EM, from Even–Mansour as a PRP in the ideal permutation model, and shows one-wayness (Lemma 10.1)."

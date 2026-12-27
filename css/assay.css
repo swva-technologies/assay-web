@@ -32,6 +32,11 @@
   --dg-proof: #1d6b3a;
   --dg-fill: #ffffff;
   --dg-fill-2: #eef2f7;
+  /* Tints: a role's colour as a background, behind ink (never role text). */
+  --tint-secret: #fbe7ea;
+  --tint-public: #e3edf8;
+  --tint-hash: #f7ecd0;
+  --tint-proof: #dff1e5;
   /* A map's edge colours: each line takes its source block's. */
   --mc0: #2c5d8f;
   --mc1: #b4500e;
@@ -87,6 +92,10 @@
     --dg-proof: #7fd19b;
     --dg-fill: #181b22;
     --dg-fill-2: #222a36;
+    --tint-secret: #3b2027;
+    --tint-public: #1b2d44;
+    --tint-hash: #382b0e;
+    --tint-proof: #163223;
     --mc0: #8db8e6;
     --mc1: #f0a35e;
     --mc2: #7fd19b;
@@ -121,6 +130,10 @@
   --dg-proof: #7fd19b;
   --dg-fill: #181b22;
   --dg-fill-2: #222a36;
+  --tint-secret: #3b2027;
+  --tint-public: #1b2d44;
+  --tint-hash: #382b0e;
+  --tint-proof: #163223;
   --mc0: #8db8e6;
   --mc1: #f0a35e;
   --mc2: #7fd19b;
@@ -167,13 +180,13 @@ pre code { background: none; padding: 0; }
 @media (min-width: 48rem) { .container { padding: 0 var(--space-5); } }
 
 .site-header { border-bottom: 1px solid var(--line); background: var(--surface); }
-/* Sticky only where it costs little height: on a phone it would hold two or three rows. */
+/* The header is the logo and the navigation, in one row at every width. */
 @media (min-width: 60rem) { .site-header { position: sticky; top: 0; z-index: 5; } }
-.site-header .container { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding-block: var(--space-2); }
-.brand { font-weight: 700; font-size: var(--step-1); color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: var(--space-2); }
+.site-header .container { display: flex; align-items: center; gap: var(--space-2); padding-block: var(--space-1); }
+.brand { flex: none; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; min-height: 2.75rem; }
 .brand-logo { height: 2.25rem; width: auto; }
 /* The site's name, on the overview page (the header shows the logo alone). */
-.site-title { font-size: var(--step-2); font-weight: 700; color: var(--ink); margin: 0 0 var(--space-2); }
+.site-title { font-size: var(--step-1); font-weight: 700; color: var(--ink); margin: 0 0 var(--space-2); }
 /* Assay's logo in two inks: black on the light theme, white on the dark one,
    following the theme the page shows (the toggle, else the system's). */
 .brand-logo.on-dark { display: none; }
@@ -183,28 +196,35 @@ pre code { background: none; padding: 0; }
 }
 :root[data-theme="dark"] .brand-logo.on-light { display: none; }
 :root[data-theme="dark"] .brand-logo.on-dark { display: inline; }
-.header-tools { margin-left: auto; display: flex; gap: var(--space-2); align-items: center; }
-/* The nav takes its own row on a phone and scrolls sideways rather than wrapping. */
-.site-nav { order: 3; flex-basis: 100%; overflow-x: auto; scrollbar-width: thin; }
-.site-nav ul { list-style: none; display: flex; gap: var(--space-1); margin: 0; padding: 0; }
-.site-nav a { display: block; padding: var(--space-2) var(--space-3); border-radius: var(--radius); color: var(--ink); text-decoration: none; white-space: nowrap; min-height: 2.75rem; line-height: 1.75rem; }
+/* On a phone the two long labels show their short forms, so the four fit
+   beside the logo; narrower still, the row scrolls rather than wraps. */
+.site-nav { margin-left: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.site-nav ul { list-style: none; display: flex; gap: 0; margin: 0; padding: 0; }
+.site-nav a { display: block; padding: var(--space-2) 0.3rem; border-radius: var(--radius); color: var(--ink); text-decoration: none; white-space: nowrap; min-height: 2.75rem; line-height: 1.75rem; font-size: 0.8125rem; }
+@media (min-width: 22.5rem) { .site-nav a { padding-inline: 0.55rem; font-size: 0.9375rem; } }
 .site-nav a:hover { background: var(--surface-2); }
-.site-nav a[aria-current="page"] { background: var(--surface-2); box-shadow: inset 0 -3px 0 var(--accent); font-weight: 600; }
-@media (min-width: 60rem) {
-  .site-nav { order: 0; flex-basis: auto; }
-  .header-tools { margin-left: auto; }
+.site-nav a[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--accent); font-weight: 600; }
+.site-nav .nav-long { display: none; }
+@media (min-width: 34rem) {
+  .site-nav .nav-long { display: inline; }
+  .site-nav .nav-short { display: none; }
+  .site-nav ul { gap: var(--space-1); }
+  .site-nav a { padding-inline: var(--space-3); font-size: var(--step-0); }
 }
 
 main { display: block; padding-bottom: var(--space-7); }
-.page-head { padding: var(--space-6) 0 var(--space-4); }
+/* A link into the page lands below the header, which stays in place on a desktop. */
+main [id] { scroll-margin-top: 4.5rem; }
+.page-head { padding: var(--space-5) 0 var(--space-3); }
+@media (min-width: 48rem) { .page-head { padding: var(--space-6) 0 var(--space-4); } }
 .page-head .lede { font-size: var(--step-1); color: var(--ink-muted); max-width: 60ch; }
 .eyebrow { text-transform: uppercase; letter-spacing: 0.08em; font-size: var(--step--1); color: var(--ink-muted); font-weight: 600; margin-bottom: var(--space-2); }
-.breadcrumb { font-size: var(--step--1); margin-bottom: var(--space-3); }
+.breadcrumb { font-size: var(--step--1); margin: var(--space-3) 0 0; }
 .breadcrumb ol { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0; margin: 0; }
 .breadcrumb li + li::before { content: "/"; margin-right: var(--space-2); color: var(--ink-muted); }
 
 .grid { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 40rem) { .grid-2, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 40rem) { .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 64rem) { .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* Page with an on-page table of contents beside the article from 64rem. */
@@ -219,6 +239,10 @@ main { display: block; padding-bottom: var(--space-7); }
 
 .site-footer { border-top: 1px solid var(--line); padding: var(--space-5) 0; color: var(--ink-muted); font-size: var(--step--1); }
 .site-footer p { max-width: none; }
+/* The theme toggle needs script; the stylesheet shows it once script runs. */
+.footer-tools { display: none; margin: 0; }
+.js .footer-tools { display: block; }
+.footer-tools .toggle svg { flex: none; }
 
 /* ---------- Components ---------- */
 .btn, .toggle {
@@ -263,6 +287,16 @@ main { display: block; padding-bottom: var(--space-7); }
 table { border-collapse: collapse; width: 100%; font-size: var(--step--1); }
 th, td { text-align: left; vertical-align: top; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); }
 th { font-weight: 600; background: var(--surface-2); }
+/* A table of a few long cells: on a phone each row is a card and each cell names its column. */
+@media (max-width: 39.99rem) {
+  table.stacked thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table.stacked, table.stacked tbody, table.stacked tr, table.stacked th, table.stacked td { display: block; }
+  table.stacked tr { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); margin-bottom: var(--space-3); overflow: hidden; }
+  table.stacked th { font-size: var(--step-0); }
+  table.stacked td { border-bottom: 0; padding-block: var(--space-1); }
+  table.stacked td:last-child { padding-bottom: var(--space-3); }
+  table.stacked td::before { content: attr(data-label); display: block; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-muted); margin-top: var(--space-2); }
+}
 
 /* A building block: one figure, a plain explanation, a precise one, and what
    Assay checks about it. The precise layer is a <details>, so the page works
@@ -306,6 +340,12 @@ th { font-weight: 600; background: var(--surface-2); }
    with a role takes the role's colour. */
 .diagram .dg-region { fill: var(--dg-fill-2); stroke: var(--line); stroke-width: 2; }
 .diagram .dg-arrow { fill: none; stroke: var(--ink-muted); stroke-width: 1.6; }
+/* A scene's icon tiles and a tape's parts: outlined in ink unless a role
+   says otherwise (the role rules follow, at the same weight). */
+.diagram .dg-tile { fill: var(--dg-fill); stroke: var(--ink-muted); stroke-width: 1.5; }
+.diagram .dg-part { fill: var(--dg-fill-2); stroke: var(--ink-muted); stroke-width: 1; }
+.diagram .dg-tape-lead { fill: none; stroke: var(--ink-muted); stroke-width: 1; }
+.diagram .dg-slot { fill: none; stroke: none; }
 .diagram .dg-secret { stroke: var(--dg-secret); }
 .diagram .dg-public { stroke: var(--dg-public); }
 .diagram .dg-hash { stroke: var(--dg-hash); }
@@ -315,13 +355,28 @@ th { font-weight: 600; background: var(--surface-2); }
 .diagram .dg-hash-text { fill: var(--dg-hash); }
 .diagram .dg-proof-text { fill: var(--dg-proof); }
 .diagram .dg-thick { stroke-width: 2.5; }
-.diagram .dg-arrow-head { fill: var(--ink-muted); }
+.dg-arrow-head { fill: var(--ink-muted); }
 .diagram .dg-dashed { stroke-dasharray: 5 4; }
 .diagram .dg-step { font-size: 13px; }
 .diagram .dg-lifeline { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 3 4; }
 .diagram .dg-matrix-bracket, .diagram .dg-brace { fill: none; stroke: var(--ink-muted); stroke-width: 1.5; }
 .diagram .dg-tree-edge { stroke: var(--line); stroke-width: 1.5; }
 .diagram .dg-fill-secret, .diagram .dg-fill-public, .diagram .dg-fill-hash, .diagram .dg-fill-proof { fill: var(--dg-fill-2); }
+.diagram .dg-tint-secret { fill: var(--tint-secret); }
+.diagram .dg-tint-public { fill: var(--tint-public); }
+.diagram .dg-tint-hash { fill: var(--tint-hash); }
+.diagram .dg-tint-proof { fill: var(--tint-proof); }
+/* Icons (scripts/lib/figures/icons.mjs): one stroke, in ink, in a diagram
+   or on the page. */
+.dg-icon, .icon { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.diagram .dg-icon { color: var(--ink); }
+/* The sheet of symbols and arrowheads a page's drawings refer to takes no
+   room, and is not display: none, which would hide what refers to it. */
+.sheet { position: absolute; width: 0; height: 0; overflow: hidden; }
+.diagram .dg-glyph { font-size: 17px; font-weight: 600; font-style: italic; }
+.diagram .dg-item { font-size: 12px; font-weight: 600; }
+.diagram .dg-step-label { font-weight: 600; }
+.diagram .dg-part-number { font-size: 11px; font-weight: 700; }
 /* Legend of the roles a diagram uses, under the diagram. */
 .legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); list-style: none; padding: 0; font-size: var(--step--1); }
 .legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
@@ -409,9 +464,8 @@ th { font-weight: 600; background: var(--surface-2); }
 .sl-terms { padding-left: var(--space-5); margin: 0 0 var(--space-3); }
 .sl-terms li { margin-bottom: var(--space-2); }
 .interactive input[type="text"].quantity { width: 11rem; font-family: var(--mono); }
-.builds-on { font-size: var(--step--1); margin-top: 0; }
 
-/* ---------- Maps (schemes drawn as their building blocks) ----------
+/* ---------- Maps (how a scheme's blocks fit together) ----------
    Two layouts are drawn; one shows. Both are 1:1 and scroll rather than
    shrink. Text sizes match the build's measurements (figures/common.mjs). */
 .map-section { margin: var(--space-4) 0 var(--space-5); }
@@ -464,21 +518,13 @@ th { font-weight: 600; background: var(--surface-2); }
 .map-legend-line { flex: none; }
 .map-meta { font-size: var(--step--1); color: var(--ink-muted); }
 .map-hint { display: none; font-size: var(--step--1); color: var(--ink-muted); margin: 0 0 var(--space-2); }
-.map-block { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-3) var(--space-4); margin: 0 0 var(--space-3); background: var(--surface); }
-.map-block h3 { margin: 0 0 var(--space-1); }
-.map-block h3:focus { outline: none; }
-.map-block .eyebrow { margin: 0; }
-.map-block .purpose { margin: 0 0 var(--space-1); }
-.map-block .verdict-line { margin: 0 0 var(--space-2); font-size: var(--step--1); color: var(--ink-muted); }
-.map-block .layer { margin-top: var(--space-2); }
-.map-back { margin: var(--space-2) 0 0; font-size: var(--step--1); }
 .goals { list-style: none; padding: 0; margin: 0; }
-.goal { border-left: 3px solid var(--line); padding-left: var(--space-3); margin: 0 0 var(--space-3); }
+.goal { border-left: 3px solid var(--line); padding-left: var(--space-3); margin: 0 0 var(--space-3); max-width: none; }
 .goal > p { margin: 0 0 var(--space-1); }
 /* A recomputed rule can be one long pattern (an import layer's regular
    expression): it breaks anywhere rather than widening a phone's page. */
 .goal .evidence li > div, .made li { overflow-wrap: anywhere; }
-.vchip { display: inline-block; font-size: var(--step--1); font-weight: 600; border: 1px solid currentColor; border-radius: 999px; padding: 0 var(--space-2); margin-right: var(--space-1); white-space: nowrap; }
+.vchip { display: inline-block; font-size: var(--step--1); font-weight: 600; border: 1px solid currentColor; border-radius: 999px; padding: 0 var(--space-2); margin-right: var(--space-1); white-space: nowrap; background: var(--surface); }
 .vchip-proved, .vchip-checked { color: var(--st-proved); }
 .vchip-assumption { color: var(--st-assume); }
 .vchip-tested { color: var(--st-tested); }
@@ -486,11 +532,149 @@ th { font-weight: 600; background: var(--surface-2); }
 .vchip-none { color: var(--st-planned); border-style: dashed; }
 .vchip-fails { color: var(--st-statement); border-width: 2px; }
 table.compact { font-size: var(--step--1); }
-/* With script, the panel shows the selected block only, below the map. */
+
+/* With script the map draws one block's lines at a time: the selected
+   block's, or those of the box under the pointer or the keyboard. Without
+   script every line is drawn. What the selection is shows under the map. */
 .js .map-hint { display: block; }
-.js .map-panel .map-block { display: none; }
-.js .map-panel .map-block.is-selected { display: block; border-color: var(--accent); }
-.js .map-panel:not(.has-selection) { display: none; }
+.js .map-svg .map-edge { visibility: hidden; }
+.js .map-svg .map-edge.is-lit { visibility: visible; }
+.map-info { margin-top: var(--space-3); }
+.map-info-item { border: 2px solid var(--accent); border-radius: var(--radius); background: var(--surface); padding: var(--space-3) var(--space-4); }
+.map-info-item > :last-child { margin-bottom: 0; }
+.map-info-item p, .map-info-item ul { margin-bottom: var(--space-2); }
+.map-info-item ul { padding-left: 1.2rem; font-size: var(--step--1); }
+.map-info-title { font-size: var(--step-1); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
+.map-info-title .eyebrow { margin: 0; }
+html:not(.js) .map-info { display: none; }
+
+/* ---------- Scheme pages: story, anatomy, block cards ----------
+   A scheme page leads with pictures: the scheme in three acts, then what a
+   key and a signature are made of, to scale, then every building block as
+   a card that opens. The map of how the blocks fit comes after them. */
+.icon { flex: none; vertical-align: -0.3em; }
+
+.page-jump { margin: 0 0 var(--space-4); overflow-x: auto; scrollbar-width: thin; }
+.page-jump ul { list-style: none; display: flex; gap: var(--space-2); margin: 0; padding: 0 0 var(--space-1); }
+.page-jump li { flex: none; max-width: none; }
+.page-jump a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 var(--space-3); border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); text-decoration: none; font-size: var(--step--1); font-weight: 600; white-space: nowrap; }
+.page-jump a:hover { border-color: var(--accent); background: var(--dg-fill-2); }
+
+.section-lede { color: var(--ink-muted); }
+/* The reading level needs script; the stylesheet shows it once script runs. */
+.reading-level { display: none; align-items: center; gap: var(--space-2); font-size: var(--step--1); color: var(--ink-muted); }
+.js .reading-level { display: inline-flex; }
+.page-head .reading-level { margin-top: var(--space-2); }
+
+/* The story. Tabs choose an act once script runs; without it the acts
+   follow one another under their headings. */
+.story, .anatomy, .blocks, .map-section, .map-more { scroll-margin-top: 4.5rem; }
+.story-intro { color: var(--ink-muted); }
+/* One key for the whole story: the colours mean the same in every step. */
+.story-key { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin: 0 0 var(--space-4); font-size: var(--step--1); color: var(--ink-muted); }
+.story-key-label { font-weight: 600; }
+.story-key .legend { margin: 0; }
+.tabs { display: none; gap: var(--space-2); margin: 0 0 var(--space-4); }
+.js .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+.tab { font: inherit; font-weight: 600; cursor: pointer; min-height: 3rem; padding: var(--space-2); border: 1px solid var(--line); border-bottom-width: 3px; border-radius: var(--radius); background: var(--surface); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; line-height: 1.2; text-align: center; }
+.tab:hover { border-color: var(--accent); background: var(--dg-fill-2); }
+.tab[aria-pressed="true"] { border-color: var(--accent); background: var(--dg-fill-2); }
+.tab-n, .act-n, .step-n { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 0.8em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.step-n { background: var(--surface-2); color: var(--ink); border: 1px solid var(--ink-muted); }
+@media (min-width: 40rem) { .tab { flex-direction: row; gap: var(--space-2); } }
+.js [data-tabs] > [data-pane]:not(.is-current) { display: none; }
+.story-act { scroll-margin-top: 4.5rem; }
+.story-act > h3 { margin-top: var(--space-4); display: flex; align-items: center; gap: var(--space-2); }
+.story-act > h3:focus { outline: none; }
+.js .story-act > h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.act-summary { font-size: var(--step-1); line-height: 1.4; max-width: 46ch; }
+.story-steps { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: grid; gap: var(--space-4); }
+.story-step { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: var(--space-3); scroll-margin-top: 4.5rem; }
+.step-picture .figure { margin: 0; }
+.step-text h4 { font-size: var(--step-1); margin: 0 0 var(--space-2); display: flex; align-items: baseline; gap: var(--space-2); }
+.step-text > :last-child { margin-bottom: 0; }
+.step-blocks { font-size: var(--step--1); color: var(--ink-muted); }
+.analogy { border-left: 4px solid var(--dg-hash); background: var(--tint-hash); color: var(--ink); padding: var(--space-2) var(--space-3); border-radius: 0 var(--radius) var(--radius) 0; }
+.story-next { margin: 0; }
+@media (min-width: 56rem) {
+  .story-step { grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); gap: var(--space-5); padding: var(--space-4); align-items: start; }
+  .story-step .step-text { padding-top: var(--space-2); }
+}
+
+/* The anatomy: the drawing, and beside it (below it on a phone) what each
+   numbered part is. */
+.pick { display: none; align-items: center; flex-wrap: wrap; gap: var(--space-2); font-size: var(--step--1); font-weight: 600; }
+.js .pick { display: flex; }
+.pick select { font: inherit; font-weight: 400; min-height: 2.75rem; padding: 0 var(--space-3); border: 1px solid var(--ink-muted); border-radius: var(--radius); background: var(--surface); color: var(--ink); max-width: 100%; min-width: 0; }
+.anatomy-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin-bottom: var(--space-4); }
+.anatomy-cases .figure { margin: 0; }
+.anatomy-string h3 { font-size: var(--step-0); margin: 0 0 var(--space-2); }
+.anatomy-string + .anatomy-string { margin-top: var(--space-4); }
+.anatomy-parts { margin: 0; padding-left: 1.6rem; font-size: var(--step--1); }
+.anatomy-parts li { margin-bottom: var(--space-1); }
+.more-link { white-space: nowrap; }
+@media (min-width: 60rem) {
+  .anatomy-body { grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+}
+
+/* A block's card: what it is, then one fold with everything else. Cards
+   sit two to a row where there is room; an open card takes the row. */
+.lane-title { font-size: var(--step-0); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); margin: var(--space-5) 0 var(--space-3); padding-bottom: var(--space-1); border-bottom: 1px solid var(--line); }
+.cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); align-items: start; }
+@media (min-width: 52rem) {
+  /* Dense: when an open card takes a row of its own, the next card moves up beside the one before it. */
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); grid-auto-flow: row dense; }
+  .cards > .map-block:has(> .block-fold[open]) { grid-column: 1 / -1; }
+}
+.map-block { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-3) var(--space-4); background: var(--surface); scroll-margin-top: 4.5rem; min-width: 0; }
+.map-block:target { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.block-head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); align-items: center; margin-bottom: var(--space-2); }
+.block-head .eyebrow { grid-column: 1 / -1; margin: 0; font-size: 0.75rem; }
+.block-head .block-title { grid-column: 1 / -1; margin: 0; font-size: var(--step-1); }
+.block-head .block-icon ~ .eyebrow, .block-head .block-icon ~ .block-title { grid-column: 2; }
+.block-head .block-title:focus { outline: none; }
+.block-icon { grid-column: 1; grid-row: 1 / span 2; display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border-radius: var(--radius); background: var(--dg-fill-2); color: var(--accent-ink); }
+.block-icon .icon { width: 1.75rem; height: 1.75rem; vertical-align: 0; }
+.map-block .purpose { margin: 0 0 var(--space-2); }
+.map-block .verdict-line { margin: 0 0 var(--space-3); font-size: var(--step--1); color: var(--ink-muted); display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.map-block .verdict-line .vchip { margin: 0; }
+.block-fold > summary { font-size: var(--step--1); }
+.block-how { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin-bottom: var(--space-3); }
+.block-picture .figure { margin: 0; }
+.block-text > :last-child, .block-part > :last-child { margin-bottom: 0; }
+.block-text { margin-bottom: var(--space-3); }
+.block-how .block-text { margin-bottom: 0; }
+.builds-on { font-size: var(--step--1); color: var(--ink-muted); margin-top: 0; }
+.block-part { border-top: 1px solid var(--line); padding-top: var(--space-3); margin-top: var(--space-3); }
+.block-part h5 { font-size: var(--step-0); margin: 0 0 var(--space-2); }
+.block-part h5:not(:first-child) { margin-top: var(--space-3); }
+.block-part > ul:not(.goals):not(.claims) { padding-left: 1.2rem; font-size: var(--step--1); }
+.map-block .layer { margin-top: var(--space-2); }
+@media (min-width: 60rem) {
+  .block-fold[open] { padding-top: 0; }
+  .block-how { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+}
+.map-more > h2 { margin-top: var(--space-6); }
+
+/* A concept page: each section is a card that leads with one sentence and
+   its picture; the text sits beside the picture from 60rem up (the
+   .block-how grid above). */
+.concept-body > p { max-width: var(--measure); }
+.concept-section .section-title { margin-top: 0; font-size: var(--step-1); display: flex; align-items: baseline; gap: var(--space-2); }
+.concept-section .section-title .step-n { flex: none; }
+.section-lead { font-size: var(--step-1); line-height: 1.4; color: var(--ink-muted); max-width: 44ch; margin-bottom: var(--space-4); }
+.concept-section .block-picture > * + * { margin-top: var(--space-3); }
+.concept-section .block-picture .interactive { margin-bottom: 0; }
+.concept-section .in-assay h3 { font-size: var(--step-0); margin: 0 0 var(--space-2); }
+.title-icon { display: inline-flex; vertical-align: -0.12em; color: var(--accent-ink); }
+.title-icon .icon { width: 1em; height: 1em; }
+/* A card on a listing: its icon beside its title, and for a scheme the
+   icons of its blocks as a strip. */
+.card-head { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
+.card-head h3 { margin: 0; }
+.card-strip { display: flex; flex-wrap: wrap; gap: var(--space-2); color: var(--ink-muted); }
+.card-strip .icon { vertical-align: 0; }
+th .icon { color: var(--accent-ink); vertical-align: -0.25em; }
 
 /* ---------- Expandable sections ----------
    Every <details> on the site opens from a summary that looks like a
@@ -525,8 +709,10 @@ details[open] > summary { margin-bottom: var(--space-2); }
   .diagram text, .seed-leaf text { fill: CanvasText; }
   .diagram .dg-box, .diagram .dg-box-2, .seed-node, .seed-leaf rect { fill: Canvas; stroke: CanvasText; }
   .seed-node.is-published, .seed-leaf.is-revealed rect { fill: Highlight; stroke: Highlight; }
+  .diagram .dg-tile, .diagram .dg-part { fill: Canvas; stroke: CanvasText; }
+  .diagram .dg-icon { color: CanvasText; }
   .diagram .dg-arrow { stroke: CanvasText; }
-  .diagram .dg-arrow-head { fill: CanvasText; }
+  .dg-arrow-head { fill: CanvasText; }
   .diagram .dg-region { fill: Canvas; stroke: Highlight; }
   .diagram .dg-lifeline, .diagram .dg-tree-edge, .diagram .dg-matrix-bracket, .diagram .dg-brace { stroke: CanvasText; }
   /* A role is a colour; without colours a box with a role keeps its thicker
@@ -538,19 +724,23 @@ details[open] > summary { margin-bottom: var(--space-2); }
   .map-arrow { fill: CanvasText; }
   .map-svg.has-selection .map-edge.is-lit, .map-svg.has-selection .map-node.is-selected rect, .map-node:focus-visible rect { stroke: Highlight; }
   .vchip { forced-color-adjust: none; color: CanvasText; border-color: CanvasText; background: Canvas; }
+  .tab[aria-pressed="true"] { forced-color-adjust: none; border-color: Highlight; background: Canvas; color: CanvasText; }
+  .tab-n, .act-n, .step-n { forced-color-adjust: none; background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+  .map-info-item, .map-block:target { border-color: Highlight; }
+  .analogy { border-left-color: CanvasText; }
 }
 @media print {
-  .site-header, .header-tools, .toc, .skip-link, .interactive .controls { display: none !important; }
+  .site-header, .footer-tools, .toc, .skip-link, .interactive .controls, .page-jump, .tabs, .pick, .reading-level, .story-next, .map-info, .map-hint { display: none !important; }
   body { background: #fff; color: #000; }
   a { color: #000 !important; }
-  .block details { display: block; }
-  .block, .card { break-inside: avoid; }
-  /* Paper has no clicks: every block of a map prints, whatever is selected,
-     with every layer open, and the controls that open them go. */
-  .js .map-panel, .js .map-panel:not(.has-selection), .js .map-panel .map-block { display: block; }
-  .js .map-panel .map-block.is-selected { border-color: var(--line); }
-  .map-svg.has-selection .map-edge { opacity: 1; }
-  .map-hint { display: none !important; }
+  .block, .card, .story-step { break-inside: avoid; }
+  /* Paper has no clicks: every act of a story prints, every line of a map,
+     and every layer open, and the controls that open them go. */
+  .js [data-tabs] > [data-pane]:not(.is-current) { display: block; }
+  .js .story-act > h3 { position: static; width: auto; height: auto; clip-path: none; }
+  .js .map-svg .map-edge { visibility: visible; opacity: 1; }
+  .cards { display: block; }
+  .map-block { margin-bottom: var(--space-3); }
   details::details-content { content-visibility: visible; }
   summary { border: 0; background: none; padding-left: 0; }
   summary::before, summary::after { content: none; }
@@ -567,3 +757,38 @@ details[open] > summary { margin-bottom: var(--space-2); }
 .provenance dt { font-weight: 600; color: var(--ink); }
 .provenance dd { margin: 0; overflow-wrap: anywhere; }
 .plain-list { list-style: none; padding: 0; margin: 0; }
+
+/* ---------- Hand-written pages: the home page and "Start here" ---------- */
+/* Text beside its picture where there is room, above it on a phone. */
+.primer, .hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.primer { margin-top: var(--space-6); scroll-margin-top: 4.5rem; }
+.primer h2, #ideas h2, #checked h2, #reading h2 { margin-top: 0; display: flex; align-items: baseline; gap: var(--space-2); }
+#ideas, #checked, #reading { margin-top: var(--space-6); scroll-margin-top: 4.5rem; }
+.primer-picture .figure, .hero-picture .figure, .primer-ideas .figure { margin: 0; }
+.primer-ideas .card h3 { display: flex; align-items: center; gap: var(--space-2); }
+.primer-ideas .card .figure { margin-bottom: var(--space-3); }
+.hero h1 { font-size: var(--step-2); }
+.hero-actions, .next-steps { margin-bottom: 0; }
+.next-steps { padding-left: 1.4rem; margin-bottom: var(--space-4); }
+.next-steps li { margin-bottom: var(--space-2); }
+.card h3 .icon { color: var(--accent-ink); margin-right: var(--space-1); }
+.card-go { color: var(--accent-ink); font-weight: 600; font-size: var(--step--1); }
+.card-go::after { content: " →"; content: " →" / ""; }
+@media (min-width: 56rem) {
+  .primer, .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 23rem); gap: var(--space-6); align-items: center; }
+  .hero h1 { font-size: var(--step-3); }
+}
+
+/* A figure is 280 pixels wide and is drawn at 1:1. On the narrowest phones a
+   card's padding would leave it less than that, so there a story's step is
+   a flat row and a card's picture runs to the card's edges. (max-width is
+   used here because the rule exists only for narrow screens.) */
+@media (max-width: 23.99rem) {
+  .story .story-step { border-width: 1px 0 0; border-radius: 0; background: none; padding: var(--space-4) 0 0; }
+  .map-block .block-picture { margin-inline: calc(-1 * var(--space-4)); }
+  .map-block .block-picture figcaption { padding-inline: var(--space-4); }
+  .concept-section .block-picture { margin-inline: calc(-1 * var(--space-4)); }
+  .concept-section .block-picture figcaption, .concept-section .block-picture .interactive { padding-inline: var(--space-4); }
+  .primer-ideas .card .figure { margin-inline: calc(-1 * var(--space-5)); }
+  .primer-ideas .card .figure figcaption { padding-inline: var(--space-5); }
+}

@@ -1,0 +1,91 @@
+<!-- title: Start here — Assay, explained -->
+<!-- description: What a digital signature is, why new schemes are needed, the three ideas every scheme on this site uses, and how to read a page, in pictures. -->
+<!-- nav: start -->
+<div class="container">
+      <header class="page-head">
+        <p class="eyebrow">Start here</p>
+        <h1>Signatures in five pictures</h1>
+        <p class="lede">No background needed. Five short sections, each with one picture, cover what the rest of the site takes for granted.</p>
+      </header>
+      <nav class="page-jump" aria-label="On this page"><ul><li><a href="#signature">A signature</a></li><li><a href="#quantum">Post-quantum</a></li><li><a href="#ideas">Three ideas</a></li><li><a href="#checked">What is checked</a></li><li><a href="#reading">Reading a page</a></li></ul></nav>
+
+      <section class="primer" id="signature" aria-labelledby="signature-heading">
+        <div class="primer-text">
+          <h2 id="signature-heading"><span class="step-n">1</span> What a digital signature is</h2>
+          <p>A signature scheme is three procedures. <strong>Key generation</strong> makes a pair of keys: a secret key, which the signer keeps, and a public key, which anyone may have. <strong>Signing</strong> takes a message and the secret key and gives a signature. <strong>Verifying</strong> takes the message, the signature and the public key, and answers yes or no.</p>
+          <p>The aim is that only the holder of the secret key can make a signature that verifies, and that a signature for one message does not verify for any other. Nothing in the signature or the public key should help anyone find the secret key.</p>
+        </div>
+        <div class="primer-picture">
+          <!-- figure:start/signature Read from top to bottom. The secret key never leaves the signer’s column. -->
+        </div>
+      </section>
+
+      <section class="primer" id="quantum" aria-labelledby="quantum-heading">
+        <div class="primer-text">
+          <h2 id="quantum-heading"><span class="step-n">2</span> What “post-quantum” means</h2>
+          <p>Every signature scheme rests on a mathematical problem that is easy to set up and believed to be infeasible to solve. The schemes in wide use today rest on factoring large numbers or on discrete logarithms, and a large enough quantum computer would solve both.</p>
+          <p>A <em>post-quantum</em> scheme rests on a different kind of problem, for which no fast algorithm is known, quantum or not. That is a statement about what is known. No scheme on this site, and no scheme in use anywhere, comes with a proof that its problem is hard.</p>
+        </div>
+        <div class="primer-picture">
+          <!-- figure:start/quantum The schemes on this site rest on problems about error-correcting codes and about block ciphers such as AES. -->
+        </div>
+      </section>
+
+      <section id="ideas" aria-labelledby="ideas-heading">
+        <h2 id="ideas-heading"><span class="step-n">3</span> Three ideas every scheme here uses</h2>
+        <p>The schemes on this site are all built the same way: the signer proves that it knows the secret key without showing it. Three ideas make that possible.</p>
+        <div class="grid grid-3 primer-ideas">
+          <div class="card">
+            <h3><!-- icon:hash --> A hash</h3>
+            <!-- figure:start/hash The same message always gives the same fingerprint. -->
+            <p>A hash function turns a message of any length into a short fingerprint. A good one is designed so that nobody can find a message with a given fingerprint, or two messages with the same one.</p>
+          </div>
+          <div class="card">
+            <h3><!-- icon:envelope --> A commitment</h3>
+            <!-- figure:start/commitment A commitment is often a hash of the value and some randomness. -->
+            <p>A commitment fixes a value now and shows it later. Once sent, the value cannot be changed; until it is opened, it cannot be read.</p>
+            <p class="analogy"><strong>Analogy.</strong> A sealed envelope left on the table.</p>
+          </div>
+          <div class="card">
+            <h3><!-- icon:dice --> A challenge</h3>
+            <!-- figure:start/challenge Someone who does not know the secret can prepare for some challenges, but not for all. -->
+            <p>The prover commits, the verifier asks a random question, and the prover answers. A prover who knows the secret can answer any question; one who does not is caught with a known probability.</p>
+          </div>
+        </div>
+        <p>A signature has no verifier to ask the question. Instead, the question is computed by hashing the commitment together with the message, so the signer cannot choose it. This step is called the <a href="concepts/fiat-shamir.html">Fiat–Shamir transform</a>, and it is why a signature is bound to its message.</p>
+      </section>
+
+      <section id="checked" aria-labelledby="checked-heading">
+        <h2 id="checked-heading"><span class="step-n">4</span> What “checked” means on this site</h2>
+        <p><a href="how-it-works.html">Assay</a> writes parts of these schemes in Lean, a language in which a computer checks every step of a proof. Each block of a scheme lists its goals, and next to each goal the site says what the evidence for it establishes, in one of these words. The word is the signal; the colour only repeats it.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">On a goal</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><span class="vchip vchip-proved">Proved</span></td><td>A theorem, checked by Lean’s kernel (the small program that checks every proof), establishes the goal.</td></tr>
+              <tr><td><span class="vchip vchip-assumption">Proved under assumption</span></td><td>A theorem establishes it if a named assumption holds, such as a problem being hard. The assumption is always named.</td></tr>
+              <tr><td><span class="vchip vchip-checked">Checked: meets</span></td><td>A calculation this site reruns from published parameters gives the stated value.</td></tr>
+              <tr><td><span class="vchip vchip-tested">Tested</span></td><td>Executable code passes tests. A test is not a proof.</td></tr>
+              <tr><td><span class="vchip vchip-stated">Stated, not proved</span></td><td>The goal is written down precisely, with no proof yet.</td></tr>
+              <tr><td><span class="vchip vchip-none">No evidence</span></td><td>Nothing cited bears on the goal yet. This is not a failure; it says the work has not been done or is not public.</td></tr>
+              <tr><td><span class="vchip vchip-fails">Fails</span></td><td>A check or a cited test fails, or a refutation has been published.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout callout-warn">
+          <p>A security theorem never says “this scheme cannot be broken”. It says that breaking the scheme takes solving a named problem. Reading that as security is the assumption that the problem is hard.</p>
+        </div>
+      </section>
+
+      <section id="reading" aria-labelledby="reading-heading">
+        <h2 id="reading-heading"><span class="step-n">5</span> How to read a scheme’s page</h2>
+        <ol class="next-steps">
+          <li><strong>In pictures.</strong> The scheme in three acts (make keys, sign, verify), one picture a step.</li>
+          <li><strong>Sizes.</strong> What a public key and a signature are made of, drawn to scale.</li>
+          <li><strong>Building blocks.</strong> One card for each part. Open a card for its picture, how it works, and what Assay proves or checks about it.</li>
+          <li><strong>How they fit.</strong> A map of which block uses which.</li>
+        </ol>
+        <p>Every explanation comes twice: <em>Plain</em>, in words, and <em>Precise</em>, as the specification states it. The switch is on each page; a single explanation can also be opened on its own.</p>
+        <p><a class="btn btn-primary" href="schemes/faest.html">See FAEST in pictures</a> <a class="btn" href="schemes/index.html">All schemes</a> <a class="btn" href="concepts/index.html">Shared ideas</a></p>
+      </section>
+    </div>

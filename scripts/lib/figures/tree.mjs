@@ -14,11 +14,12 @@
 
 import { esc, isInt, isText, checkRole, textWidth, boxRole, centred, MAX_WIDTH } from './common.mjs';
 
-const PAD = 16;
+/* Eight leaves come to 280 pixels, which fits a 320-pixel phone at 1:1. */
+const PAD = 12;
 const LEVEL_H = 56;
 const NODE_H = 26;
 
-const slot = (spec) => Math.max(34, ...Object.values(spec.labels ?? {}).map((t) => textWidth(t, 'mono') + 12));
+const slot = (spec) => Math.max(32, ...Object.values(spec.labels ?? {}).map((t) => textWidth(t, 'mono') + 12));
 const leafCount = (spec) => spec.leaves ?? 2 ** spec.depth;
 const levelOf = (n) => Math.floor(Math.log2(n));
 

@@ -3,6 +3,7 @@
   "id": "group-actions",
   "order": 1,
   "title": "Group actions and the identification round",
+  "icon": "repeat",
   "summary": "How a signer proves it knows a secret map between two public objects, one coin flip at a time, without showing the map, run here on a toy code.",
   "references": {
     "by": {
@@ -23,25 +24,141 @@
       "id": "actions",
       "title": "Moves on objects",
       "status": "written",
+      "lead": "The secret key is a move, and the public key is an object together with where the move takes it.",
+      "figure": {
+        "type": "scene",
+        "title": "A move carries one object to another",
+        "description": "A public object x₀ and a secret move g. Applying the move to x₀ gives the object x₁ = g·x₀, which is public too. The public key is the pair of objects and the secret key is the move.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "grid",
+                "label": "object x₀",
+                "sub": "public",
+                "role": "public"
+              },
+              {
+                "icon": "key",
+                "label": "move g",
+                "sub": "the secret key",
+                "role": "secret"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "repeat",
+              "label": "apply the move"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "grid",
+                "label": "object x₁ = g·x₀",
+                "sub": "public",
+                "role": "public"
+              }
+            ]
+          }
+        ]
+      },
+      "figureCaption": "It can be easy to check a proposed move and hard to find one.",
       "plain": [
-        "A *group action* is a set of moves that act on objects. Doing one move and then another is again a move, doing nothing is a move, and every move can be undone. For linear codes, the objects are codes and the moves shuffle and rescale the positions of every word.",
-        "Two objects are *equivalent* when some move carries one to the other. Given two equivalent objects, it can be easy to check a proposed move and hard to find one. That gap is what a signature built on a group action rests on: the secret key is a move, and the public key is an object together with where the move takes it."
+        "A *group action* is a set of moves that act on objects. Doing one move and then another is again a move, doing nothing is a move, and every move can be undone.",
+        "For linear codes, the objects are codes and the moves shuffle and rescale the positions of every word.",
+        "Two objects are *equivalent* when some move carries one to the other.",
+        "Given two equivalent objects, it can be easy to check a proposed move and hard to find one. That gap is what a signature built on a group action rests on: the secret key is a move, and the public key is an object together with where the move takes it."
       ],
       "precise": [
         "A group $G$ acts on a set $X$ by $(g, x) ↦ g·x$ with $1·x = x$ and $(g h)·x = g·(h·x)$. The orbit of $x$ is $G·x = \\{g·x : g ∈ G\\}$; two points are equivalent when they lie in one orbit. The relation behind the signatures is $R = \\{((x_0, x_1), g) : g·x_0 = x_1\\}$, and finding a witness $g$ for a given pair is the search problem the key distribution makes hard, or not.",
         "For linear codes, $G$ is the group of $n × n$ monomial matrices over $F_q$ (a permutation times an invertible diagonal matrix), acting on $k$-dimensional codes $C ⊆ F_q^n$ by $C ↦ C Q$. A code is written by a generator matrix, and its reduced row echelon form is a canonical form for row operations, so $RREF(G Q)$ names the code $C Q$ whatever generator matrix $G$ of $C$ was used."
       ],
       "specRef": "[by] for group actions as a basis for cryptography",
-      "claims": ["linear-codes", "mce-problem", "canonical-form", "gi-to-mce"]
+      "claims": [
+        "linear-codes",
+        "mce-problem",
+        "canonical-form",
+        "gi-to-mce"
+      ]
     },
     {
       "id": "round",
       "title": "One round: answering a coin flip",
       "status": "written",
       "interactive": "identification-round",
+      "lead": "The prover commits with a fresh random move, the verifier flips a coin, and the prover answers with a move the verifier can check.",
+      "figure": {
+        "type": "scene",
+        "title": "One round between a prover and a verifier",
+        "description": "The prover picks a fresh random move Q̃ and sends the commitment: where Q̃ takes the public code G₀. The verifier flips a coin and sends 0 or 1. The prover sends a move: Q̃ on 0, and Q⁻¹Q̃ on 1. The verifier checks that the move takes G₀, on 0, or G₁, on 1, to the commitment.",
+        "columns": [
+          {
+            "id": "prover",
+            "label": "Prover",
+            "role": "secret"
+          },
+          {
+            "id": "verifier",
+            "label": "Verifier",
+            "role": "public"
+          }
+        ],
+        "rows": [
+          {
+            "step": {
+              "at": "prover",
+              "label": "pick a move Q̃",
+              "role": "hash"
+            }
+          },
+          {
+            "send": {
+              "from": "prover",
+              "to": "verifier",
+              "label": "commitment",
+              "sub": "where Q̃ takes G₀"
+            }
+          },
+          {
+            "step": {
+              "at": "verifier",
+              "label": "flip a coin",
+              "role": "hash"
+            }
+          },
+          {
+            "send": {
+              "from": "verifier",
+              "to": "prover",
+              "label": "0 or 1"
+            }
+          },
+          {
+            "send": {
+              "from": "prover",
+              "to": "verifier",
+              "label": "a move",
+              "sub": "Q̃ on 0, Q⁻¹Q̃ on 1"
+            }
+          },
+          {
+            "step": {
+              "at": "verifier",
+              "label": "check the move",
+              "role": "proof"
+            }
+          }
+        ]
+      },
+      "figureCaption": "The round in three messages. The figure below runs it on a toy code.",
       "plain": [
-        "The prover knows a move $Q$ that carries the public code $G_0$ to the public code $G_1$. It picks a fresh random move $Q̃$ and sends where $Q̃$ takes $G_0$: the commitment. The verifier flips a coin. On 0 the prover sends $Q̃$, which takes $G_0$ to the commitment. On 1 it sends $Q^{−1} Q̃$: first undo the secret, then apply $Q̃$, which takes $G_1$ to the commitment. The verifier checks the move it got.",
-        "Either answer alone is a uniformly random move, so it says nothing about $Q$. A prover without $Q$ can prepare for one side of the coin, never both: answering both for one commitment would mean holding two moves whose combination carries $G_0$ to $G_1$, which is a secret key. So a cheater is caught half the time. Try it: switch the prover to a cheating one and run a thousand rounds."
+        "The prover knows a move $Q$ that carries the public code $G_0$ to the public code $G_1$. It picks a fresh random move $Q̃$ and sends where $Q̃$ takes $G_0$: the commitment.",
+        "The verifier flips a coin. On 0 the prover sends $Q̃$, which takes $G_0$ to the commitment. On 1 it sends $Q^{−1} Q̃$: first undo the secret, then apply $Q̃$, which takes $G_1$ to the commitment. The verifier checks the move it got.",
+        "Either answer alone is a uniformly random move, so it says nothing about $Q$.",
+        "A prover without $Q$ can prepare for one side of the coin, never both: answering both for one commitment would mean holding two moves whose combination carries $G_0$ to $G_1$, which is a secret key. So a cheater is caught half the time.",
+        "Try it: switch the prover to a cheating one and run a thousand rounds."
       ],
       "precise": [
         "With the action written on the left as in Assay: commit $a = h·x_0$ for uniform $h ∈ G$; challenge $c ∈ \\{0, 1\\}$; respond $r = h$ for $c = 0$ and $r = h g^{−1}$ for $c = 1$; accept iff $r·x_c = a$. The figure writes the same round with matrices on the right: $A = RREF(G_0 Q̃)$, $r = Q̃$ or $Q^{−1} Q̃$, and the check $RREF(G_c r) = A$.",
@@ -55,14 +172,55 @@
         "A variant commits to a canonical form of the object under a second, commuting action rather than to the object itself, which lets a response reveal less than a whole move; Assay proves the same three properties for that variant."
       ],
       "specRef": "[gmw] for the round, there on graph isomorphism",
-      "claims": ["ga-sigma", "canon-sigma"]
+      "claims": [
+        "ga-sigma",
+        "canon-sigma"
+      ]
     },
     {
       "id": "toy",
       "title": "The toy in the figure",
       "status": "written",
+      "lead": "The figure runs the round on codes small enough to try every move, so it shows the protocol and not the hardness.",
+      "figure": {
+        "type": "matrix",
+        "title": "The toy’s public code G₀",
+        "description": "A matrix with two rows and four columns over the field with 7 elements, in reduced row echelon form: the first row is 1, 0, 2, 3 and the second row is 0, 1, 4, 5. The first two columns are the identity.",
+        "rows": [
+          [
+            "1",
+            "0",
+            "2",
+            "3"
+          ],
+          [
+            "0",
+            "1",
+            "4",
+            "5"
+          ]
+        ],
+        "brackets": [
+          {
+            "cols": [
+              0,
+              3
+            ],
+            "label": "length 4"
+          },
+          {
+            "rows": [
+              0,
+              1
+            ],
+            "label": "dimension 2"
+          }
+        ]
+      },
+      "figureCaption": "The public code $G_0$ of the figure, with entries modulo 7.",
       "plain": [
-        "The figure uses codes of length 4 and dimension 2 over the field with 7 elements, written as $2 × 4$ matrices in reduced row echelon form. There are $4! · 6^4 = 31{,}104$ moves. The public code $G_0$ is fixed; 48 moves leave it where it is (among them the six that multiply every position by one nonzero number, which do not change a code), so its orbit holds $31{,}104 / 48 = 648$ codes, and every commitment is one of them.",
+        "The figure uses codes of length 4 and dimension 2 over the field with 7 elements, written as $2 × 4$ matrices in reduced row echelon form. There are $4! · 6^4 = 31{,}104$ moves.",
+        "The public code $G_0$ is fixed; 48 moves leave it where it is (among them the six that multiply every position by one nonzero number, which do not change a code), so its orbit holds $31{,}104 / 48 = 648$ codes, and every commitment is one of them.",
         "A toy this small is no secret: all 31,104 moves can be tried in a moment. It shows the protocol, not the hardness."
       ],
       "precise": [

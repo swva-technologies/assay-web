@@ -22,9 +22,9 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=5284867fb4fa">
-  <script src="../js/theme.js?v=ef816087da08"></script>
-  <script type="module" src="../js/app.js?v=f14739465126"></script>
+  <link rel="stylesheet" href="../css/assay.css?v=03004064374a">
+  <script src="../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -33,92 +33,202 @@
       <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../images/logo-light.png?v=c5f990b01b82" alt="Assay, explained: overview" width="77" height="120"><img class="brand-logo on-dark" src="../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, explained: overview" width="77" height="120"></a>
       <nav class="site-nav" aria-label="Main">
         <ul>
-          <li><a href="../index.html">Overview</a></li>
-          <li><a href="../how-it-works.html">How Assay works</a></li>
+          <li><a href="../start.html"><span class="nav-long">Start here</span><span class="nav-short">Start</span></a></li>
           <li><a href="../schemes/index.html">Schemes</a></li>
           <li><a href="../concepts/index.html" aria-current="page">Concepts</a></li>
+          <li><a href="../how-it-works.html"><span class="nav-long">How Assay works</span><span class="nav-short">Assay</span></a></li>
         </ul>
       </nav>
-      <div class="header-tools">
-        <div id="reading-level" class="segmented" role="group" aria-label="Reading level" hidden>
-          <button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button>
-          <button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button>
-        </div>
-        <button id="theme-toggle" class="toggle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span class="visually-hidden">Dark theme</span></button>
-      </div>
     </div>
   </header>
   <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-bits" viewBox="0 0 24 24"><path d="M7 4.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M12 4.3v6.4M17 4.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M7 13.3v6.4M12 13.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M17 13.3v6.4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M7.5 12.3l3 3 6-6.3"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol><symbol id="i-xor" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M12 3.5v17M3.5 12h17"/></symbol></defs></svg>
     <div class="container">
       <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Concepts</a></li><li aria-current="page">Binary fields</li></ol></nav>
       <header class="page-head">
         <p class="eyebrow">Concept</p>
-        <h1>Binary fields</h1>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-xor"/></svg></span> Binary fields</h1>
         <p class="lede">Bytes and longer bit strings can be added and multiplied so that every rule of ordinary arithmetic holds and every nonzero value can be divided by. AES lives in such a field, and so do FAEST and SDitH.</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="Reading level">
+            <span class="reading-level-label">Read it</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button></span>
+          </div>
       </header>
-      <div class="with-toc">
-        <nav class="toc" aria-label="On this page">
-          <ol>
-            <li><a href="#polynomials">Bytes as polynomials</a></li>
-            <li><a href="#multiply">Multiplying: a product, then a remainder</a></li>
-            <li><a href="#moduli">Why the modulus must be irreducible</a></li>
-            <li><a href="#used-by">Where the schemes use it</a></li>
-            <li><a href="#provenance">Where this page comes from</a></li>
-          </ol>
-        </nav>
-        <div>
+      <nav class="page-jump" id="page-jump" aria-label="On this page"><ul><li><a href="#polynomials">1 Bytes as polynomials</a></li><li><a href="#multiply">2 Multiplying: a product, then a remainder</a></li><li><a href="#moduli">3 Why the modulus must be irreducible</a></li><li><a href="#used-by">In the schemes</a></li><li><a href="#provenance">Sources</a></li></ul></nav>
+      <div class="concept-body">
         
-        <article class="block" id="polynomials" aria-labelledby="polynomials-title">
-          <h3 id="polynomials-title"><span class="block-number">01</span> Bytes as polynomials</h3>
-          
-          
-          
-          <p class="provenance review">Not yet reviewed.</p>
-          <div class="plain"><p>Read the eight bits of a byte as the coefficients of a polynomial: bit <span class="math">i</span> is the coefficient of <span class="math">x<sup>i</sup></span>, and each coefficient is 0 or 1. The byte <code>0x57</code>, bits <code>01010111</code>, is <span class="math">x<sup>6</sup> + x<sup>4</sup> + x<sup>2</sup> + x + 1</span>. Coefficients are added modulo 2, so <span class="math">1 + 1 = 0</span> and adding two bytes is XOR: no carries, ever.</p></div>
+        <article class="block concept-section" id="polynomials" aria-labelledby="polynomials-title">
+          <h2 class="section-title" id="polynomials-title"><span class="step-n">1</span> Bytes as polynomials</h2>
+          <p class="section-lead">A byte is read as a polynomial whose eight coefficients are its bits, and adding two bytes is XOR.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="polynomials-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="273" height="140" viewBox="0 0 273 140" role="img" aria-labelledby="polynomials-figure-title polynomials-figure-desc">
+<title id="polynomials-figure-title">Two bytes as polynomials, and their sum</title><desc id="polynomials-figure-desc">Three rows of eight bits under the powers x⁷ down to x⁰. The byte 0x57 has bits 01010111, the coefficients of x⁶ + x⁴ + x² + x + 1. The byte 0x83 has bits 10000011. Adding the two rows column by column modulo 2 gives 11010100, the byte 0xd4, which is the XOR of the two bytes.</desc>
+<rect class="dg-region dg-public" x="52" y="97" width="206" height="28" rx="4"/>
+<path class="dg-matrix-bracket" d="M55 36H49V126H55M255 36H261V126H255"/>
+<text class="dg-small" x="64" y="28" text-anchor="middle">x⁷</text>
+<text class="dg-small" x="90" y="28" text-anchor="middle">x⁶</text>
+<text class="dg-small" x="116" y="28" text-anchor="middle">x⁵</text>
+<text class="dg-small" x="142" y="28" text-anchor="middle">x⁴</text>
+<text class="dg-small" x="168" y="28" text-anchor="middle">x³</text>
+<text class="dg-small" x="194" y="28" text-anchor="middle">x²</text>
+<text class="dg-small" x="220" y="28" text-anchor="middle">x</text>
+<text class="dg-small" x="246" y="28" text-anchor="middle">1</text>
+<text class="dg-small" x="41" y="56" text-anchor="end">0x57</text>
+<text class="dg-small" x="41" y="86" text-anchor="end">0x83</text>
+<text class="dg-small" x="41" y="116" text-anchor="end">sum</text>
+<text class="dg-mono dg-cell" x="64" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="90" y="56" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="116" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="142" y="56" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="168" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="194" y="56" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="220" y="56" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="246" y="56" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="64" y="86" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="90" y="86" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="116" y="86" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="142" y="86" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="168" y="86" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="194" y="86" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="220" y="86" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="246" y="86" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="64" y="116" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="90" y="116" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="116" y="116" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="142" y="116" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="168" y="116" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="194" y="116" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="220" y="116" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="246" y="116" text-anchor="middle">0</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-public"></span>public</li></ul>
+            <figcaption>Each column is added on its own, modulo 2, so nothing carries.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>Read the eight bits of a byte as the coefficients of a polynomial: bit <span class="math">i</span> is the coefficient of <span class="math">x<sup>i</sup></span>, and each coefficient is 0 or 1. The byte <code>0x57</code>, bits <code>01010111</code>, is <span class="math">x<sup>6</sup> + x<sup>4</sup> + x<sup>2</sup> + x + 1</span>.</p>
+<p>Coefficients are added modulo 2, so <span class="math">1 + 1 = 0</span> and adding two bytes is XOR: no carries, ever.</p></div>
           <details class="precise" id="polynomials-precise">
             <summary>Precisely</summary>
             <p><span class="math">F<sub>2</sub> = {0, 1}</span> with arithmetic modulo 2. A number below <span class="math">2<sup>bits</sup></span> stands for the polynomial <span class="math">∑ b<sub>i</sub> x<sup>i</sup></span> over <span class="math">F<sub>2</sub></span>, where <span class="math">b<sub>i</sub></span> is its bit <span class="math">i</span>; the sum of two such polynomials is the polynomial of their XOR.</p>
             <p class="provenance">Source: <a href="https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.197.pdf" rel="noopener noreferrer">FIPS 197</a> §3.2 and §4.1</p>
           </details>
+          <p class="provenance review">Not yet reviewed.</p></div></div>
           <div class="in-assay">
-            <h4>What Assay proves or checks about it</h4>
-            <p class="provenance">No Assay result is cited for this block yet.</p>
+            <h3>What Assay proves or checks about it</h3>
+            <p class="provenance">No Assay result is cited for this section yet.</p>
           </div>
         </article>
-<article class="block" id="multiply" aria-labelledby="multiply-title">
-          <h3 id="multiply-title"><span class="block-number">02</span> Multiplying: a product, then a remainder</h3>
-          
-          
-          <figure class="interactive" data-figure="binary-field">
+        <article class="block concept-section" id="multiply" aria-labelledby="multiply-title">
+          <h2 class="section-title" id="multiply-title"><span class="step-n">2</span> Multiplying: a product, then a remainder</h2>
+          <p class="section-lead">Two bytes are multiplied as polynomials, and the result is folded back into eight bits with the rule AES fixes.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="multiply-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="411" viewBox="0 0 280 411" role="img" aria-labelledby="multiply-figure-title multiply-figure-desc">
+<title id="multiply-figure-title">Multiplying two bytes: a product, then a remainder</title><desc id="multiply-figure-desc">The bytes 0x57, the polynomial x⁶ + x⁴ + x² + x + 1, and 0x83, the polynomial x⁷ + x + 1, are multiplied by shifting and XOR, a carry-less product. The result, 0x2b79, has terms up to x¹³ and does not fit in a byte. It is folded down with x⁸ = x⁴ + x³ + x + 1 until eight bits are left: the byte 0xc1.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="73"/>
+<rect class="dg-tile" x="54" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="34" text-anchor="middle">57</text>
+<text class="dg-item" x="74" y="63" text-anchor="middle">first byte</text>
+<text class="dg-small" x="74" y="78" text-anchor="middle">x⁶+x⁴+x²+x+1</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="73"/>
+<rect class="dg-tile" x="186" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="206" y="34" text-anchor="middle">83</text>
+<text class="dg-item" x="206" y="63" text-anchor="middle">second byte</text>
+<text class="dg-small" x="206" y="78" text-anchor="middle">x⁷+x+1</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="103" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-xor" x="22" y="113" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="122" text-anchor="middle">shift and XOR</text>
+<text class="dg-small" x="156" y="138" text-anchor="middle">a carry-less product</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 151V165" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="264" height="73"/>
+<rect class="dg-tile" x="120" y="169" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="128" y="177" width="24" height="24"/>
+<text class="dg-item" x="140" y="224" text-anchor="middle">0x2b79</text>
+<text class="dg-small" x="140" y="239" text-anchor="middle">terms up to x¹³</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 246V260" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="264" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-repeat" x="22" y="274" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="283" text-anchor="middle">fold down from x⁸</text>
+<text class="dg-small" x="156" y="299" text-anchor="middle">x⁸ = x⁴ + x³ + x + 1</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 312V326" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="330" width="264" height="73"/>
+<rect class="dg-tile" x="120" y="330" width="40" height="40" rx="8"/><text class="dg-glyph" x="140" y="356" text-anchor="middle">c1</text>
+<text class="dg-item" x="140" y="385" text-anchor="middle">the product</text>
+<text class="dg-small" x="140" y="400" text-anchor="middle">eight bits again</text>
+</g>
+</svg>
+            </div>
+            <figcaption>FIPS 197’s example, <span class="math">{57} · {83} = {c1}</span>. The figure below does it step by step.</figcaption>
+          </figure><figure class="interactive" data-figure="binary-field">
             <p class="readout">Interactive figure: one multiplication in F_2^8, the AES field, step by step. It needs JavaScript; the text below explains the same thing.</p>
-          </figure>
-          <p class="provenance review">Not yet reviewed.</p>
-          <div class="plain"><p>To multiply two bytes, multiply their polynomials: shift the first left once for each set bit of the second and XOR the copies together (a carry-less product). The result can reach <span class="math">x<sup>14</sup></span>, too big for a byte, so it is reduced: AES fixes <span class="math">x<sup>8</sup> = x<sup>4</sup> + x<sup>3</sup> + x + 1</span>, and the part from <span class="math">x<sup>8</sup></span> up is folded back down until what is left fits in eight bits. The figure does both, step by step, the way Assay&#39;s executable arithmetic does.</p></div>
+          </figure></div><div class="block-text"><div class="plain"><p>To multiply two bytes, multiply their polynomials: shift the first left once for each set bit of the second and XOR the copies together (a carry-less product).</p>
+<p>The result can reach <span class="math">x<sup>14</sup></span>, too big for a byte, so it is reduced: AES fixes <span class="math">x<sup>8</sup> = x<sup>4</sup> + x<sup>3</sup> + x + 1</span>, and the part from <span class="math">x<sup>8</sup></span> up is folded back down until what is left fits in eight bits.</p>
+<p>The figure does both, step by step, the way Assay&#39;s executable arithmetic does.</p></div>
           <details class="precise" id="multiply-precise">
             <summary>Precisely</summary>
             <p><span class="math">F<sub>2<sup>8</sup></sub> = F<sub>2</sub>[x] / (m)</span> with <span class="math">m = x<sup>8</sup> + x<sup>4</sup> + x<sup>3</sup> + x + 1</span>. The product <span class="math">a · b</span> is <span class="math">(a b) mod m</span>: the carry-less product, then the remainder modulo <span class="math">m</span>. Writing a value as <span class="math">h · x<sup>8</sup> + l</span> with <span class="math">l</span> below <span class="math">x<sup>8</sup></span>, it is congruent to <span class="math">l + h · (x<sup>4</sup> + x<sup>3</sup> + x + 1)</span>; repeating while the value has terms at <span class="math">x<sup>8</sup></span> or above leaves the remainder. FIPS 197&#39;s example: <span class="math">{57} · {83} = {c1}</span>.</p>
 <p>Assay&#39;s arithmetic is written on natural numbers for speed (<code>Assay.clmul</code>, <code>Assay.BinaryField.reduce</code>, <code>mul</code>) and proved equal to the algebra: the carry-less product is the product in <span class="math">F<sub>2</sub>[x]</span>, reduction is the remainder modulo the modulus, and the result is multiplication in the quotient ring.</p>
             <p class="provenance">Source: <a href="https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.197.pdf" rel="noopener noreferrer">FIPS 197</a> §4.2</p>
           </details>
+          <p class="provenance review">Not yet reviewed.</p></div></div>
           <div class="in-assay">
-            <h4>What Assay proves or checks about it</h4>
+            <h3>What Assay proves or checks about it</h3>
             <ul class="claims"><li data-claim="assay:binary-field-arith"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/BinaryField/Algebra.lean#L179" rel="noopener noreferrer">Assay.toPoly_clmul</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/BinaryField/Algebra.lean#L318" rel="noopener noreferrer">Assay.BinaryField.toPoly_reduce</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/BinaryField/Algebra.lean#L328" rel="noopener noreferrer">Assay.BinaryField.toPoly_mul</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/BinaryField/Algebra.lean#L411" rel="noopener noreferrer">Assay.BinaryField.elem_mul</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/BinaryField/Algebra.lean#L605" rel="noopener noreferrer">Assay.BinaryField.nonempty_algEquiv_galoisField</a></span> <span class="decl-module">(<code>Assay/BinaryField/Algebra.lean</code>)</span><br>Assay’s executable binary-field arithmetic is the algebra: the carry-less product is the product of polynomials over <span class="math">F<sub>2</sub></span>, reduction is the remainder modulo the modulus, multiplication is multiplication in <span class="math">F<sub>2</sub>[x]</span> modulo the modulus, and with an irreducible modulus that ring is the Galois field with <span class="math">2<sup>bits</sup></span> elements.</div></li></ul>
           </div>
         </article>
-<article class="block" id="moduli" aria-labelledby="moduli-title">
-          <h3 id="moduli-title"><span class="block-number">03</span> Why the modulus must be irreducible</h3>
-          
-          
-          
-          <p class="provenance review">Not yet reviewed.</p>
-          <div class="plain"><p>Every nonzero byte has an inverse (a byte it multiplies to 1) only if the modulus cannot be split into two smaller polynomials, just as every nonzero number has an inverse modulo a prime. AES&#39;s <span class="math">x<sup>8</sup> + x<sup>4</sup> + x<sup>3</sup> + x + 1</span> cannot be split, and AES&#39;s S-box is built on inversion in this field. FAEST and SDitH work in larger fields of the same kind, with 128, 192 or 256 bits, and their moduli are irreducible too; Lean&#39;s kernel checks all four.</p></div>
+        <article class="block concept-section" id="moduli" aria-labelledby="moduli-title">
+          <h2 class="section-title" id="moduli-title"><span class="step-n">3</span> Why the modulus must be irreducible</h2>
+          <p class="section-lead">Every nonzero value has an inverse only if the modulus cannot be split into two smaller polynomials.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="moduli-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="235" viewBox="0 0 280 235" role="img" aria-labelledby="moduli-figure-title moduli-figure-desc">
+<title id="moduli-figure-title">An irreducible modulus makes a field</title><desc id="moduli-figure-desc">Four field sizes: 8 bits, the field of AES, and 128, 192 and 256 bits, the larger fields FAEST and SDitH work in. For each, the modulus cannot be split into two smaller polynomials: it is irreducible. Then every nonzero value has an inverse.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="66" height="58"/>
+<rect class="dg-tile" x="21" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="41" y="34" text-anchor="middle">8</text>
+<text class="dg-item" x="41" y="63" text-anchor="middle">bits</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="74" y="8" width="66" height="58"/>
+<rect class="dg-tile" x="87" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="107" y="34" text-anchor="middle">128</text>
+<text class="dg-item" x="107" y="63" text-anchor="middle">bits</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="66" height="58"/>
+<rect class="dg-tile" x="153" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="173" y="34" text-anchor="middle">192</text>
+<text class="dg-item" x="173" y="63" text-anchor="middle">bits</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="206" y="8" width="66" height="58"/>
+<rect class="dg-tile" x="219" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="239" y="34" text-anchor="middle">256</text>
+<text class="dg-item" x="239" y="63" text-anchor="middle">bits</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="88" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-check" x="22" y="98" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">modulus irreducible</text>
+<text class="dg-small" x="156" y="123" text-anchor="middle">it cannot be split</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="264" height="73"/>
+<rect class="dg-tile" x="120" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="140" y="180" text-anchor="middle">a⁻¹</text>
+<text class="dg-item" x="140" y="209" text-anchor="middle">every nonzero value</text>
+<text class="dg-small" x="140" y="224" text-anchor="middle">has an inverse</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-proof"></span>checks</li></ul>
+            <figcaption>The four field sizes: 8 bits for AES, and 128, 192 and 256 bits for the larger fields.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>Every nonzero byte has an inverse (a byte it multiplies to 1) only if the modulus cannot be split into two smaller polynomials, just as every nonzero number has an inverse modulo a prime.</p>
+<p>AES&#39;s <span class="math">x<sup>8</sup> + x<sup>4</sup> + x<sup>3</sup> + x + 1</span> cannot be split, and AES&#39;s S-box is built on inversion in this field.</p>
+<p>FAEST and SDitH work in larger fields of the same kind, with 128, 192 or 256 bits, and their moduli are irreducible too; Lean&#39;s kernel checks all four.</p></div>
           <details class="precise" id="moduli-precise">
             <summary>Precisely</summary>
             <p>With <span class="math">m</span> irreducible of degree <span class="math">bits</span>, <span class="math">F<sub>2</sub>[x] / (m)</span> is a field with <span class="math">2<sup>bits</sup></span> elements, the Galois field <span class="math">GF(2<sup>bits</sup>)</span>. The moduli Assay checks are <span class="math">x<sup>8</sup> + x<sup>4</sup> + x<sup>3</sup> + x + 1</span>; <span class="math">x<sup>128</sup> + x<sup>7</sup> + x<sup>2</sup> + x + 1</span>; <span class="math">x<sup>192</sup> + x<sup>7</sup> + x<sup>2</sup> + x + 1</span>; and <span class="math">x<sup>256</sup> + x<sup>10</sup> + x<sup>5</sup> + x<sup>2</sup> + 1</span>, each proved irreducible by Rabin&#39;s test with certificates the kernel checks.</p>
             <p class="provenance">Source: <a href="https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.197.pdf" rel="noopener noreferrer">FIPS 197</a> §4.2, for AES&#39;s modulus and inverses</p>
           </details>
+          <p class="provenance review">Not yet reviewed.</p></div></div>
           <div class="in-assay">
-            <h4>What Assay proves or checks about it</h4>
+            <h3>What Assay proves or checks about it</h3>
             <ul class="claims"><li data-claim="assay:binary-field-moduli"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/BinaryField/Moduli.lean#L54" rel="noopener noreferrer">Assay.BinaryField.irreducible_field8</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/BinaryField/Moduli.lean#L86" rel="noopener noreferrer">Assay.BinaryField.irreducible_field128</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/BinaryField/Moduli.lean#L129" rel="noopener noreferrer">Assay.BinaryField.irreducible_field192</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/BinaryField/Moduli.lean#L189" rel="noopener noreferrer">Assay.BinaryField.irreducible_field256</a></span> <span class="decl-module">(<code>Assay/BinaryField/Moduli.lean</code>)</span><br>The moduli of AES’s field F_{2^8} and of the F_{2^128}, F_{2^192}, F_{2^256} that FAEST and SDitH use are irreducible.</div></li><li data-claim="assay:binary-field-arith"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/BinaryField/Algebra.lean#L179" rel="noopener noreferrer">Assay.toPoly_clmul</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/BinaryField/Algebra.lean#L318" rel="noopener noreferrer">Assay.BinaryField.toPoly_reduce</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/BinaryField/Algebra.lean#L328" rel="noopener noreferrer">Assay.BinaryField.toPoly_mul</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/BinaryField/Algebra.lean#L411" rel="noopener noreferrer">Assay.BinaryField.elem_mul</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/BinaryField/Algebra.lean#L605" rel="noopener noreferrer">Assay.BinaryField.nonempty_algEquiv_galoisField</a></span> <span class="decl-module">(<code>Assay/BinaryField/Algebra.lean</code>)</span><br>Assay’s executable binary-field arithmetic is the algebra: the carry-less product is the product of polynomials over <span class="math">F<sub>2</sub></span>, reduction is the remainder modulo the modulus, multiplication is multiplication in <span class="math">F<sub>2</sub>[x]</span> modulo the modulus, and with an irreducible modulus that ring is the Galois field with <span class="math">2<sup>bits</sup></span> elements.</div></li></ul>
           </div>
         </article>
@@ -140,7 +250,6 @@
             <dt>Content</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/binary-fields.json" rel="noopener noreferrer"><code>content/concepts/binary-fields.json</code></a></dd>
           </dl>
         </section>
-        </div>
       </div>
     </div>
   </main>
@@ -148,6 +257,7 @@
     <div class="container">
       <p>An explainer for <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer"><code>c717797</code></a>, from published sources only.</p>
       <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+      <p class="footer-tools"><button id="theme-toggle" class="toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg> Dark theme</button></p>
     </div>
   </footer>
 </body>

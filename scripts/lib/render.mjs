@@ -5,16 +5,49 @@
 
 import { escapeHtml as esc, inline, blocks } from './markup.mjs';
 import { renderFigure, legendHtml } from './figure.mjs';
+import { ICONS, iconSymbol } from './figures/icons.mjs';
+import { MARKERS } from './figures/common.mjs';
 import { STATUSES, CONTENT_STATUSES, INTERACTIVE } from './schema.mjs';
 
 export const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests";
 
+/* The header is the logo (the way home) and these, nothing else: the
+   theme toggle is in the footer and the reading level on the pages that
+   have two. */
 const NAV = [
-  { key: 'overview', href: 'index.html', label: 'Overview' },
-  { key: 'how', href: 'how-it-works.html', label: 'How Assay works' },
+  { key: 'start', href: 'start.html', label: 'Start here', short: 'Start' },
   { key: 'schemes', href: 'schemes/index.html', label: 'Schemes' },
   { key: 'concepts', href: 'concepts/index.html', label: 'Concepts' },
+  { key: 'how', href: 'how-it-works.html', label: 'How Assay works', short: 'Assay' },
 ];
+
+/** An icon of the site's set (scripts/lib/figures/icons.mjs) on the page:
+    decoration beside words that say the same. It refers to the icon's
+    symbol in the page's sheet. */
+export function iconHtml(name, size = 24) {
+  if (!Object.hasOwn(ICONS, name)) throw new Error(`no icon ${name}`);
+  return `<svg class="icon" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+}
+
+/** The page's sheet: each icon and arrowhead its body refers to, drawn
+    once. An icon used forty times on a scheme page costs one drawing and
+    forty short references. Empty when the body refers to none. */
+export function sheet(body) {
+  const icons = [...new Set([...body.matchAll(/ href="#i-([a-z-]+)"/g)].map((m) => m[1]))].sort();
+  const markers = Object.keys(MARKERS).filter((id) => body.includes(`url(#${id})`));
+  if (!icons.length && !markers.length) return '';
+  return `    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs>${markers.map((id) => MARKERS[id]).join('')}${icons.map(iconSymbol).join('')}</defs></svg>\n`;
+}
+
+/** The Plain/Precise switch, on a page with precise layers. It shows with
+    script (the stylesheet reveals it under .js, so nothing moves when the
+    script runs); without script each layer opens by hand. */
+export function readingLevelHtml() {
+  return `<div id="reading-level" class="reading-level" role="group" aria-label="Reading level">
+            <span class="reading-level-label">Read it</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button></span>
+          </div>`;
+}
 
 export const githubTree = (repo, commit) => `https://github.com/${repo}/tree/${commit}`;
 export const githubBlob = (repo, commit, path, line) => `https://github.com/${repo}/blob/${commit}/${path}${line ? `#L${line}` : ''}`;
@@ -30,7 +63,7 @@ export function pageUrl(site, path) {
     path      the page's own path from the site root
     site      content/site.json; versions: asset versions (assets.mjs) */
 export function page({ root, path, title, description, current, body, library, site, versions, noindex = false }) {
-  const nav = NAV.map((n) => `          <li><a href="${root}${n.href}"${n.key === current ? ' aria-current="page"' : ''}>${n.label}</a></li>`).join('\n');
+  const nav = NAV.map((n) => `          <li><a href="${root}${n.href}"${n.key === current ? ' aria-current="page"' : ''}>${n.short ? `<span class="nav-long">${n.label}</span><span class="nav-short">${n.short}</span>` : n.label}</a></li>`).join('\n');
   const { repository, commit } = library.assay;
   const v = (asset) => `${root}${asset}?v=${versions[asset]}`;
   const image = new URL(site.image.path, site.url).href;
@@ -75,22 +108,16 @@ ${social}
 ${nav}
         </ul>
       </nav>
-      <div class="header-tools">
-        <div id="reading-level" class="segmented" role="group" aria-label="Reading level" hidden>
-          <button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button>
-          <button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button>
-        </div>
-        <button id="theme-toggle" class="toggle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span class="visually-hidden">Dark theme</span></button>
-      </div>
     </div>
   </header>
   <main id="main">
-${body.trimEnd()}
+${sheet(body)}${body.trimEnd()}
   </main>
   <footer class="site-footer">
     <div class="container">
       <p>An explainer for <a href="https://github.com/${repository}" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="${githubTree(repository, commit)}" rel="noopener noreferrer"><code>${commit.slice(0, 7)}</code></a>, from published sources only.</p>
       <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+      <p class="footer-tools"><button id="theme-toggle" class="toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg> Dark theme</button></p>
     </div>
   </footer>
 </body>
@@ -141,14 +168,16 @@ export function stampClaims(html, library) {
 
 /** A declarative figure: drawn at 1:1 inside a frame that scrolls sideways
     when the figure is wider than the column, then the legend of the roles it
-    uses, then the caption. */
-export function figureHtml(spec, id, caption) {
+    uses, then the caption. `legend: false` leaves the legend to the page,
+    which then gives one for several figures (a story's steps). */
+export function figureHtml(spec, id, caption, { legend = true } = {}) {
+  const key = legend ? legendHtml(spec) : '';
   return `<figure class="figure" id="${id}">
             <div class="figure-scroll">
 ${renderFigure(spec, id)}
-            </div>
-            ${legendHtml(spec)}
-            ${caption ? `<figcaption>${inline(caption)}</figcaption>` : ''}
+            </div>${key ? `
+            ${key}` : ''}${caption ? `
+            <figcaption>${inline(caption)}</figcaption>` : ''}
           </figure>`;
 }
 
@@ -274,6 +303,7 @@ export function schemePage(m, library, concepts = new Map()) {
         <h1>${esc(m.name)}</h1>
         <p class="lede">${inline(m.summary)}</p>
         <p><span class="status status-planned">${CONTENT_STATUSES[m.contentStatus]}</span> <span class="provenance">${inline(m.standardisation)}</span></p>
+        ${m.blocks.some((x) => x.precise) ? readingLevelHtml() : ''}
       </header>
       <div class="with-toc">
         <nav class="toc" aria-label="On this page">
@@ -290,7 +320,7 @@ export function schemePage(m, library, concepts = new Map()) {
         ${m.parameters ? parametersHtml(m.parameters) : ''}
         <section aria-labelledby="blocks">
           <h2 id="blocks">Building blocks</h2>
-          <p>Each block says what it is for in plain words. Open <em>Precisely</em> for the exact statement, or switch the whole page with <em>Precise</em> at the top.</p>
+          <p>Each block says what it is for in plain words. Open <em>Precisely</em> for the exact statement, or switch the whole page with <em>Precise</em> under its title.</p>
           ${m.blocks.map((b, i) => blockHtml(m, b, i, library, concepts)).join('\n')}
         </section>
         ${m.limits ? `<section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn">${blocks(m.limits)}</div></section>` : ''}
@@ -309,22 +339,32 @@ export function mapCountsText(c) {
   return `${c.blocks} blocks; ${c.goals} goals${parts.length ? `: ${parts.join(', ')}` : ''}`;
 }
 
+/** The icons of a scheme's blocks, each once, in map order: a strip on its
+    card that shows what the scheme is built from. Decoration: the page the
+    card leads to names every block. */
+function blockIcons(m, max = 8) {
+  const icons = [...new Set((m.blocks ?? []).map((x) => x.icon).filter(Boolean))].filter((i) => i !== m.map?.icon).slice(0, max);
+  return icons.length ? `<p class="card-strip" aria-hidden="true">${icons.map((i) => iconHtml(i, 20)).join('')}</p>` : '';
+}
+
+const cardHead = (icon, title) => `<div class="card-head">${icon ? `<span class="block-icon">${iconHtml(icon)}</span>` : ''}<h3>${title}</h3></div>`;
+
 export function schemeCards(manifests, prefix) {
   return `<div class="grid grid-3">
-${manifests.map((m) => `          <a class="card-link" href="${prefix}${m.id}.html"><div class="card"><h3>${esc(m.name)}</h3><p>${inline(m.summary)}</p><p><span class="status status-planned">${CONTENT_STATUSES[m.contentStatus]}</span></p>${m.counts ? `<p class="provenance">${mapCountsText(m.counts)}</p>` : ''}</div></a>`).join('\n')}
+${manifests.map((m) => `          <a class="card-link" href="${prefix}${m.id}.html"><div class="card card-pictured">${cardHead(m.map?.icon, esc(m.name))}<p>${inline(m.summary)}</p>${blockIcons(m)}<p><span class="status status-planned">${CONTENT_STATUSES[m.contentStatus]}</span></p>${m.counts ? `<p class="provenance">${mapCountsText(m.counts)}</p>` : ''}</div></a>`).join('\n')}
         </div>`;
 }
 
 export function schemesIndex(manifests) {
-  const rows = manifests.map((m) => `<tr><th scope="row"><a href="${m.id}.html">${esc(m.name)}</a></th><td>${inline(m.family)}</td><td>${inline(m.standardisation)}</td><td>${m.blocks.length} (${m.blocks.filter((b) => b.status === 'written').length} written)</td></tr>`).join('\n');
+  const rows = manifests.map((m) => `<tr><th scope="row"><a href="${m.id}.html">${m.map?.icon ? `${iconHtml(m.map.icon, 20)} ` : ''}${esc(m.name)}</a></th><td data-label="Family">${inline(m.family)}</td><td data-label="Standardisation">${inline(m.standardisation)}</td><td data-label="Building blocks">${m.blocks.length} (${m.blocks.filter((b) => b.status === 'written').length} written)</td></tr>`).join('\n');
   return `    <div class="container">
       <header class="page-head">
         <h1>Schemes</h1>
-        <p class="lede">Each scheme page draws the whole scheme, then explains each building block in plain words and precisely, with what Assay proves or checks about it. Every page is made from a manifest in this repository, so scheme authors can submit their own.</p>
+        <p class="lede">Each scheme page shows the scheme in pictures, then every building block, in plain words and precisely, with what Assay proves or checks about it. Every page is made from a map in this repository, so scheme authors can submit their own.</p>
       </header>
       ${schemeCards(manifests, '')}
       <h2>At a glance</h2>
-      <div class="table-wrap"><table>
+      <div class="table-wrap"><table class="stacked">
         <thead><tr><th scope="col">Scheme</th><th scope="col">Family</th><th scope="col">Standardisation</th><th scope="col">Building blocks</th></tr></thead>
         <tbody>
 ${rows}
@@ -349,13 +389,41 @@ export function conceptUsers(concept, manifests) {
   return manifests.flatMap((m) => m.blocks.filter((b) => b.concept === concept.id).map((b) => ({ m, b })));
 }
 
+/** One section of a concept page, picture first: its number and title, the
+    lead (the section in one plain sentence), then the picture (a figure,
+    an interactive figure, or both) beside the plain text, the precise layer
+    one tap away, and what Assay proves or checks. */
+function conceptSection(c, s, index, library) {
+  const claims = (s.claims ?? []).map((id) => claimItem(`assay:${id}`, library.claims[id], library.assay));
+  const precise = s.precise
+    ? `<details class="precise" id="${s.id}-precise">
+            <summary>Precisely</summary>
+            ${blocks(s.precise)}
+            ${s.specRef ? sourceLine(c, s.specRef) : ''}
+          </details>`
+    : '';
+  const picture = `${s.figure ? figureHtml(s.figure, `${s.id}-figure`, s.figureCaption) : ''}${s.interactive ? interactiveHtml(s.interactive) : ''}`;
+  const text = `<div class="block-text"><div class="plain">${blocks(s.plain)}</div>
+          ${precise}
+          ${s.status === 'written' ? reviewLine(s.reviewed ?? c.provenance.reviewed) : ''}</div>`;
+  return `<article class="block concept-section${s.status === 'outline' ? ' stub' : ''}" id="${s.id}" aria-labelledby="${s.id}-title">
+          <h2 class="section-title" id="${s.id}-title"><span class="step-n">${index + 1}</span> ${inline(s.title)}${s.status === 'outline' ? ' <span class="status status-planned">Outline</span>' : ''}</h2>
+          ${s.lead ? `<p class="section-lead">${inline(s.lead)}</p>` : ''}
+          ${picture ? `<div class="block-how"><div class="block-picture">${picture}</div>${text}</div>` : text}
+          <div class="in-assay">
+            <h3>What Assay proves or checks about it</h3>
+            ${claims.length ? `<ul class="claims">${claims.join('')}</ul>` : '<p class="provenance">No Assay result is cited for this section yet.</p>'}
+          </div>
+        </article>`;
+}
+
 export function conceptPage(c, library, manifests) {
   const users = conceptUsers(c, manifests);
   const toc = [
-    ...c.sections.map((s) => [s.id, s.title]),
-    ...(users.length ? [['used-by', 'Where the schemes use it']] : []),
-    ...(c.limits ? [['limits', 'What this page does not claim']] : []),
-    ['provenance', 'Where this page comes from'],
+    ...c.sections.map((s, i) => [s.id, `${i + 1} ${s.title}`]),
+    ...(users.length ? [['used-by', 'In the schemes']] : []),
+    ...(c.limits ? [['limits', 'Limits']] : []),
+    ['provenance', 'Sources'],
   ];
   const written = c.sections.filter((s) => s.status === 'written');
   const reviewed = c.provenance.reviewed
@@ -367,23 +435,14 @@ export function conceptPage(c, library, manifests) {
       <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Concepts</a></li><li aria-current="page">${inline(c.title)}</li></ol></nav>
       <header class="page-head">
         <p class="eyebrow">Concept</p>
-        <h1>${inline(c.title)}</h1>
+        <h1>${c.icon ? `<span class="title-icon">${iconHtml(c.icon, 32)}</span> ` : ''}${inline(c.title)}</h1>
         <p class="lede">${inline(c.summary)}</p>
+        ${c.sections.some((x) => x.precise) ? readingLevelHtml() : ''}
       </header>
-      <div class="with-toc">
-        <nav class="toc" aria-label="On this page">
-          <ol>
-            ${toc.map(([id, label]) => `<li><a href="#${id}">${inline(label)}</a></li>`).join('\n            ')}
-          </ol>
-        </nav>
-        <div>
+      <nav class="page-jump" id="page-jump" aria-label="On this page"><ul>${toc.map(([id, label]) => `<li><a href="#${id}">${inline(label)}</a></li>`).join('')}</ul></nav>
+      <div class="concept-body">
         ${c.intro ? blocks(c.intro) : ''}
-        ${c.sections.map((s, i) => sectionHtml({
-    b: s, index: i,
-    claims: (s.claims ?? []).map((id) => claimItem(`assay:${id}`, library.claims[id], library.assay)),
-    source: s.specRef ? sourceLine(c, s.specRef) : '',
-    review: reviewLine(s.reviewed ?? c.provenance.reviewed),
-  })).join('\n')}
+        ${c.sections.map((s, i) => conceptSection(c, s, i, library)).join('\n        ')}
         ${users.length ? `<section aria-labelledby="used-by">
           <h2 id="used-by">Where the schemes use it</h2>
           <ul>
@@ -400,26 +459,25 @@ ${users.map(({ m, b }) => `            <li><a href="../schemes/${esc(m.id)}.html
             <dt>Content</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/${esc(c.id)}.json" rel="noopener noreferrer"><code>content/concepts/${esc(c.id)}.json</code></a></dd>
           </dl>
         </section>
-        </div>
       </div>
     </div>`;
 }
 
 export function conceptCards(concepts, prefix) {
   return `<div class="grid grid-3">
-${concepts.map((c) => `          <a class="card-link" href="${prefix}${c.id}.html"><div class="card"><h3>${inline(c.title)}</h3><p>${inline(c.summary)}</p></div></a>`).join('\n')}
+${concepts.map((c) => `          <a class="card-link" href="${prefix}${c.id}.html"><div class="card card-pictured">${cardHead(c.icon, inline(c.title))}<p>${inline(c.summary)}</p></div></a>`).join('\n')}
         </div>`;
 }
 
 export function conceptsIndex(concepts, manifests) {
   const rows = concepts.map((c) => {
     const users = [...new Set(conceptUsers(c, manifests).map(({ m }) => m.name))];
-    return `<tr><th scope="row"><a href="${c.id}.html">${inline(c.title)}</a></th><td>${users.length ? users.map(esc).join(', ') : '—'}</td></tr>`;
+    return `<tr><th scope="row"><a href="${c.id}.html">${c.icon ? `${iconHtml(c.icon, 20)} ` : ''}${inline(c.title)}</a></th><td>${users.length ? users.map(esc).join(', ') : '—'}</td></tr>`;
   }).join('\n');
   return `    <div class="container">
       <header class="page-head">
         <h1>Concepts</h1>
-        <p class="lede">Ideas several schemes share get a page of their own, with a figure to try. Each scheme’s building blocks link here instead of explaining the idea again.</p>
+        <p class="lede">Ideas several schemes share get a page of their own, with a picture for every section. Each scheme’s building blocks link here instead of explaining the idea again.</p>
       </header>
       ${conceptCards(concepts, '')}
       <h2>Which schemes use which</h2>

@@ -55,8 +55,16 @@ export function rolesUsed(spec) {
   return ROLES.filter((r) => r !== 'neutral' && found.has(r));
 }
 
-/** An arrowhead marker; `id` is unique on the page. */
-export const arrowMarker = (id) => `<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker></defs>`;
+/* Arrowheads are defined once a page, in the sheet the page shell writes
+   (render.mjs `sheet`), and every figure refers to them: HEAD scales with
+   the line's width, HEAD_SMALL is a fixed 8 pixels for a scene's short
+   arrows. */
+export const HEAD = 'dg-head';
+export const HEAD_SMALL = 'dg-head-s';
+export const MARKERS = {
+  [HEAD]: `<marker id="${HEAD}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker>`,
+  [HEAD_SMALL]: `<marker id="${HEAD_SMALL}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker>`,
+};
 
 /** A text line centred at (x, y). */
 export const centred = (x, y, text, cls = 'dg-small') => `<text class="${cls}" x="${x}" y="${y}" text-anchor="middle">${esc(text)}</text>`;

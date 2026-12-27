@@ -1,0 +1,48 @@
+{
+  "type": "scene",
+  "title": "Commit now, open later",
+  "description": "Two columns, the signer and anyone else. First the signer sends a commitment, like a sealed envelope. Later it sends the value and what is needed to open the commitment, and anyone checks that the value is the one that was sealed.",
+  "columns": [
+    {
+      "id": "signer",
+      "label": "Signer",
+      "role": "secret"
+    },
+    {
+      "id": "anyone",
+      "label": "Anyone",
+      "role": "public"
+    }
+  ],
+  "rows": [
+    {
+      "send": {
+        "from": "signer",
+        "to": "anyone",
+        "icon": "envelope",
+        "label": "commitment",
+        "sub": "first",
+        "role": "hash"
+      }
+    },
+    {
+      "send": {
+        "from": "signer",
+        "to": "anyone",
+        "icon": "envelope-open",
+        "label": "the value",
+        "sub": "later"
+      }
+    },
+    {
+      "step": {
+        "at": "anyone",
+        "label": "same value?",
+        "lines": [
+          "then accept"
+        ],
+        "role": "proof"
+      }
+    }
+  ]
+}

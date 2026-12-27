@@ -14,6 +14,7 @@ import { esc, isInt, isText, checkRole, textWidth, centred, MAX_WIDTH, MAX_HEIGH
 
 const PAD = 14;
 const MIN_CELL = 30;
+const MIN_CELL_WIDE = 26;   // from eight columns on, so that eight and a short row label fit a 320-pixel phone
 const CELL_H = 30;
 const BRACKET = 34;   // depth of one bracket band
 
@@ -22,7 +23,7 @@ const range = (r, n) => Array.isArray(r) && r.length === 2 && isInt(r[0], 0, n -
 function geometry(spec) {
   const nr = spec.rows.length;
   const nc = spec.rows[0].length;
-  const cell = Math.ceil(Math.max(MIN_CELL, ...spec.rows.flat().map((t) => textWidth(t, 'mono') + 12), ...(spec.colLabels ?? []).map((t) => textWidth(t) + 8)));
+  const cell = Math.ceil(Math.max(nc >= 8 ? MIN_CELL_WIDE : MIN_CELL, ...spec.rows.flat().map((t) => textWidth(t, 'mono') + 12), ...(spec.colLabels ?? []).map((t) => textWidth(t) + 8)));
   const left = PAD + (spec.rowLabels ? Math.ceil(Math.max(...spec.rowLabels.map((t) => textWidth(t))) + 10) : 0);
   const top = PAD + (spec.colLabels ? 22 : 0);
   // Column brackets share a band unless their spans (with their labels)

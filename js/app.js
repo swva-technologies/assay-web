@@ -27,12 +27,14 @@ function storedLevel() {
 }
 
 /* The reading level opens (precise) or closes (plain) every precise layer.
-   A reader can still open or close any one of them by hand afterwards. */
+   A reader can still open or close any one of them by hand afterwards. The
+   stylesheet shows the switch once script runs; a page with no precise
+   layer has none. */
 function setupReadingLevel() {
   const group = document.getElementById('reading-level');
   const layers = document.querySelectorAll('details.precise');
-  if (!group || layers.length === 0) return;
-  group.hidden = false;
+  if (!group) return;
+  if (layers.length === 0) { group.hidden = true; return; }
   const buttons = group.querySelectorAll('button[data-level]');
   const apply = (level) => {
     document.documentElement.dataset.level = level;
@@ -48,25 +50,59 @@ function setupReadingLevel() {
   apply(storedLevel() ?? 'plain');
 }
 
-/* A link into closed layers opens every one around its target, so a deep
-   link lands on text the reader can see. */
-function openTargetLayer() {
-  const id = decodeURIComponent(location.hash.slice(1));
-  if (!id) return;
-  const target = document.getElementById(id);
-  for (let d = target?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+/* Tabs: a [data-tabs] section shows one [data-pane] at a time (a story's
+   acts), chosen by its [data-tab] buttons. Without script all show. */
+function showPane(pane) {
+  const tabs = pane.closest('[data-tabs]');
+  for (const p of tabs.querySelectorAll('[data-pane]')) p.classList.toggle('is-current', p === pane);
+  for (const b of tabs.querySelectorAll('[data-tab]')) b.setAttribute('aria-pressed', String(b.dataset.tab === pane.id));
+}
+function setupTabs() {
+  for (const b of document.querySelectorAll('[data-tabs] [data-tab]')) {
+    b.addEventListener('click', () => showPane(document.getElementById(b.dataset.tab)));
+  }
 }
 
-/* A map (schemes drawn as their building blocks) gains focus and keyboard
+/* The anatomy's chooser draws the parameter set picked, in the element it
+   names; the code that draws loads when first needed. */
+function setupAnatomy() {
+  for (const select of document.querySelectorAll('select[data-anatomy-for]')) {
+    const apply = () => import('./anatomy.js?v=7598721c303c')
+      .then((m) => m.draw(document.getElementById(select.dataset.anatomyFor), select.selectedIndex))
+      .catch((error) => console.error('the anatomy failed to draw', error));
+    select.addEventListener('change', apply);
+    if (select.selectedIndex > 0) apply(); // a choice the browser restored
+  }
+}
+
+/* A link into something closed opens it, so a deep link lands on text the
+   reader can see: the pane the target is in, every layer around it, and,
+   when the target is a block's card, the card itself. */
+function reveal(id) {
+  const target = id ? document.getElementById(id) : null;
+  if (!target) return;
+  const pane = target.closest('[data-tabs] [data-pane]');
+  const hidden = pane && !pane.classList.contains('is-current');
+  if (hidden) showPane(pane);
+  let opened = Boolean(hidden);
+  for (let d = target.closest('details'); d; d = d.parentElement?.closest('details')) { opened ||= !d.open; d.open = true; }
+  const fold = target.matches('.map-block') ? target.querySelector('.block-fold') : null;
+  if (fold) fold.open = true;
+  // The browser scrolled before anything opened: go to the target again.
+  if (opened) target.scrollIntoView({ block: 'start', behavior: 'instant' });
+  if (hidden && target === pane) pane.querySelector('h3')?.focus({ preventScroll: true });
+}
+const revealHash = () => reveal(decodeURIComponent(location.hash.slice(1)));
+
+/* A map (how a scheme's blocks fit together) gains focus and keyboard
    movement; without it, the map's boxes are links to the blocks. */
 async function mountMap() {
   const section = document.querySelector('[data-map]');
   if (!section) return;
   try {
-    (await import('./map.js?v=adb2ad1dba0c')).mount(section);
+    (await import('./map.js?v=60448d09fc79')).mount(section);
   } catch (error) {
-    // Without its script the map's panel would stay hidden: show every
-    // block again, as the page reads without script.
+    // No line of the map would ever show: read as without script.
     document.documentElement.classList.remove('js');
     console.error('the map failed to mount', error);
   }
@@ -105,7 +141,14 @@ function mountFigures() {
 }
 
 setupReadingLevel();
-openTargetLayer();
-window.addEventListener('hashchange', openTargetLayer);
+setupTabs();
+setupAnatomy();
+revealHash();
+window.addEventListener('hashchange', revealHash);
+// A link to the place the address already names changes no hash.
+document.addEventListener('click', (event) => {
+  const link = event.target.closest?.('a[href^="#"]');
+  if (link && link.getAttribute('href') === location.hash) reveal(decodeURIComponent(location.hash.slice(1)));
+});
 mountFigures();
 mountMap();

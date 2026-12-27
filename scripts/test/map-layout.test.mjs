@@ -3,10 +3,14 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { joinMap } from '../../scripts/lib/map.mjs';
 import { layoutMap, LAYOUTS, wrap } from '../../scripts/lib/map-layout.mjs';
-import { mapSvg, mapPage, sourceColours } from '../../scripts/lib/map-render.mjs';
+import { mapSvg, mapPage, sourceColours, anatomyData } from '../../scripts/lib/map-render.mjs';
+import { checkFigure, renderFigure } from '../../scripts/lib/figure.mjs';
+import { anatomyFigure } from '../../js/lib/tape.js';
 import { textWidth } from '../../scripts/lib/figures/common.mjs';
 import { neighbourhood, moveFrom } from '../../js/lib/map.js';
 
+/** A double-quoted attribute's value, as text. */
+const unescape = (v) => v.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const read = async (p) => JSON.parse(await readFile(new URL(`../../${p}`, import.meta.url), 'utf8'));
 const library = await read('content/assay.json');
 const CONCEPTS = (await readdir(new URL('../../content/concepts/', import.meta.url))).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
@@ -123,6 +127,87 @@ test('the page: a concise start, every block one step away, every layer one more
   // The qualifier of a bound is kept as Assay's table words it.
   assert.match(html, /Assay’s table: Proved \(a bound on the multi-target problem modulo <code>H<\/code>\)/);
   assert.match(html, /Checked: meets/);
+  // A card is its kind, title, sentence and verdicts, then one fold, closed.
+  for (const b of model.blocks) assert.match(html, new RegExp(`<details class="layer block-fold" id="${b.id}-how"><summary>How it works</summary>`));
+  // The map comes after the blocks, with one text per block for its focus,
+  // each hidden until its block is selected and each linking to the card.
+  assert.ok(html.indexOf('id="blocks"') < html.indexOf('id="map"'));
+  for (const b of model.blocks) assert.match(html, new RegExp(`<div class="map-info-item" id="map-info-${b.id}" data-for="${b.id}" hidden>.*?<a class="btn" href="#${b.id}">Open this block</a>`));
+  // The reading level is on the page, not in the header.
+  assert.equal([...html.matchAll(/id="reading-level"/g)].length, 1);
+});
+
+for (const scheme of ['faest', 'sdith']) test(`${scheme}: a scheme page with a story and an anatomy: pictures first, one act and one set showing`, async () => {
+  const faest = JSON.parse(await readFile(new URL(`../../content/maps/${scheme}.json`, import.meta.url), 'utf8'));
+  const concepts = faest.blocks.map((b) => b.concept).filter(Boolean);
+  const joined = joinMap(faest, { library, concepts });
+  assert.deepEqual(joined.errors, []);
+  const html = mapPage(joined.model, library, new Map(concepts.map((id) => [id, { id, title: id }])));
+  const at = (mark) => { const i = html.indexOf(mark); assert.ok(i >= 0, mark); return i; };
+  assert.ok(at('id="story"') < at('id="anatomy"') && at('id="anatomy"') < at('id="blocks"') && at('id="blocks"') < at('id="map"'));
+  // One tab per act; the first act is the current one, and only it.
+  const acts = faest.story.acts;
+  for (const act of acts) assert.match(html, new RegExp(`<button type="button" class="tab" data-tab="story-${act.id}"`));
+  assert.equal([...html.matchAll(/class="story-act is-current"/g)].length, 1);
+  assert.match(html, new RegExp(`class="story-act is-current" id="story-${acts[0].id}"`));
+  // Every step has its figure, with a text alternative.
+  const steps = acts.flatMap((a) => a.steps).length;
+  assert.equal([...html.matchAll(/<li class="story-step" id="story-[a-z-]+-\d+">\s*<div class="step-picture"><figure/g)].length, steps);
+  // An analogy is marked as one.
+  assert.match(html, /<p class="analogy"><strong>Analogy\.<\/strong>/);
+  // One parameter set is drawn, the first; the page carries the others'
+  // lengths, from which the script draws exactly what the build would
+  // (same layout, js/lib/tape.js), and the table gives every size without it.
+  const sets = faest.parameters.rows.map((r) => r.set);
+  assert.equal([...html.matchAll(/<svg class="diagram dg-tape"/g)].length - faest.blocks.filter((b) => b.figure?.type === 'tape').length - acts.flatMap((x) => x.steps).filter((st) => st.figure.type === 'tape').length, 1);
+  const carried = JSON.parse(unescape(html.match(/id="anatomy-cases" data-case="([^"]+)" data-anatomy="([^"]*)"/)[2]));
+  assert.deepEqual(carried, anatomyData(joined.model));
+  assert.match(html, new RegExp(`id="anatomy-cases" data-case="${sets[0]}"`));
+  assert.deepEqual(carried.sets.map(([set]) => set), sets);
+  for (const [i, set] of joined.model.anatomy.sets.entries()) {
+    const { spec, caption } = anatomyFigure(carried, i);
+    assert.deepEqual(checkFigure(spec, set.set), []);
+    assert.ok(caption.startsWith(`${set.set}, to scale`));
+    assert.deepEqual(spec.strings.map((x) => x.parts.map((q) => q.length)), set.strings.map((x) => x.parts.map((q) => q.length)));
+    assert.deepEqual(spec.strings.map((x) => x.parts.reduce((n, q) => n + q.length, 0)), set.strings.map((x) => x.total));
+    // The no-script reader has the same numbers in the table.
+    const row = html.match(new RegExp(`<tr><th scope="row">${set.set}</th>(.*?)</tr>`))[1];
+    assert.ok(row.endsWith(`<td>${set.strings[0].total.toLocaleString('en-US')}</td>`), set.set);
+  }
+  assert.match(renderFigure(anatomyFigure(carried, 0).spec, 'anatomy-figure'), /^<svg class="diagram dg-tape"/);
+  assert.ok(html.includes(renderFigure(anatomyFigure(carried, 0).spec, 'anatomy-figure')), 'the drawn set is the first, as the script would draw it');
+  for (const set of sets) assert.match(html, new RegExp(`<option>${set}</option>`));
+  // Every block has an icon and a picture.
+  for (const b of faest.blocks) {
+    assert.ok(b.icon && b.figure, b.id);
+    assert.match(html, new RegExp(`id="${b.id}-figure`));
+  }
+  // Every step names blocks, and every part of a string its block or none.
+  for (const step of acts.flatMap((a) => a.steps)) assert.ok(step.blocks?.length, step.title);
+  assert.match(html, /<h2 id="anatomy-heading">What a public key(, a secret key)? and a signature are made of<\/h2>/);
+  assert.doesNotMatch(html, /<script|on\w+=|style=/);
+});
+
+test('the Assay page: a story of how a scheme is checked, and a picture for every part', async () => {
+  const assay = JSON.parse(await readFile(new URL('../../content/maps/assay.json', import.meta.url), 'utf8'));
+  const html = await readFile(new URL('../../how-it-works.html', import.meta.url), 'utf8');
+  const at = (mark) => { const i = html.indexOf(mark); assert.ok(i >= 0, mark); return i; };
+  // Pictures first: the story, then the parts, then the map. No anatomy.
+  assert.ok(at('id="story"') < at('id="blocks"') && at('id="blocks"') < at('id="map"'));
+  assert.doesNotMatch(html, /id="anatomy"/);
+  const steps = assay.story.acts.flatMap((a) => a.steps);
+  assert.equal([...html.matchAll(/<li class="story-step" id="story-[a-z-]+-\d+">\s*<div class="step-picture"><figure/g)].length, steps.length);
+  // The page speaks of parts, and the story ends at them.
+  assert.match(html, /The parts that do this: /);
+  assert.doesNotMatch(html, /The blocks that do this/);
+  assert.match(html, /<a class="btn btn-primary" href="#blocks">Next: the parts of Assay<\/a>/);
+  for (const b of assay.blocks) {
+    assert.ok(b.icon && b.figure, b.id);
+    assert.match(html, new RegExp(`id="${b.id}-figure`));
+  }
+  // Every part is the subject of some step.
+  const named = new Set(steps.flatMap((st) => st.blocks ?? []));
+  for (const b of assay.blocks) assert.ok(named.has(b.id), `${b.id} is in no step of the story`);
 });
 
 test('focus: neighbourhoods and arrow keys', () => {
@@ -164,4 +249,15 @@ test('no edge runs through a lane title, on either map, at any width', async () 
       }
     }
   }
+});
+
+test('an anatomy label is text everywhere it is shown, the heading included', async () => {
+  const map = JSON.parse(await readFile(new URL('../../content/maps/faest.json', import.meta.url), 'utf8'));
+  map.anatomy.strings[0].label = '<img src=x>';
+  const concepts = map.blocks.map((b) => b.concept).filter(Boolean);
+  const joined = joinMap(map, { library, concepts });
+  if (!joined.model) { assert.ok(joined.errors.length > 0); return; }
+  const html = mapPage(joined.model, library, new Map(concepts.map((id) => [id, { id, title: id }])));
+  assert.doesNotMatch(html, /<img src=x/);
+  assert.match(html, /What a &lt;img src=x&gt;/);
 });

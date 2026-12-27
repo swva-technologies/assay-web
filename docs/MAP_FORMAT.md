@@ -15,12 +15,15 @@ status. The verdict engine (`scripts/lib/verdict.mjs`) gives the status from
 the evidence.
 
 A scheme map is that scheme's page, `schemes/<id>.html`, in place of a
-manifest (`scripts/test/fixtures/example-map.json` is an example). The page starts small:
-the scheme's name, one line, and the map, whose boxes are links to the
-blocks. Selecting a box shows that block alone, with its purpose and its
-goals' verdicts; its layers (how it works, goals and evidence, connections)
-open from there. Without JavaScript every block is listed below the map,
-each with its layers closed.
+manifest (`scripts/test/fixtures/example-map.json` is an example). The page
+leads with pictures (plan §0.1): the [story](#the-story), if the map has one,
+then the [anatomy](#the-anatomy), then every block as a card (its kind, icon,
+title, purpose and its goals' verdicts) with one fold that holds its picture,
+how it works, its goals and evidence, and its connections. The map itself,
+"How the blocks fit together", comes after the cards: selecting a box draws
+that block's lines, lights its neighbours and shows what it is, with a link
+to its card. Without JavaScript every line is drawn and each box is a link to
+its card. A page with neither story nor anatomy starts at the cards.
 
 The map of Assay itself, `content/maps/assay.json`, is the how-it-works page.
 It is joined with a third source as well: a snapshot of Assay's source and CI
@@ -29,6 +32,8 @@ never edited by hand (see [Derived data](#derived-data)). Its blocks own
 modules and files, the edges between them are the imports and workflow calls
 the snapshot shows, and some goals are decided by recomputing a layer of
 Assay's layering check or by the gates' results in Assay's own CI run.
+It may have a story too (how a scheme is checked, in acts); its steps name
+parts of Assay where a scheme's name blocks, and it has no anatomy.
 
 ## Top level
 
@@ -39,9 +44,12 @@ Assay's layering check or by the gates' results in Assay's own CI run.
 | `title` | yes | The scheme's name, or "How Assay works" |
 | `subject` | yes | `"scheme"` or `"assay"` |
 | `summary` | yes | The one line above the map, at most 160 characters (markup) |
+| `icon` | no | One of the site's icons (`scripts/lib/figures/icons.mjs`), shown on the scheme's card on the home page and in the schemes list, beside a strip of its blocks' icons |
 | `scope` | no | One line, shown with the map, on what the cited evidence is about (at most 160 characters) |
 | `family`, `standardisation`, `contentStatus`, `order` | for a scheme (`order` optional) | As in a manifest: what the schemes list and home page show |
-| `overview` | no | `{ text, figure?, figureCaption? }`, shown closed under the map |
+| `story` | no | The scheme in pictures, shown first on the page (below) |
+| `anatomy` | no | What a key and a signature are made of, drawn to scale (below); needs `parameters` |
+| `overview` | no | `{ text, figure?, figureCaption? }`, shown closed near the end of the page, for specialists |
 | `errata` | no | As in a manifest |
 | `specification` | for a scheme | `{ title, version, date, url }`, as in a manifest |
 | `sources` | no | Public repositories beyond Assay, as in a manifest, each `{ repository, commit, statusSource? }`; `statusSource` names the source's status table (default `docs/API_SURFACE.md`) |
@@ -80,11 +88,17 @@ Assay's layering check or by the gates' results in Assay's own CI run.
 - `title`: the node's label, at most 32 characters, with no word wider than
   a box on a phone (about 14 characters); the build refuses one that is.
 - `purpose`: what the block is for, in plain words, at most 140 characters.
-  This is the first thing a focused block shows (plan §1.0).
+  This is the sentence on the block's card (plan §0.1).
+- `icon`: optional, one of the site's icons (`scripts/lib/figures/icons.mjs`;
+  the gallery page shows them all), drawn beside the title on the card.
 - The *How* layer uses the same fields as a manifest's block: `status`
   (`written` or `outline`), `plain`, `precise`, `specRef`, `figure`,
   `interactive`, `concept` and `reviewed`. A written block has `plain`,
-  `precise` and `specRef`.
+  `precise` and `specRef`. The `figure` (with an optional `figureCaption`) is
+  the block's picture: it is the first thing in the opened card, so draw the
+  mechanism (what goes in, what is done, what comes out), not a decoration.
+  The `scene` type suits most blocks, `tree` and `tape` some
+  ([`SCHEME_MANIFEST.md`](SCHEME_MANIFEST.md) lists the types).
 - `context`: library claims about what the block *is*, such as definitions,
   interfaces and data. They are shown but establish nothing.
 - `goals`: what the block is meant to achieve.
@@ -108,6 +122,75 @@ status belongs to the verdict, which comes from the evidence.
   `Assay.Kat` is one module, `Assay.Kat.*` every module below it, `template/`
   every tracked file under a directory, and `gates/axiom_audit.sh` one file.
   The most specific pattern wins.
+
+## The story
+
+```json
+"story": {
+  "intro": "FAEST in three acts. Each step is one picture.",
+  "acts": [
+    { "id": "keys", "title": "Make keys",
+      "summary": "The signer picks a secret cipher key, encrypts one random block with it, and publishes the block and its encryption.",
+      "steps": [
+        { "title": "Draw a key and a block",
+          "text": "The signer draws a random key $k$ for the block cipher AES and keeps it secret.",
+          "figure": { "type": "scene", "title": "…", "description": "…", "rows": [ … ] },
+          "analogy": "A sealed envelope: what is inside is fixed once it is sealed.",
+          "exact": ["$k ∈ \\{0,1\\}^λ$ is drawn again until its two lowest bits are not both 1 (§8.1)."],
+          "blocks": ["keygen"] } ] } ] }
+```
+
+- 1 to 5 acts, each with an `id`, a `title` (at most 24 characters, the
+  tab's label), a `summary` (at most 200) and 1 to 6 steps. `title` on the
+  story itself replaces the heading "*Scheme* in pictures".
+- A step has a `title` (at most 60 characters), a `text` (at most 360) and a
+  `figure`, which is required: a story is told in pictures. Keep a figure
+  280 pixels wide (the default of `scene`) so it is 1:1 on a phone.
+- `analogy` (at most 300 characters) is optional. The page marks it
+  "Analogy". Use one only where it is accurate, and give the exact statement
+  in `exact` or in the blocks the step names.
+- `exact` (text blocks) is the precise statement behind the step, shown
+  closed as "Exactly"; the Plain/Precise switch opens it with the others.
+- `blocks` lists the blocks that implement the step; the page links them.
+- No status words anywhere in a story, as in a goal.
+
+With script the page shows one act at a time behind tabs; without it, and in
+print, the acts follow one another. A step's address is
+`#story-<act>-<n>`, an act's `#story-<act>`.
+
+## The anatomy
+
+```json
+"anatomy": {
+  "intro": "Both strings drawn to one scale, so the lengths compare honestly.",
+  "unit": "byte",
+  "perRow": 512,
+  "strings": [
+    { "id": "signature", "label": "Signature", "check": "faest-signature-size",
+      "parts": [
+        { "key": "corrections", "label": "VOLE corrections", "role": "public",
+          "text": "$τ − 1$ vectors that make every small VOLE commit to the same bits", "block": "combine" } ] } ] }
+```
+
+The page draws every string (1 to 4) as a ribbon, `perRow` units to a row
+(each row a line of boxes, one for each part that runs through it; a part too
+narrow for its number is numbered on a leader beside the first or last row), for
+one parameter set at a time, and lists what each part is. **A map gives no length.**
+Each string names a recomputed check that says what its size is made of
+(`parts` in `scripts/lib/checks.mjs`; `checkParts(id, table)` returns them),
+and the map labels those parts, with the same `key`s in the same order. The
+check's `run` is the sum of its parts, and the build compares it with the size
+the specification publishes, so a drawing cannot disagree with the table. A
+part has a `label` (at most 28 characters), optionally a `text` (at most 200),
+a `role` (the figure's colours) and the `block` that produces it.
+
+The page holds the first parameter set's drawing and every set's lengths
+(`data-anatomy` on the drawing's frame, a few hundred bytes), not a drawing
+per set. With script a chooser draws any other set from those lengths
+(`js/anatomy.js`), with the layout the build uses (`js/lib/tape.js`), so the
+drawing is the one the build would have made; without script a closed table
+gives every part's size for every set. In a story, one legend above the acts
+names the colours of every step's figure.
 
 ## Edges
 
@@ -168,6 +251,13 @@ by verdict, such as "1 proved, 1 checked". It never gets a single mark.
 | `sdith-soundness` | SDitH v3.0 §2.2, §4.1: τκ − log₂ d + w_pow ≥ λ, compared exactly as 2^(τκ + w_pow) ≥ d · 2^λ | `set`, `lambda`, `tau`, `kappa`, `wpow`, `mu` |
 | `sdith-consistency` | SDitH v3.0 §2.1: C(τ, 2) · 2^(−(λ+B)) ≤ 2^(−λ), that is C(τ, 2) ≤ 2^B | `set`, `tau`, `b` |
 | `faest-public-key-size` | FAEST v3 §8.1: N_st-bits/8 + β·N_st-bits/8 bytes (N_st-bits = 128, β = ⌈λ/128⌉ for FAEST; N_st-bits = λ, β = 1 for FAEST-EM); equal to `pk` | `set`, `variant`, `lambda`, `pk` |
+
+A size check may also give `parts(row)`: the pieces its size is the sum of,
+each `{ key, bits }`, in the order they are encoded. The anatomy draws them.
+The FAEST and SDitH size checks do (a public key, SDitH's secret key and a
+signature each); their parts are tested against the specifications' tables
+(`checks.test.mjs`). A size that the formula rounds up to whole bytes counts
+the padding with its last field.
 
 A check may give `display`, how its value is written on the page (the
 challenge space as a power of two); otherwise the value is shown as it is.
@@ -238,9 +328,16 @@ The join refuses a map when any of these holds:
   reading;
 - an edge is duplicated or ends nowhere;
 - a block's id is one the page itself uses (`overview`, `parameters`,
-  `limits`, `map`, `blocks` and the others in `RESERVED_IDS`), begins
-  one of them, or lies in a namespace the page makes ids in (`large-`,
-  `wide-`, `narrow-` for the arrow markers, `overview-figure-`);
+  `limits`, `map`, `blocks`, `story`, `anatomy` and the others in
+  `RESERVED_IDS`), begins one of them, or lies in a namespace the page makes
+  ids in (`large-`, `wide-`, `narrow-` for the arrow markers,
+  `overview-figure-`, `story-`, `anatomy-`, `lane-`, `map-`);
+- a block's `icon`, or the map's own, is not one of the site's;
+- a story has a step without a figure, a step naming a block the map does not
+  have, a status word, two acts with one id, or a text past its budget;
+- an anatomy names a check that gives no parts, labels other parts than the
+  check's or in another order, has a part that is not a whole number of
+  units, or names a block the map does not have;
 - a text goes past its budget;
 - with derived data: a pattern that matches nothing, a module or file two
   blocks own equally, a module that declares something and no block owns, a

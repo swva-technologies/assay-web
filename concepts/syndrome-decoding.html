@@ -22,9 +22,9 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=5284867fb4fa">
-  <script src="../js/theme.js?v=ef816087da08"></script>
-  <script type="module" src="../js/app.js?v=f14739465126"></script>
+  <link rel="stylesheet" href="../css/assay.css?v=03004064374a">
+  <script src="../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -33,48 +33,64 @@
       <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../images/logo-light.png?v=c5f990b01b82" alt="Assay, explained: overview" width="77" height="120"><img class="brand-logo on-dark" src="../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, explained: overview" width="77" height="120"></a>
       <nav class="site-nav" aria-label="Main">
         <ul>
-          <li><a href="../index.html">Overview</a></li>
-          <li><a href="../how-it-works.html">How Assay works</a></li>
+          <li><a href="../start.html"><span class="nav-long">Start here</span><span class="nav-short">Start</span></a></li>
           <li><a href="../schemes/index.html">Schemes</a></li>
           <li><a href="../concepts/index.html" aria-current="page">Concepts</a></li>
+          <li><a href="../how-it-works.html"><span class="nav-long">How Assay works</span><span class="nav-short">Assay</span></a></li>
         </ul>
       </nav>
-      <div class="header-tools">
-        <div id="reading-level" class="segmented" role="group" aria-label="Reading level" hidden>
-          <button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button>
-          <button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button>
-        </div>
-        <button id="theme-toggle" class="toggle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span class="visually-hidden">Dark theme</span></button>
-      </div>
     </div>
   </header>
   <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol><symbol id="i-sum" viewBox="0 0 24 24"><path d="M17.5 6V4.5h-11L13 12l-6.5 7.5h11V18"/></symbol></defs></svg>
     <div class="container">
       <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Concepts</a></li><li aria-current="page">Syndrome decoding</li></ol></nav>
       <header class="page-head">
         <p class="eyebrow">Concept</p>
-        <h1>Syndrome decoding</h1>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-grid"/></svg></span> Syndrome decoding</h1>
         <p class="lede">Find a vector with few nonzero entries from a matrix and the product of the two. Its regular variant puts exactly one nonzero entry in each block, and is no easier, up to a counted factor.</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="Reading level">
+            <span class="reading-level-label">Read it</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button></span>
+          </div>
       </header>
-      <div class="with-toc">
-        <nav class="toc" aria-label="On this page">
-          <ol>
-            <li><a href="#problem">The problem</a></li>
-            <li><a href="#regular">One nonzero entry per block</a></li>
-            <li><a href="#used-by">Where the schemes use it</a></li>
-            <li><a href="#limits">What this page does not claim</a></li>
-            <li><a href="#provenance">Where this page comes from</a></li>
-          </ol>
-        </nav>
-        <div>
+      <nav class="page-jump" id="page-jump" aria-label="On this page"><ul><li><a href="#problem">1 The problem</a></li><li><a href="#regular">2 One nonzero entry per block</a></li><li><a href="#used-by">In the schemes</a></li><li><a href="#limits">Limits</a></li><li><a href="#provenance">Sources</a></li></ul></nav>
+      <div class="concept-body">
         
-        <article class="block" id="problem" aria-labelledby="problem-title">
-          <h3 id="problem-title"><span class="block-number">01</span> The problem</h3>
-          
-          
-          
-          <p class="provenance review">Not yet reviewed.</p>
-          <div class="plain"><p>A parity-check matrix <span class="math">H</span> with <span class="math">c</span> rows and <span class="math">n</span> columns over a finite field maps a vector <span class="math">x</span> of length <span class="math">n</span> to its <em>syndrome</em> <span class="math">y = H x</span>, a vector of length <span class="math">c</span>. Going forwards is a matrix product. Going backwards is the problem: given <span class="math">H</span> and <span class="math">y</span>, find an <span class="math">x</span> with <span class="math">H x = y</span> that has exactly <span class="math">w</span> nonzero entries (Hamming weight <span class="math">w</span>).</p>
+        <article class="block concept-section" id="problem" aria-labelledby="problem-title">
+          <h2 class="section-title" id="problem-title"><span class="step-n">1</span> The problem</h2>
+          <p class="section-lead">Computing the syndrome <span class="math">y = H x</span> is a matrix product; finding an <span class="math">x</span> of weight <span class="math">w</span> from <span class="math">H</span> and <span class="math">y</span> is the problem.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="problem-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="250" viewBox="0 0 280 250" role="img" aria-labelledby="problem-figure-title problem-figure-desc">
+<title id="problem-figure-title">From a vector to its syndrome</title><desc id="problem-figure-desc">A matrix H with c rows and n columns and a vector x with exactly w nonzero entries are multiplied. The result is the syndrome y, a vector of length c. H and y are public; x is the secret.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="73"/>
+<rect class="dg-tile dg-public dg-tint-public" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="62" y="16" width="24" height="24"/>
+<text class="dg-item" x="74" y="63" text-anchor="middle">matrix H</text>
+<text class="dg-small" x="74" y="78" text-anchor="middle">c rows, n columns</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="73"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="186" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="206" y="34" text-anchor="middle">x</text>
+<text class="dg-item" x="206" y="63" text-anchor="middle">vector x</text>
+<text class="dg-small" x="206" y="78" text-anchor="middle">w nonzero entries</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="103" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-sum" x="22" y="113" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="122" text-anchor="middle">multiply</text>
+<text class="dg-small" x="156" y="138" text-anchor="middle">y = H x</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 151V165" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="264" height="73"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="169" width="40" height="40" rx="8"/><text class="dg-glyph" x="140" y="195" text-anchor="middle">y</text>
+<text class="dg-item" x="140" y="224" text-anchor="middle">syndrome y</text>
+<text class="dg-small" x="140" y="239" text-anchor="middle">length c</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-public"></span>public</li></ul>
+            <figcaption>Forwards is a matrix product. Backwards, from <span class="math">H</span> and <span class="math">y</span> to an <span class="math">x</span> of weight <span class="math">w</span>, is the problem.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>A parity-check matrix <span class="math">H</span> with <span class="math">c</span> rows and <span class="math">n</span> columns over a finite field maps a vector <span class="math">x</span> of length <span class="math">n</span> to its <em>syndrome</em> <span class="math">y = H x</span>, a vector of length <span class="math">c</span>. Going forwards is a matrix product. Going backwards is the problem: given <span class="math">H</span> and <span class="math">y</span>, find an <span class="math">x</span> with <span class="math">H x = y</span> that has exactly <span class="math">w</span> nonzero entries (Hamming weight <span class="math">w</span>).</p>
 <p>Without the weight condition, linear algebra solves it at once. With it, the best known algorithms for random instances take exponential time, and a signature scheme can use <span class="math">(H, y)</span> as its public key and <span class="math">x</span> as its secret.</p></div>
           <details class="precise" id="problem-precise">
             <summary>Precisely</summary>
@@ -82,27 +98,54 @@
 <p>The decision version for binary codes is NP-complete. That is a statement about the worst case; that random instances are hard is an assumption, not a consequence of it.</p>
             <p class="provenance">Source: <a href="https://doi.org/10.1109/TIT.1978.1055873" rel="noopener noreferrer">Berlekamp, McEliece and van Tilborg, 1978</a> for the NP-completeness of the decision problem</p>
           </details>
+          <p class="provenance review">Not yet reviewed.</p></div></div>
           <div class="in-assay">
-            <h4>What Assay proves or checks about it</h4>
-            <p class="provenance">No Assay result is cited for this block yet.</p>
+            <h3>What Assay proves or checks about it</h3>
+            <p class="provenance">No Assay result is cited for this section yet.</p>
           </div>
         </article>
-<article class="block" id="regular" aria-labelledby="regular-title">
-          <h3 id="regular-title"><span class="block-number">02</span> One nonzero entry per block</h3>
-          
-          
-          
-          <p class="provenance review">Not yet reviewed.</p>
-          <div class="plain"><p>In the <em>regular</em> variant, the <span class="math">n = w m</span> positions are cut into <span class="math">w</span> blocks of <span class="math">m</span> consecutive positions, and <span class="math">x</span> must have exactly one nonzero entry in each block. A regular vector has weight <span class="math">w</span>, so a regular solution is also a solution of the ordinary problem.</p>
-<p>The other way round takes a shuffle. Given an ordinary instance, permute the columns of <span class="math">H</span> at random and hand it to a solver for the regular problem; the secret is permuted along with them. Of the <span class="math">C(w m, w)</span> ways (the binomial coefficient) to place <span class="math">w</span> nonzero entries, <span class="math">m<sup>w</sup></span> are regular, so the shuffled secret is regular with probability <span class="math">m<sup>w</sup> / C(w m, w)</span>. With <span class="math">w = 3</span> and <span class="math">m = 4</span>, that is <span class="math">64 / 220</span>, a little under 30%. When it is regular, the solver&#39;s answer, permuted back, solves the original instance.</p></div>
+        <article class="block concept-section" id="regular" aria-labelledby="regular-title">
+          <h2 class="section-title" id="regular-title"><span class="step-n">2</span> One nonzero entry per block</h2>
+          <p class="section-lead">In the regular variant the vector has exactly one nonzero entry in each of its <span class="math">w</span> blocks of <span class="math">m</span> positions.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="regular-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-bits" width="279" height="122" viewBox="0 0 279 122" role="img" aria-labelledby="regular-figure-title regular-figure-desc">
+<title id="regular-figure-title">A regular vector: one nonzero entry per block</title><desc id="regular-figure-desc">A vector of twelve positions cut into three blocks of four consecutive positions. Each block has exactly one nonzero entry: the second position of the first block, the fourth of the second and the first of the third.</desc>
+<g class="dg-node"><rect class="dg-box dg-secret dg-thick" x="16" y="16" width="80" height="64" rx="3"/>
+<text class="dg-step dg-secret-text" x="56" y="36" text-anchor="middle">block 1</text>
+<text class="dg-mono" x="56" y="54" text-anchor="middle">0 1 0 0</text>
+<text class="dg-small" x="56" y="72" text-anchor="middle">m = 4</text>
+</g>
+<text class="dg-small" x="16" y="98" text-anchor="middle">0</text>
+<g class="dg-node"><rect class="dg-box dg-secret dg-thick" x="96" y="16" width="80" height="64" rx="3"/>
+<text class="dg-step dg-secret-text" x="136" y="36" text-anchor="middle">block 2</text>
+<text class="dg-mono" x="136" y="54" text-anchor="middle">0 0 0 1</text>
+<text class="dg-small" x="136" y="72" text-anchor="middle">m = 4</text>
+</g>
+<text class="dg-small" x="96" y="98" text-anchor="middle">4</text>
+<g class="dg-node"><rect class="dg-box dg-secret dg-thick" x="176" y="16" width="80" height="64" rx="3"/>
+<text class="dg-step dg-secret-text" x="216" y="36" text-anchor="middle">block 3</text>
+<text class="dg-mono" x="216" y="54" text-anchor="middle">1 0 0 0</text>
+<text class="dg-small" x="216" y="72" text-anchor="middle">m = 4</text>
+</g>
+<text class="dg-small" x="176" y="98" text-anchor="middle">8</text>
+<text class="dg-small" x="256" y="98" text-anchor="middle">12</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li></ul>
+            <figcaption>A regular vector with <span class="math">w = 3</span> and <span class="math">m = 4</span>. Of the 220 ways to place three nonzero entries in twelve positions, 64 are regular.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>In the <em>regular</em> variant, the <span class="math">n = w m</span> positions are cut into <span class="math">w</span> blocks of <span class="math">m</span> consecutive positions, and <span class="math">x</span> must have exactly one nonzero entry in each block. A regular vector has weight <span class="math">w</span>, so a regular solution is also a solution of the ordinary problem.</p>
+<p>The other way round takes a shuffle. Given an ordinary instance, permute the columns of <span class="math">H</span> at random and hand it to a solver for the regular problem; the secret is permuted along with them.</p>
+<p>Of the <span class="math">C(w m, w)</span> ways (the binomial coefficient) to place <span class="math">w</span> nonzero entries, <span class="math">m<sup>w</sup></span> are regular, so the shuffled secret is regular with probability <span class="math">m<sup>w</sup> / C(w m, w)</span>. With <span class="math">w = 3</span> and <span class="math">m = 4</span>, that is <span class="math">64 / 220</span>, a little under 30%. When it is regular, the solver&#39;s answer, permuted back, solves the original instance.</p></div>
           <details class="precise" id="regular-precise">
             <summary>Precisely</summary>
             <p>A support of size <span class="math">w</span> in <span class="math">w m</span> positions is regular when it meets each block once; there are <span class="math">m<sup>w</sup></span> of them. For a column-permutation-invariant distribution of <span class="math">H</span> (a uniform <span class="math">H</span>, for instance), the reduction that permutes the columns at random, runs a regular-SD solver and permutes its answer back solves SD with probability at least <span class="math">m<sup>w</sup> / C(w m, w)</span> times the solver&#39;s success on regular SD. So regular SD is no easier than SD, up to the factor <span class="math">C(w m, w) / m<sup>w</sup></span>, with the same number of parity checks on both sides.</p>
 <p>Regular syndrome decoding is stated, with its NP-completeness for binary codes, in the reference that introduced it.</p>
             <p class="provenance">Source: <a href="https://doi.org/10.1007/11554868_6" rel="noopener noreferrer">Augot, Finiasz and Sendrier, 2005</a> §2.2 (Definition 1, regular words), §3.1 and Appendix A (the problem and its NP-completeness)</p>
           </details>
+          <p class="provenance review">Not yet reviewed.</p></div></div>
           <div class="in-assay">
-            <h4>What Assay proves or checks about it</h4>
+            <h3>What Assay proves or checks about it</h3>
             <ul class="claims"><li data-claim="assay:sd-to-rsd"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/SyndromeDecoding.lean#L191" rel="noopener noreferrer">Assay.sdReduction_bound</a></span> <span class="decl-module">(<code>Assay/Problem/SyndromeDecoding.lean</code>)</span><br>For a column-permutation-invariant matrix distribution, SD reduces to regular SD, losing a factor C(w m, w) / m^w.</div></li><li data-claim="assay:sd-systematic"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/Systematic.lean#L353" rel="noopener noreferrer">Assay.sdReduction_systematic_bound</a></span> <span class="decl-module">(<code>Assay/Problem/Systematic.lean</code>)</span><br>SD with a uniform matrix reduces to regular SD with a systematic matrix, losing also 1 / p for p the probability that a uniform square matrix is invertible.</div></li><li data-claim="assay:sd-truncation"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/Truncation.lean#L338" rel="noopener noreferrer">Assay.truncReduction_bound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Problem/Truncation.lean#L113" rel="noopener noreferrer">Assay.truncReduction_planted_bound</a></span> <span class="decl-module">(<code>Assay/Problem/Truncation.lean</code>)</span><br>The SDitH specification’s Theorem 5.1 reduction, which drops parity checks, with an additive collision term in place of its heuristic factor; vacuous when the RSD success is below that term.<br><span class="table-status">Assay’s table: Proved; vacuous when the RSD success is below the collision term</span></div></li></ul>
           </div>
         </article>
@@ -122,7 +165,6 @@
             <dt>Content</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/syndrome-decoding.json" rel="noopener noreferrer"><code>content/concepts/syndrome-decoding.json</code></a></dd>
           </dl>
         </section>
-        </div>
       </div>
     </div>
   </main>
@@ -130,6 +172,7 @@
     <div class="container">
       <p>An explainer for <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer"><code>c717797</code></a>, from published sources only.</p>
       <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+      <p class="footer-tools"><button id="theme-toggle" class="toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg> Dark theme</button></p>
     </div>
   </footer>
 </body>
