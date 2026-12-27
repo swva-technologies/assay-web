@@ -87,7 +87,7 @@ complete without script.
 
 | File | Role |
 | --- | --- |
-| `js/theme.js` | Classic script in `<head>`: applies the theme before first paint and marks the page as scripted (`.js`), which is how the stylesheet shows the controls that need script (the theme toggle in the footer, the reading level, tabs) with no layout shift. |
+| `js/theme.js` | Classic script in `<head>`: applies the theme before first paint and marks the page as scripted (`.js`), which is how the stylesheet shows the controls that need script (the theme toggle in the header, the reading level, tabs) with no layout shift. |
 | `images/logo-{light,dark}.png`, `favicon.{svg,png}`, `apple-touch-icon.png` | Assay's logo, from Assay's `assets/` (`Assay_logo_1024.png` and `Assay_logo_1024_dark.png` at `346dace`), cropped and scaled. The header shows the black mark on the light theme and the white one on the dark theme (the toggle, else the system's). `favicon.svg` holds both and follows the system's colour scheme; `favicon.png` (light) is for browsers without SVG icons, and the touch icon is black on white. To update them, crop the new files the same way and rebuild: the build versions each file. |
 | `js/app.js` | Module: the Plain/Precise switch, a story's tabs (`[data-tabs]`), the anatomy's chooser (`select[data-anatomy-for]`), opening whatever a link lands in (an act, a card, a layer), mounting interactive figures from a fixed table. |
 | `js/anatomy.js` | Draws a scheme's anatomy for the parameter set a reader picks, from the lengths the page carries; loaded when the chooser is first used. |
@@ -407,10 +407,10 @@ classes with a `forced-colors` rule, and the type to `SCHEME_MANIFEST.md`.
   colour as a stripe. The line's type stays in its dash pattern, and focus or
   the pointer lights a block's lines, so colour is never the only cue. Lines
   meet a box at points spread across its side (`map-layout.mjs` `ports`).
-- The header holds the logo and the navigation and nothing else, in one row
-  at every width. A control goes on the page it controls (the reading level, in the
-  page head, above everything it opens)
-  or in the footer (the theme).
+- The header holds the logo, the navigation and the theme switch (an icon,
+  last in the row) and nothing else, in one row at every width. A control
+  for one page goes on that page (the reading level, in the page head,
+  above everything it opens).
 - A control that needs script is in the markup without `hidden` and shown by
   a `.js` rule (`js/theme.js` sets the class before first paint), so the page
   does not shift when the scripts load; `@media print` hides it.

@@ -180,9 +180,13 @@ pre code { background: none; padding: 0; }
 @media (min-width: 48rem) { .container { padding: 0 var(--space-5); } }
 
 .site-header { border-bottom: 1px solid var(--line); background: var(--surface); }
-/* The header is the logo and the navigation, in one row at every width. */
+/* The header is the logo, the navigation and the theme switch, in one row
+   at every width. */
 @media (min-width: 60rem) { .site-header { position: sticky; top: 0; z-index: 5; } }
-.site-header .container { display: flex; align-items: center; gap: var(--space-2); padding-block: var(--space-1); }
+.site-header .container { display: flex; align-items: center; gap: var(--space-1); padding-block: var(--space-1); padding-inline: var(--space-3); }
+@media (min-width: 22.5rem) { .site-header .container { padding-inline: var(--space-4); } }
+@media (min-width: 27rem) { .site-header .container { gap: var(--space-2); } }
+@media (min-width: 48rem) { .site-header .container { padding-inline: var(--space-5); } }
 .brand { flex: none; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; min-height: 2.75rem; }
 .brand-logo { height: 2.25rem; width: auto; }
 /* The site's name, on the overview page (the header shows the logo alone). */
@@ -200,12 +204,23 @@ pre code { background: none; padding: 0; }
    beside the logo; narrower still, the row scrolls rather than wraps. */
 .site-nav { margin-left: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .site-nav ul { list-style: none; display: flex; gap: 0; margin: 0; padding: 0; }
-.site-nav a { display: block; padding: var(--space-2) 0.3rem; border-radius: var(--radius); color: var(--ink); text-decoration: none; white-space: nowrap; min-height: 2.75rem; line-height: 1.75rem; font-size: 0.8125rem; }
-@media (min-width: 22.5rem) { .site-nav a { padding-inline: 0.55rem; font-size: 0.9375rem; } }
+.site-nav a { display: block; padding: var(--space-2) 0.15rem; border-radius: var(--radius); color: var(--ink); text-decoration: none; white-space: nowrap; min-height: 2.75rem; line-height: 1.75rem; font-size: 0.8125rem; }
+@media (min-width: 22.5rem) { .site-nav a { padding-inline: 0.3rem; } }
+@media (min-width: 24rem) { .site-nav a { padding-inline: 0.4rem; font-size: 0.875rem; } }
+@media (min-width: 27rem) { .site-nav a { padding-inline: 0.5rem; font-size: 0.9375rem; } }
+/* The theme toggle sits last in the header, as an icon. It needs script; the
+   stylesheet shows it once script runs, so the row does not change after
+   the first paint. */
+.toggle.theme-toggle { display: none; flex: none; padding: 0; border-color: transparent; background: transparent; }
+.js .toggle.theme-toggle { display: inline-flex; }
+.toggle.theme-toggle:hover { background: var(--surface-2); }
+.toggle.theme-toggle[aria-pressed="true"] { color: var(--ink); background: transparent; border-color: transparent; }
+.toggle.theme-toggle[aria-pressed="true"]:hover { background: var(--surface-2); }
+@media (max-width: 22.49rem) { .toggle.theme-toggle { min-width: 2.25rem; } }
 .site-nav a:hover { background: var(--surface-2); }
 .site-nav a[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--accent); font-weight: 600; }
 .site-nav .nav-long { display: none; }
-@media (min-width: 34rem) {
+@media (min-width: 40rem) {
   .site-nav .nav-long { display: inline; }
   .site-nav .nav-short { display: none; }
   .site-nav ul { gap: var(--space-1); }
@@ -239,10 +254,6 @@ main [id] { scroll-margin-top: 4.5rem; }
 
 .site-footer { border-top: 1px solid var(--line); padding: var(--space-5) 0; color: var(--ink-muted); font-size: var(--step--1); }
 .site-footer p { max-width: none; }
-/* The theme toggle needs script; the stylesheet shows it once script runs. */
-.footer-tools { display: none; margin: 0; }
-.js .footer-tools { display: block; }
-.footer-tools .toggle svg { flex: none; }
 
 /* ---------- Components ---------- */
 .btn, .toggle {
@@ -730,7 +741,7 @@ details[open] > summary { margin-bottom: var(--space-2); }
   .analogy { border-left-color: CanvasText; }
 }
 @media print {
-  .site-header, .footer-tools, .toc, .skip-link, .interactive .controls, .page-jump, .tabs, .pick, .reading-level, .story-next, .map-info, .map-hint { display: none !important; }
+  .site-header, .toc, .skip-link, .interactive .controls, .page-jump, .tabs, .pick, .reading-level, .story-next, .map-info, .map-hint { display: none !important; }
   body { background: #fff; color: #000; }
   a { color: #000 !important; }
   .block, .card, .story-step { break-inside: avoid; }

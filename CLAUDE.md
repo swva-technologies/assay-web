@@ -53,4 +53,5 @@ touching CSS, `js/`, figures or page structure.
 - **Pictures first.** A scheme page leads with its story, its anatomy and a
   figure for every block (plan §0.1). A figure shows only what the block's
   text and the cited specification section say; an analogy is marked as one.
-  The header holds the logo and the navigation, nothing else.
+  The header holds the logo, the navigation and the theme switch, nothing
+  else.
