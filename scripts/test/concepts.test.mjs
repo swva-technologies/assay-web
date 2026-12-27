@@ -39,6 +39,9 @@ test('built pages: a block links its concept, the concept lists the block, sourc
   const pages = new Map(await buildSite());
   assert.match(pages.get('schemes/faest.html'), /<a href="\.\.\/concepts\/binary-fields\.html">Binary fields<\/a>/);
   assert.match(pages.get('concepts/binary-fields.html'), /<a href="\.\.\/schemes\/faest\.html#fields">FAEST: Binary fields<\/a>/);
+  // A size check shows its value as it is; only a log2 is written as a power of two.
+  assert.match(pages.get('schemes/faest.html'), /<td>4066 B<\/td><td>4066 B<\/td>/);
+  assert.doesNotMatch(pages.get('schemes/faest.html'), /2\^4066/);
   assert.match(pages.get('concepts/binary-fields.html'), /Source: <a href="https:\/\/nvlpubs\.nist\.gov\/nistpubs\/fips\/nist\.fips\.197\.pdf" rel="noopener noreferrer">FIPS 197<\/a> §4\.2/);
   for (const c of concepts) assert.ok(pages.has(`concepts/${c.id}.html`), c.id);
   assert.match(pages.get('concepts/index.html'), /Seed trees/);

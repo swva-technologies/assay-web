@@ -7,8 +7,9 @@
    A check reads the map's parameter table. It names the columns it needs;
    the map check (scripts/lib/map.mjs) refuses a map whose table lacks them.
    A check returns one row per parameter set, { set, value, target, meets }:
-   the number it computed, shown to two decimals, and the target it met or
-   missed, compared exactly. */
+   the number it computed and the target it met or missed, compared exactly.
+   `display`, when a check has one, writes the value for the page (a log2 as
+   a power of two); otherwise the value is shown as it is. */
 
 import { challengeCount, log2Big } from '../../js/lib/challenge.js';
 
@@ -23,6 +24,7 @@ export const CHECKS = {
     title: 'The challenge space reaches 2^λ',
     formula: 'C(t, w) · (s − 1)^w ≥ 2^λ, with λ = 128, 192 or 256 for NIST categories 1, 3 and 5',
     columns: ['set', 'category', 't', 'w', 's'],
+    display: (value) => `2^${value}`,
     run(rows) {
       return rows.map((r) => {
         const lambda = LAMBDA[r.category];
