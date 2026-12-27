@@ -1,0 +1,19 @@
+{
+  "type": "tape",
+  "title": "A key and a signature to one scale",
+  "description": "An example layout, not a scheme’s. A public key of 32 bytes is two parts of 16 bytes. A signature of 1,000 bytes is a 32-byte salt, 400 bytes of commitments, 536 bytes of responses and a 32-byte challenge. Both are drawn with 256 bytes to a row, so the key is an eighth of a row and the signature fills almost four rows.",
+  "unit": "byte",
+  "perRow": 256,
+  "strings": [
+    { "label": "Public key", "parts": [
+      { "label": "seed", "length": 16, "role": "public" },
+      { "label": "value", "length": 16, "role": "public" }
+    ] },
+    { "label": "Signature", "parts": [
+      { "label": "salt", "length": 32, "role": "hash" },
+      { "label": "commitments", "length": 400 },
+      { "label": "responses", "length": 536, "role": "proof" },
+      { "label": "challenge", "length": 32, "role": "hash" }
+    ] }
+  ]
+}

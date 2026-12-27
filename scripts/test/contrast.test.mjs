@@ -39,6 +39,16 @@ for (const [name, t] of [['light', { ...light }], ['dark', { ...light, ...dark }
     for (const bg of ['--bg', '--surface']) assert.ok(contrast(t['--focus'], t[bg]) >= 3, `${name} focus on ${bg}`);
     assert.ok(contrast(t['--ink'], t['--dg-fill-2']) >= 4.5, `${name} ink on dg-fill-2`);
   });
+  test(`${name}: a role's tint carries ink, and its own outline`, () => {
+    for (const role of ['secret', 'public', 'hash', 'proof']) {
+      for (const fg of ['--ink', '--ink-muted']) {
+        const r = contrast(t[fg], t[`--tint-${role}`]);
+        assert.ok(r >= 4.5, `${name} ${fg} on --tint-${role}: ${r.toFixed(2)}:1`);
+      }
+      const edge = contrast(t[`--dg-${role}`], t[`--tint-${role}`]);
+      assert.ok(edge >= 3, `${name} --dg-${role} on its tint: ${edge.toFixed(2)}:1`);
+    }
+  });
 }
 
 for (const [name, t] of [['light', { ...light }], ['dark', { ...light, ...dark }]]) {

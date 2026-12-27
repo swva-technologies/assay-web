@@ -50,7 +50,7 @@ writes static HTML. Everything that turns content into markup lives here:
 | `scripts/lib/render.mjs` | The page shell (head, header, footer), the scheme pages and the concept pages. |
 | `scripts/lib/markup.mjs` | The inline text markup: the only way content text becomes HTML. Escapes everything else. |
 | `scripts/lib/figure.mjs` | Declarative diagrams: checks a figure and draws it as SVG, with its legend. |
-| `scripts/lib/figures/` | One module per figure type (`flow`, `sequence`, `matrix`, `bits`, `tree`, `stack`) and their shared helpers. |
+| `scripts/lib/figures/` | One module per figure type (`flow`, `sequence`, `matrix`, `bits`, `tree`, `stack`, `scene`, `tape`), the icon set a scene names (`icons.mjs`) and their shared helpers. |
 | `scripts/lib/schema.mjs` | The scheme manifest and concept page formats and their checks. |
 | `scripts/lib/map.mjs` | The map format (`assay-web/map@1`, [`MAP_FORMAT.md`](MAP_FORMAT.md)): its checks, and the join with the evidence that refuses contradictions. |
 | `scripts/lib/verdict.mjs` | The verdict model: from a goal's evidence to what it establishes, in Assay's vocabulary. |

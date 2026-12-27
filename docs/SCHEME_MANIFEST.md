@@ -113,6 +113,8 @@ site) draws an example of each type with its JSON.
 | `bits` | `fields` of a `bit` or `byte` string, each `length` × `scale` pixels wide; optional `value` and `size` | to scale |
 | `tree` | a binary tree of `depth` 1–6 in heap order (root 1, children 2i and 2i + 1), optionally truncated to its first `leaves`; `roles`, `labels` by node | from the depth |
 | `stack` | `layers`, top first, of boxes, and `imports` from a box to a box in a lower layer | from the layers |
+| `scene` | who holds what, top to bottom: `rows` of `items` (an `icon` from the site's set, or a `glyph` of up to three characters, with a `label` and optional `sub`), one `step`, or a `send` between two of 2–3 optional `columns`; arrows join rows down the columns both touch | from the rows, 280 pixels wide unless `width` says otherwise |
+| `tape` | 1–4 `strings` of bytes or bits as ribbons that wrap at `perRow` units, every string to the same scale; `parts` with a `length`, numbered, and a key with each part's size (`"key": false` leaves the key to the page) | to scale |
 | `flow` | `nodes` and `edges` at your coordinates, optional `lanes` | by hand |
 
 ```json
@@ -126,6 +128,33 @@ site) draws an example of each type with its JSON.
             { "at": "verifier", "label": "draw a challenge", "role": "hash" }]
 }
 ```
+
+A `scene` is the type for a mechanism or a step of a story: what goes in, what
+is done, what comes out, and who holds each thing. It is narrow on purpose, so
+it is drawn at its own size on a phone:
+
+```json
+{
+  "type": "scene",
+  "title": "Encrypting one block",
+  "description": "A key and an input block go into the cipher, and an output block comes out.",
+  "rows": [
+    { "items": [{ "icon": "key", "label": "key", "sub": "k", "role": "secret" },
+                { "glyph": "x", "label": "input", "role": "public" }] },
+    { "step": { "icon": "cipher", "label": "encrypt" } },
+    { "items": [{ "glyph": "y", "label": "output", "role": "public" }] }
+  ]
+}
+```
+
+The icons are listed, drawn, in the figure gallery (`ICONS` in
+`scripts/lib/figures/icons.mjs`): people (`person`, `people`), things kept or
+shown (`key`, `lock`, `envelope`, `envelope-open`, `document`, `stamp`, `pen`,
+`eye`, `eye-off`), randomness and data (`dice`, `hash`, `seed`, `tree`, `bits`,
+`stack`, `grid`), operations (`cipher`, `xor`, `sum`, `equal`, `repeat`, `line`,
+`curve`, `code`, `flask`, `computer`, `atom`) and outcomes (`check`, `cross`,
+`question`, `shield`, `mountain`). An icon is a picture of a kind of thing, not
+a claim: the label says what the thing is.
 
 Use `flow` only when no other type fits:
 

@@ -32,6 +32,11 @@
   --dg-proof: #1d6b3a;
   --dg-fill: #ffffff;
   --dg-fill-2: #eef2f7;
+  /* Tints: a role's colour as a background, behind ink (never role text). */
+  --tint-secret: #fbe7ea;
+  --tint-public: #e3edf8;
+  --tint-hash: #f7ecd0;
+  --tint-proof: #dff1e5;
   /* A map's edge colours: each line takes its source block's. */
   --mc0: #2c5d8f;
   --mc1: #b4500e;
@@ -87,6 +92,10 @@
     --dg-proof: #7fd19b;
     --dg-fill: #181b22;
     --dg-fill-2: #222a36;
+    --tint-secret: #3b2027;
+    --tint-public: #1b2d44;
+    --tint-hash: #382b0e;
+    --tint-proof: #163223;
     --mc0: #8db8e6;
     --mc1: #f0a35e;
     --mc2: #7fd19b;
@@ -121,6 +130,10 @@
   --dg-proof: #7fd19b;
   --dg-fill: #181b22;
   --dg-fill-2: #222a36;
+  --tint-secret: #3b2027;
+  --tint-public: #1b2d44;
+  --tint-hash: #382b0e;
+  --tint-proof: #163223;
   --mc0: #8db8e6;
   --mc1: #f0a35e;
   --mc2: #7fd19b;
@@ -306,6 +319,11 @@ th { font-weight: 600; background: var(--surface-2); }
    with a role takes the role's colour. */
 .diagram .dg-region { fill: var(--dg-fill-2); stroke: var(--line); stroke-width: 2; }
 .diagram .dg-arrow { fill: none; stroke: var(--ink-muted); stroke-width: 1.6; }
+/* A scene's icon tiles and a tape's parts: outlined in ink unless a role
+   says otherwise (the role rules follow, at the same weight). */
+.diagram .dg-tile { fill: var(--dg-fill); stroke: var(--ink-muted); stroke-width: 1.5; }
+.diagram .dg-part { fill: var(--dg-fill-2); stroke: var(--ink-muted); stroke-width: 1; }
+.diagram .dg-cell { fill: none; stroke: none; }
 .diagram .dg-secret { stroke: var(--dg-secret); }
 .diagram .dg-public { stroke: var(--dg-public); }
 .diagram .dg-hash { stroke: var(--dg-hash); }
@@ -322,6 +340,18 @@ th { font-weight: 600; background: var(--surface-2); }
 .diagram .dg-matrix-bracket, .diagram .dg-brace { fill: none; stroke: var(--ink-muted); stroke-width: 1.5; }
 .diagram .dg-tree-edge { stroke: var(--line); stroke-width: 1.5; }
 .diagram .dg-fill-secret, .diagram .dg-fill-public, .diagram .dg-fill-hash, .diagram .dg-fill-proof { fill: var(--dg-fill-2); }
+.diagram .dg-tint-secret { fill: var(--tint-secret); }
+.diagram .dg-tint-public { fill: var(--tint-public); }
+.diagram .dg-tint-hash { fill: var(--tint-hash); }
+.diagram .dg-tint-proof { fill: var(--tint-proof); }
+/* Icons (scripts/lib/figures/icons.mjs): one stroke, in ink, in a diagram
+   or on the page. */
+.dg-icon path, .dg-icon ellipse { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.dg-icon .dg-icon-dot { fill: var(--ink); stroke: none; }
+.diagram .dg-glyph { font-size: 17px; font-weight: 600; font-style: italic; }
+.diagram .dg-item { font-size: 12px; font-weight: 600; }
+.diagram .dg-step-label { font-weight: 600; }
+.diagram .dg-part-number { font-size: 11px; font-weight: 700; }
 /* Legend of the roles a diagram uses, under the diagram. */
 .legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); list-style: none; padding: 0; font-size: var(--step--1); }
 .legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
@@ -525,6 +555,9 @@ details[open] > summary { margin-bottom: var(--space-2); }
   .diagram text, .seed-leaf text { fill: CanvasText; }
   .diagram .dg-box, .diagram .dg-box-2, .seed-node, .seed-leaf rect { fill: Canvas; stroke: CanvasText; }
   .seed-node.is-published, .seed-leaf.is-revealed rect { fill: Highlight; stroke: Highlight; }
+  .diagram .dg-tile, .diagram .dg-part { fill: Canvas; stroke: CanvasText; }
+  .dg-icon path, .dg-icon ellipse { stroke: CanvasText; }
+  .dg-icon .dg-icon-dot { fill: CanvasText; }
   .diagram .dg-arrow { stroke: CanvasText; }
   .diagram .dg-arrow-head { fill: CanvasText; }
   .diagram .dg-region { fill: Canvas; stroke: Highlight; }

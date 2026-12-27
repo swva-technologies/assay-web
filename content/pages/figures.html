@@ -44,6 +44,23 @@
         <!-- figure-source:gallery/stack -->
       </section>
 
+      <section aria-labelledby="scene">
+        <h2 id="scene">Scene: who holds what, with icons</h2>
+        <p>Rows read from top to bottom: things held (<code>items</code>, each an <code>icon</code> from the site’s set or a <code>glyph</code> of up to three characters, with a label), one operation (<code>step</code>) or something that travels between two <code>columns</code> (<code>send</code>). With no columns a scene is one column: data in, a transformation, data out. An arrow joins two rows down each column both touch; <code>"flow": false</code> on a row leaves it out. A scene is 280 pixels wide unless it gives a <code>width</code>, so it fits a 320-pixel phone at its own size.</p>
+        <!-- figure:gallery/scene Signing and verifying, in general form. -->
+        <!-- figure-source:gallery/scene -->
+        <h3 id="icons">The icons</h3>
+        <p>A figure names an icon; it never ships a drawing of its own. Each icon is drawn in ink on a tile, and the tile takes the item’s role.</p>
+        <!-- figure:gallery/icons Every icon, with the name a scene uses for it. -->
+      </section>
+
+      <section aria-labelledby="tape">
+        <h2 id="tape">Tape: byte strings to one scale</h2>
+        <p>One to four <code>strings</code> of bytes or bits, each a list of <code>parts</code> with a <code>length</code>, drawn as ribbons that wrap like text at <code>perRow</code> units to a row. Every string uses the same scale, so a short key and a long signature compare honestly on a narrow screen. Parts are numbered within their string, and the key under each ribbon lists every part with its size; <code>"key": false</code> leaves the key to the page around the figure.</p>
+        <!-- figure:gallery/tape An example layout: a 32-byte key beside a 1,000-byte signature, 256 bytes to a row. -->
+        <!-- figure-source:gallery/tape -->
+      </section>
+
       <section aria-labelledby="flow">
         <h2 id="flow">Flow: boxes and arrows at your coordinates</h2>
         <p>The one type laid out by hand: <code>nodes</code> with <code>x</code>, <code>y</code>, <code>w</code>, <code>h</code> in the figure’s <code>width</code> × <code>height</code>, <code>edges</code> between them, and optional background <code>lanes</code>. Use it when no other type fits; the overview of Assay on the home page is one.</p>

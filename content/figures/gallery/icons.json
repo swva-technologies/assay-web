@@ -1,0 +1,102 @@
+{
+  "type": "scene",
+  "title": "The icons a scene can name",
+  "description": "Every icon of the set, each in a tile with its name under it: person, people, key, lock, envelope, envelope-open, document, stamp, pen, eye, eye-off, dice, hash, seed, tree, bits, stack, grid, cipher, xor, sum, equal, repeat, line, curve, code, flask, computer, atom, check, cross, question, shield, mountain.",
+  "width": 320,
+  "rows": [
+    {
+      "items": [
+        { "icon": "person", "label": "person" },
+        { "icon": "people", "label": "people" },
+        { "icon": "key", "label": "key" }
+      ],
+      "flow": false
+    },
+    {
+      "items": [
+        { "icon": "lock", "label": "lock" },
+        { "icon": "envelope", "label": "envelope" },
+        { "icon": "envelope-open", "label": "envelope-open" }
+      ],
+      "flow": false
+    },
+    {
+      "items": [
+        { "icon": "document", "label": "document" },
+        { "icon": "stamp", "label": "stamp" },
+        { "icon": "pen", "label": "pen" }
+      ],
+      "flow": false
+    },
+    {
+      "items": [
+        { "icon": "eye", "label": "eye" },
+        { "icon": "eye-off", "label": "eye-off" },
+        { "icon": "dice", "label": "dice" }
+      ],
+      "flow": false
+    },
+    {
+      "items": [
+        { "icon": "hash", "label": "hash" },
+        { "icon": "seed", "label": "seed" },
+        { "icon": "tree", "label": "tree" }
+      ],
+      "flow": false
+    },
+    {
+      "items": [
+        { "icon": "bits", "label": "bits" },
+        { "icon": "stack", "label": "stack" },
+        { "icon": "grid", "label": "grid" }
+      ],
+      "flow": false
+    },
+    {
+      "items": [
+        { "icon": "cipher", "label": "cipher" },
+        { "icon": "xor", "label": "xor" },
+        { "icon": "sum", "label": "sum" }
+      ],
+      "flow": false
+    },
+    {
+      "items": [
+        { "icon": "equal", "label": "equal" },
+        { "icon": "repeat", "label": "repeat" },
+        { "icon": "line", "label": "line" }
+      ],
+      "flow": false
+    },
+    {
+      "items": [
+        { "icon": "curve", "label": "curve" },
+        { "icon": "code", "label": "code" },
+        { "icon": "flask", "label": "flask" }
+      ],
+      "flow": false
+    },
+    {
+      "items": [
+        { "icon": "computer", "label": "computer" },
+        { "icon": "atom", "label": "atom" },
+        { "icon": "check", "label": "check" }
+      ],
+      "flow": false
+    },
+    {
+      "items": [
+        { "icon": "cross", "label": "cross" },
+        { "icon": "question", "label": "question" },
+        { "icon": "shield", "label": "shield" }
+      ],
+      "flow": false
+    },
+    {
+      "items": [
+        { "icon": "mountain", "label": "mountain" }
+      ],
+      "flow": false
+    }
+  ]
+}

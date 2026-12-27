@@ -39,7 +39,7 @@ import { readFile } from 'node:fs/promises';
 import { FIGURE_TYPES, figureSize, legendHtml, rolesUsed } from '../lib/figure.mjs';
 import { exists } from '../lib/figures/tree.mjs';
 
-const gallery = Object.fromEntries(await Promise.all(['sequence', 'matrix', 'bits', 'tree', 'stack'].map(async (n) => [n,
+const gallery = Object.fromEntries(await Promise.all(['sequence', 'matrix', 'bits', 'tree', 'stack', 'scene', 'tape', 'icons'].map(async (n) => [n,
   JSON.parse(await readFile(new URL(`../../content/figures/gallery/${n}.json`, import.meta.url), 'utf8'))])));
 
 test('every figure type has a gallery example that passes and draws inside its size', () => {
@@ -115,6 +115,62 @@ test('stack: imports go down, and skipping imports use the gutter', () => {
   assert.equal([...svg.matchAll(/class="dg-arrow" d="M[\d.]+ [\d.]+V/g)].length, 1, 'the one layer-skipping import runs down the gutter');
 });
 
+test('scene: rows, columns, icons and fit', () => {
+  const s = gallery.scene;
+  const bad = (patch) => checkFigure({ ...s, ...patch });
+  assert.equal(figureSize(s).width, 280, 'a scene fits a 320-pixel phone unless it says otherwise');
+  assert.ok(bad({ columns: [s.columns[0]] }).length, 'two or three columns, or none');
+  assert.ok(bad({ rows: [] }).length);
+  assert.ok(bad({ rows: [{ items: [{ at: 'signer', icon: 'key', label: 'k' }], step: { label: 'x' } }] }).length, 'a row is one kind');
+  assert.ok(bad({ rows: [{ items: [{ at: 'nobody', icon: 'key', label: 'k' }] }] }).length, 'an item names a column');
+  assert.ok(bad({ rows: [{ items: [{ at: 'signer', icon: 'banana', label: 'k' }] }] }).some((e) => /icon must be one of/.test(e)), 'icons come from the set');
+  assert.ok(bad({ rows: [{ items: [{ at: 'signer', label: 'k' }] }] }).length, 'an item has an icon or a glyph');
+  assert.ok(bad({ rows: [{ items: [{ at: 'signer', icon: 'key', glyph: 'k', label: 'k' }] }] }).length, 'not both');
+  assert.ok(bad({ rows: [{ items: [{ at: 'signer', glyph: 'long', label: 'k' }] }] }).length, 'a glyph is short');
+  assert.ok(bad({ rows: [{ items: [{ at: 'signer', icon: 'key', label: 'a label too wide for half of a narrow scene' }] }] }).some((e) => /shorten it/.test(e)), 'text fits its cell');
+  assert.ok(bad({ rows: [{ step: { at: 'signer', label: 'a step label too wide for one column' } }] }).length, 'text fits its box');
+  assert.ok(bad({ rows: [{ send: { from: 'signer', to: 'signer', label: 'x' } }] }).length, 'a send goes between two columns');
+  assert.ok(bad({ width: 200 }).length);
+  const { columns, ...single } = s;
+  assert.ok(checkFigure({ ...single, rows: [{ send: { from: 'signer', to: 'anyone', label: 'x' } }] }).length, 'no send without columns');
+  const one = { ...single, rows: [{ items: [{ icon: 'key', label: 'key' }, { glyph: 'x', label: 'input' }] }, { step: { label: 'encrypt', icon: 'cipher' } }, { items: [{ glyph: 'y', label: 'output' }] }] };
+  assert.deepEqual(checkFigure(one), []);
+  const svg = renderFigure(one, 'one');
+  assert.equal([...svg.matchAll(/class="dg-arrow dg-flow"/g)].length, 2, 'an arrow joins each pair of rows in the one column');
+  assert.equal([...renderFigure({ ...one, rows: [one.rows[0], { ...one.rows[1], flow: false }, one.rows[2]] }, 'one').matchAll(/class="dg-arrow dg-flow"/g)].length, 1, 'flow: false leaves one out');
+  // In two columns an arrow is drawn only down a column both rows touch.
+  const flows = [...renderFigure(s, 'two').matchAll(/class="dg-arrow dg-flow"/g)].length;
+  assert.equal(flows, 4);
+});
+
+test('the icon gallery shows every icon', async () => {
+  const { ICON_NAMES } = await import('../lib/figures/icons.mjs');
+  const shown = gallery.icons.rows.flatMap((r) => r.items.map((it) => it.icon));
+  assert.deepEqual(shown, ICON_NAMES);
+  assert.deepEqual(checkFigure(gallery.icons), []);
+});
+
+test('tape: one scale, wrapped rows, numbered parts', () => {
+  const t = gallery.tape;
+  const bad = (patch) => checkFigure({ ...t, ...patch });
+  assert.ok(bad({ unit: 'word' }).length);
+  assert.ok(bad({ perRow: 4 }).length);
+  assert.ok(bad({ strings: [] }).length);
+  assert.ok(bad({ strings: [{ label: 'S', parts: [{ label: 'p', length: 0 }] }] }).length, 'a part has a length');
+  assert.ok(bad({ strings: [{ label: 'S', parts: [{ label: 'a part label much too long for the key of it', length: 8 }] }] }).length, 'the key fits');
+  assert.ok(bad({ perRow: 8, strings: [{ label: 'S', parts: [{ label: 'p', length: 4000 }] }] }).some((e) => /raise perRow/.test(e)), 'not taller than a figure may be');
+  const svg = renderFigure(t, 't');
+  // 1,000 bytes at 256 to a row: four rows; the 32-byte key is an eighth of one.
+  const key = /<path class="dg-part[^"]*" d="M8 (\d+)H([\d.]+)V/.exec(svg);
+  assert.equal(Number(key[2]) - 8, (280 - 16) * 16 / 256, 'a part is as wide as its share of a row');
+  assert.match(svg, />1,000 bytes</);
+  assert.match(svg, />4  challenge</);
+  const without = renderFigure({ ...t, key: false }, 't');
+  assert.doesNotMatch(without, />4  challenge</, 'key: false leaves the key to the page');
+  assert.ok(figureSize({ ...t, key: false }).height < figureSize(t).height);
+  assert.ok(figureSize({ ...t, perRow: 128 }).height > figureSize(t).height, 'fewer units to a row, more rows');
+});
+
 test('legends name exactly the roles a figure uses', () => {
   assert.deepEqual(rolesUsed(gallery.tree), ['secret', 'proof']);
   const legend = legendHtml(gallery.tree);
@@ -132,6 +188,8 @@ test('every string in every type is escaped', () => {
     { ...gallery.bits, scale: 64, fields: [{ label: '<b>x', length: 8, value: '<i>', size: '&lt;' }] },
     { ...gallery.tree, labels: { 1: '<b>' } },
     { ...gallery.stack, width: 1200, layers: [[{ id: 'a', label: '<b>', lines: [evil] }]], imports: [] },
+    { type: 'scene', width: 720, columns: [{ id: 'p', label: evil }, { id: 'q', label: '<b>' }], rows: [{ items: [{ at: 'p', glyph: '<b>', label: evil, sub: evil }] }, { step: { label: evil, lines: [evil] } }, { send: { from: 'p', to: 'q', label: evil, sub: evil, glyph: '&' } }] },
+    { ...gallery.tape, width: 720, strings: [{ label: '<b>', parts: [{ label: evil, length: 300 }] }] },
   ];
   for (const spec of specs) {
     const svg = renderFigure({ ...spec, title: evil, description: evil }, 'e');
