@@ -79,12 +79,21 @@ phone first. This section says what changed; where it differs from §1.0 and
   the parts of the size checks (`checkParts` in `scripts/lib/checks.mjs`),
   which the build also checks against the specification's published sizes; a
   map only labels the parts.
-- **Done in this phase:** the design system, FAEST as the exemplar (story,
-  anatomy, a figure for each of its 16 blocks), the home page and "Start
-  here". **Next:** the same content for SDitH (story, anatomy from its size
-  check, block figures), pictures for the parts of Assay, figures on the
-  concept pages in the new types, and a review of every new figure and
-  sentence by a cryptographer.
+- **Done in the first phase:** the design system, FAEST as the exemplar
+  (story, anatomy, a figure for each of its 16 blocks), the home page and
+  "Start here".
+- **Done in the second phase:** SDitH to the same standard (a story in three
+  acts, its two keys and a signature drawn from the parts of its three size
+  checks for all twelve parameter sets, a figure for each of its 16 blocks);
+  the page of Assay (a story of how a scheme is checked, in four acts, and a
+  figure for each of its 11 parts); the concept pages (jump links, numbered
+  section cards, a one-sentence lead and a figure for each of the 17
+  sections, long paragraphs split at sentence boundaries with no sentence
+  changed, the interactive figures kept); and icons on the cards and tables
+  of the home page, the schemes list and the concepts list.
+- **Next:** page weight and speed (the SDitH page pre-renders the anatomy of
+  twelve parameter sets), and a review of every new figure and sentence by a
+  cryptographer; none of the new text is recorded as reviewed.
 
 ## 1. The product
 

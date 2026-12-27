@@ -32,6 +32,8 @@ never edited by hand (see [Derived data](#derived-data)). Its blocks own
 modules and files, the edges between them are the imports and workflow calls
 the snapshot shows, and some goals are decided by recomputing a layer of
 Assay's layering check or by the gates' results in Assay's own CI run.
+It may have a story too (how a scheme is checked, in acts); its steps name
+parts of Assay where a scheme's name blocks, and it has no anatomy.
 
 ## Top level
 
@@ -42,6 +44,7 @@ Assay's layering check or by the gates' results in Assay's own CI run.
 | `title` | yes | The scheme's name, or "How Assay works" |
 | `subject` | yes | `"scheme"` or `"assay"` |
 | `summary` | yes | The one line above the map, at most 160 characters (markup) |
+| `icon` | no | One of the site's icons (`scripts/lib/figures/icons.mjs`), shown on the scheme's card on the home page and in the schemes list, beside a strip of its blocks' icons |
 | `scope` | no | One line, shown with the map, on what the cited evidence is about (at most 160 characters) |
 | `family`, `standardisation`, `contentStatus`, `order` | for a scheme (`order` optional) | As in a manifest: what the schemes list and home page show |
 | `story` | no | The scheme in pictures, shown first on the page (below) |
@@ -322,7 +325,7 @@ The join refuses a map when any of these holds:
   `RESERVED_IDS`), begins one of them, or lies in a namespace the page makes
   ids in (`large-`, `wide-`, `narrow-` for the arrow markers,
   `overview-figure-`, `story-`, `anatomy-`, `lane-`, `map-`);
-- a block's `icon` is not one of the site's;
+- a block's `icon`, or the map's own, is not one of the site's;
 - a story has a step without a figure, a step naming a block the map does not
   have, a status word, two acts with one id, or a text past its budget;
 - an anatomy names a check that gives no parts, labels other parts than the

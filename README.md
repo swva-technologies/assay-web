@@ -70,11 +70,13 @@ The how-it-works page is a map of Assay itself: each part with its goals and
 the verdict their evidence supports, its edges and layering checks read from
 Assay's source and CI at the pinned commit. SDitH and FAEST are maps of their
 building blocks, each following its version 3.0 specification. FAEST's page
-is picture-led throughout: the scheme as a story in three acts, a key and a
-signature drawn to scale, and a figure for every block; SDitH's has the cards
-and the map, and its pictures are still to draw. "Start here" explains
-signatures for a reader with no background. Shared concepts (group actions, Fiat–Shamir, seed trees, binary fields and more) have
-pages with interactive figures. The plan for the full app is
+and SDitH's are picture-led throughout: the scheme as a story in three acts,
+its keys and a signature drawn to scale for every parameter set, and a figure
+for every block. The page of Assay tells how a scheme is checked in pictures
+and has a figure for every part. "Start here" explains signatures for a
+reader with no background. Shared concepts (group actions, Fiat–Shamir, seed
+trees, binary fields and more) have pages with a one-sentence lead and a
+picture for every section, some with figures to try. The plan for the full app is
 [`docs/planning/PLAN_2026-12_ASSAY_WEB.md`](docs/planning/PLAN_2026-12_ASSAY_WEB.md).
 
 ## License

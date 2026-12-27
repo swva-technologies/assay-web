@@ -467,6 +467,57 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
     if (bare.length) fail(`blocks: ${bare.join(', ')} have no picture`);
   }
 
+  // The other scheme page, the page of Assay and the concept pages are
+  // picture-led in the same way: SDitH's story and anatomy, Assay's story,
+  // and on a concept page a lead and a drawn picture in every section.
+  {
+    await page.goto(`${BASE}/schemes/sdith.html`, { waitUntil: 'networkidle' });
+    const shown = (sel) => page.$$eval(sel, (as) => as.filter((a) => a.getBoundingClientRect().height > 0).map((a) => a.id || a.dataset.case));
+    if ((await shown('.story-act')).join() !== 'story-keys') fail(`sdith story: the first act shows alone at the start (got ${await shown('.story-act')})`);
+    await page.click('.story .tab[data-tab="story-verify"]');
+    if ((await shown('.story-act')).join() !== 'story-verify') fail(`sdith story: a tab shows its act alone (got ${await shown('.story-act')})`);
+    if ((await page.$$eval('.story-step', (xs) => xs.filter((x) => !x.querySelector('figure.figure svg') || !x.querySelector('.step-blocks a')).length)) !== 0) fail('sdith story: every step has a figure and names its blocks');
+    await page.selectOption('#anatomy-set', 'SDitH3-L1-gf2-short');
+    if ((await shown('.anatomy-case')).join() !== 'SDitH3-L1-gf2-short') fail(`sdith anatomy: the chooser draws the chosen set (got ${await shown('.anatomy-case')})`);
+    const text = await page.$eval('.anatomy-case[data-case="SDitH3-L1-gf2-short"]', (c) => c.textContent);
+    for (const size of ['70 bytes', '147 bytes', '3,721 bytes']) if (!text.includes(size)) fail(`sdith anatomy: the chosen set's drawing does not give ${size}`);
+    const bare = await page.$$eval('article.map-block', (as) => as.filter((a) => !a.querySelector('.block-fold .block-picture svg')).map((a) => a.id));
+    if (bare.length) fail(`sdith blocks: ${bare.join(', ')} have no picture`);
+
+    await page.goto(`${BASE}/how-it-works.html`, { waitUntil: 'networkidle' });
+    if ((await shown('.story-act')).join() !== 'story-problem') fail(`assay story: the first act shows alone at the start (got ${await shown('.story-act')})`);
+    await page.click('.story .tab[data-tab="story-gates"]');
+    if ((await shown('.story-act')).join() !== 'story-gates') fail(`assay story: a tab shows its act alone (got ${await shown('.story-act')})`);
+    if ((await page.$$eval('.story-step', (xs) => xs.filter((x) => !x.querySelector('figure.figure svg')).length)) !== 0) fail('assay story: every step has a figure');
+    const parts = await page.$$eval('article.map-block', (as) => as.filter((a) => !a.querySelector('.block-fold .block-picture svg')).map((a) => a.id));
+    if (parts.length) fail(`assay parts: ${parts.join(', ')} have no picture`);
+
+    for (const path of PAGES.filter((q) => q.startsWith('concepts/') && q !== 'concepts/index.html')) {
+      await page.goto(`${BASE}/${path}`, { waitUntil: 'networkidle' });
+      const r = await page.evaluate(() => {
+        const sections = [...document.querySelectorAll('.concept-section')];
+        const visible = (el) => el && el.getBoundingClientRect().height > 0;
+        return {
+          count: sections.length,
+          bare: sections.filter((x) => !visible(x.querySelector('.section-lead')) || !visible(x.querySelector('.block-picture figure.figure svg'))).map((x) => x.id),
+          // A matrix entry or any other figure text that is in the page but not painted.
+          unpainted: [...document.querySelectorAll('.concept-section svg.diagram text')].filter((t) => t.textContent.trim() && getComputedStyle(t).fill === 'none').length,
+          jumps: [...document.querySelectorAll('.page-jump a')].filter((a) => !document.getElementById(a.getAttribute('href').slice(1))).length,
+        };
+      });
+      if (!r.count) fail(`${path}: no sections`);
+      if (r.bare.length) fail(`${path}: sections ${r.bare.join(', ')} lack a lead or a drawn picture`);
+      if (r.unpainted) fail(`${path}: ${r.unpainted} figure texts are not painted`);
+      if (r.jumps) fail(`${path}: ${r.jumps} jump links lead nowhere`);
+    }
+    for (const path of ['index.html', 'schemes/index.html', 'concepts/index.html']) {
+      await page.goto(`${BASE}/${path}`, { waitUntil: 'networkidle' });
+      const noIcon = await page.$$eval('.card-pictured', (cs) => cs.filter((c) => { const i = c.querySelector('.card-head svg'); return !i || i.getBoundingClientRect().width < 16; }).length);
+      const cards = await page.$$eval('.card-pictured', (cs) => cs.length);
+      if (!cards || noIcon) fail(`${path}: ${cards} pictured cards, ${noIcon} without an icon`);
+    }
+  }
+
   // The header is the logo and the navigation, in one row; on a phone the
   // four entries fit without scrolling.
   for (const width of [360, 390, 1280]) {

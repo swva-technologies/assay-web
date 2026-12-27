@@ -191,7 +191,9 @@ maintainers, not submitted, and cite only the claims of `content/assay.json`,
 by id. Fields, checked by `checkConcept` in `scripts/lib/schema.mjs`:
 
 - `id`, `order` (position in the list), `title`, `summary`, optional `intro`
-  and `limits` (text blocks).
+  and `limits` (text blocks), and optionally `icon`, one of the site's icons
+  (`scripts/lib/figures/icons.mjs`), shown beside the title and on the
+  concept's card in the lists.
 - `references`: the sources the precise layers follow, by key, each with
   `label` (short, shown in the source line), `title`, `date` (`YYYY` or
   `YYYY-MM-DD`), an https `url` and optionally `version`.
@@ -200,7 +202,23 @@ by id. Fields, checked by `checkConcept` in `scripts/lib/schema.mjs`:
   has a `specRef` that names its references as `[key]`, for example
   `"[fips197] §4.2"`; the page links each key to its reference, and the build
   refuses a key the page does not list.
+- A section may also have a `lead`, the section in one plain sentence (text
+  with marks, at most 200 characters once drawn, and no status word: a status
+  belongs to the claims the section cites), and a `figureCaption` under its
+  figure (it needs a `figure`). Every section of the site's own concept pages
+  has a lead and a figure, and `concepts.test.mjs` holds them to that.
 - `provenance`: `author`, and optionally `reviewed` for the whole page.
+
+A concept page is picture-led like a scheme page (plan §0.1). Under the title
+a row of jump links names the numbered sections. Each section is a card that
+reads in this order: its number and title, the lead, the picture (the
+`figure`, then the `interactive` figure if it has one) beside the plain text
+from 60rem and above it on a phone, the precise text behind its fold, and
+what Assay proves or checks about it. A picture shows only what the section's
+text or its cited source says; a worked example in a figure (a product of two
+bytes, a count of challenges) is computed, and its description says the same
+in sentences. Keep a plain paragraph to a few sentences: split a long one at
+a sentence boundary rather than rewrite it.
 
 The page lists the scheme blocks that build on it, and `check-reviews.mjs`
 holds its review records to their text as for a scheme block (a new edition
@@ -414,7 +432,7 @@ node scripts/smoke.mjs        # browser probe, against the local server
 | Test | Holds |
 | --- | --- |
 | `markup.test.mjs` | Escaping; the markup constructs; refused link schemes. |
-| `figure.test.mjs` | Every figure type: its gallery example passes and draws inside its size, its refusals (fit, ranges, truncation, upward imports), legends from the roles used, escaping of every string. |
+| `figure.test.mjs` | Every figure type: its gallery example passes and draws inside its size, its refusals (fit, ranges, truncation, upward imports), legends from the roles used, escaping of every string; no class a figure writes text with is left unfilled by the stylesheet. |
 | `lean.test.mjs` | Namespace-aware declaration lookup; a declaration's statement up to its body. |
 | `api-surface.test.mjs` | Reading Assay's API table in all its shapes; an overstated chip, a missing or misfiled name, an unlisted definition each fail. |
 | `reviews.test.mjs` | A review holds while its text is unchanged and fails when the block (or a concept section) or a claim it cites changes. |
@@ -425,8 +443,8 @@ node scripts/smoke.mjs        # browser probe, against the local server
 | `verdict.test.mjs` | Every combination of evidence against the verdict rules; qualifiers, assumptions, warnings. |
 | `checks.test.mjs` | Recomputed checks: the example map's figures, the exact boundary at `2^λ`, refusals. |
 | `map.test.mjs` | The map format and its join: each contradiction refused, verdicts and outline on a fixture; a story's and an anatomy's refusals; an anatomy's lengths against the size checks. |
-| `map-layout.test.mjs` | Every layout of the example map (`scripts/test/fixtures/example-map.json`): boxes inside and apart, text inside boxes, edges from box to box and never under a box between; the page's structure (cards closed, the map after them, one text per block for its focus); FAEST's page (story, anatomy, a picture for every block); focus logic. |
-| `concepts.test.mjs` | Every concept page passes its checks; its refusals (unknown claim, unlisted reference, missing source); `concept` only in manifest 1.1 and only for a page that exists; the links both ways in the built pages. |
+| `map-layout.test.mjs` | Every layout of the example map (`scripts/test/fixtures/example-map.json`): boxes inside and apart, text inside boxes, edges from box to box and never under a box between; the page's structure (cards closed, the map after them, one text per block for its focus); the scheme pages (story, anatomy, a picture for every block) and the page of Assay (story, a picture for every part); focus logic. |
+| `concepts.test.mjs` | Every concept page passes its checks; its refusals (unknown claim, unlisted reference, missing source, unknown icon, a lead too long or with a status word, a caption without a figure); every section has a lead and a figure; the built page's order (lead, picture, text), its jump links and the pictured cards of the lists; `concept` only in manifest 1.1 and only for a page that exists; the links both ways in the built pages. |
 | `gf2n.test.mjs` | FIPS 197's examples, the whole `F_{2^8}` table against a slow reference, inverses, the steps the figure shows. |
 | `nist-drbg.test.mjs` | AES-256 against FIPS 197's appendices A.3 and C.3; the harness's seed and message of test 0, which every NIST signature file shares and Assay's self-test checks; the toy scheme's keys, signatures and refusals. |
 | `scheme-ingest.test.mjs` | The scheme ingest on the template fixture (its pins, modules, table, contract), the committed report, and in-memory variants: disagreeing pins and toolchain, statuses with named hypotheses and the freeze, missing declarations, failing gates and checks, drift, parameter sets, the parsers alone. |
@@ -451,7 +469,7 @@ boxes, in forced colours that an expandable section keeps its outline and a sele
 is styled and links back into the site, and exercises the map (one Tab stop, the arrow keys moving it, Tab leaving the map; every box named with its evidence and described by its connections, the map by the keyboard hint; every card showing and no line drawn at the start; a box selected in place, with its lines drawn, its neighbours lit and what it is under the map; the link from there opening the card, and the card's link back selecting the block; pointing at a box drawing only its lines; a collapsible showing its chevron and "Show"; a closed card's sentence within three lines and its layers closed; an open card taking its row; Escape, the arrow keys, Enter, a link to a goal;
 every edge inside the drawing and off the lanes' titles; on the
 Assay map, a link into a block's layer and the gates' results),
-a scheme page (the story's tabs, "Next" and a link to a step; the anatomy's chooser; a picture in every block), the header (the logo and the navigation alone, one row, four entries that fit at 360 pixels), the page without script (every act, every line of the map, no control that needs script),
+a scheme page (the story's tabs, "Next" and a link to a step; the anatomy's chooser; a picture in every block), the other scheme page and the page of Assay (story, chooser, pictures), every concept page (a lead and a drawn picture in every section, every figure text painted, jump links that lead somewhere) and the lists (an icon on every card), the header (the logo and the navigation alone, one row, four entries that fit at 360 pixels), the page without script (every act, every line of the map, no control that needs script),
 the reading-level switch, the theme toggle and every interactive figure: the
 seed tree (complete and truncated), the identification round (an honest prover
 always passes, a cheater about half the time), Fiat–Shamir (a flipped bit
