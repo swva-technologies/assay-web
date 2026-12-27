@@ -61,6 +61,7 @@
           <ol>
             <li><a href="#tree">One seed, many seeds</a></li>
             <li><a href="#cover">Revealing some leaves, hiding others</a></li>
+            <li><a href="#used-by">Where the schemes use it</a></li>
             <li><a href="#limits">What this page does not claim</a></li>
             <li><a href="#provenance">Where this page comes from</a></li>
           </ol>
@@ -107,7 +108,12 @@
             <ul class="claims"><li data-claim="assay:seed-tree"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean#L106" rel="noopener noreferrer">Assay.SeedTree.seedAt_eq_descend_of_cover</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean#L167" rel="noopener noreferrer">Assay.SeedTree.exists_inCover_prefix</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/SeedTree.lean#L152" rel="noopener noreferrer">Assay.SeedTree.mem_of_inCover_prefix</a></span> <span class="decl-module">(<code>Assay/SeedTree.lean</code>)</span><br>Rebuilding from the published cover recovers the seed of every revealed leaf and of no other leaf, for any prefix-free leaf set (complete or truncated trees).</div></li></ul>
           </div>
         </article>
-        
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">Where the schemes use it</h2>
+          <ul>
+            <li><a href="../schemes/faest.html#bavc">FAEST: Seed-tree commitment</a></li>
+          </ul>
+        </section>
         <section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn"><p>What Assay proves here is that the cover recovers exactly the revealed leaves, with the right seeds; it uses only that the expansion is a function. That published seeds reveal nothing about the hidden leaves is a property of the expansion as a pseudorandom generator, which these results do not prove. The figure&#39;s truncated layout is an illustration, not any scheme&#39;s.</p></div></section>
         <section aria-labelledby="provenance" class="provenance">
           <h2 id="provenance">Where this page comes from</h2>

@@ -34,6 +34,39 @@ export const CHECKS = {
       });
     },
   },
+  'faest-signature-size': {
+    title: 'The signature size follows from the parameters',
+    formula: 'bits = τℓ + n_mask · n̄_mult + 4λ + (d_zk − 1)λ + T_open·λ + n_leafcom·λτ + λ + 128 + 32, with d_zk = 7, n_mask = d_zk + 3 and n̄_mult = 8⌈n_mult / 8⌉ (FAEST v3, §3.1); bytes = bits / 8',
+    columns: ['set', 'lambda', 'tau', 'ell', 'topen', 'nleafcom', 'nmult', 'sig'],
+    run(rows) {
+      return rows.map((r) => {
+        for (const k of ['lambda', 'tau', 'ell', 'topen', 'nleafcom', 'nmult', 'sig']) if (!Number.isInteger(r[k]) || r[k] < 0) throw new Error(`${r.set}: ${k} must be a whole number`);
+        const dzk = 7n;
+        const [lambda, tau, ell, topen, nleafcom, nmult] = ['lambda', 'tau', 'ell', 'topen', 'nleafcom', 'nmult'].map((k) => BigInt(r[k]));
+        const nbar = 8n * ((nmult + 7n) / 8n);
+        const bits = tau * ell + (dzk + 3n) * nbar + 4n * lambda + (dzk - 1n) * lambda + topen * lambda + nleafcom * lambda * tau + lambda + 128n + 32n;
+        if (bits % 8n !== 0n) throw new Error(`${r.set}: ${bits} bits is not a whole number of bytes`);
+        const bytes = bits / 8n;
+        return { set: String(r.set), value: `${bytes} B`, target: `${r.sig} B`, meets: bytes === BigInt(r.sig) };
+      });
+    },
+  },
+  'faest-public-key-size': {
+    title: 'The public key size follows from the block sizes',
+    formula: 'bytes = N_st-bits / 8 + β · N_st-bits / 8, with N_st-bits = 128 and β = ⌈λ / 128⌉ for FAEST, N_st-bits = λ and β = 1 for FAEST-EM (FAEST v3, §8.1 and Table 3.3)',
+    columns: ['set', 'variant', 'lambda', 'pk'],
+    run(rows) {
+      return rows.map((r) => {
+        if (![128, 192, 256].includes(r.lambda)) throw new Error(`${r.set}: λ must be 128, 192 or 256`);
+        if (!Number.isInteger(r.pk)) throw new Error(`${r.set}: pk must be a whole number`);
+        let nst;
+        let beta;
+        if (r.variant === 'FAEST') { nst = 128; beta = Math.ceil(r.lambda / 128); } else if (r.variant === 'FAEST-EM') { nst = r.lambda; beta = 1; } else throw new Error(`${r.set}: variant must be FAEST or FAEST-EM`);
+        const bytes = nst / 8 + (beta * nst) / 8;
+        return { set: String(r.set), value: `${bytes} B`, target: `${r.pk} B`, meets: bytes === r.pk };
+      });
+    },
+  },
 };
 
 /** Run a check over a parameter table: { meets, rows }. Throws on a table

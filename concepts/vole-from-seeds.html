@@ -61,6 +61,7 @@
           <ol>
             <li><a href="#rows">Every seed but one</a></li>
             <li><a href="#correlation">A key the prover cannot know</a></li>
+            <li><a href="#used-by">Where the schemes use it</a></li>
             <li><a href="#limits">What this page does not claim</a></li>
             <li><a href="#provenance">Where this page comes from</a></li>
           </ol>
@@ -104,7 +105,12 @@
             <ul class="claims"><li data-claim="assay:vole-correlation"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/Correlation.lean#L67" rel="noopener noreferrer">Assay.Vole.key_eq</a></span> <span class="decl-module">(<code>Assay/Vole/Correlation.lean</code>)</span><br>Read through a basis of the field, the rows satisfy the VOLE correlation Q = V − u · Δ.</div></li><li data-claim="assay:vole-hash"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/Consistency.lean#L84" rel="noopener noreferrer">Assay.Vole.hashTags_key</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/Consistency.lean#L147" rel="noopener noreferrer">Assay.Vole.card_hashBits_eq_le</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/Consistency.lean#L173" rel="noopener noreferrer">Assay.Vole.card_identityHash_eq_zero_le</a></span> <span class="decl-module">(<code>Assay/Vole/Consistency.lean</code>)</span><br>A linear map applied to correlated values keeps the correlation (the check is complete), and a random matrix with m rows, or a random systematic matrix [I | M], sends a nonzero vector to a given value (to zero) with probability at most |K|^-m.</div></li></ul>
           </div>
         </article>
-        
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">Where the schemes use it</h2>
+          <ul>
+            <li><a href="../schemes/faest.html#to-vole">FAEST: VOLE from seeds</a></li>
+          </ul>
+        </section>
         <section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn"><p>Assay proves the identities: the verifier&#39;s keys follow from the opened seeds, satisfy the VOLE correlation and do not depend on the hidden leaf&#39;s string. Two further properties come from elsewhere. That the hidden leaf&#39;s seed stays secret, so the opened values reveal nothing about <span class="math">r<sub>δ</sub></span>, is a property of the seed expansion and the commitments. That the prover cannot adapt to <span class="math">Δ</span> comes from the order of the protocol: its messages are fixed by the hash before the challenge picks <span class="math">δ</span>. Assay&#39;s bounds for the whole proof are stated in the ideal-VOLE model, where the correlation is given rather than built from seeds.</p></div></section>
         <section aria-labelledby="provenance" class="provenance">
           <h2 id="provenance">Where this page comes from</h2>

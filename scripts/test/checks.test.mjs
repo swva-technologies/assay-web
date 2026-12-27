@@ -32,3 +32,27 @@ test('checks refuse tables they cannot read', () => {
   assert.equal(runCheck('challenge-space', table([])).meets, false);
   for (const c of Object.values(CHECKS)) assert.ok(c.title && c.formula && c.columns.length);
 });
+
+test('FAEST sizes: Table 3.2 of the specification, and a hand count', async () => {
+  const rowsTable = (rows) => ({ caption: 'x', columns: Object.keys(rows[0]).map((key) => ({ key, label: key })), rows });
+  const faest = JSON.parse(await readFile(new URL('../../content/maps/faest.json', import.meta.url), 'utf8'));
+  for (const id of ['faest-signature-size', 'faest-public-key-size']) {
+    const r = runCheck(id, faest.parameters);
+    assert.equal(r.meets, true, id);
+    assert.equal(r.rows.length, 12, id);
+  }
+  // FAEST-128s, term by term (§3.1): corrections and d, gate corrections,
+  // VOLE check, ZK check, tree opening, leaf commitments, chall3, iv, ctr.
+  const bits = 11 * 960 + 10 * 312 + 4 * 128 + 6 * 128 + 102 * 128 + 3 * 128 * 11 + 128 + 128 + 32;
+  assert.equal(bits, 32528);
+  const one = (sig) => runCheck('faest-signature-size', rowsTable([{ set: 'x', lambda: 128, tau: 11, ell: 960, topen: 102, nleafcom: 3, nmult: 312, sig }]));
+  assert.equal(one(bits / 8).meets, true);
+  assert.equal(one(bits / 8 + 1).meets, false);
+  // n_mult is padded up to whole bytes: 305 counts as 312.
+  assert.equal(runCheck('faest-signature-size', rowsTable([{ set: 'x', lambda: 128, tau: 11, ell: 960, topen: 102, nleafcom: 3, nmult: 305, sig: 4066 }])).meets, true);
+  const pk = (variant, lambda, size) => runCheck('faest-public-key-size', rowsTable([{ set: 'x', variant, lambda, pk: size }])).meets;
+  assert.equal(pk('FAEST', 192, 16 + 32), true);
+  assert.equal(pk('FAEST-EM', 192, 24 + 24), true);
+  assert.equal(pk('FAEST-EM', 256, 48), false);
+  assert.throws(() => runCheck('faest-public-key-size', rowsTable([{ set: 'x', variant: 'AES', lambda: 128, pk: 32 }])), /variant/);
+});

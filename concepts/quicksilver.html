@@ -61,6 +61,7 @@
           <ol>
             <li><a href="#check">Checking a product it cannot see</a></li>
             <li><a href="#soundness">Why a false constraint is caught</a></li>
+            <li><a href="#used-by">Where the schemes use it</a></li>
             <li><a href="#limits">What this page does not claim</a></li>
             <li><a href="#provenance">Where this page comes from</a></li>
           </ol>
@@ -107,7 +108,12 @@
             <ul class="claims"><li data-claim="assay:quicksilver"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/QuickSilver.lean#L186" rel="noopener noreferrer">Assay.Vole.check_complete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/QuickSilver.lean#L196" rel="noopener noreferrer">Assay.Vole.card_check_le</a></span> <span class="decl-module">(<code>Assay/Vole/QuickSilver.lean</code>)</span><br>QuickSilver is complete, and a false constraint of degree at most d passes for at most d values of Δ.</div></li><li data-claim="assay:vole-protocol"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/c7177970860fec49499cc9cbac7764fad8b4331d/Assay/Vole/Protocol.lean#L191" rel="noopener noreferrer">Assay.Vole.accepts_honest</a></span> <span class="decl-module">(<code>Assay/Vole/Protocol.lean</code>)</span><br>The generic VOLE-in-the-head proof of polynomial constraints is complete, in the ideal-VOLE model.</div></li></ul>
           </div>
         </article>
-        
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">Where the schemes use it</h2>
+          <ul>
+            <li><a href="../schemes/faest.html#quicksilver">FAEST: QuickSilver check</a></li>
+          </ul>
+        </section>
         <section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn"><p>Assay proves the counting: a false constraint of degree at most <span class="math">d</span> passes for at most <span class="math">d</span> values of <span class="math">Δ</span>. Reading that as a probability needs <span class="math">Δ</span> uniform and independent of the prover&#39;s messages, which the ideal-VOLE model gives and Assay&#39;s whole-protocol results assume. Zero knowledge, which the masking gives, is not among these results.</p></div></section>
         <section aria-labelledby="provenance" class="provenance">
           <h2 id="provenance">Where this page comes from</h2>
