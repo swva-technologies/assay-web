@@ -3,6 +3,7 @@
   "id": "seed-trees",
   "order": 3,
   "title": "Seed trees",
+  "icon": "tree",
   "summary": "One short secret seed grows into a tree whose leaves are the seeds of every round. To reveal many leaves, a signer publishes a few inner nodes instead.",
   "references": {
     "ggm": {
@@ -23,20 +24,53 @@
       "id": "tree",
       "title": "One seed, many seeds",
       "status": "written",
+      "lead": "One root seed is expanded into two child seeds, each child into two more, until the leaves are the rounds’ seeds.",
+      "figure": {
+        "type": "tree",
+        "title": "A seed tree for eight rounds",
+        "description": "A binary tree of depth 3. The root seed, at the top, is expanded into two child seeds, each of those into two more, and the eight leaves, numbered 0 to 7, are the rounds’ seeds.",
+        "depth": 3,
+        "roles": {
+          "1": "secret"
+        },
+        "leafLabels": true
+      },
+      "figureCaption": "Holding a node’s seed is enough to recompute every seed below it.",
       "plain": [
-        "Each round of a signature needs its own random values, and they all come from short seeds. Rather than drawing each seed independently, the signer grows them: a root seed is expanded into two child seeds, each child into two more, and so on, until the leaves are the rounds' seeds. Anyone holding a node's seed can recompute everything below it, and, if the expansion is a good pseudorandom generator, nothing above it or beside it."
+        "Each round of a signature needs its own random values, and they all come from short seeds.",
+        "Rather than drawing each seed independently, the signer grows them: a root seed is expanded into two child seeds, each child into two more, and so on, until the leaves are the rounds' seeds.",
+        "Anyone holding a node's seed can recompute everything below it, and, if the expansion is a good pseudorandom generator, nothing above it or beside it."
       ],
       "precise": [
         "A node is its path from the root, a string of left and right steps. With an expansion $expand(s, b)$ giving a seed's left ($b = 0$) and right ($b = 1$) child, the seed at path $b_1 b_2 … b_ℓ$ is $expand(…expand(expand(root, b_1), b_2)…, b_ℓ)$. Because this is a function of the path, the seed below a node $v$ along $q$ is the expansion of $v$'s seed along $q$: holding $v$'s seed is enough to recompute every leaf below $v$."
       ],
       "specRef": "[ggm] for the construction",
-      "claims": ["seed-tree"]
+      "claims": [
+        "seed-tree"
+      ]
     },
     {
       "id": "cover",
       "title": "Revealing some leaves, hiding others",
       "status": "written",
       "interactive": "seed-tree",
+      "lead": "The signer publishes the highest nodes whose leaves are all to be revealed, and the verifier recomputes everything below them.",
+      "figure": {
+        "type": "tree",
+        "title": "Publishing six of eight leaves with four seeds",
+        "description": "A binary tree of depth 3 with eight leaves, numbered 0 to 7. Leaves 1 and 6 belong to opened rounds and stay hidden. The signer publishes four nodes: leaf 0, the parent of leaves 2 and 3, the parent of leaves 4 and 5, and leaf 7. From them the six revealed leaves can be recomputed, and no published node lies above leaf 1 or leaf 6.",
+        "depth": 3,
+        "roles": {
+          "5": "public",
+          "6": "public",
+          "8": "public",
+          "9": "secret",
+          "14": "secret",
+          "15": "public"
+        },
+        "leafLabels": true
+      },
+      "figureCaption": "Four published seeds stand for six revealed leaves. Leaves 1 and 6 stay hidden. The figure below lets you choose the leaves.",
       "plain": [
         "After the challenge, the rounds that were not opened must show their seeds, and the opened ones must keep theirs hidden. The signer publishes the highest nodes all of whose leaves are to be revealed; the verifier recomputes everything below them. A published node never lies above a hidden leaf, so the hidden seeds stay hidden.",
         "Try it in the figure: draw a challenge, or select rounds to switch them, and watch which nodes the signer has to publish. With 16 rounds and 5 opened, the signer publishes at most 8 seeds, and 6.6 on average, in place of 11.",
@@ -54,7 +88,9 @@
         "These hold for complete and truncated trees alike, since only prefix-freeness is used."
       ],
       "specRef": "[assay] for the cover and its properties",
-      "claims": ["seed-tree"]
+      "claims": [
+        "seed-tree"
+      ]
     }
   ],
   "limits": [

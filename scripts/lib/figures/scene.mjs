@@ -198,7 +198,7 @@ export function draw(spec, id) {
         const cell = g.colW / group.length;
         group.forEach((it, j) => {
           const cx = g.x0(k) + cell * j + cell / 2;
-          parts.push(`<g class="dg-node"><rect class="dg-cell" x="${g.x0(k) + cell * j}" y="${y}" width="${cell}" height="${h}"/>`);
+          parts.push(`<g class="dg-node"><rect class="dg-slot" x="${g.x0(k) + cell * j}" y="${y}" width="${cell}" height="${h}"/>`);
           parts.push(tile(it, cx, y, TILE, it.role));
           parts.push(`<text class="dg-item" x="${cx}" y="${y + TILE + 15}" text-anchor="middle">${esc(it.label)}</text>`);
           if (it.sub) parts.push(centred(cx, y + TILE + 30, it.sub));

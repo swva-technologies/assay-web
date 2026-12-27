@@ -325,14 +325,24 @@ export function mapCountsText(c) {
   return `${c.blocks} blocks; ${c.goals} goals${parts.length ? `: ${parts.join(', ')}` : ''}`;
 }
 
+/** The icons of a scheme's blocks, each once, in map order: a strip on its
+    card that shows what the scheme is built from. Decoration: the page the
+    card leads to names every block. */
+function blockIcons(m, max = 8) {
+  const icons = [...new Set((m.blocks ?? []).map((x) => x.icon).filter(Boolean))].filter((i) => i !== m.map?.icon).slice(0, max);
+  return icons.length ? `<p class="card-strip" aria-hidden="true">${icons.map((i) => iconHtml(i, 20)).join('')}</p>` : '';
+}
+
+const cardHead = (icon, title) => `<div class="card-head">${icon ? `<span class="block-icon">${iconHtml(icon)}</span>` : ''}<h3>${title}</h3></div>`;
+
 export function schemeCards(manifests, prefix) {
   return `<div class="grid grid-3">
-${manifests.map((m) => `          <a class="card-link" href="${prefix}${m.id}.html"><div class="card"><h3>${esc(m.name)}</h3><p>${inline(m.summary)}</p><p><span class="status status-planned">${CONTENT_STATUSES[m.contentStatus]}</span></p>${m.counts ? `<p class="provenance">${mapCountsText(m.counts)}</p>` : ''}</div></a>`).join('\n')}
+${manifests.map((m) => `          <a class="card-link" href="${prefix}${m.id}.html"><div class="card card-pictured">${cardHead(m.map?.icon, esc(m.name))}<p>${inline(m.summary)}</p>${blockIcons(m)}<p><span class="status status-planned">${CONTENT_STATUSES[m.contentStatus]}</span></p>${m.counts ? `<p class="provenance">${mapCountsText(m.counts)}</p>` : ''}</div></a>`).join('\n')}
         </div>`;
 }
 
 export function schemesIndex(manifests) {
-  const rows = manifests.map((m) => `<tr><th scope="row"><a href="${m.id}.html">${esc(m.name)}</a></th><td>${inline(m.family)}</td><td>${inline(m.standardisation)}</td><td>${m.blocks.length} (${m.blocks.filter((b) => b.status === 'written').length} written)</td></tr>`).join('\n');
+  const rows = manifests.map((m) => `<tr><th scope="row"><a href="${m.id}.html">${m.map?.icon ? `${iconHtml(m.map.icon, 20)} ` : ''}${esc(m.name)}</a></th><td>${inline(m.family)}</td><td>${inline(m.standardisation)}</td><td>${m.blocks.length} (${m.blocks.filter((b) => b.status === 'written').length} written)</td></tr>`).join('\n');
   return `    <div class="container">
       <header class="page-head">
         <h1>Schemes</h1>
@@ -365,13 +375,41 @@ export function conceptUsers(concept, manifests) {
   return manifests.flatMap((m) => m.blocks.filter((b) => b.concept === concept.id).map((b) => ({ m, b })));
 }
 
+/** One section of a concept page, picture first: its number and title, the
+    lead (the section in one plain sentence), then the picture (a figure,
+    an interactive figure, or both) beside the plain text, the precise layer
+    one tap away, and what Assay proves or checks. */
+function conceptSection(c, s, index, library) {
+  const claims = (s.claims ?? []).map((id) => claimItem(`assay:${id}`, library.claims[id], library.assay));
+  const precise = s.precise
+    ? `<details class="precise" id="${s.id}-precise">
+            <summary>Precisely</summary>
+            ${blocks(s.precise)}
+            ${s.specRef ? sourceLine(c, s.specRef) : ''}
+          </details>`
+    : '';
+  const picture = `${s.figure ? figureHtml(s.figure, `${s.id}-figure`, s.figureCaption) : ''}${s.interactive ? interactiveHtml(s.interactive) : ''}`;
+  const text = `<div class="block-text"><div class="plain">${blocks(s.plain)}</div>
+          ${precise}
+          ${s.status === 'written' ? reviewLine(s.reviewed ?? c.provenance.reviewed) : ''}</div>`;
+  return `<article class="block concept-section${s.status === 'outline' ? ' stub' : ''}" id="${s.id}" aria-labelledby="${s.id}-title">
+          <h2 class="section-title" id="${s.id}-title"><span class="step-n">${index + 1}</span> ${inline(s.title)}${s.status === 'outline' ? ' <span class="status status-planned">Outline</span>' : ''}</h2>
+          ${s.lead ? `<p class="section-lead">${inline(s.lead)}</p>` : ''}
+          ${picture ? `<div class="block-how"><div class="block-picture">${picture}</div>${text}</div>` : text}
+          <div class="in-assay">
+            <h3>What Assay proves or checks about it</h3>
+            ${claims.length ? `<ul class="claims">${claims.join('')}</ul>` : '<p class="provenance">No Assay result is cited for this section yet.</p>'}
+          </div>
+        </article>`;
+}
+
 export function conceptPage(c, library, manifests) {
   const users = conceptUsers(c, manifests);
   const toc = [
-    ...c.sections.map((s) => [s.id, s.title]),
-    ...(users.length ? [['used-by', 'Where the schemes use it']] : []),
-    ...(c.limits ? [['limits', 'What this page does not claim']] : []),
-    ['provenance', 'Where this page comes from'],
+    ...c.sections.map((s, i) => [s.id, `${i + 1} ${s.title}`]),
+    ...(users.length ? [['used-by', 'In the schemes']] : []),
+    ...(c.limits ? [['limits', 'Limits']] : []),
+    ['provenance', 'Sources'],
   ];
   const written = c.sections.filter((s) => s.status === 'written');
   const reviewed = c.provenance.reviewed
@@ -383,24 +421,14 @@ export function conceptPage(c, library, manifests) {
       <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Concepts</a></li><li aria-current="page">${inline(c.title)}</li></ol></nav>
       <header class="page-head">
         <p class="eyebrow">Concept</p>
-        <h1>${inline(c.title)}</h1>
+        <h1>${c.icon ? `<span class="title-icon">${iconHtml(c.icon, 32)}</span> ` : ''}${inline(c.title)}</h1>
         <p class="lede">${inline(c.summary)}</p>
         ${c.sections.some((x) => x.precise) ? readingLevelHtml() : ''}
       </header>
-      <div class="with-toc">
-        <nav class="toc" aria-label="On this page">
-          <ol>
-            ${toc.map(([id, label]) => `<li><a href="#${id}">${inline(label)}</a></li>`).join('\n            ')}
-          </ol>
-        </nav>
-        <div>
+      <nav class="page-jump" id="page-jump" aria-label="On this page"><ul>${toc.map(([id, label]) => `<li><a href="#${id}">${inline(label)}</a></li>`).join('')}</ul></nav>
+      <div class="concept-body">
         ${c.intro ? blocks(c.intro) : ''}
-        ${c.sections.map((s, i) => sectionHtml({
-    b: s, index: i,
-    claims: (s.claims ?? []).map((id) => claimItem(`assay:${id}`, library.claims[id], library.assay)),
-    source: s.specRef ? sourceLine(c, s.specRef) : '',
-    review: reviewLine(s.reviewed ?? c.provenance.reviewed),
-  })).join('\n')}
+        ${c.sections.map((s, i) => conceptSection(c, s, i, library)).join('\n        ')}
         ${users.length ? `<section aria-labelledby="used-by">
           <h2 id="used-by">Where the schemes use it</h2>
           <ul>
@@ -417,26 +445,25 @@ ${users.map(({ m, b }) => `            <li><a href="../schemes/${esc(m.id)}.html
             <dt>Content</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/${esc(c.id)}.json" rel="noopener noreferrer"><code>content/concepts/${esc(c.id)}.json</code></a></dd>
           </dl>
         </section>
-        </div>
       </div>
     </div>`;
 }
 
 export function conceptCards(concepts, prefix) {
   return `<div class="grid grid-3">
-${concepts.map((c) => `          <a class="card-link" href="${prefix}${c.id}.html"><div class="card"><h3>${inline(c.title)}</h3><p>${inline(c.summary)}</p></div></a>`).join('\n')}
+${concepts.map((c) => `          <a class="card-link" href="${prefix}${c.id}.html"><div class="card card-pictured">${cardHead(c.icon, inline(c.title))}<p>${inline(c.summary)}</p></div></a>`).join('\n')}
         </div>`;
 }
 
 export function conceptsIndex(concepts, manifests) {
   const rows = concepts.map((c) => {
     const users = [...new Set(conceptUsers(c, manifests).map(({ m }) => m.name))];
-    return `<tr><th scope="row"><a href="${c.id}.html">${inline(c.title)}</a></th><td>${users.length ? users.map(esc).join(', ') : '—'}</td></tr>`;
+    return `<tr><th scope="row"><a href="${c.id}.html">${c.icon ? `${iconHtml(c.icon, 20)} ` : ''}${inline(c.title)}</a></th><td>${users.length ? users.map(esc).join(', ') : '—'}</td></tr>`;
   }).join('\n');
   return `    <div class="container">
       <header class="page-head">
         <h1>Concepts</h1>
-        <p class="lede">Ideas several schemes share get a page of their own, with a figure to try. Each scheme’s building blocks link here instead of explaining the idea again.</p>
+        <p class="lede">Ideas several schemes share get a page of their own, with a picture for every section. Each scheme’s building blocks link here instead of explaining the idea again.</p>
       </header>
       ${conceptCards(concepts, '')}
       <h2>Which schemes use which</h2>

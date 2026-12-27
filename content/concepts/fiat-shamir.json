@@ -3,6 +3,7 @@
   "id": "fiat-shamir",
   "order": 2,
   "title": "Fiat–Shamir and fixed-weight challenges",
+  "icon": "hash",
   "summary": "A signature has no verifier to flip coins, so a hash of the commitments and the message flips them. Many schemes open only a few of many rounds; here is how those challenges are drawn and counted.",
   "references": {
     "fs": {
@@ -23,24 +24,141 @@
       "id": "hash",
       "title": "The hash plays the verifier",
       "status": "written",
+      "lead": "The signer takes the verifier’s coins from a hash of all the commitments and the message.",
+      "figure": {
+        "type": "scene",
+        "title": "The hash flips the coins",
+        "description": "The commitments of every round and the message go into a hash. Its output is the coins: the challenge. The signer answers the challenge, and the signature is the commitments together with the answers. A verifier recomputes the hash to get the same coins.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "envelope",
+                "label": "commitments",
+                "sub": "of every round",
+                "role": "public"
+              },
+              {
+                "icon": "document",
+                "label": "message",
+                "role": "public"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "hash them together",
+              "role": "hash"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "dice",
+                "label": "the coins",
+                "sub": "the challenge",
+                "role": "hash"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "pen",
+              "label": "answer the challenge"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "stamp",
+                "label": "signature",
+                "sub": "commitments and answers",
+                "role": "public"
+              }
+            ]
+          }
+        ]
+      },
+      "figureCaption": "The coins are computed after the commitments are fixed, and they depend on the message.",
       "plain": [
-        "An identification round needs a verifier who flips a coin after seeing the commitment. A signature has to be checkable by anyone, later, so the signer runs many rounds at once and takes the coins from a hash of all the commitments and the message. Since the hash is computed after the commitments are fixed, the signer cannot choose commitments to suit the coins; and since the message goes into the hash, the coins, and so the signature, belong to that message.",
+        "An identification round needs a verifier who flips a coin after seeing the commitment.",
+        "A signature has to be checkable by anyone, later, so the signer runs many rounds at once and takes the coins from a hash of all the commitments and the message.",
+        "Since the hash is computed after the commitments are fixed, the signer cannot choose commitments to suit the coins; and since the message goes into the hash, the coins, and so the signature, belong to that message.",
         "Change a single bit of the message and the hash, and with it the set of rounds that get opened, changes unpredictably. The figure below shows it."
       ],
       "precise": [
         "For a three-move protocol with commitment $a$, challenge $c$ and response $r$, the signature on $m$ is $(a, r)$ with $c = H(a ‖ m)$, and verification recomputes $c$. In the random-oracle model, a forger that makes $q_H$ hash queries and $q_S$ signing queries is turned into an algorithm that recovers the secret, by rewinding it at the query that fixed its challenge (the forking lemma). For $t$ parallel rounds of the one-bit round, Assay's bound reads: with $ε' = ε − q_S (q_S + q_H) (k / |G|)^t$, $ε' (ε' / (q_H + 1) − 2^{−t}) ≤$ the recovery algorithm's success, where $k$ bounds every stabiliser."
       ],
       "specRef": "[fs] for the transform",
-      "claims": ["ga-signature", "multikey-canon-bound"]
+      "claims": [
+        "ga-signature",
+        "multikey-canon-bound"
+      ]
     },
     {
       "id": "fixed-weight",
       "title": "Opening a few rounds out of many",
       "status": "written",
       "interactive": "fiat-shamir",
+      "lead": "A signature can run many rounds and open only a few, and a forger who commits first has to hope the hash picks the pattern it prepared for.",
+      "figure": {
+        "type": "matrix",
+        "title": "One fixed-weight challenge",
+        "description": "A row of eight rounds, numbered 1 to 8. Rounds 3 and 7 are opened: round 3 against key 2 and round 7 against key 3. The other six rounds carry 0 and only reveal their seeds. Two of eight positions can be chosen in 28 ways and a key from 1 to 3 for each in 9 ways, so there are 252 challenges of this shape.",
+        "colLabels": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8"
+        ],
+        "rows": [
+          [
+            "0",
+            "0",
+            "2",
+            "0",
+            "0",
+            "0",
+            "3",
+            "0"
+          ]
+        ],
+        "regions": [
+          {
+            "rows": [
+              0,
+              0
+            ],
+            "cols": [
+              2,
+              2
+            ],
+            "role": "hash"
+          },
+          {
+            "rows": [
+              0,
+              0
+            ],
+            "cols": [
+              6,
+              6
+            ],
+            "role": "hash"
+          }
+        ]
+      },
+      "figureCaption": "One challenge with $t = 8$ rounds, $w = 2$ opened and $n = 3$ keys, out of $C(8, 2) · 3^2 = 252$. The figure below draws real ones.",
       "plain": [
-        "In the one-bit round, a round answered with 0 costs almost nothing to send: its move is random, so it can come from a short seed. A round answered with 1 costs a whole move. So a signature can run more rounds, $t$, and open exactly $w$ of them, each against one of several public keys, while the other $t − w$ rounds only reveal their seeds, which a [seed tree](seed-trees.html) compresses.",
-        "A forger who commits first has to hope the hash picks exactly the pattern it prepared for: which $w$ rounds, and which key for each. There are $C(t, w) · n^w$ patterns, so that is one chance in that many per hash it tries. The parameter sets choose $t$ and $w$ so this number reaches $2^{128}$, $2^{192}$ or $2^{256}$."
+        "In the one-bit round, a round answered with 0 costs almost nothing to send: its move is random, so it can come from a short seed. A round answered with 1 costs a whole move.",
+        "So a signature can run more rounds, $t$, and open exactly $w$ of them, each against one of several public keys, while the other $t − w$ rounds only reveal their seeds, which a [seed tree](seed-trees.html) compresses.",
+        "A forger who commits first has to hope the hash picks exactly the pattern it prepared for: which $w$ rounds, and which key for each.",
+        "There are $C(t, w) · n^w$ patterns, so that is one chance in that many per hash it tries. The parameter sets choose $t$ and $w$ so this number reaches $2^{128}$, $2^{192}$ or $2^{256}$."
       ],
       "precise": [
         "A fixed-weight challenge is a vector in $\\{0, …, n\\}^t$ with exactly $w$ nonzero entries: choose the $w$ opened positions, $C(t, w)$ ways, then a key in $1..n$ for each, $n^w$ ways. With $s$ public keys, $n = s − 1$.",
@@ -48,16 +166,80 @@
         "The figure's expansion is this site's own: SHA3-256 of a placeholder for the commitments and the message, then SHAKE-128 of the digest read two bytes at a time for distinct positions and one byte at a time for keys, both by rejection sampling. Each scheme fixes its own expansion."
       ],
       "specRef": "[assay] for the challenge set and its count",
-      "claims": ["sparse-challenge", "ga-signature", "multikey-canon-bound"]
+      "claims": [
+        "sparse-challenge",
+        "ga-signature",
+        "multikey-canon-bound"
+      ]
     },
     {
       "id": "multi-round",
       "title": "Over several rounds",
       "status": "outline",
+      "lead": "With several challenge rounds, each challenge is a hash of everything sent before it.",
+      "figure": {
+        "type": "scene",
+        "title": "Each challenge hashes everything before it",
+        "description": "The signer’s first message is hashed to give the first challenge. The second message follows, and the second challenge is a hash of everything sent so far. The last message answers it. Two challenges are drawn; a scheme may have more.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "envelope",
+                "label": "first message",
+                "role": "public"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "challenge 1",
+              "lines": [
+                "hash of everything so far"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "envelope",
+                "label": "second message",
+                "role": "public"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "challenge 2",
+              "lines": [
+                "hash of everything so far"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "envelope-open",
+                "label": "last message",
+                "role": "public"
+              }
+            ]
+          }
+        ]
+      },
+      "figureCaption": "Two challenges are drawn; a scheme may have more.",
       "plain": [
-        "Schemes built on VOLE in the head (FAEST, SDitH) are protocols of several challenge rounds rather than one. Fiat–Shamir still applies: each challenge is a hash of everything sent before it. Their security argument goes round by round: in each round, a challenge that lets a cheater through is rare. Assay bounds forgery for this shape by the success of key recovery, plus the round-by-round error times the number of hash queries and rounds, plus the cost of simulating signatures."
+        "Schemes built on VOLE in the head (FAEST, SDitH) are protocols of several challenge rounds rather than one. Fiat–Shamir still applies: each challenge is a hash of everything sent before it.",
+        "Their security argument goes round by round: in each round, a challenge that lets a cheater through is rare.",
+        "Assay bounds forgery for this shape by the success of key recovery, plus the round-by-round error times the number of hash queries and rounds, plus the cost of simulating signatures."
       ],
-      "claims": ["multiround-cma"]
+      "claims": [
+        "multiround-cma"
+      ]
     }
   ],
   "limits": [

@@ -11,6 +11,7 @@
 
 import { inline, blocks, checkHref } from './markup.mjs';
 import { checkFigure } from './figure.mjs';
+import { ICONS } from './figures/icons.mjs';
 
 export const SCHEMA_ID = 'assay-web/scheme@1.1';
 /* Earlier versions a manifest may still declare. 1.1 added a block's
@@ -176,6 +177,11 @@ export function checkManifest(m, library, concepts = []) {
   return errors;
 }
 
+/* A concept section's lead: one sentence, in plain words. The same status
+   words a map's story may not use (scripts/lib/map.mjs). */
+export const LEAD_BUDGET = 200;
+const LEAD_STATUS_WORDS = /\b(proved|proven|verified|machine[- ]checked|tested|formally\s+checked)\b/i;
+
 /** Problems with a concept page (content/concepts/<id>.json); empty when it
     can be published. A concept is written by this site's maintainers, not
     submitted: it cites only the claims of content/assay.json, by id, and its
@@ -199,6 +205,7 @@ export function checkConcept(c, library) {
   if (!p || !isText(p.author)) errors.push('provenance.author is required');
   if (p && p.reviewed !== undefined) checkReview(p.reviewed, 'provenance.reviewed', errors);
   if (c.intro !== undefined) checkText(c.intro, 'intro', errors);
+  if (c.icon !== undefined && !Object.hasOwn(ICONS, c.icon)) errors.push(`icon must be one of ${Object.keys(ICONS).join(', ')}`);
   const ids = new Set();
   if (!Array.isArray(c.sections) || c.sections.length === 0) errors.push('sections: at least one is required');
   for (const [i, s] of (c.sections ?? []).entries()) {
@@ -222,6 +229,21 @@ export function checkConcept(c, library) {
       }
     }
     if (s.figure) errors.push(...checkFigure(s.figure, `${at}.figure`));
+    if (s.figureCaption !== undefined) {
+      if (!s.figure) errors.push(`${at}: figureCaption needs a figure`);
+      checkText(s.figureCaption, `${at}.figureCaption`, errors);
+    }
+    // The lead: the section in one plain sentence, shown before its picture.
+    // A status is a cited claim's to give, never the lead's.
+    if (s.lead !== undefined) {
+      if (!isText(s.lead)) errors.push(`${at}: lead is one sentence of text`);
+      else {
+        checkText(s.lead, `${at}.lead`, errors);
+        const n = s.lead.replace(/\$([^$]*)\$/g, '$1').replace(/[*`_]/g, '').trim().length;
+        if (n > LEAD_BUDGET) errors.push(`${at}: lead is ${n} characters; a lead is one sentence of at most ${LEAD_BUDGET}`);
+        if (LEAD_STATUS_WORDS.test(s.lead)) errors.push(`${at}: lead says "${LEAD_STATUS_WORDS.exec(s.lead)[0]}"; a status belongs to the claims the section cites`);
+      }
+    }
     if (s.interactive !== undefined && !(s.interactive in INTERACTIVE)) errors.push(`${at}: interactive must be one of ${Object.keys(INTERACTIVE).join(', ')}`);
     if (s.reviewed !== undefined) {
       checkReview(s.reviewed, `${at}.reviewed`, errors);

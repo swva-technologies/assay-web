@@ -3,6 +3,7 @@
   "id": "faest",
   "order": 3,
   "title": "FAEST",
+  "icon": "cipher",
   "subject": "scheme",
   "family": "Signature from a block cipher, proved in the head",
   "summary": "The secret is an AES key; the public key is an input and its encryption. A signature proves knowledge of the key with VOLE in the head.",

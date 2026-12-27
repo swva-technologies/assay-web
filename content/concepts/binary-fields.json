@@ -3,6 +3,7 @@
   "id": "binary-fields",
   "order": 4,
   "title": "Binary fields",
+  "icon": "xor",
   "summary": "Bytes and longer bit strings can be added and multiplied so that every rule of ordinary arithmetic holds and every nonzero value can be divided by. AES lives in such a field, and so do FAEST and SDitH.",
   "references": {
     "fips197": {
@@ -18,8 +19,76 @@
       "id": "polynomials",
       "title": "Bytes as polynomials",
       "status": "written",
+      "lead": "A byte is read as a polynomial whose eight coefficients are its bits, and adding two bytes is XOR.",
+      "figure": {
+        "type": "matrix",
+        "title": "Two bytes as polynomials, and their sum",
+        "description": "Three rows of eight bits under the powers x⁷ down to x⁰. The byte 0x57 has bits 01010111, the coefficients of x⁶ + x⁴ + x² + x + 1. The byte 0x83 has bits 10000011. Adding the two rows column by column modulo 2 gives 11010100, the byte 0xd4, which is the XOR of the two bytes.",
+        "colLabels": [
+          "x⁷",
+          "x⁶",
+          "x⁵",
+          "x⁴",
+          "x³",
+          "x²",
+          "x",
+          "1"
+        ],
+        "rowLabels": [
+          "0x57",
+          "0x83",
+          "sum 0xd4"
+        ],
+        "rows": [
+          [
+            "0",
+            "1",
+            "0",
+            "1",
+            "0",
+            "1",
+            "1",
+            "1"
+          ],
+          [
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "1",
+            "1"
+          ],
+          [
+            "1",
+            "1",
+            "0",
+            "1",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        ],
+        "regions": [
+          {
+            "rows": [
+              2,
+              2
+            ],
+            "cols": [
+              0,
+              7
+            ],
+            "role": "public"
+          }
+        ]
+      },
+      "figureCaption": "Each column is added on its own, modulo 2, so nothing carries.",
       "plain": [
-        "Read the eight bits of a byte as the coefficients of a polynomial: bit $i$ is the coefficient of $x^i$, and each coefficient is 0 or 1. The byte `0x57`, bits `01010111`, is $x^6 + x^4 + x^2 + x + 1$. Coefficients are added modulo 2, so $1 + 1 = 0$ and adding two bytes is XOR: no carries, ever."
+        "Read the eight bits of a byte as the coefficients of a polynomial: bit $i$ is the coefficient of $x^i$, and each coefficient is 0 or 1. The byte `0x57`, bits `01010111`, is $x^6 + x^4 + x^2 + x + 1$.",
+        "Coefficients are added modulo 2, so $1 + 1 = 0$ and adding two bytes is XOR: no carries, ever."
       ],
       "precise": [
         "$F_2 = \\{0, 1\\}$ with arithmetic modulo 2. A number below $2^{bits}$ stands for the polynomial $∑ b_i x^i$ over $F_2$, where $b_i$ is its bit $i$; the sum of two such polynomials is the polynomial of their XOR."
@@ -32,28 +101,144 @@
       "title": "Multiplying: a product, then a remainder",
       "status": "written",
       "interactive": "binary-field",
+      "lead": "Two bytes are multiplied as polynomials, and the result is folded back into eight bits with the rule AES fixes.",
+      "figure": {
+        "type": "scene",
+        "title": "Multiplying two bytes: a product, then a remainder",
+        "description": "The bytes 0x57, the polynomial x⁶ + x⁴ + x² + x + 1, and 0x83, the polynomial x⁷ + x + 1, are multiplied by shifting and XOR, a carry-less product. The result, 0x2b79, has terms up to x¹³ and does not fit in a byte. It is folded down with x⁸ = x⁴ + x³ + x + 1 until eight bits are left: the byte 0xc1.",
+        "rows": [
+          {
+            "items": [
+              {
+                "glyph": "57",
+                "label": "first byte",
+                "sub": "x⁶+x⁴+x²+x+1"
+              },
+              {
+                "glyph": "83",
+                "label": "second byte",
+                "sub": "x⁷+x+1"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "xor",
+              "label": "shift and XOR",
+              "lines": [
+                "a carry-less product"
+              ]
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "bits",
+                "label": "0x2b79",
+                "sub": "terms up to x¹³"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "repeat",
+              "label": "fold down from x⁸",
+              "lines": [
+                "x⁸ = x⁴ + x³ + x + 1"
+              ]
+            }
+          },
+          {
+            "items": [
+              {
+                "glyph": "c1",
+                "label": "the product",
+                "sub": "eight bits again"
+              }
+            ]
+          }
+        ]
+      },
+      "figureCaption": "FIPS 197’s example, $\\{57\\} · \\{83\\} = \\{c1\\}$. The figure below does it step by step.",
       "plain": [
-        "To multiply two bytes, multiply their polynomials: shift the first left once for each set bit of the second and XOR the copies together (a carry-less product). The result can reach $x^{14}$, too big for a byte, so it is reduced: AES fixes $x^8 = x^4 + x^3 + x + 1$, and the part from $x^8$ up is folded back down until what is left fits in eight bits. The figure does both, step by step, the way Assay's executable arithmetic does."
+        "To multiply two bytes, multiply their polynomials: shift the first left once for each set bit of the second and XOR the copies together (a carry-less product).",
+        "The result can reach $x^{14}$, too big for a byte, so it is reduced: AES fixes $x^8 = x^4 + x^3 + x + 1$, and the part from $x^8$ up is folded back down until what is left fits in eight bits.",
+        "The figure does both, step by step, the way Assay's executable arithmetic does."
       ],
       "precise": [
         "$F_{2^8} = F_2[x] / (m)$ with $m = x^8 + x^4 + x^3 + x + 1$. The product $a · b$ is $(a b) mod m$: the carry-less product, then the remainder modulo $m$. Writing a value as $h · x^8 + l$ with $l$ below $x^8$, it is congruent to $l + h · (x^4 + x^3 + x + 1)$; repeating while the value has terms at $x^8$ or above leaves the remainder. FIPS 197's example: $\\{57\\} · \\{83\\} = \\{c1\\}$.",
         "Assay's arithmetic is written on natural numbers for speed (`Assay.clmul`, `Assay.BinaryField.reduce`, `mul`) and proved equal to the algebra: the carry-less product is the product in $F_2[x]$, reduction is the remainder modulo the modulus, and the result is multiplication in the quotient ring."
       ],
       "specRef": "[fips197] §4.2",
-      "claims": ["binary-field-arith"]
+      "claims": [
+        "binary-field-arith"
+      ]
     },
     {
       "id": "moduli",
       "title": "Why the modulus must be irreducible",
       "status": "written",
+      "lead": "Every nonzero value has an inverse only if the modulus cannot be split into two smaller polynomials.",
+      "figure": {
+        "type": "scene",
+        "title": "An irreducible modulus makes a field",
+        "description": "Four field sizes: 8 bits, the field of AES, and 128, 192 and 256 bits, the larger fields FAEST and SDitH work in. For each, the modulus cannot be split into two smaller polynomials: it is irreducible. Then every nonzero value has an inverse.",
+        "rows": [
+          {
+            "items": [
+              {
+                "glyph": "8",
+                "label": "bits"
+              },
+              {
+                "glyph": "128",
+                "label": "bits"
+              },
+              {
+                "glyph": "192",
+                "label": "bits"
+              },
+              {
+                "glyph": "256",
+                "label": "bits"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "check",
+              "label": "modulus irreducible",
+              "lines": [
+                "it cannot be split"
+              ],
+              "role": "proof"
+            }
+          },
+          {
+            "items": [
+              {
+                "glyph": "a⁻¹",
+                "label": "every nonzero value",
+                "sub": "has an inverse"
+              }
+            ]
+          }
+        ]
+      },
+      "figureCaption": "The four field sizes: 8 bits for AES, and 128, 192 and 256 bits for the larger fields.",
       "plain": [
-        "Every nonzero byte has an inverse (a byte it multiplies to 1) only if the modulus cannot be split into two smaller polynomials, just as every nonzero number has an inverse modulo a prime. AES's $x^8 + x^4 + x^3 + x + 1$ cannot be split, and AES's S-box is built on inversion in this field. FAEST and SDitH work in larger fields of the same kind, with 128, 192 or 256 bits, and their moduli are irreducible too; Lean's kernel checks all four."
+        "Every nonzero byte has an inverse (a byte it multiplies to 1) only if the modulus cannot be split into two smaller polynomials, just as every nonzero number has an inverse modulo a prime.",
+        "AES's $x^8 + x^4 + x^3 + x + 1$ cannot be split, and AES's S-box is built on inversion in this field.",
+        "FAEST and SDitH work in larger fields of the same kind, with 128, 192 or 256 bits, and their moduli are irreducible too; Lean's kernel checks all four."
       ],
       "precise": [
         "With $m$ irreducible of degree $bits$, $F_2[x] / (m)$ is a field with $2^{bits}$ elements, the Galois field $GF(2^{bits})$. The moduli Assay checks are $x^8 + x^4 + x^3 + x + 1$; $x^{128} + x^7 + x^2 + x + 1$; $x^{192} + x^7 + x^2 + x + 1$; and $x^{256} + x^{10} + x^5 + x^2 + 1$, each proved irreducible by Rabin's test with certificates the kernel checks."
       ],
       "specRef": "[fips197] §4.2, for AES's modulus and inverses",
-      "claims": ["binary-field-moduli", "binary-field-arith"]
+      "claims": [
+        "binary-field-moduli",
+        "binary-field-arith"
+      ]
     }
   ],
   "provenance": {

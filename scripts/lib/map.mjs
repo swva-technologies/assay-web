@@ -237,6 +237,7 @@ export function checkMap(m, { concepts = [] } = {}) {
   if (!p || !isText(p.author)) errors.push('provenance.author is required');
   if (p && p.reviewed !== undefined) checkReview(p.reviewed, 'provenance.reviewed', errors);
 
+  if (m.icon !== undefined && !has(ICONS, m.icon)) errors.push(`icon must be one of ${Object.keys(ICONS).join(', ')}`);
   if (m.overview !== undefined) {
     if (!Array.isArray(m.overview?.text)) errors.push('overview.text is a list of text blocks');
     else checkText(m.overview.text, 'overview.text', errors);

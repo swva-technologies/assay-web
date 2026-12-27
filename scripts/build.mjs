@@ -248,7 +248,7 @@ async function build() {
     root: '../',
     path: 'concepts/index.html',
     title: 'Concepts — Assay, explained',
-    description: 'Ideas several post-quantum signature schemes share, each on its own page with a figure to try and what Assay proves about it.',
+    description: 'Ideas several post-quantum signature schemes share, each on its own page with a picture for every section and what Assay proves about it.',
     current: 'concepts',
     body: conceptsIndex(concepts, schemes),
     library, site, versions,

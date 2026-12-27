@@ -232,6 +232,14 @@ test('a block’s icon is one of the site’s set', () => {
   assert.match(joinMap(m, { library }).errors.join('\n'), /icon/);
 });
 
+test('a map’s own icon, shown on its card, is one of the site’s set', () => {
+  const m = fixture();
+  m.icon = 'grid';
+  assert.deepEqual(joinMap(m, { library }).errors, []);
+  m.icon = 'unicorn';
+  assert.match(joinMap(m, { library }).errors.join('\n'), /^icon must be one of/m);
+});
+
 test('a goal cites a result from a source repository, linked at that repository\'s commit', () => {
   const m = fixture();
   m.sources = { ex: { repository: 'example/model', commit: 'c'.repeat(40) } };

@@ -197,3 +197,15 @@ test('every string in every type is escaped', () => {
     assert.doesNotMatch(svg, /&(?!amp;|lt;|gt;|quot;|#39;)/, `${spec.type}: every & is escaped`);
   }
 });
+
+test('no class that carries text is hidden by the stylesheet: a matrix entry is not a scene slot', async () => {
+  const css = await readFile(new URL('../../css/assay.css', import.meta.url), 'utf8');
+  const matrix = renderFigure({ type: 'matrix', title: 'T', description: 'D', rows: [['1', '0']] }, 'm');
+  const scene = renderFigure({ type: 'scene', title: 'T', description: 'D', rows: [{ items: [{ icon: 'key', label: 'key' }] }] }, 's');
+  const textClasses = new Set([...matrix.matchAll(/<text class="([^"]+)"/g)].flatMap((m) => m[1].split(' ')));
+  assert.ok(textClasses.has('dg-cell'));
+  for (const rule of css.matchAll(/\.diagram \.(dg-[a-z0-9-]+) \{[^}]*fill: none[^}]*\}/g)) {
+    assert.ok(!textClasses.has(rule[1]), `.${rule[1]} is unfilled, and a matrix writes text with it`);
+  }
+  assert.doesNotMatch(scene, /class="dg-cell"/);
+});

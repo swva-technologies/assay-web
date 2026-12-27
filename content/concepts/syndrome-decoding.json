@@ -3,6 +3,7 @@
   "id": "syndrome-decoding",
   "order": 7,
   "title": "Syndrome decoding",
+  "icon": "grid",
   "summary": "Find a vector with few nonzero entries from a matrix and the product of the two. Its regular variant puts exactly one nonzero entry in each block, and is no easier, up to a counted factor.",
   "references": {
     "bmvt": {
@@ -24,6 +25,50 @@
       "id": "problem",
       "title": "The problem",
       "status": "written",
+      "lead": "Computing the syndrome $y = H x$ is a matrix product; finding an $x$ of weight $w$ from $H$ and $y$ is the problem.",
+      "figure": {
+        "type": "scene",
+        "title": "From a vector to its syndrome",
+        "description": "A matrix H with c rows and n columns and a vector x with exactly w nonzero entries are multiplied. The result is the syndrome y, a vector of length c. H and y are public; x is the secret.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "grid",
+                "label": "matrix H",
+                "sub": "c rows, n columns",
+                "role": "public"
+              },
+              {
+                "glyph": "x",
+                "label": "vector x",
+                "sub": "w nonzero entries",
+                "role": "secret"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "sum",
+              "label": "multiply",
+              "lines": [
+                "y = H x"
+              ]
+            }
+          },
+          {
+            "items": [
+              {
+                "glyph": "y",
+                "label": "syndrome y",
+                "sub": "length c",
+                "role": "public"
+              }
+            ]
+          }
+        ]
+      },
+      "figureCaption": "Forwards is a matrix product. Backwards, from $H$ and $y$ to an $x$ of weight $w$, is the problem.",
       "plain": [
         "A parity-check matrix $H$ with $c$ rows and $n$ columns over a finite field maps a vector $x$ of length $n$ to its *syndrome* $y = H x$, a vector of length $c$. Going forwards is a matrix product. Going backwards is the problem: given $H$ and $y$, find an $x$ with $H x = y$ that has exactly $w$ nonzero entries (Hamming weight $w$).",
         "Without the weight condition, linear algebra solves it at once. With it, the best known algorithms for random instances take exponential time, and a signature scheme can use $(H, y)$ as its public key and $x$ as its secret."
@@ -38,9 +83,42 @@
       "id": "regular",
       "title": "One nonzero entry per block",
       "status": "written",
+      "lead": "In the regular variant the vector has exactly one nonzero entry in each of its $w$ blocks of $m$ positions.",
+      "figure": {
+        "type": "bits",
+        "title": "A regular vector: one nonzero entry per block",
+        "description": "A vector of twelve positions cut into three blocks of four consecutive positions. Each block has exactly one nonzero entry: the second position of the first block, the fourth of the second and the first of the third.",
+        "unit": "bit",
+        "scale": 22,
+        "fields": [
+          {
+            "label": "block 1",
+            "length": 4,
+            "value": "0 1 0 0",
+            "size": "4 positions",
+            "role": "secret"
+          },
+          {
+            "label": "block 2",
+            "length": 4,
+            "value": "0 0 0 1",
+            "size": "4 positions",
+            "role": "secret"
+          },
+          {
+            "label": "block 3",
+            "length": 4,
+            "value": "1 0 0 0",
+            "size": "4 positions",
+            "role": "secret"
+          }
+        ]
+      },
+      "figureCaption": "A regular vector with $w = 3$ and $m = 4$. Of the 220 ways to place three nonzero entries in twelve positions, 64 are regular.",
       "plain": [
         "In the *regular* variant, the $n = w m$ positions are cut into $w$ blocks of $m$ consecutive positions, and $x$ must have exactly one nonzero entry in each block. A regular vector has weight $w$, so a regular solution is also a solution of the ordinary problem.",
-        "The other way round takes a shuffle. Given an ordinary instance, permute the columns of $H$ at random and hand it to a solver for the regular problem; the secret is permuted along with them. Of the $C(w m, w)$ ways (the binomial coefficient) to place $w$ nonzero entries, $m^w$ are regular, so the shuffled secret is regular with probability $m^w / C(w m, w)$. With $w = 3$ and $m = 4$, that is $64 / 220$, a little under 30%. When it is regular, the solver's answer, permuted back, solves the original instance."
+        "The other way round takes a shuffle. Given an ordinary instance, permute the columns of $H$ at random and hand it to a solver for the regular problem; the secret is permuted along with them.",
+        "Of the $C(w m, w)$ ways (the binomial coefficient) to place $w$ nonzero entries, $m^w$ are regular, so the shuffled secret is regular with probability $m^w / C(w m, w)$. With $w = 3$ and $m = 4$, that is $64 / 220$, a little under 30%. When it is regular, the solver's answer, permuted back, solves the original instance."
       ],
       "precise": [
         "A support of size $w$ in $w m$ positions is regular when it meets each block once; there are $m^w$ of them. For a column-permutation-invariant distribution of $H$ (a uniform $H$, for instance), the reduction that permutes the columns at random, runs a regular-SD solver and permutes its answer back solves SD with probability at least $m^w / C(w m, w)$ times the solver's success on regular SD. So regular SD is no easier than SD, up to the factor $C(w m, w) / m^w$, with the same number of parity checks on both sides.",

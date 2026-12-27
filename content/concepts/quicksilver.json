@@ -3,6 +3,7 @@
   "id": "quicksilver",
   "order": 6,
   "title": "QuickSilver",
+  "icon": "curve",
   "summary": "The verifier checks a polynomial constraint on values it cannot see. A true constraint always passes; a false one passes for at most as many keys as its degree.",
   "references": {
     "quicksilver": {
@@ -18,10 +19,73 @@
       "id": "check",
       "title": "Checking a product it cannot see",
       "status": "written",
+      "lead": "The verifier computes one value from its keys and checks that it equals the prover’s two coefficients, evaluated at $Δ$.",
+      "figure": {
+        "type": "scene",
+        "title": "Checking one multiplication",
+        "description": "The prover holds its values and tags, and the verifier holds its keys and Δ. The prover computes the two coefficients A₀ and A₁ and sends them. The verifier computes Q₁Q₂ − Q₃Δ from its keys and checks that it equals A₀ + A₁Δ. The masking the protocol adds to the coefficients is not drawn.",
+        "columns": [
+          {
+            "id": "prover",
+            "label": "Prover",
+            "role": "secret"
+          },
+          {
+            "id": "verifier",
+            "label": "Verifier",
+            "role": "public"
+          }
+        ],
+        "rows": [
+          {
+            "items": [
+              {
+                "at": "prover",
+                "glyph": "w",
+                "label": "values and tags",
+                "role": "secret"
+              },
+              {
+                "at": "verifier",
+                "icon": "key",
+                "label": "keys and Δ"
+              }
+            ]
+          },
+          {
+            "step": {
+              "at": "prover",
+              "label": "compute A₀, A₁"
+            }
+          },
+          {
+            "send": {
+              "from": "prover",
+              "to": "verifier",
+              "label": "A₀, A₁"
+            }
+          },
+          {
+            "step": {
+              "at": "verifier",
+              "label": "Q₁Q₂ − Q₃Δ"
+            }
+          },
+          {
+            "step": {
+              "at": "verifier",
+              "label": "= A₀ + A₁Δ ?",
+              "role": "proof"
+            }
+          }
+        ]
+      },
+      "figureCaption": "One multiplication, without the masking that the text describes.",
       "plain": [
         "Take one multiplication: the prover claims $w_1 · w_2 = w_3$. The verifier computes $Q_1 Q_2 − Q_3 Δ$ from its keys. Substituting $Q_i = V_i + w_i Δ$, this is a polynomial in $Δ$: $V_1 V_2 + (V_1 w_2 + V_2 w_1 − V_3) Δ + (w_1 w_2 − w_3) Δ^2$.",
         "The prover knows its values and tags, so it can compute the two lower coefficients, $A_0 = V_1 V_2$ and $A_1 = V_1 w_2 + V_2 w_1 − V_3$, and send them. The verifier checks that its value equals $A_0 + A_1 Δ$. If the multiplication is right, the coefficient of $Δ^2$ is zero and the check passes, whatever $Δ$ is.",
-        "Sent as they are, $A_0$ and $A_1$ can reveal the values to a verifier holding $Q$ and $Δ$: $A_0 = (Q_1 − w_1 Δ)(Q_2 − w_2 Δ)$ takes a different value for each guess of $w_1, w_2$. So the protocol adds to each coefficient a share of a random correlation, $A^*_0 + A^*_1 Δ = B^*$, whose $A^*$ the prover holds and $B^*$ the verifier: the coefficients the verifier receives look uniformly random, and the check stays the same, shifted by $B^*$."
+        "Sent as they are, $A_0$ and $A_1$ can reveal the values to a verifier holding $Q$ and $Δ$: $A_0 = (Q_1 − w_1 Δ)(Q_2 − w_2 Δ)$ takes a different value for each guess of $w_1, w_2$.",
+        "So the protocol adds to each coefficient a share of a random correlation, $A^*_0 + A^*_1 Δ = B^*$, whose $A^*$ the prover holds and $B^*$ the verifier: the coefficients the verifier receives look uniformly random, and the check stays the same, shifted by $B^*$."
       ],
       "precise": [
         "For a constraint $f$ of total degree at most $d$ in the values, with homogeneous parts $f_k$, the verifier computes $Σ_{k ≤ d} f_k(Q) · Δ^{d − k}$. On keys $Q_i = V_i + w_i Δ$ this is $P(Δ)$ for a polynomial $P$ of degree at most $d$ that the prover can compute from $w$ and $V$, and the coefficient of $Δ^d$ in $P$ is $f(w)$.",
@@ -37,6 +101,47 @@
       "id": "soundness",
       "title": "Why a false constraint is caught",
       "status": "written",
+      "lead": "A false constraint leaves a nonzero polynomial of degree at most $d$, and the check passes only when $Δ$ is one of its roots.",
+      "figure": {
+        "type": "scene",
+        "title": "A false constraint passes for few values of Δ",
+        "description": "If the constraint is false, the difference between the verifier’s value and the prover’s polynomial is a nonzero polynomial in Δ of degree at most d. It has at most d roots, so the check passes for at most d of the |F| values Δ can take.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "cross",
+                "label": "a false constraint"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "curve",
+              "label": "a nonzero polynomial",
+              "lines": [
+                "of degree at most d in Δ"
+              ]
+            }
+          },
+          {
+            "items": [
+              {
+                "glyph": "≤d",
+                "label": "values of Δ pass",
+                "sub": "its roots"
+              },
+              {
+                "glyph": "|F|",
+                "label": "values of Δ",
+                "sub": "in all"
+              }
+            ],
+            "flow": false
+          }
+        ]
+      },
+      "figureCaption": "For the multiplication above in a field of $2^{128}$ elements: at most 2 values out of $2^{128}$.",
       "plain": [
         "If the constraint is false, the coefficient of $Δ^d$ is not zero. Whatever $d$ coefficients the prover sends, the difference between the verifier's value and the prover's polynomial is then a nonzero polynomial of degree at most $d$, which has at most $d$ roots. The check passes only when $Δ$ is one of them.",
         "In the multiplication above, a wrong product passes for at most 2 of the field's values of $Δ$. With $Δ$ uniform in a field of $2^{128}$ elements and chosen after the prover's messages are fixed, that is a chance of at most $2^{−127}$."

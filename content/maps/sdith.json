@@ -3,6 +3,7 @@
   "id": "sdith",
   "order": 2,
   "title": "SDitH",
+  "icon": "grid",
   "subject": "scheme",
   "family": "Code-based signature, proved in the head",
   "summary": "The secret is a sparse binary vector whose product with a public matrix is published. A signature proves knowledge of it with VOLE in the head.",

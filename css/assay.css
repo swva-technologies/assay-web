@@ -333,7 +333,7 @@ th { font-weight: 600; background: var(--surface-2); }
    says otherwise (the role rules follow, at the same weight). */
 .diagram .dg-tile { fill: var(--dg-fill); stroke: var(--ink-muted); stroke-width: 1.5; }
 .diagram .dg-part { fill: var(--dg-fill-2); stroke: var(--ink-muted); stroke-width: 1; }
-.diagram .dg-cell { fill: none; stroke: none; }
+.diagram .dg-slot { fill: none; stroke: none; }
 .diagram .dg-secret { stroke: var(--dg-secret); }
 .diagram .dg-public { stroke: var(--dg-public); }
 .diagram .dg-hash { stroke: var(--dg-hash); }
@@ -640,6 +640,26 @@ html:not(.js) .map-info { display: none; }
 }
 .map-more > h2 { margin-top: var(--space-6); }
 
+/* A concept page: each section is a card that leads with one sentence and
+   its picture; the text sits beside the picture from 60rem up (the
+   .block-how grid above). */
+.concept-body > p { max-width: var(--measure); }
+.concept-section .section-title { margin-top: 0; font-size: var(--step-1); display: flex; align-items: baseline; gap: var(--space-2); }
+.concept-section .section-title .step-n { flex: none; }
+.section-lead { font-size: var(--step-1); line-height: 1.4; color: var(--ink-muted); max-width: 44ch; margin-bottom: var(--space-4); }
+.concept-section .block-picture > * + * { margin-top: var(--space-3); }
+.concept-section .block-picture .interactive { margin-bottom: 0; }
+.concept-section .in-assay h3 { font-size: var(--step-0); margin: 0 0 var(--space-2); }
+.title-icon { display: inline-flex; vertical-align: -0.12em; color: var(--accent-ink); }
+.title-icon .icon { width: 1em; height: 1em; }
+/* A card on a listing: its icon beside its title, and for a scheme the
+   icons of its blocks as a strip. */
+.card-head { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
+.card-head h3 { margin: 0; }
+.card-strip { display: flex; flex-wrap: wrap; gap: var(--space-2); color: var(--ink-muted); }
+.card-strip .icon { vertical-align: 0; }
+th .icon { color: var(--accent-ink); vertical-align: -0.25em; }
+
 /* ---------- Expandable sections ----------
    Every <details> on the site opens from a summary that looks like a
    control, never like a heading: a bar with an outline, a chevron that
@@ -752,6 +772,8 @@ details[open] > summary { margin-bottom: var(--space-2); }
   .story .story-step { border-width: 1px 0 0; border-radius: 0; background: none; padding: var(--space-4) 0 0; }
   .map-block .block-picture { margin-inline: calc(-1 * var(--space-4)); }
   .map-block .block-picture figcaption { padding-inline: var(--space-4); }
+  .concept-section .block-picture { margin-inline: calc(-1 * var(--space-4)); }
+  .concept-section .block-picture figcaption, .concept-section .block-picture .interactive { padding-inline: var(--space-4); }
   .primer-ideas .card .figure { margin-inline: calc(-1 * var(--space-5)); }
   .primer-ideas .card .figure figcaption { padding-inline: var(--space-5); }
 }
