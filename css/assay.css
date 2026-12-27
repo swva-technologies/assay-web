@@ -576,7 +576,7 @@ html:not(.js) .map-info { display: none; }
 .act-summary { font-size: var(--step-1); line-height: 1.4; max-width: 46ch; }
 .story-steps { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: grid; gap: var(--space-4); }
 .story-step { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: var(--space-3); scroll-margin-top: 4.5rem; }
-.step-picture .diagram { margin: 0; }
+.step-picture .figure { margin: 0; }
 .step-text h4 { font-size: var(--step-1); margin: 0 0 var(--space-2); display: flex; align-items: baseline; gap: var(--space-2); }
 .step-text > :last-child { margin-bottom: 0; }
 .step-blocks { font-size: var(--step--1); color: var(--ink-muted); }
@@ -592,7 +592,7 @@ html:not(.js) .map-info { display: none; }
 .js .pick { display: flex; }
 .pick select { font: inherit; font-weight: 400; min-height: 2.75rem; padding: 0 var(--space-3); border: 1px solid var(--ink-muted); border-radius: var(--radius); background: var(--surface); color: var(--ink); max-width: 100%; }
 .anatomy-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin-bottom: var(--space-4); }
-.anatomy-cases .diagram { margin: 0; }
+.anatomy-cases .figure { margin: 0; }
 .anatomy-string h3 { font-size: var(--step-0); margin: 0 0 var(--space-2); }
 .anatomy-string + .anatomy-string { margin-top: var(--space-4); }
 .anatomy-parts { margin: 0; padding-left: 1.6rem; font-size: var(--step--1); }
@@ -624,7 +624,7 @@ html:not(.js) .map-info { display: none; }
 .map-block .verdict-line .vchip { margin: 0; }
 .block-fold > summary { font-size: var(--step--1); }
 .block-how { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin-bottom: var(--space-3); }
-.block-picture .diagram { margin: 0; }
+.block-picture .figure { margin: 0; }
 .block-text > :last-child, .block-part > :last-child { margin-bottom: 0; }
 .block-text { margin-bottom: var(--space-3); }
 .block-how .block-text { margin-bottom: 0; }
@@ -729,9 +729,9 @@ details[open] > summary { margin-bottom: var(--space-2); }
 .primer { margin-top: var(--space-6); scroll-margin-top: 4.5rem; }
 .primer h2, #ideas h2, #checked h2, #reading h2 { margin-top: 0; display: flex; align-items: baseline; gap: var(--space-2); }
 #ideas, #checked, #reading { margin-top: var(--space-6); scroll-margin-top: 4.5rem; }
-.primer-picture .diagram, .hero-picture .diagram, .primer-ideas .diagram { margin: 0; }
+.primer-picture .figure, .hero-picture .figure, .primer-ideas .figure { margin: 0; }
 .primer-ideas .card h3 { display: flex; align-items: center; gap: var(--space-2); }
-.primer-ideas .card .diagram { margin-bottom: var(--space-3); }
+.primer-ideas .card .figure { margin-bottom: var(--space-3); }
 .hero h1 { font-size: var(--step-2); }
 .hero-actions, .next-steps { margin-bottom: 0; }
 .next-steps { padding-left: 1.4rem; margin-bottom: var(--space-4); }
@@ -742,4 +742,16 @@ details[open] > summary { margin-bottom: var(--space-2); }
 @media (min-width: 56rem) {
   .primer, .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 23rem); gap: var(--space-6); align-items: center; }
   .hero h1 { font-size: var(--step-3); }
+}
+
+/* A figure is 280 pixels wide and is drawn at 1:1. On the narrowest phones a
+   card's padding would leave it less than that, so there a story's step is
+   a flat row and a card's picture runs to the card's edges. (max-width is
+   used here because the rule exists only for narrow screens.) */
+@media (max-width: 23.99rem) {
+  .story .story-step { border-width: 1px 0 0; border-radius: 0; background: none; padding: var(--space-4) 0 0; }
+  .map-block .block-picture { margin-inline: calc(-1 * var(--space-4)); }
+  .map-block .block-picture figcaption { padding-inline: var(--space-4); }
+  .primer-ideas .card .figure { margin-inline: calc(-1 * var(--space-5)); }
+  .primer-ideas .card .figure figcaption { padding-inline: var(--space-5); }
 }

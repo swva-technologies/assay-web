@@ -96,6 +96,14 @@ async function visit({ width, height, scheme, js, forced = false }) {
           .slice(0, 3).map((e) => `${e.tagName}.${e.className}`);
         out.push(`page overflows sideways (${culprits.join(', ')})`);
       }
+      // A figure drawn for a phone (a scene, a tape, 280 pixels wide) shows
+      // whole, with no sideways scroll, at every width the probe visits.
+      for (const svg of document.querySelectorAll('svg.dg-scene, svg.dg-tape')) {
+        const frame = svg.closest('.figure-scroll');
+        if (frame && frame.getBoundingClientRect().width > 0 && svg.getBoundingClientRect().width <= 282 && frame.scrollWidth > frame.clientWidth + 1) {
+          out.push(`figure ${svg.closest('figure')?.id}: a ${Math.round(svg.getBoundingClientRect().width)}px figure scrolls sideways in ${frame.clientWidth}px`);
+        }
+      }
       // Every diagram's text: inside the drawing, and no two labels on top of
       // each other (the build's width estimate is only the first check).
       for (const svg of document.querySelectorAll('svg.diagram')) {
