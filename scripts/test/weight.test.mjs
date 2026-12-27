@@ -51,7 +51,7 @@ export const BUDGETS = {
    and three layouts of its map; it holds one drawing of its anatomy and
    each icon's drawing once (the tests below), which is what keeps it here. */
 export const PAGE_BUDGETS = {
-  map: [288 * KiB, 48 * KiB],
+  map: [272 * KiB, 46 * KiB],
   concept: [40 * KiB, 9 * KiB],
   gallery: [80 * KiB, 14 * KiB],
   other: [36 * KiB, 8 * KiB],
