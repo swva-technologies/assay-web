@@ -91,9 +91,21 @@ phone first. This section says what changed; where it differs from §1.0 and
   sections, long paragraphs split at sentence boundaries with no sentence
   changed, the interactive figures kept); and icons on the cards and tables
   of the home page, the schemes list and the concepts list.
-- **Next:** page weight and speed (the SDitH page pre-renders the anatomy of
-  twelve parameter sets), and a review of every new figure and sentence by a
-  cryptographer; none of the new text is recorded as reviewed.
+- **Done in the third phase:** page weight (a page draws each icon and
+  arrowhead once and refers to it; an anatomy is drawn for one parameter set
+  and redrawn by script from the lengths the page carries; a story has one
+  key for its colours; budgets for each kind of page and for the stylesheet
+  in `scripts/test/weight.test.mjs`); polish (the Plain/Precise switch in the
+  page head, above the story; a ribbon drawn as rows of boxes, with narrow
+  parts numbered on leaders; small trees, vectors and matrices that fit a
+  320-pixel phone; the schemes table as cards on a phone; an open card no
+  longer leaves a gap beside the card before it); and a read of every new
+  figure and sentence against the specifications and Assay's source, with
+  the figures that said more than their source redrawn to say less.
+- **Still open:** the owner's review. None of the new text is recorded as
+  reviewed. On a slow phone the first layout of a scheme page is still one
+  task of about 60 ms at four times CPU slowdown; it does not depend on the
+  page's length.
 
 ## 1. The product
 

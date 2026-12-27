@@ -114,7 +114,7 @@ site) draws an example of each type with its JSON.
 | `tree` | a binary tree of `depth` 1–6 in heap order (root 1, children 2i and 2i + 1), optionally truncated to its first `leaves`; `roles`, `labels` by node | from the depth |
 | `stack` | `layers`, top first, of boxes, and `imports` from a box to a box in a lower layer | from the layers |
 | `scene` | who holds what, top to bottom: `rows` of `items` (an `icon` from the site's set, or a `glyph` of up to three characters, with a `label` and optional `sub`), one `step`, or a `send` between two of 2–3 optional `columns`; arrows join rows down the columns both touch | from the rows, 280 pixels wide unless `width` says otherwise |
-| `tape` | 1–4 `strings` of bytes or bits as ribbons that wrap at `perRow` units, every string to the same scale; `parts` with a `length`, numbered, and a key with each part's size (`"key": false` leaves the key to the page) | to scale |
+| `tape` | 1–4 `strings` of bytes or bits as ribbons that wrap at `perRow` units, every string to the same scale; `parts` with a `length`, numbered (on a leader when a part is too narrow), and a key with each part's size (`"key": false` leaves the key to the page) | to scale |
 | `flow` | `nodes` and `edges` at your coordinates, optional `lanes` | by hand |
 
 ```json

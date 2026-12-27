@@ -89,27 +89,27 @@
         "title": "A regular vector: one nonzero entry per block",
         "description": "A vector of twelve positions cut into three blocks of four consecutive positions. Each block has exactly one nonzero entry: the second position of the first block, the fourth of the second and the first of the third.",
         "unit": "bit",
-        "scale": 22,
+        "scale": 20,
         "fields": [
           {
             "label": "block 1",
             "length": 4,
             "value": "0 1 0 0",
-            "size": "4 positions",
+            "size": "m = 4",
             "role": "secret"
           },
           {
             "label": "block 2",
             "length": 4,
             "value": "0 0 0 1",
-            "size": "4 positions",
+            "size": "m = 4",
             "role": "secret"
           },
           {
             "label": "block 3",
             "length": 4,
             "value": "1 0 0 0",
-            "size": "4 positions",
+            "size": "m = 4",
             "role": "secret"
           }
         ]

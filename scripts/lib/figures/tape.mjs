@@ -11,9 +11,11 @@
      "strings": [ { "label": "Public key",
                     "parts": [ { "label": "input x", "length": 16, "role": "public" } ] } ] }
 
-   Parts are numbered from 1 within their string; a number is written on its
-   part where the part is wide enough, and the key under each ribbon lists
-   every part with its size. */
+   Each row of a ribbon is a line of boxes, one for each part that runs
+   through it. Parts are numbered from 1 within their string; a number is
+   written on its part where a box of it is wide enough, else beside the
+   ribbon on a short leader when the part touches the first or the last
+   row. The key under each ribbon lists every part with its size. */
 
 import { esc, isInt, isText, checkRole, textWidth, MAX_HEIGHT } from './common.mjs';
 import { PAD, DEFAULT_WIDTH, grouped, sized, tapeSize, tapeShapes } from '../../../js/lib/tape.js';

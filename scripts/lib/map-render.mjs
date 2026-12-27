@@ -371,12 +371,14 @@ export function mapPage(map, library, concepts = new Map(), root = '../') {
         <h1>${inline(model.title)}</h1>
         <p class="lede">${inline(model.summary)}</p>
         <p class="map-meta"><span class="status status-planned">${CONTENT_STATUSES[model.contentStatus]}</span> Follows <a href="${esc(spec.url)}" rel="noopener noreferrer">${esc(spec.title)}</a>, version ${esc(spec.version)}. Evidence from ${tree}.${model.scope ? ` ${inline(model.scope)}` : ''}</p>
+        ${precise ? readingLevelHtml() : ''}
       </header>`
     : `<header class="page-head">
         <p class="eyebrow">Assay</p>
         <h1>${inline(model.title)}</h1>
         <p class="lede">${inline(model.summary)}</p>
         <p class="map-meta">${model.scope ? `${inline(model.scope)} ` : ''}Pinned: ${tree}.</p>
+        ${precise ? readingLevelHtml() : ''}
       </header>`;
   const d = model.derivedData;
   const sourceRows = scheme
@@ -389,10 +391,7 @@ export function mapPage(map, library, concepts = new Map(), root = '../') {
       ${model.story ? storyHtml(model) : ''}
       ${model.anatomy ? anatomyHtml(model) : ''}
       <section class="blocks" id="blocks" aria-labelledby="blocks-heading">
-        <div class="section-head">
-          <h2 id="blocks-heading">${scheme ? 'Building blocks' : 'Parts of Assay'}</h2>
-          ${precise ? readingLevelHtml() : ''}
-        </div>
+        <h2 id="blocks-heading">${scheme ? 'Building blocks' : 'Parts of Assay'}</h2>
         <p class="section-lede">Each ${scheme ? 'block' : 'part'} says what it is for in one sentence, and what its goals’ evidence establishes. Open one for ${scheme ? 'its picture, ' : ''}how it works in plain words and precisely, and what Assay proves or checks about it.</p>
         ${blocksHtml(model, library, concepts)}
       </section>

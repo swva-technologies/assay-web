@@ -84,8 +84,7 @@
       "plain": [
         "An identification round needs a verifier who flips a coin after seeing the commitment.",
         "A signature has to be checkable by anyone, later, so the signer runs many rounds at once and takes the coins from a hash of all the commitments and the message.",
-        "Since the hash is computed after the commitments are fixed, the signer cannot choose commitments to suit the coins; and since the message goes into the hash, the coins, and so the signature, belong to that message.",
-        "Change a single bit of the message and the hash, and with it the set of rounds that get opened, changes unpredictably. The figure below shows it."
+        "Since the hash is computed after the commitments are fixed, the signer cannot choose commitments to suit the coins; and since the message goes into the hash, the coins, and so the signature, belong to that message."
       ],
       "precise": [
         "For a three-move protocol with commitment $a$, challenge $c$ and response $r$, the signature on $m$ is $(a, r)$ with $c = H(a ‖ m)$, and verification recomputes $c$. In the random-oracle model, a forger that makes $q_H$ hash queries and $q_S$ signing queries is turned into an algorithm that recovers the secret, by rewinding it at the query that fixed its challenge (the forking lemma). For $t$ parallel rounds of the one-bit round, Assay's bound reads: with $ε' = ε − q_S (q_S + q_H) (k / |G|)^t$, $ε' (ε' / (q_H + 1) − 2^{−t}) ≤$ the recovery algorithm's success, where $k$ bounds every stabiliser."
@@ -158,7 +157,8 @@
         "In the one-bit round, a round answered with 0 costs almost nothing to send: its move is random, so it can come from a short seed. A round answered with 1 costs a whole move.",
         "So a signature can run more rounds, $t$, and open exactly $w$ of them, each against one of several public keys, while the other $t − w$ rounds only reveal their seeds, which a [seed tree](seed-trees.html) compresses.",
         "A forger who commits first has to hope the hash picks exactly the pattern it prepared for: which $w$ rounds, and which key for each.",
-        "There are $C(t, w) · n^w$ patterns, so that is one chance in that many per hash it tries. The parameter sets choose $t$ and $w$ so this number reaches $2^{128}$, $2^{192}$ or $2^{256}$."
+        "There are $C(t, w) · n^w$ patterns, so that is one chance in that many per hash it tries. The parameter sets choose $t$ and $w$ so this number reaches $2^{128}$, $2^{192}$ or $2^{256}$.",
+        "Change a single bit of the message and the hash, and with it the set of rounds that get opened, changes unpredictably. Try it in the figure: flip a bit and compare the two challenges."
       ],
       "precise": [
         "A fixed-weight challenge is a vector in $\\{0, …, n\\}^t$ with exactly $w$ nonzero entries: choose the $w$ opened positions, $C(t, w)$ ways, then a key in $1..n$ for each, $n^w$ ways. With $s$ public keys, $n = s − 1$.",

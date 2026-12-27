@@ -172,7 +172,9 @@ print, the acts follow one another. A step's address is
           "text": "$τ − 1$ vectors that make every small VOLE commit to the same bits", "block": "combine" } ] } ] }
 ```
 
-The page draws every string (1 to 4) as a ribbon, `perRow` units to a row, for
+The page draws every string (1 to 4) as a ribbon, `perRow` units to a row
+(each row a line of boxes, one for each part that runs through it; a part too
+narrow for its number is numbered on a leader beside the first or last row), for
 one parameter set at a time, and lists what each part is. **A map gives no length.**
 Each string names a recomputed check that says what its size is made of
 (`parts` in `scripts/lib/checks.mjs`; `checkParts(id, table)` returns them),

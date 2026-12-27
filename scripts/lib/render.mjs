@@ -356,7 +356,7 @@ ${manifests.map((m) => `          <a class="card-link" href="${prefix}${m.id}.ht
 }
 
 export function schemesIndex(manifests) {
-  const rows = manifests.map((m) => `<tr><th scope="row"><a href="${m.id}.html">${m.map?.icon ? `${iconHtml(m.map.icon, 20)} ` : ''}${esc(m.name)}</a></th><td>${inline(m.family)}</td><td>${inline(m.standardisation)}</td><td>${m.blocks.length} (${m.blocks.filter((b) => b.status === 'written').length} written)</td></tr>`).join('\n');
+  const rows = manifests.map((m) => `<tr><th scope="row"><a href="${m.id}.html">${m.map?.icon ? `${iconHtml(m.map.icon, 20)} ` : ''}${esc(m.name)}</a></th><td data-label="Family">${inline(m.family)}</td><td data-label="Standardisation">${inline(m.standardisation)}</td><td data-label="Building blocks">${m.blocks.length} (${m.blocks.filter((b) => b.status === 'written').length} written)</td></tr>`).join('\n');
   return `    <div class="container">
       <header class="page-head">
         <h1>Schemes</h1>
@@ -364,7 +364,7 @@ export function schemesIndex(manifests) {
       </header>
       ${schemeCards(manifests, '')}
       <h2>At a glance</h2>
-      <div class="table-wrap"><table>
+      <div class="table-wrap"><table class="stacked">
         <thead><tr><th scope="col">Scheme</th><th scope="col">Family</th><th scope="col">Standardisation</th><th scope="col">Building blocks</th></tr></thead>
         <tbody>
 ${rows}

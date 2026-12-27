@@ -4,7 +4,7 @@
    loads when the chooser is first touched. */
 
 import { svg } from './lib/svg.js?v=207e5c0fa6bc';
-import { tapeSize, tapeShapes, anatomyFigure } from './lib/tape.js?v=99bdf2611d30';
+import { tapeSize, tapeShapes, anatomyFigure } from './lib/tape.js?v=3e354e6b81b9';
 
 function shape(sh) {
   if (sh.path) return svg('path', { class: sh.class, d: sh.path });

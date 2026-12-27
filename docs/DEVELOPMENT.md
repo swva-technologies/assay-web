@@ -408,13 +408,18 @@ classes with a `forced-colors` rule, and the type to `SCHEME_MANIFEST.md`.
   the pointer lights a block's lines, so colour is never the only cue. Lines
   meet a box at points spread across its side (`map-layout.mjs` `ports`).
 - The header holds the logo and the navigation and nothing else, in one row
-  at every width. A control goes on the page it controls (the reading level)
+  at every width. A control goes on the page it controls (the reading level, in the
+  page head, above everything it opens)
   or in the footer (the theme).
 - A control that needs script is in the markup without `hidden` and shown by
   a `.js` rule (`js/theme.js` sets the class before first paint), so the page
   does not shift when the scripts load; `@media print` hides it.
 - Figures are drawn for a phone: the `scene` and `tape` types are 280 pixels
-  wide by default. Beside text, a figure sits in a column of its own from
+  wide by default, and so are a `tree` of eight leaves and a `matrix` of
+  eight narrow columns with a short row label, so they fit a 320-pixel
+  screen at 1:1; the probe checks that they do not scroll there. A table of
+  a few long cells takes the class `stacked` and a `data-label` on each
+  cell, and reads as one card a row on a phone. Beside text, a figure sits in a column of its own from
   56rem to 60rem up, and above the text below that.
 - Collapsibles: every `<summary>` is styled once, site-wide, as a control:
   outline, chevron, "Show" or "Hide", hover and focus states. Do not restyle

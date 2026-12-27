@@ -22,9 +22,9 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=33fa7ba318a1">
+  <link rel="stylesheet" href="../css/assay.css?v=44f345b15875">
   <script src="../js/theme.js?v=a7065eeb4abd"></script>
-  <script type="module" src="../js/app.js?v=ccb2654ca817"></script>
+  <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -50,6 +50,10 @@
         <h1>SDitH</h1>
         <p class="lede">The secret is a string of bits with very few 1s; its product with a public matrix is published. A signature proves the signer knows it, without showing it.</p>
         <p class="map-meta"><span class="status status-planned">Complete</span> Follows <a href="https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/SDitH_specifications.pdf" rel="noopener noreferrer">The Syndrome Decoding in the Head (SD-in-the-Head) Signature Scheme: Algorithm Specifications and Supporting Documentation</a>, version 3.0. Evidence from <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer">Assay at <code>c717797</code></a>. The cited results are generic: seed trees, VOLE from seeds, linear hashes, binary fields, Fiat–Shamir and syndrome-decoding reductions, not SDitH’s own code.</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="Reading level">
+            <span class="reading-level-label">Read it</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button></span>
+          </div>
       </header>
       <nav class="page-jump" id="page-jump" aria-label="On this page"><ul><li><a href="#story">In pictures</a></li><li><a href="#anatomy">Sizes</a></li><li><a href="#blocks">Building blocks (16)</a></li><li><a href="#map">How they fit</a></li><li><a href="#more">More</a></li></ul></nav>
       <section class="story" id="story" aria-labelledby="story-heading" data-tabs>
@@ -526,79 +530,92 @@
           <div class="anatomy-cases" id="anatomy-cases" data-case="SDitH3-L1-gf2-short" data-anatomy="{&quot;name&quot;:&quot;SDitH&quot;,&quot;unit&quot;:&quot;byte&quot;,&quot;perRow&quot;:512,&quot;strings&quot;:[{&quot;label&quot;:&quot;Public key&quot;,&quot;parts&quot;:[[&quot;Seed of the matrix&quot;,&quot;public&quot;],[&quot;Syndrome y&quot;,&quot;public&quot;]]},{&quot;label&quot;:&quot;Secret key&quot;,&quot;parts&quot;:[[&quot;Seed of the matrix&quot;,&quot;public&quot;],[&quot;Syndrome y&quot;,&quot;public&quot;],[&quot;Witness&quot;,&quot;secret&quot;]]},{&quot;label&quot;:&quot;Signature&quot;,&quot;parts&quot;:[[&quot;Salt&quot;,&quot;hash&quot;],[&quot;Third hash&quot;,&quot;hash&quot;],[&quot;Slope corrections&quot;,&quot;public&quot;],[&quot;Consistency value&quot;,&quot;proof&quot;],[&quot;Witness correction&quot;,&quot;public&quot;],[&quot;Counter&quot;,&quot;hash&quot;],[&quot;Tree nodes&quot;,&quot;hash&quot;],[&quot;Hidden commitments&quot;,&quot;hash&quot;],[&quot;Coefficients&quot;,&quot;proof&quot;]]}],&quot;sets&quot;:[[&quot;SDitH3-L1-gf2-short&quot;,[[16,54],[16,54,77],[16,32,1430,18,77,4,1744,352,48]]],[&quot;SDitH3-L1-gf2-fast&quot;,[[16,54],[16,54,77],[16,32,2431,18,77,4,1712,576,48]]],[&quot;SDitH3-L3-gf2-short&quot;,[[24,74],[24,74,110],[24,48,3328,26,110,4,4056,816,72]]],[&quot;SDitH3-L3-gf2-fast&quot;,[[24,74],[24,74,110],[24,48,5408,26,110,4,3864,1296,72]]],[&quot;SDitH3-L5-gf2-short&quot;,[[32,100],[32,100,143],[32,64,6006,34,143,4,7296,1472,96]]],[&quot;SDitH3-L5-gf2-fast&quot;,[[32,100],[32,100,143],[32,64,9555,34,143,4,6912,2304,96]]],[&quot;SDitH3-L1-gf2-short-cipherpow&quot;,[[16,54],[16,54,77],[16,32,1430,18,77,4,1744,352,48]]],[&quot;SDitH3-L1-gf2-fast-cipherpow&quot;,[[16,54],[16,54,77],[16,32,2288,18,77,4,1616,544,48]]],[&quot;SDitH3-L3-gf2-short-cipherpow&quot;,[[24,74],[24,74,110],[24,48,3328,26,110,4,4056,816,72]]],[&quot;SDitH3-L3-gf2-fast-cipherpow&quot;,[[24,74],[24,74,110],[24,48,5200,26,110,4,3720,1248,72]]],[&quot;SDitH3-L5-gf2-short-cipherpow&quot;,[[32,100],[32,100,143],[32,64,6006,34,143,4,7296,1472,96]]],[&quot;SDitH3-L5-gf2-fast-cipherpow&quot;,[[32,100],[32,100,143],[32,64,9555,34,143,4,6912,2304,96]]]]}">
           <figure class="figure" id="anatomy-figure">
             <div class="figure-scroll">
-<svg class="diagram dg-tape" width="280" height="530" viewBox="0 0 280 530" role="img" aria-labelledby="anatomy-figure-title anatomy-figure-desc">
+<svg class="diagram dg-tape" width="280" height="596" viewBox="0 0 280 596" role="img" aria-labelledby="anatomy-figure-title anatomy-figure-desc">
 <title id="anatomy-figure-title">SDitH, SDitH3-L1-gf2-short: public key 70 bytes, secret key 147 bytes, signature 3,721 bytes</title><desc id="anatomy-figure-desc">Public key, 70 bytes: Seed of the matrix 16 bytes, Syndrome y 54 bytes. Secret key, 147 bytes: Seed of the matrix 16 bytes, Syndrome y 54 bytes, Witness 77 bytes. Signature, 3,721 bytes: Salt 16 bytes, Third hash 32 bytes, Slope corrections 1,430 bytes, Consistency value 18 bytes, Witness correction 77 bytes, Counter 4 bytes, Tree nodes 1,744 bytes, Hidden commitments 352 bytes, Coefficients 48 bytes. Drawn to one scale, 512 bytes to a row.</desc>
 <text class="dg-title" x="8" y="23">Public key</text>
 <text class="dg-small" x="272" y="23" text-anchor="end">70 bytes</text>
-<path class="dg-part dg-public dg-tint-public" d="M8 30H16.25V44H8z"/>
-<path class="dg-part dg-public dg-tint-public" d="M16.25 30H44.09V44H16.25z"/>
+<rect class="dg-part dg-public dg-tint-public" x="8" y="30" width="8.25" height="14" rx="0"/>
+<rect class="dg-part dg-public dg-tint-public" x="16.25" y="30" width="27.84" height="14" rx="0"/>
 <text class="dg-part-number" x="20.25" y="41">2</text>
-<rect class="dg-part dg-public dg-tint-public" x="8" y="55" width="11" height="11" rx="2"/>
-<text class="dg-small dg-key" x="26" y="65">1  Seed of the matrix</text>
-<text class="dg-small" x="272" y="65" text-anchor="end">16 bytes</text>
-<rect class="dg-part dg-public dg-tint-public" x="8" y="73" width="11" height="11" rx="2"/>
-<text class="dg-small dg-key" x="26" y="83">2  Syndrome y</text>
-<text class="dg-small" x="272" y="83" text-anchor="end">54 bytes</text>
-<text class="dg-title" x="8" y="119">Secret key</text>
-<text class="dg-small" x="272" y="119" text-anchor="end">147 bytes</text>
-<path class="dg-part dg-public dg-tint-public" d="M8 126H16.25V140H8z"/>
-<path class="dg-part dg-public dg-tint-public" d="M16.25 126H44.09V140H16.25z"/>
-<path class="dg-part dg-secret dg-tint-secret" d="M44.09 126H83.8V140H44.09z"/>
-<text class="dg-part-number" x="20.25" y="137">2</text>
-<text class="dg-part-number" x="48.09" y="137">3</text>
-<rect class="dg-part dg-public dg-tint-public" x="8" y="151" width="11" height="11" rx="2"/>
-<text class="dg-small dg-key" x="26" y="161">1  Seed of the matrix</text>
-<text class="dg-small" x="272" y="161" text-anchor="end">16 bytes</text>
-<rect class="dg-part dg-public dg-tint-public" x="8" y="169" width="11" height="11" rx="2"/>
-<text class="dg-small dg-key" x="26" y="179">2  Syndrome y</text>
-<text class="dg-small" x="272" y="179" text-anchor="end">54 bytes</text>
-<rect class="dg-part dg-secret dg-tint-secret" x="8" y="187" width="11" height="11" rx="2"/>
-<text class="dg-small dg-key" x="26" y="197">3  Witness</text>
-<text class="dg-small" x="272" y="197" text-anchor="end">77 bytes</text>
-<text class="dg-title" x="8" y="233">Signature</text>
-<text class="dg-small" x="272" y="233" text-anchor="end">3,721 bytes</text>
-<path class="dg-part dg-hash dg-tint-hash" d="M8 240H16.25V254H8z"/>
-<path class="dg-part dg-hash dg-tint-hash" d="M16.25 240H32.75V254H16.25z"/>
-<path class="dg-part dg-public dg-tint-public" d="M32.75 240H272V268H242.09V282H8V254H32.75z"/>
-<path class="dg-part dg-proof dg-tint-proof" d="M242.09 268H251.38V282H242.09z"/>
-<path class="dg-part dg-public dg-tint-public" d="M251.38 268H272V282H27.08V296H8V282H251.38z"/>
-<path class="dg-part dg-hash dg-tint-hash" d="M27.08 282H29.14V296H27.08z"/>
-<path class="dg-part dg-hash dg-tint-hash" d="M29.14 282H272V324H136.39V338H8V296H29.14z"/>
-<path class="dg-part dg-hash dg-tint-hash" d="M136.39 324H272V338H53.89V352H8V338H136.39z"/>
-<path class="dg-part dg-proof dg-tint-proof" d="M53.89 338H78.64V352H53.89z"/>
-<text class="dg-part-number" x="20.25" y="251">2</text>
-<text class="dg-part-number" x="36.75" y="251">3</text>
-<text class="dg-part-number" x="255.38" y="279">5</text>
-<text class="dg-part-number" x="33.14" y="293">7</text>
-<text class="dg-part-number" x="140.39" y="335">8</text>
-<text class="dg-part-number" x="57.89" y="349">9</text>
-<rect class="dg-part dg-hash dg-tint-hash" x="8" y="363" width="11" height="11" rx="2"/>
-<text class="dg-small dg-key" x="26" y="373">1  Salt</text>
-<text class="dg-small" x="272" y="373" text-anchor="end">16 bytes</text>
-<rect class="dg-part dg-hash dg-tint-hash" x="8" y="381" width="11" height="11" rx="2"/>
-<text class="dg-small dg-key" x="26" y="391">2  Third hash</text>
-<text class="dg-small" x="272" y="391" text-anchor="end">32 bytes</text>
-<rect class="dg-part dg-public dg-tint-public" x="8" y="399" width="11" height="11" rx="2"/>
-<text class="dg-small dg-key" x="26" y="409">3  Slope corrections</text>
-<text class="dg-small" x="272" y="409" text-anchor="end">1,430 bytes</text>
-<rect class="dg-part dg-proof dg-tint-proof" x="8" y="417" width="11" height="11" rx="2"/>
-<text class="dg-small dg-key" x="26" y="427">4  Consistency value</text>
-<text class="dg-small" x="272" y="427" text-anchor="end">18 bytes</text>
-<rect class="dg-part dg-public dg-tint-public" x="8" y="435" width="11" height="11" rx="2"/>
-<text class="dg-small dg-key" x="26" y="445">5  Witness correction</text>
-<text class="dg-small" x="272" y="445" text-anchor="end">77 bytes</text>
-<rect class="dg-part dg-hash dg-tint-hash" x="8" y="453" width="11" height="11" rx="2"/>
-<text class="dg-small dg-key" x="26" y="463">6  Counter</text>
-<text class="dg-small" x="272" y="463" text-anchor="end">4 bytes</text>
-<rect class="dg-part dg-hash dg-tint-hash" x="8" y="471" width="11" height="11" rx="2"/>
-<text class="dg-small dg-key" x="26" y="481">7  Tree nodes</text>
-<text class="dg-small" x="272" y="481" text-anchor="end">1,744 bytes</text>
-<rect class="dg-part dg-hash dg-tint-hash" x="8" y="489" width="11" height="11" rx="2"/>
-<text class="dg-small dg-key" x="26" y="499">8  Hidden commitments</text>
-<text class="dg-small" x="272" y="499" text-anchor="end">352 bytes</text>
-<rect class="dg-part dg-proof dg-tint-proof" x="8" y="507" width="11" height="11" rx="2"/>
-<text class="dg-small dg-key" x="26" y="517">9  Coefficients</text>
-<text class="dg-small" x="272" y="517" text-anchor="end">48 bytes</text>
+<path class="dg-tape-lead" d="M12.13 44L13.3 48"/>
+<text class="dg-part-number" x="10" y="58">1</text>
+<rect class="dg-part dg-public dg-tint-public" x="8" y="70" width="11" height="11" rx="2"/>
+<text class="dg-small dg-key" x="26" y="80">1  Seed of the matrix</text>
+<text class="dg-small" x="272" y="80" text-anchor="end">16 bytes</text>
+<rect class="dg-part dg-public dg-tint-public" x="8" y="88" width="11" height="11" rx="2"/>
+<text class="dg-small dg-key" x="26" y="98">2  Syndrome y</text>
+<text class="dg-small" x="272" y="98" text-anchor="end">54 bytes</text>
+<text class="dg-title" x="8" y="134">Secret key</text>
+<text class="dg-small" x="272" y="134" text-anchor="end">147 bytes</text>
+<rect class="dg-part dg-public dg-tint-public" x="8" y="141" width="8.25" height="14" rx="0"/>
+<rect class="dg-part dg-public dg-tint-public" x="16.25" y="141" width="27.84" height="14" rx="0"/>
+<rect class="dg-part dg-secret dg-tint-secret" x="44.09" y="141" width="39.71" height="14" rx="0"/>
+<text class="dg-part-number" x="20.25" y="152">2</text>
+<text class="dg-part-number" x="48.09" y="152">3</text>
+<path class="dg-tape-lead" d="M12.13 155L13.3 159"/>
+<text class="dg-part-number" x="10" y="169">1</text>
+<rect class="dg-part dg-public dg-tint-public" x="8" y="181" width="11" height="11" rx="2"/>
+<text class="dg-small dg-key" x="26" y="191">1  Seed of the matrix</text>
+<text class="dg-small" x="272" y="191" text-anchor="end">16 bytes</text>
+<rect class="dg-part dg-public dg-tint-public" x="8" y="199" width="11" height="11" rx="2"/>
+<text class="dg-small dg-key" x="26" y="209">2  Syndrome y</text>
+<text class="dg-small" x="272" y="209" text-anchor="end">54 bytes</text>
+<rect class="dg-part dg-secret dg-tint-secret" x="8" y="217" width="11" height="11" rx="2"/>
+<text class="dg-small dg-key" x="26" y="227">3  Witness</text>
+<text class="dg-small" x="272" y="227" text-anchor="end">77 bytes</text>
+<text class="dg-title" x="8" y="263">Signature</text>
+<text class="dg-small" x="272" y="263" text-anchor="end">3,721 bytes</text>
+<rect class="dg-part dg-hash dg-tint-hash" x="8" y="285" width="8.25" height="14" rx="0"/>
+<rect class="dg-part dg-hash dg-tint-hash" x="16.25" y="285" width="16.5" height="14" rx="0"/>
+<rect class="dg-part dg-public dg-tint-public" x="32.75" y="285" width="239.25" height="14" rx="0"/>
+<rect class="dg-part dg-public dg-tint-public" x="8" y="302" width="264" height="14" rx="0"/>
+<rect class="dg-part dg-public dg-tint-public" x="8" y="319" width="234.09" height="14" rx="0"/>
+<rect class="dg-part dg-proof dg-tint-proof" x="242.09" y="319" width="9.29" height="14" rx="0"/>
+<rect class="dg-part dg-public dg-tint-public" x="251.38" y="319" width="20.62" height="14" rx="0"/>
+<rect class="dg-part dg-public dg-tint-public" x="8" y="336" width="19.08" height="14" rx="0"/>
+<rect class="dg-part dg-hash dg-tint-hash" x="27.08" y="336" width="2.06" height="14" rx="0"/>
+<rect class="dg-part dg-hash dg-tint-hash" x="29.14" y="336" width="242.86" height="14" rx="0"/>
+<rect class="dg-part dg-hash dg-tint-hash" x="8" y="353" width="264" height="14" rx="0"/>
+<rect class="dg-part dg-hash dg-tint-hash" x="8" y="370" width="264" height="14" rx="0"/>
+<rect class="dg-part dg-hash dg-tint-hash" x="8" y="387" width="128.39" height="14" rx="0"/>
+<rect class="dg-part dg-hash dg-tint-hash" x="136.39" y="387" width="135.61" height="14" rx="0"/>
+<rect class="dg-part dg-hash dg-tint-hash" x="8" y="404" width="45.89" height="14" rx="0"/>
+<rect class="dg-part dg-proof dg-tint-proof" x="53.89" y="404" width="24.75" height="14" rx="0"/>
+<text class="dg-part-number" x="20.25" y="296">2</text>
+<text class="dg-part-number" x="36.75" y="296">3</text>
+<text class="dg-part-number" x="255.38" y="330">5</text>
+<text class="dg-part-number" x="33.14" y="347">7</text>
+<text class="dg-part-number" x="140.39" y="398">8</text>
+<text class="dg-part-number" x="57.89" y="415">9</text>
+<path class="dg-tape-lead" d="M12.13 285L13.3 281"/>
+<text class="dg-part-number" x="10" y="279">1</text>
+<rect class="dg-part dg-hash dg-tint-hash" x="8" y="429" width="11" height="11" rx="2"/>
+<text class="dg-small dg-key" x="26" y="439">1  Salt</text>
+<text class="dg-small" x="272" y="439" text-anchor="end">16 bytes</text>
+<rect class="dg-part dg-hash dg-tint-hash" x="8" y="447" width="11" height="11" rx="2"/>
+<text class="dg-small dg-key" x="26" y="457">2  Third hash</text>
+<text class="dg-small" x="272" y="457" text-anchor="end">32 bytes</text>
+<rect class="dg-part dg-public dg-tint-public" x="8" y="465" width="11" height="11" rx="2"/>
+<text class="dg-small dg-key" x="26" y="475">3  Slope corrections</text>
+<text class="dg-small" x="272" y="475" text-anchor="end">1,430 bytes</text>
+<rect class="dg-part dg-proof dg-tint-proof" x="8" y="483" width="11" height="11" rx="2"/>
+<text class="dg-small dg-key" x="26" y="493">4  Consistency value</text>
+<text class="dg-small" x="272" y="493" text-anchor="end">18 bytes</text>
+<rect class="dg-part dg-public dg-tint-public" x="8" y="501" width="11" height="11" rx="2"/>
+<text class="dg-small dg-key" x="26" y="511">5  Witness correction</text>
+<text class="dg-small" x="272" y="511" text-anchor="end">77 bytes</text>
+<rect class="dg-part dg-hash dg-tint-hash" x="8" y="519" width="11" height="11" rx="2"/>
+<text class="dg-small dg-key" x="26" y="529">6  Counter</text>
+<text class="dg-small" x="272" y="529" text-anchor="end">4 bytes</text>
+<rect class="dg-part dg-hash dg-tint-hash" x="8" y="537" width="11" height="11" rx="2"/>
+<text class="dg-small dg-key" x="26" y="547">7  Tree nodes</text>
+<text class="dg-small" x="272" y="547" text-anchor="end">1,744 bytes</text>
+<rect class="dg-part dg-hash dg-tint-hash" x="8" y="555" width="11" height="11" rx="2"/>
+<text class="dg-small dg-key" x="26" y="565">8  Hidden commitments</text>
+<text class="dg-small" x="272" y="565" text-anchor="end">352 bytes</text>
+<rect class="dg-part dg-proof dg-tint-proof" x="8" y="573" width="11" height="11" rx="2"/>
+<text class="dg-small dg-key" x="26" y="583">9  Coefficients</text>
+<text class="dg-small" x="272" y="583" text-anchor="end">48 bytes</text>
 </svg>
             </div>
             <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-hash"></span>hashing and randomness</li><li><span class="swatch swatch-proof"></span>checks</li></ul>
@@ -610,13 +627,7 @@
         <details class="layer"><summary>Every part’s size, for every parameter set</summary><h3>Public key, in bytes</h3><div class="table-wrap"><table class="compact"><thead><tr><th scope="col">Parameter set</th><th scope="col">1 Seed of the matrix</th><th scope="col">2 Syndrome y</th><th scope="col">Total</th></tr></thead><tbody><tr><th scope="row">SDitH3-L1-gf2-short</th><td>16</td><td>54</td><td>70</td></tr><tr><th scope="row">SDitH3-L1-gf2-fast</th><td>16</td><td>54</td><td>70</td></tr><tr><th scope="row">SDitH3-L3-gf2-short</th><td>24</td><td>74</td><td>98</td></tr><tr><th scope="row">SDitH3-L3-gf2-fast</th><td>24</td><td>74</td><td>98</td></tr><tr><th scope="row">SDitH3-L5-gf2-short</th><td>32</td><td>100</td><td>132</td></tr><tr><th scope="row">SDitH3-L5-gf2-fast</th><td>32</td><td>100</td><td>132</td></tr><tr><th scope="row">SDitH3-L1-gf2-short-cipherpow</th><td>16</td><td>54</td><td>70</td></tr><tr><th scope="row">SDitH3-L1-gf2-fast-cipherpow</th><td>16</td><td>54</td><td>70</td></tr><tr><th scope="row">SDitH3-L3-gf2-short-cipherpow</th><td>24</td><td>74</td><td>98</td></tr><tr><th scope="row">SDitH3-L3-gf2-fast-cipherpow</th><td>24</td><td>74</td><td>98</td></tr><tr><th scope="row">SDitH3-L5-gf2-short-cipherpow</th><td>32</td><td>100</td><td>132</td></tr><tr><th scope="row">SDitH3-L5-gf2-fast-cipherpow</th><td>32</td><td>100</td><td>132</td></tr></tbody></table></div><h3>Secret key, in bytes</h3><div class="table-wrap"><table class="compact"><thead><tr><th scope="col">Parameter set</th><th scope="col">1 Seed of the matrix</th><th scope="col">2 Syndrome y</th><th scope="col">3 Witness</th><th scope="col">Total</th></tr></thead><tbody><tr><th scope="row">SDitH3-L1-gf2-short</th><td>16</td><td>54</td><td>77</td><td>147</td></tr><tr><th scope="row">SDitH3-L1-gf2-fast</th><td>16</td><td>54</td><td>77</td><td>147</td></tr><tr><th scope="row">SDitH3-L3-gf2-short</th><td>24</td><td>74</td><td>110</td><td>208</td></tr><tr><th scope="row">SDitH3-L3-gf2-fast</th><td>24</td><td>74</td><td>110</td><td>208</td></tr><tr><th scope="row">SDitH3-L5-gf2-short</th><td>32</td><td>100</td><td>143</td><td>275</td></tr><tr><th scope="row">SDitH3-L5-gf2-fast</th><td>32</td><td>100</td><td>143</td><td>275</td></tr><tr><th scope="row">SDitH3-L1-gf2-short-cipherpow</th><td>16</td><td>54</td><td>77</td><td>147</td></tr><tr><th scope="row">SDitH3-L1-gf2-fast-cipherpow</th><td>16</td><td>54</td><td>77</td><td>147</td></tr><tr><th scope="row">SDitH3-L3-gf2-short-cipherpow</th><td>24</td><td>74</td><td>110</td><td>208</td></tr><tr><th scope="row">SDitH3-L3-gf2-fast-cipherpow</th><td>24</td><td>74</td><td>110</td><td>208</td></tr><tr><th scope="row">SDitH3-L5-gf2-short-cipherpow</th><td>32</td><td>100</td><td>143</td><td>275</td></tr><tr><th scope="row">SDitH3-L5-gf2-fast-cipherpow</th><td>32</td><td>100</td><td>143</td><td>275</td></tr></tbody></table></div><h3>Signature, in bytes</h3><div class="table-wrap"><table class="compact"><thead><tr><th scope="col">Parameter set</th><th scope="col">1 Salt</th><th scope="col">2 Third hash</th><th scope="col">3 Slope corrections</th><th scope="col">4 Consistency value</th><th scope="col">5 Witness correction</th><th scope="col">6 Counter</th><th scope="col">7 Tree nodes</th><th scope="col">8 Hidden commitments</th><th scope="col">9 Coefficients</th><th scope="col">Total</th></tr></thead><tbody><tr><th scope="row">SDitH3-L1-gf2-short</th><td>16</td><td>32</td><td>1,430</td><td>18</td><td>77</td><td>4</td><td>1,744</td><td>352</td><td>48</td><td>3,721</td></tr><tr><th scope="row">SDitH3-L1-gf2-fast</th><td>16</td><td>32</td><td>2,431</td><td>18</td><td>77</td><td>4</td><td>1,712</td><td>576</td><td>48</td><td>4,914</td></tr><tr><th scope="row">SDitH3-L3-gf2-short</th><td>24</td><td>48</td><td>3,328</td><td>26</td><td>110</td><td>4</td><td>4,056</td><td>816</td><td>72</td><td>8,484</td></tr><tr><th scope="row">SDitH3-L3-gf2-fast</th><td>24</td><td>48</td><td>5,408</td><td>26</td><td>110</td><td>4</td><td>3,864</td><td>1,296</td><td>72</td><td>10,852</td></tr><tr><th scope="row">SDitH3-L5-gf2-short</th><td>32</td><td>64</td><td>6,006</td><td>34</td><td>143</td><td>4</td><td>7,296</td><td>1,472</td><td>96</td><td>15,147</td></tr><tr><th scope="row">SDitH3-L5-gf2-fast</th><td>32</td><td>64</td><td>9,555</td><td>34</td><td>143</td><td>4</td><td>6,912</td><td>2,304</td><td>96</td><td>19,144</td></tr><tr><th scope="row">SDitH3-L1-gf2-short-cipherpow</th><td>16</td><td>32</td><td>1,430</td><td>18</td><td>77</td><td>4</td><td>1,744</td><td>352</td><td>48</td><td>3,721</td></tr><tr><th scope="row">SDitH3-L1-gf2-fast-cipherpow</th><td>16</td><td>32</td><td>2,288</td><td>18</td><td>77</td><td>4</td><td>1,616</td><td>544</td><td>48</td><td>4,643</td></tr><tr><th scope="row">SDitH3-L3-gf2-short-cipherpow</th><td>24</td><td>48</td><td>3,328</td><td>26</td><td>110</td><td>4</td><td>4,056</td><td>816</td><td>72</td><td>8,484</td></tr><tr><th scope="row">SDitH3-L3-gf2-fast-cipherpow</th><td>24</td><td>48</td><td>5,200</td><td>26</td><td>110</td><td>4</td><td>3,720</td><td>1,248</td><td>72</td><td>10,452</td></tr><tr><th scope="row">SDitH3-L5-gf2-short-cipherpow</th><td>32</td><td>64</td><td>6,006</td><td>34</td><td>143</td><td>4</td><td>7,296</td><td>1,472</td><td>96</td><td>15,147</td></tr><tr><th scope="row">SDitH3-L5-gf2-fast-cipherpow</th><td>32</td><td>64</td><td>9,555</td><td>34</td><td>143</td><td>4</td><td>6,912</td><td>2,304</td><td>96</td><td>19,144</td></tr></tbody></table></div><p class="provenance">Computed by this site from the parameter table, with the formulas of the size checks; the building blocks cite the checks.</p></details>
       </section>
       <section class="blocks" id="blocks" aria-labelledby="blocks-heading">
-        <div class="section-head">
-          <h2 id="blocks-heading">Building blocks</h2>
-          <div id="reading-level" class="reading-level" role="group" aria-label="Reading level">
-            <span class="reading-level-label">Read it</span>
-            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button></span>
-          </div>
-        </div>
+        <h2 id="blocks-heading">Building blocks</h2>
         <p class="section-lede">Each block says what it is for in one sentence, and what its goals’ evidence establishes. Open one for its picture, how it works in plain words and precisely, and what Assay proves or checks about it.</p>
         <section class="lane" aria-labelledby="lane-algorithms">
           <h3 class="lane-title" id="lane-algorithms">Algorithms</h3>
@@ -773,68 +784,68 @@
           <details class="layer block-fold" id="bavc-how"><summary>How it works</summary>
           <div class="block-how"><div class="block-picture"><figure class="figure" id="bavc-figure">
             <div class="figure-scroll">
-<svg class="diagram dg-tree" width="304" height="248" viewBox="0 0 304 248" role="img" aria-labelledby="bavc-figure-title bavc-figure-desc">
+<svg class="diagram dg-tree" width="280" height="240" viewBox="0 0 280 240" role="img" aria-labelledby="bavc-figure-title bavc-figure-desc">
 <title id="bavc-figure-title">One tree for two repetitions of four seeds</title><desc id="bavc-figure-desc">A binary tree of depth 3 with eight leaves, numbered 0 to 7 and dealt in turn to two repetitions: the even leaves belong to repetition 0 and the odd leaves to repetition 1. Leaf 2, of repetition 0, and leaf 5, of repetition 1, stay hidden. Four nodes are published: the parent of leaves 0 and 1, leaf 3, leaf 4, and the parent of leaves 6 and 7. From them every leaf except leaves 2 and 5 can be recomputed, and those two cannot.</desc>
-<path class="dg-tree-edge" d="M152 42L84 72"/>
-<path class="dg-tree-edge" d="M152 42L220 72"/>
-<path class="dg-tree-edge" d="M84 98L50 128"/>
-<path class="dg-tree-edge" d="M84 98L118 128"/>
-<path class="dg-tree-edge" d="M220 98L186 128"/>
-<path class="dg-tree-edge" d="M220 98L254 128"/>
-<path class="dg-tree-edge" d="M50 154L33 184"/>
-<path class="dg-tree-edge" d="M50 154L67 184"/>
-<path class="dg-tree-edge" d="M118 154L101 184"/>
-<path class="dg-tree-edge" d="M118 154L135 184"/>
-<path class="dg-tree-edge" d="M186 154L169 184"/>
-<path class="dg-tree-edge" d="M186 154L203 184"/>
-<path class="dg-tree-edge" d="M254 154L237 184"/>
-<path class="dg-tree-edge" d="M254 154L271 184"/>
-<g class="dg-node" data-node="1"><rect class="dg-box" x="139" y="16" width="26" height="26" rx="5"/>
+<path class="dg-tree-edge" d="M140 38L76 68"/>
+<path class="dg-tree-edge" d="M140 38L204 68"/>
+<path class="dg-tree-edge" d="M76 94L44 124"/>
+<path class="dg-tree-edge" d="M76 94L108 124"/>
+<path class="dg-tree-edge" d="M204 94L172 124"/>
+<path class="dg-tree-edge" d="M204 94L236 124"/>
+<path class="dg-tree-edge" d="M44 150L28 180"/>
+<path class="dg-tree-edge" d="M44 150L60 180"/>
+<path class="dg-tree-edge" d="M108 150L92 180"/>
+<path class="dg-tree-edge" d="M108 150L124 180"/>
+<path class="dg-tree-edge" d="M172 150L156 180"/>
+<path class="dg-tree-edge" d="M172 150L188 180"/>
+<path class="dg-tree-edge" d="M236 150L220 180"/>
+<path class="dg-tree-edge" d="M236 150L252 180"/>
+<g class="dg-node" data-node="1"><rect class="dg-box" x="128" y="12" width="24" height="26" rx="5"/>
 </g>
-<g class="dg-node" data-node="2"><rect class="dg-box" x="71" y="72" width="26" height="26" rx="5"/>
+<g class="dg-node" data-node="2"><rect class="dg-box" x="64" y="68" width="24" height="26" rx="5"/>
 </g>
-<g class="dg-node" data-node="3"><rect class="dg-box" x="207" y="72" width="26" height="26" rx="5"/>
+<g class="dg-node" data-node="3"><rect class="dg-box" x="192" y="68" width="24" height="26" rx="5"/>
 </g>
-<g class="dg-node" data-node="4"><rect class="dg-box dg-public dg-thick dg-fill-public" x="37" y="128" width="26" height="26" rx="5"/>
+<g class="dg-node" data-node="4"><rect class="dg-box dg-public dg-thick dg-fill-public" x="32" y="124" width="24" height="26" rx="5"/>
 </g>
-<g class="dg-node" data-node="5"><rect class="dg-box" x="105" y="128" width="26" height="26" rx="5"/>
+<g class="dg-node" data-node="5"><rect class="dg-box" x="96" y="124" width="24" height="26" rx="5"/>
 </g>
-<g class="dg-node" data-node="6"><rect class="dg-box" x="173" y="128" width="26" height="26" rx="5"/>
+<g class="dg-node" data-node="6"><rect class="dg-box" x="160" y="124" width="24" height="26" rx="5"/>
 </g>
-<g class="dg-node" data-node="7"><rect class="dg-box dg-public dg-thick dg-fill-public" x="241" y="128" width="26" height="26" rx="5"/>
+<g class="dg-node" data-node="7"><rect class="dg-box dg-public dg-thick dg-fill-public" x="224" y="124" width="24" height="26" rx="5"/>
 </g>
-<g class="dg-node" data-node="8"><rect class="dg-box" x="20" y="184" width="26" height="26" rx="5"/>
-<text class="dg-mono" x="33" y="201" text-anchor="middle">e0</text>
+<g class="dg-node" data-node="8"><rect class="dg-box" x="16" y="180" width="24" height="26" rx="5"/>
+<text class="dg-mono" x="28" y="197" text-anchor="middle">e0</text>
 </g>
-<g class="dg-node" data-node="9"><rect class="dg-box" x="54" y="184" width="26" height="26" rx="5"/>
-<text class="dg-mono" x="67" y="201" text-anchor="middle">e1</text>
+<g class="dg-node" data-node="9"><rect class="dg-box" x="48" y="180" width="24" height="26" rx="5"/>
+<text class="dg-mono" x="60" y="197" text-anchor="middle">e1</text>
 </g>
-<g class="dg-node" data-node="10"><rect class="dg-box dg-secret dg-thick dg-fill-secret" x="88" y="184" width="26" height="26" rx="5"/>
-<text class="dg-mono" x="101" y="201" text-anchor="middle">e0</text>
+<g class="dg-node" data-node="10"><rect class="dg-box dg-secret dg-thick dg-fill-secret" x="80" y="180" width="24" height="26" rx="5"/>
+<text class="dg-mono" x="92" y="197" text-anchor="middle">e0</text>
 </g>
-<g class="dg-node" data-node="11"><rect class="dg-box dg-public dg-thick dg-fill-public" x="122" y="184" width="26" height="26" rx="5"/>
-<text class="dg-mono" x="135" y="201" text-anchor="middle">e1</text>
+<g class="dg-node" data-node="11"><rect class="dg-box dg-public dg-thick dg-fill-public" x="112" y="180" width="24" height="26" rx="5"/>
+<text class="dg-mono" x="124" y="197" text-anchor="middle">e1</text>
 </g>
-<g class="dg-node" data-node="12"><rect class="dg-box dg-public dg-thick dg-fill-public" x="156" y="184" width="26" height="26" rx="5"/>
-<text class="dg-mono" x="169" y="201" text-anchor="middle">e0</text>
+<g class="dg-node" data-node="12"><rect class="dg-box dg-public dg-thick dg-fill-public" x="144" y="180" width="24" height="26" rx="5"/>
+<text class="dg-mono" x="156" y="197" text-anchor="middle">e0</text>
 </g>
-<g class="dg-node" data-node="13"><rect class="dg-box dg-secret dg-thick dg-fill-secret" x="190" y="184" width="26" height="26" rx="5"/>
-<text class="dg-mono" x="203" y="201" text-anchor="middle">e1</text>
+<g class="dg-node" data-node="13"><rect class="dg-box dg-secret dg-thick dg-fill-secret" x="176" y="180" width="24" height="26" rx="5"/>
+<text class="dg-mono" x="188" y="197" text-anchor="middle">e1</text>
 </g>
-<g class="dg-node" data-node="14"><rect class="dg-box" x="224" y="184" width="26" height="26" rx="5"/>
-<text class="dg-mono" x="237" y="201" text-anchor="middle">e0</text>
+<g class="dg-node" data-node="14"><rect class="dg-box" x="208" y="180" width="24" height="26" rx="5"/>
+<text class="dg-mono" x="220" y="197" text-anchor="middle">e0</text>
 </g>
-<g class="dg-node" data-node="15"><rect class="dg-box" x="258" y="184" width="26" height="26" rx="5"/>
-<text class="dg-mono" x="271" y="201" text-anchor="middle">e1</text>
+<g class="dg-node" data-node="15"><rect class="dg-box" x="240" y="180" width="24" height="26" rx="5"/>
+<text class="dg-mono" x="252" y="197" text-anchor="middle">e1</text>
 </g>
-<text class="dg-small" x="33" y="226" text-anchor="middle">0</text>
-<text class="dg-small" x="67" y="226" text-anchor="middle">1</text>
-<text class="dg-small" x="101" y="226" text-anchor="middle">2</text>
-<text class="dg-small" x="135" y="226" text-anchor="middle">3</text>
-<text class="dg-small" x="169" y="226" text-anchor="middle">4</text>
-<text class="dg-small" x="203" y="226" text-anchor="middle">5</text>
-<text class="dg-small" x="237" y="226" text-anchor="middle">6</text>
-<text class="dg-small" x="271" y="226" text-anchor="middle">7</text>
+<text class="dg-small" x="28" y="222" text-anchor="middle">0</text>
+<text class="dg-small" x="60" y="222" text-anchor="middle">1</text>
+<text class="dg-small" x="92" y="222" text-anchor="middle">2</text>
+<text class="dg-small" x="124" y="222" text-anchor="middle">3</text>
+<text class="dg-small" x="156" y="222" text-anchor="middle">4</text>
+<text class="dg-small" x="188" y="222" text-anchor="middle">5</text>
+<text class="dg-small" x="220" y="222" text-anchor="middle">6</text>
+<text class="dg-small" x="252" y="222" text-anchor="middle">7</text>
 </svg>
             </div>
             <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-public"></span>public</li></ul>

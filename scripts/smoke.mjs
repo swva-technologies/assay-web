@@ -123,11 +123,11 @@ async function visit({ width, height, scheme, js, forced = false }) {
         }
       }
       // A shape with a role is outlined in the role's colour, the colour the
-      // figure's legend shows for it.
+      // figure's legend shows for it (a story's steps share the story's one key).
       // (Not in forced colours, where the system's colours replace roles'.)
       for (const fig of forcedColours ? [] : document.querySelectorAll('figure.figure')) {
         for (const role of ['secret', 'public', 'hash', 'proof']) {
-          const swatch = fig.querySelector(`.swatch-${role}`);
+          const swatch = fig.querySelector(`.swatch-${role}`) ?? fig.closest('.story')?.querySelector(`.story-key .swatch-${role}`);
           for (const shape of fig.querySelectorAll(`svg rect.dg-${role}, svg path.dg-${role}`)) {
             if (!swatch) { out.push(`${fig.id}: a ${role} shape, and no ${role} in the legend`); break; }
             if (getComputedStyle(shape).stroke !== getComputedStyle(swatch).borderTopColor) out.push(`${fig.id}: a ${role} ${shape.getAttribute('class')} is not outlined in the ${role} colour`);
@@ -537,7 +537,7 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
 
   // The header is the logo and the navigation, in one row; on a phone the
   // four entries fit without scrolling.
-  for (const width of [360, 390, 1280]) {
+  for (const width of [320, 360, 390, 1280]) {
     const ctx = await browser.newContext({ viewport: { width, height: 800 } });
     const p = await ctx.newPage();
     for (const path of ['index.html', 'schemes/faest.html']) {
@@ -559,6 +559,38 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
       if (h.links !== 4) fail(`header ${width}px ${path}: ${h.links} entries show, not four`);
       if (h.small) fail(`header ${width}px ${path}: ${h.small} entries are under 44px tall`);
     }
+    await ctx.close();
+  }
+
+  // On the narrowest phone the small figures are whole: an eight-leaf tree,
+  // a toy vector and an eight-column matrix do not scroll sideways. The
+  // listing's table reads as cards, with each cell naming its column. On a
+  // scheme page the Plain/Precise switch comes before the story it opens.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 320, height: 800 } });
+    const p = await ctx.newPage();
+    for (const [path, ids] of [['concepts/seed-trees.html', ['tree-figure', 'cover-figure']], ['concepts/syndrome-decoding.html', ['regular-figure']], ['concepts/binary-fields.html', ['polynomials-figure']]]) {
+      await p.goto(`${BASE}/${path}`, { waitUntil: 'networkidle' });
+      for (const id of ids) {
+        const r = await p.evaluate((figure) => { const box = document.getElementById(figure)?.querySelector('.figure-scroll'); return box ? box.scrollWidth - box.clientWidth : null; }, id);
+        if (r === null) fail(`320px ${path}: no figure ${id}`);
+        else if (r > 1) fail(`320px ${path}: ${id} scrolls sideways by ${r}px`);
+      }
+    }
+    await p.goto(`${BASE}/schemes/index.html`, { waitUntil: 'networkidle' });
+    const t = await p.evaluate(() => {
+      const wrap = document.querySelector('table.stacked').closest('.table-wrap');
+      const cell = document.querySelector('table.stacked td');
+      return { over: wrap.scrollWidth - wrap.clientWidth, label: getComputedStyle(cell, '::before').content, block: getComputedStyle(cell).display };
+    });
+    if (t.over > 1) fail(`320px schemes: the table scrolls sideways by ${t.over}px`);
+    if (t.block !== 'block' || !/Family/.test(t.label)) fail(`320px schemes: a cell is not a labelled line of a card (${t.block}, ${t.label})`);
+    await p.goto(`${BASE}/schemes/faest.html`, { waitUntil: 'networkidle' });
+    const order = await p.evaluate(() => {
+      const level = document.getElementById('reading-level');
+      return { one: document.querySelectorAll('.reading-level').length, before: !!(level.compareDocumentPosition(document.getElementById('story')) & Node.DOCUMENT_POSITION_FOLLOWING), shown: level.getBoundingClientRect().height > 0 };
+    });
+    if (order.one !== 1 || !order.before || !order.shown) fail(`scheme page: one reading-level switch, shown, before the story (got ${JSON.stringify(order)})`);
     await ctx.close();
   }
 

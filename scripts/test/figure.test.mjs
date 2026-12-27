@@ -161,8 +161,12 @@ test('tape: one scale, wrapped rows, numbered parts', () => {
   assert.ok(bad({ perRow: 8, strings: [{ label: 'S', parts: [{ label: 'p', length: 4000 }] }] }).some((e) => /raise perRow/.test(e)), 'not taller than a figure may be');
   const svg = renderFigure(t, 't');
   // 1,000 bytes at 256 to a row: four rows; the 32-byte key is an eighth of one.
-  const key = /<path class="dg-part[^"]*" d="M8 (\d+)H([\d.]+)V/.exec(svg);
-  assert.equal(Number(key[2]) - 8, (280 - 16) * 16 / 256, 'a part is as wide as its share of a row');
+  const key = /<rect class="dg-part[^"]*" x="8" y="\d+" width="([\d.]+)" height="14"/.exec(svg);
+  assert.equal(Number(key[1]), (280 - 16) * 16 / 256, 'a part is as wide as its share of a row');
+  // A part too narrow for its number, touching the first or the last row, is numbered on a leader.
+  const slim = renderFigure({ ...t, strings: [{ label: 'S', parts: [{ label: 'a', length: 4 }, { label: 'b', length: 500 }, { label: 'c', length: 4 }] }] }, 't');
+  assert.equal((slim.match(/class="dg-tape-lead"/g) ?? []).length, 2, 'two narrow parts, two leaders');
+  assert.equal((slim.match(/class="dg-part-number"/g) ?? []).length, 3, 'every part has its number');
   assert.match(svg, />1,000 bytes</);
   assert.match(svg, />4  challenge</);
   const without = renderFigure({ ...t, key: false }, 't');

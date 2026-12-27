@@ -67,7 +67,7 @@ function setupTabs() {
    names; the code that draws loads when first needed. */
 function setupAnatomy() {
   for (const select of document.querySelectorAll('select[data-anatomy-for]')) {
-    const apply = () => import('./anatomy.js?v=788beedc6474')
+    const apply = () => import('./anatomy.js?v=7598721c303c')
       .then((m) => m.draw(document.getElementById(select.dataset.anatomyFor), select.selectedIndex))
       .catch((error) => console.error('the anatomy failed to draw', error));
     select.addEventListener('change', apply);

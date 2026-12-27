@@ -22,9 +22,9 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=33fa7ba318a1">
+  <link rel="stylesheet" href="../css/assay.css?v=44f345b15875">
   <script src="../js/theme.js?v=a7065eeb4abd"></script>
-  <script type="module" src="../js/app.js?v=ccb2654ca817"></script>
+  <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -101,8 +101,7 @@
             <figcaption>The coins are computed after the commitments are fixed, and they depend on the message.</figcaption>
           </figure></div><div class="block-text"><div class="plain"><p>An identification round needs a verifier who flips a coin after seeing the commitment.</p>
 <p>A signature has to be checkable by anyone, later, so the signer runs many rounds at once and takes the coins from a hash of all the commitments and the message.</p>
-<p>Since the hash is computed after the commitments are fixed, the signer cannot choose commitments to suit the coins; and since the message goes into the hash, the coins, and so the signature, belong to that message.</p>
-<p>Change a single bit of the message and the hash, and with it the set of rounds that get opened, changes unpredictably. The figure below shows it.</p></div>
+<p>Since the hash is computed after the commitments are fixed, the signer cannot choose commitments to suit the coins; and since the message goes into the hash, the coins, and so the signature, belong to that message.</p></div>
           <details class="precise" id="hash-precise">
             <summary>Precisely</summary>
             <p>For a three-move protocol with commitment <span class="math">a</span>, challenge <span class="math">c</span> and response <span class="math">r</span>, the signature on <span class="math">m</span> is <span class="math">(a, r)</span> with <span class="math">c = H(a ‖ m)</span>, and verification recomputes <span class="math">c</span>. In the random-oracle model, a forger that makes <span class="math">q<sub>H</sub></span> hash queries and <span class="math">q<sub>S</sub></span> signing queries is turned into an algorithm that recovers the secret, by rewinding it at the query that fixed its challenge (the forking lemma). For <span class="math">t</span> parallel rounds of the one-bit round, Assay&#39;s bound reads: with <span class="math">ε&#39; = ε − q<sub>S</sub> (q<sub>S</sub> + q<sub>H</sub>) (k / |G|)<sup>t</sup></span>, <span class="math">ε&#39; (ε&#39; / (q<sub>H</sub> + 1) − 2<sup>−t</sup>) ≤</span> the recovery algorithm&#39;s success, where <span class="math">k</span> bounds every stabiliser.</p>
@@ -119,27 +118,27 @@
           <p class="section-lead">A signature can run many rounds and open only a few, and a forger who commits first has to hope the hash picks the pattern it prepared for.</p>
           <div class="block-how"><div class="block-picture"><figure class="figure" id="fixed-weight-figure">
             <div class="figure-scroll">
-<svg class="diagram dg-matrix" width="268" height="80" viewBox="0 0 268 80" role="img" aria-labelledby="fixed-weight-figure-title fixed-weight-figure-desc">
+<svg class="diagram dg-matrix" width="236" height="80" viewBox="0 0 236 80" role="img" aria-labelledby="fixed-weight-figure-title fixed-weight-figure-desc">
 <title id="fixed-weight-figure-title">One fixed-weight challenge</title><desc id="fixed-weight-figure-desc">A row of eight rounds, numbered 1 to 8. Rounds 3 and 7 are opened: round 3 against key 2 and round 7 against key 3. The other six rounds carry 0 and only reveal their seeds. Two of eight positions can be chosen in 28 ways and a key from 1 to 3 for each in 9 ways, so there are 252 challenges of this shape.</desc>
-<rect class="dg-region dg-hash" x="75" y="37" width="28" height="28" rx="4"/>
-<rect class="dg-region dg-hash" x="195" y="37" width="28" height="28" rx="4"/>
-<path class="dg-matrix-bracket" d="M18 36H12V66H18M250 36H256V66H250"/>
-<text class="dg-small" x="29" y="28" text-anchor="middle">1</text>
-<text class="dg-small" x="59" y="28" text-anchor="middle">2</text>
-<text class="dg-small" x="89" y="28" text-anchor="middle">3</text>
-<text class="dg-small" x="119" y="28" text-anchor="middle">4</text>
-<text class="dg-small" x="149" y="28" text-anchor="middle">5</text>
-<text class="dg-small" x="179" y="28" text-anchor="middle">6</text>
-<text class="dg-small" x="209" y="28" text-anchor="middle">7</text>
-<text class="dg-small" x="239" y="28" text-anchor="middle">8</text>
-<text class="dg-mono dg-cell" x="29" y="56" text-anchor="middle">0</text>
-<text class="dg-mono dg-cell" x="59" y="56" text-anchor="middle">0</text>
-<text class="dg-mono dg-cell" x="89" y="56" text-anchor="middle">2</text>
-<text class="dg-mono dg-cell" x="119" y="56" text-anchor="middle">0</text>
-<text class="dg-mono dg-cell" x="149" y="56" text-anchor="middle">0</text>
-<text class="dg-mono dg-cell" x="179" y="56" text-anchor="middle">0</text>
-<text class="dg-mono dg-cell" x="209" y="56" text-anchor="middle">3</text>
-<text class="dg-mono dg-cell" x="239" y="56" text-anchor="middle">0</text>
+<rect class="dg-region dg-hash" x="67" y="37" width="24" height="28" rx="4"/>
+<rect class="dg-region dg-hash" x="171" y="37" width="24" height="28" rx="4"/>
+<path class="dg-matrix-bracket" d="M18 36H12V66H18M218 36H224V66H218"/>
+<text class="dg-small" x="27" y="28" text-anchor="middle">1</text>
+<text class="dg-small" x="53" y="28" text-anchor="middle">2</text>
+<text class="dg-small" x="79" y="28" text-anchor="middle">3</text>
+<text class="dg-small" x="105" y="28" text-anchor="middle">4</text>
+<text class="dg-small" x="131" y="28" text-anchor="middle">5</text>
+<text class="dg-small" x="157" y="28" text-anchor="middle">6</text>
+<text class="dg-small" x="183" y="28" text-anchor="middle">7</text>
+<text class="dg-small" x="209" y="28" text-anchor="middle">8</text>
+<text class="dg-mono dg-cell" x="27" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="53" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="79" y="56" text-anchor="middle">2</text>
+<text class="dg-mono dg-cell" x="105" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="131" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="157" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="183" y="56" text-anchor="middle">3</text>
+<text class="dg-mono dg-cell" x="209" y="56" text-anchor="middle">0</text>
 </svg>
             </div>
             <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-hash"></span>hashing and randomness</li></ul>
@@ -149,7 +148,8 @@
           </figure></div><div class="block-text"><div class="plain"><p>In the one-bit round, a round answered with 0 costs almost nothing to send: its move is random, so it can come from a short seed. A round answered with 1 costs a whole move.</p>
 <p>So a signature can run more rounds, <span class="math">t</span>, and open exactly <span class="math">w</span> of them, each against one of several public keys, while the other <span class="math">t − w</span> rounds only reveal their seeds, which a <a href="seed-trees.html">seed tree</a> compresses.</p>
 <p>A forger who commits first has to hope the hash picks exactly the pattern it prepared for: which <span class="math">w</span> rounds, and which key for each.</p>
-<p>There are <span class="math">C(t, w) · n<sup>w</sup></span> patterns, so that is one chance in that many per hash it tries. The parameter sets choose <span class="math">t</span> and <span class="math">w</span> so this number reaches <span class="math">2<sup>128</sup></span>, <span class="math">2<sup>192</sup></span> or <span class="math">2<sup>256</sup></span>.</p></div>
+<p>There are <span class="math">C(t, w) · n<sup>w</sup></span> patterns, so that is one chance in that many per hash it tries. The parameter sets choose <span class="math">t</span> and <span class="math">w</span> so this number reaches <span class="math">2<sup>128</sup></span>, <span class="math">2<sup>192</sup></span> or <span class="math">2<sup>256</sup></span>.</p>
+<p>Change a single bit of the message and the hash, and with it the set of rounds that get opened, changes unpredictably. Try it in the figure: flip a bit and compare the two challenges.</p></div>
           <details class="precise" id="fixed-weight-precise">
             <summary>Precisely</summary>
             <p>A fixed-weight challenge is a vector in <span class="math">{0, …, n}<sup>t</sup></span> with exactly <span class="math">w</span> nonzero entries: choose the <span class="math">w</span> opened positions, <span class="math">C(t, w)</span> ways, then a key in <span class="math">1..n</span> for each, <span class="math">n<sup>w</sup></span> ways. With <span class="math">s</span> public keys, <span class="math">n = s − 1</span>.</p>
