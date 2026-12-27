@@ -26,19 +26,22 @@ test('a concept is refused for an unknown claim, a specRef key it does not list,
 });
 
 test('a block links a concept only in format 1.1, and only one that exists', async () => {
-  const faest = await read('content/schemes/faest.json');
+  const sdith = await read('content/schemes/sdith.json');
   const ids = concepts.map((c) => c.id);
-  assert.deepEqual(checkManifest(faest, library, ids), []);
-  assert.match(checkManifest({ ...faest, schema: 'assay-web/scheme@1' }, library, ids).join(), /concept needs schema/);
-  assert.match(checkManifest(faest, library, ids.filter((i) => i !== 'binary-fields')).join(), /not a concept page/);
-  const plain = { ...faest, schema: 'assay-web/scheme@1', blocks: faest.blocks.map(({ concept, ...b }) => b) };
+  assert.deepEqual(checkManifest(sdith, library, ids), []);
+  assert.match(checkManifest({ ...sdith, schema: 'assay-web/scheme@1' }, library, ids).join(), /concept needs schema/);
+  assert.match(checkManifest(sdith, library, ids.filter((i) => i !== 'binary-fields')).join(), /not a concept page/);
+  const plain = { ...sdith, schema: 'assay-web/scheme@1', blocks: sdith.blocks.map(({ concept, ...b }) => b) };
   assert.deepEqual(checkManifest(plain, library, ids), [], 'a 1.0 manifest is still read');
 });
 
 test('built pages: a block links its concept, the concept lists the block, sources link their references', async () => {
   const pages = new Map(await buildSite());
   assert.match(pages.get('schemes/faest.html'), /<a href="\.\.\/concepts\/binary-fields\.html">Binary fields<\/a>/);
-  assert.match(pages.get('concepts/binary-fields.html'), /<a href="\.\.\/schemes\/faest\.html#aes-field">FAEST: AES’s field and the S-box<\/a>/);
+  assert.match(pages.get('concepts/binary-fields.html'), /<a href="\.\.\/schemes\/faest\.html#fields">FAEST: Binary fields<\/a>/);
+  // A size check shows its value as it is; only a log2 is written as a power of two.
+  assert.match(pages.get('schemes/faest.html'), /<td>4066 B<\/td><td>4066 B<\/td>/);
+  assert.doesNotMatch(pages.get('schemes/faest.html'), /2\^4066/);
   assert.match(pages.get('concepts/binary-fields.html'), /Source: <a href="https:\/\/nvlpubs\.nist\.gov\/nistpubs\/fips\/nist\.fips\.197\.pdf" rel="noopener noreferrer">FIPS 197<\/a> §4\.2/);
   for (const c of concepts) assert.ok(pages.has(`concepts/${c.id}.html`), c.id);
   assert.match(pages.get('concepts/index.html'), /Seed trees/);

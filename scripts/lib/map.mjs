@@ -341,7 +341,7 @@ export function joinMap(m, { library, concepts = [], derived: snapshot = null, s
         try {
           if (!checkResults.has(g.check)) checkResults.set(g.check, runCheck(g.check, m.parameters));
           const r = checkResults.get(g.check);
-          evidence.push({ kind: 'check', ref: g.check, meets: r.meets, rows: r.rows.map((x) => ({ ...x, display: `2^${x.value}` })), source: 'the parameter table', formula: CHECKS[g.check].formula });
+          evidence.push({ kind: 'check', ref: g.check, meets: r.meets, rows: r.rows.map((x) => ({ ...x, display: CHECKS[g.check].display ? CHECKS[g.check].display(x.value) : x.value })), source: 'the parameter table', formula: CHECKS[g.check].formula });
         } catch (e) {
           errors.push(`${gat}: check ${g.check}: ${e.message}`);
         }

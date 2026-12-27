@@ -1,0 +1,813 @@
+{
+  "schema": "assay-web/map@1",
+  "id": "faest",
+  "order": 3,
+  "title": "FAEST",
+  "subject": "scheme",
+  "family": "Signature from a block cipher, proved in the head",
+  "summary": "The secret is an AES key; the public key is an input and its encryption. A signature proves knowledge of the key with VOLE in the head.",
+  "scope": "The cited results are generic: VOLE from seed trees, QuickSilver, linear hashes, binary fields and multi-round Fiat–Shamir, not FAEST’s own code.",
+  "standardisation": "Third-round candidate in NIST’s additional signatures process (May 2026). This page follows the version 3.0 specification.",
+  "contentStatus": "complete",
+  "specification": {
+    "title": "FAEST v3: Algorithm Specifications",
+    "version": "3.0",
+    "date": "2026-09-01",
+    "url": "https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/FAEST_specifications.pdf"
+  },
+  "provenance": {
+    "author": "Assay web app maintainers (first draft, for review)"
+  },
+  "overview": {
+    "text": [
+      "FAEST needs no new hardness assumption. The secret key is a key $k$ of AES (or, in the FAEST-EM variants, of Rijndael used in an Even–Mansour construction), and the public key is an input $x$ with its encryption $y = E_k(x)$. A signature is a zero-knowledge proof that the signer knows a key taking $x$ to $y$, made non-interactive with Fiat–Shamir.",
+      "The proof commits to the key and to the S-box values of one AES evaluation through *VOLE in the head*: seeds grown from a tree become linearly homomorphic commitments, whose key $Δ$ the verifier learns only after the signer has answered. The AES constraints are then checked at that hidden point with QuickSilver."
+    ]
+  },
+  "parameters": {
+    "caption": "From Table 3.2 of the specification; every set uses $d_{zk} = 7$. The two size columns are recomputed on this page: the public key from the block sizes of §8.1, the signature from the size formula of §3.1.",
+    "columns": [
+      {
+        "key": "set",
+        "label": "Parameter set"
+      },
+      {
+        "key": "variant",
+        "label": "One-way function"
+      },
+      {
+        "key": "category",
+        "label": "NIST category"
+      },
+      {
+        "key": "lambda",
+        "label": "λ"
+      },
+      {
+        "key": "tau",
+        "label": "τ"
+      },
+      {
+        "key": "wgrind",
+        "label": "w_grind"
+      },
+      {
+        "key": "topen",
+        "label": "T_open"
+      },
+      {
+        "key": "nleafcom",
+        "label": "n_leafcom"
+      },
+      {
+        "key": "ell",
+        "label": "ℓ"
+      },
+      {
+        "key": "nmult",
+        "label": "n_mult"
+      },
+      {
+        "key": "pk",
+        "label": "Public key (bytes)"
+      },
+      {
+        "key": "sig",
+        "label": "Signature (bytes)"
+      }
+    ],
+    "rows": [
+      {
+        "set": "FAEST-128s",
+        "variant": "FAEST",
+        "category": 1,
+        "tau": 11,
+        "wgrind": 7,
+        "topen": 102,
+        "nleafcom": 3,
+        "ell": 960,
+        "nmult": 312,
+        "pk": 32,
+        "sig": 4066,
+        "lambda": 128
+      },
+      {
+        "set": "FAEST-128f",
+        "variant": "FAEST",
+        "category": 1,
+        "tau": 17,
+        "wgrind": 8,
+        "topen": 108,
+        "nleafcom": 3,
+        "ell": 960,
+        "nmult": 312,
+        "pk": 32,
+        "sig": 5170,
+        "lambda": 128
+      },
+      {
+        "set": "FAEST-192s",
+        "variant": "FAEST",
+        "category": 3,
+        "tau": 16,
+        "wgrind": 12,
+        "topen": 162,
+        "nleafcom": 3,
+        "ell": 1728,
+        "nmult": 504,
+        "pk": 48,
+        "sig": 9410,
+        "lambda": 192
+      },
+      {
+        "set": "FAEST-192f",
+        "variant": "FAEST",
+        "category": 3,
+        "tau": 24,
+        "wgrind": 8,
+        "topen": 163,
+        "nleafcom": 3,
+        "ell": 1728,
+        "nmult": 504,
+        "pk": 48,
+        "sig": 11738,
+        "lambda": 192
+      },
+      {
+        "set": "FAEST-256s",
+        "variant": "FAEST",
+        "category": 5,
+        "tau": 22,
+        "wgrind": 6,
+        "topen": 225,
+        "nleafcom": 3,
+        "ell": 2208,
+        "nmult": 696,
+        "pk": 48,
+        "sig": 16626,
+        "lambda": 256
+      },
+      {
+        "set": "FAEST-256f",
+        "variant": "FAEST",
+        "category": 5,
+        "tau": 33,
+        "wgrind": 8,
+        "topen": 229,
+        "nleafcom": 3,
+        "ell": 2208,
+        "nmult": 704,
+        "pk": 48,
+        "sig": 20856,
+        "lambda": 256
+      },
+      {
+        "set": "FAEST-EM-128s",
+        "variant": "FAEST-EM",
+        "category": 1,
+        "tau": 11,
+        "wgrind": 7,
+        "topen": 103,
+        "nleafcom": 2,
+        "ell": 640,
+        "nmult": 312,
+        "pk": 32,
+        "sig": 3466,
+        "lambda": 128
+      },
+      {
+        "set": "FAEST-EM-128f",
+        "variant": "FAEST-EM",
+        "category": 1,
+        "tau": 17,
+        "wgrind": 8,
+        "topen": 105,
+        "nleafcom": 2,
+        "ell": 640,
+        "nmult": 312,
+        "pk": 32,
+        "sig": 4170,
+        "lambda": 128
+      },
+      {
+        "set": "FAEST-EM-192s",
+        "variant": "FAEST-EM",
+        "category": 3,
+        "tau": 16,
+        "wgrind": 8,
+        "topen": 162,
+        "nleafcom": 2,
+        "ell": 1152,
+        "nmult": 504,
+        "pk": 48,
+        "sig": 7874,
+        "lambda": 192
+      },
+      {
+        "set": "FAEST-EM-192f",
+        "variant": "FAEST-EM",
+        "category": 3,
+        "tau": 25,
+        "wgrind": 8,
+        "topen": 171,
+        "nleafcom": 2,
+        "ell": 1152,
+        "nmult": 504,
+        "pk": 48,
+        "sig": 9818,
+        "lambda": 192
+      },
+      {
+        "set": "FAEST-EM-256s",
+        "variant": "FAEST-EM",
+        "category": 5,
+        "tau": 22,
+        "wgrind": 6,
+        "topen": 218,
+        "nleafcom": 2,
+        "ell": 1792,
+        "nmult": 696,
+        "pk": 64,
+        "sig": 14554,
+        "lambda": 256
+      },
+      {
+        "set": "FAEST-EM-256f",
+        "variant": "FAEST-EM",
+        "category": 5,
+        "tau": 33,
+        "wgrind": 8,
+        "topen": 229,
+        "nleafcom": 2,
+        "ell": 1792,
+        "nmult": 704,
+        "pk": 64,
+        "sig": 18084,
+        "lambda": 256
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "algorithms",
+      "title": "Algorithms"
+    },
+    {
+      "id": "commit",
+      "title": "VOLE commitments"
+    },
+    {
+      "id": "proof",
+      "title": "Proof of AES"
+    },
+    {
+      "id": "security",
+      "title": "Security"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "keygen",
+      "title": "Key generation",
+      "kind": "algorithm",
+      "lane": "algorithms",
+      "order": 1,
+      "status": "written",
+      "purpose": "Draws a key k and an input x, and publishes x with its encryption y = E_k(x).",
+      "plain": [
+        "The signer picks a random key and a random input block, encrypts the block with the key, and publishes the input and the output. The key is the secret. Anyone can check a signature against the public pair; forging one should take finding a key that encrypts $x$ to $y$."
+      ],
+      "precise": [
+        "Sample $k ∈ \\{0,1\\}^λ$ until its two lowest bits are not both 1, then a uniform $x ∈ \\{0,1\\}^{N_{st-bits}}$, and set $y = E_k(x)$; $sk = k$, $pk = (x, y)$. The excluded keys are a device of the proof: at least a quarter of all $y$ then have no valid key, which lets the reduction switch to a public key with no preimage (§10.7).",
+        "Encoded, $pk = x ‖ y$ has $N_{st-bits}/8 + β N_{st-bits}/8$ bytes, with $N_{st-bits} = 128$ for FAEST and $λ$ for FAEST-EM, and $β = 2$ for FAEST-192 and FAEST-256, else 1."
+      ],
+      "specRef": "§8.1 (Figure 8.1); §3.1 (Table 3.3)",
+      "goals": [
+        {
+          "id": "pk-size",
+          "text": "The public key has the size Table 3.2 lists for each parameter set.",
+          "check": "faest-public-key-size"
+        }
+      ]
+    },
+    {
+      "id": "sign",
+      "title": "Signing",
+      "kind": "algorithm",
+      "lane": "algorithms",
+      "order": 2,
+      "status": "written",
+      "purpose": "Commits by VOLE, checks consistency, proves the AES constraints, and takes each challenge from a hash.",
+      "plain": [
+        "Signing runs an interactive proof with three challenges and replaces the verifier with a hash. First the signer commits to many random bits through seed trees; the first challenge checks those commitments are consistent. Then it reveals its AES computation masked by those bits; the second challenge combines the constraints into one. Its answer is hashed into the third challenge, which says which seeds stay hidden and fixes the key $Δ$."
+      ],
+      "precise": [
+        {
+          "steps": [
+            "$μ = H_2^0(pk ‖ msg)$; $(r, iv_{pre}) = H_3(sk ‖ μ ‖ ρ)$ with fresh $ρ$ (or $ρ = 0^λ$ for deterministic signing); $iv = H_4(iv_{pre} ‖ μ)$.",
+            "VOLECommit$(r, iv)$ gives the commitment $com$, corrections $c_1, …, c_{τ−1}$ and $c_{mult}$, the witness correlation $(u, V)$ and $n_{mask}$ field masks; $chall_1 = H_2^1(μ ‖ com ‖ c ‖ c_{mult} ‖ iv_{pre})$.",
+            "VOLEHash under $chall_1$ gives $ũ$ and $Ṽ$; the extended witness $w$ is committed as $d = w ⊕ u$; $chall_2 = H_2^2(chall_1 ‖ ũ ‖ Ṽ ‖ d)$.",
+            "The QuickSilver proof gives $ã_0, …, ã_{d_{zk}−1}$; for $ctr = 0, 1, …$: $chall_3 = H_2^3(chall_2 ‖ ã ‖ ctr)$ until its last $w_{grind}$ bits are zero and the opening fits in $T_{open}$.",
+            "The signature is $(c, c_{mult}, ũ, d, ã_1, …, ã_{d_{zk}−1}, decom_I, chall_3, iv_{pre}, ctr)$."
+          ]
+        },
+        "Its size in bits is $τℓ + n_{mask} n̄_{mult} + 4λ + (d_{zk} − 1)λ + T_{open}λ + n_{leafcom}λτ + λ + 128 + 32$, with $n_{mask} = d_{zk} + 3$ and $n̄_{mult} = 8⌈n_{mult}/8⌉$."
+      ],
+      "specRef": "§8.2 (Figure 8.2); §3.1 (the signature size)",
+      "goals": [
+        {
+          "id": "sig-size",
+          "text": "The size formula gives the signature size Table 3.2 lists for each parameter set.",
+          "check": "faest-signature-size"
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Verification",
+      "kind": "algorithm",
+      "lane": "algorithms",
+      "order": 3,
+      "status": "written",
+      "purpose": "Rebuilds the verifier’s side of every commitment from the opening and recomputes the last challenge.",
+      "plain": [
+        "The verifier cannot rerun the signer’s steps, because it never sees the hidden seeds. Instead it rebuilds its own side of the commitments from the revealed seeds, recomputes each challenge in turn, recovers the one missing proof value, and accepts if the last challenge it computes is the one in the signature."
+      ],
+      "precise": [
+        "Reject unless the last $w_{grind}$ bits of $chall_3$ are zero. VOLEReconstruct$(chall_3, decom_I, c, c_{mult}, iv)$ gives $com$, the keys $Q$, the mask keys $q̄_m$ and $Δ$; recompute $chall_1$; hash the keys to $Q̃$ and set $D = Q̃ + Δ · ũ$, which equals $Ṽ$ for an honest signer; recompute $chall_2$ from $D$; ZK.OWFVerify recovers $ã_0$; accept if $H_2^3(chall_2 ‖ ã ‖ ctr) = chall_3$."
+      ],
+      "specRef": "§8.3 (Figure 8.3)",
+      "goals": [
+        {
+          "id": "correct",
+          "text": "Every signature the signing algorithm outputs is accepted."
+        }
+      ]
+    },
+    {
+      "id": "bavc",
+      "title": "Seed-tree commitment",
+      "kind": "construction",
+      "lane": "commit",
+      "order": 1,
+      "status": "written",
+      "concept": "seed-trees",
+      "purpose": "Commits to τ vectors of seeds with one hash, and opens all but one seed of each with a few tree nodes.",
+      "plain": [
+        "One random seed grows into a binary tree whose $L$ leaves are cut into $τ$ vectors. Each leaf yields a seed and a commitment to it, and one hash of all the commitments commits to everything. To open all but one leaf of each vector, the signer publishes the inner nodes that cover exactly the other leaves, plus the commitments of the hidden ones."
+      ],
+      "precise": [
+        "BAVC.Commit expands a GGM tree with $PRG$ (AES in counter mode, keyed by the node’s seed, with $iv$ and a tweak) to $L = Σ N_i$ leaves; LeafCommit gives each leaf a seed $sd_{i,j}$ and a commitment $com_{i,j}$; $h_i = H_1(com_{i,0} ‖ …)$ and $com = H_1(h_0 ‖ … ‖ h_{τ−1})$.",
+        "FAEST’s LeafCommit expands to $4λ$ bits and hashes the last $3λ$ with a universal hash keyed by $H_0(iv)$, $sd · u + x_1$ in $F_{2^{3λ}}$, which binds statistically; FAEST-EM’s takes the leaf seed itself and commits with $PRG$ to $2λ$ bits, which rests on a collision-type assumption on the PRG (Definition 10.13).",
+        "BAVC.Open publishes the nodes whose descendants are exactly the opened leaves, and refuses (the signer retries) when that takes more than $T_{open}$ nodes."
+      ],
+      "specRef": "§2.1 (All-but-One Vector Commitments; Optimizations 1 and 3); §5.1–§5.3",
+      "goals": [
+        {
+          "id": "cover",
+          "text": "From the published nodes the verifier recomputes the seed of every opened leaf, and of no hidden leaf.",
+          "establishedBy": [
+            "seed-tree"
+          ]
+        },
+        {
+          "id": "binding",
+          "text": "The commitment binds the signer to every leaf seed, and hides the unopened ones."
+        }
+      ]
+    },
+    {
+      "id": "to-vole",
+      "title": "VOLE from seeds",
+      "kind": "construction",
+      "lane": "commit",
+      "order": 2,
+      "status": "written",
+      "concept": "vole-from-seeds",
+      "purpose": "Turns N committed seeds into a VOLE over a small field, whose key is the index of the seed left hidden.",
+      "plain": [
+        "Each seed of a vector is stretched into a long random string. The signer adds them all up, and also adds them up weighted by their index. A verifier who later sees every seed but one, the one at a hidden index, can form its own weighted sum; the three sums then satisfy one linear equation whose key is the hidden index."
+      ],
+      "precise": [
+        "With $N = 2^d$ seeds expanded to $r_i ∈ \\{0,1\\}^{ℓ̂}$, the signer computes $u = Σ_i r_i$ and the rows $v_j = Σ_{i: bit_j(i) = 1} r_i$. A verifier given every seed but the one at $Δ$, relabelled by $i ↦ i ⊕ Δ$, computes $q_j$ with $q_j = v_j ⊕ δ_j · u$, where $(δ_j)$ are the bits of $Δ$ (Proposition 5.2). ConvertToVOLE computes the sums by halving, as in Figure 5.6."
+      ],
+      "specRef": "§2.1 (From Batch Vector Commitments to VOLE); §5.4 (Proposition 5.2)",
+      "goals": [
+        {
+          "id": "rows",
+          "text": "The verifier’s rows satisfy $q_j = v_j ⊕ δ_j · u$, whatever the hidden seed was.",
+          "establishedBy": [
+            "vole-from-seeds"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "combine",
+      "title": "One big VOLE",
+      "kind": "construction",
+      "lane": "commit",
+      "order": 3,
+      "status": "written",
+      "purpose": "Corrects τ small VOLEs to one committed u, and lifts them to a VOLE over the field with 2^λ elements.",
+      "plain": [
+        "Each of the $τ$ vectors gives a small VOLE with its own random bits. The signer publishes the differences so that all of them refer to the first one’s bits. Read side by side, the small keys make one long key, and the rows become one VOLE in the large field: a commitment to every bit of $u$ that the verifier can open only once it knows $Δ$."
+      ],
+      "precise": [
+        "The signer sends $c_i = u_i − u_0$ for $i = 1, …, τ−1$. Each instance has $k$ or $k − 1$ bits, with $τ_1 k + τ_0 (k − 1) = λ − w_{grind}$. Concatenating gives $V$ and $Q$ with $λ − w_{grind}$ columns and $Δ$ with $λ − w_{grind}$ bits; a fixed public linear map from the CRT construction lifts $Δ$ and each row to $F_{2^λ}$, after which $Q[i] = V[i] + u[i] · Δ$.",
+        "Binding: opening a committed bit to another value means finding $v′ = q − u′Δ$, that is, guessing $Δ$."
+      ],
+      "specRef": "§2.1 (From τ Small VOLEs to One Big VOLE); §6.1; §6.3",
+      "context": [
+        "vole-correlation"
+      ],
+      "goals": [
+        {
+          "id": "correlation",
+          "text": "After the lift, every committed row satisfies $Q[i] = V[i] + u[i] · Δ$ over $F_{2^λ}$."
+        }
+      ]
+    },
+    {
+      "id": "crt-masks",
+      "title": "Masks by CRT",
+      "kind": "construction",
+      "lane": "commit",
+      "order": 4,
+      "status": "written",
+      "purpose": "Commits to a few uniform masks in the large field, computing shares of mask × Δ through the Chinese remainder theorem.",
+      "plain": [
+        "The proof and the consistency check each need a few random values from the large field to hide what they reveal. Building each from single bits would cost many corrections. Version 3 instead multiplies the mask by $Δ$ as polynomials, piece by piece modulo small coprime polynomials: the small VOLEs already give most of the pieces, and a short circuit of AND gates gives the rest, at one correction bit per gate for each mask."
+      ],
+      "precise": [
+        "With $û, Δ̂ ∈ F_2[x]$ the polynomial forms of a mask and of $Δ$, choose pairwise coprime $M_0, …, M_{s−1}$ with $Σ deg M_j + m_∞ = 2λ − w_{grind} − 1$; the residues $ûΔ̂ mod M_j$ and $m_∞$ top coefficients determine $ûΔ̂$. Instance $i$ works in $F_2[x]/(M_i)$ and so yields shares of $(û mod M_i)(Δ̂ mod M_i)$; the other residues come from a bilinear circuit of about $2.5λ$ AND gates, each evaluated with a hash ($H_5$) and one correction bit. A mask is $û = u_{low} + u_{hi} · M_{tree}$, uniform in $F_{2^λ}$ when its parts are.",
+        "There are $n_{mask} = d_{zk} + 3$ masks: $d_{zk} − 1$ for the QuickSilver answer, four for the consistency check."
+      ],
+      "specRef": "§2.1 (More Efficient Generation of VOLE Masks with CRT); §6.1–§6.3; Appendix B",
+      "goals": [
+        {
+          "id": "masks",
+          "text": "Each mask is a VOLE correlation $q̄ = v̄ + ū · Δ$ with $ū$ uniform in $F_{2^λ}$."
+        }
+      ]
+    },
+    {
+      "id": "challenge",
+      "title": "Choosing Δ",
+      "kind": "primitive",
+      "lane": "commit",
+      "order": 5,
+      "status": "written",
+      "purpose": "Hashes the proof to a challenge that fixes Δ and which seeds stay hidden, after grinding and rejection.",
+      "plain": [
+        "The last challenge picks, for each vector, the seed that stays hidden, and those choices together are $Δ$. The signer rehashes with a counter until the challenge ends in $w_{grind}$ zero bits and its opening is short enough. A forger has to pay the same hashes for every attempt, so this work lets the trees be smaller without making a bad challenge more likely per hash."
+      ],
+      "precise": [
+        "$chall_3$ has $λ$ bits. DecodeAllChall3 checks that its last $w_{grind}$ bits are zero and cuts the first $λ − w_{grind}$ into $Δ_0, …, Δ_{τ−1}$ of $k$ or $k − 1$ bits. Rejecting openings over $T_{open}$ draws from the same domain and always rejects some challenges; the specification argues this only makes forgery harder, since each attempt costs a hash and is as likely to be bad as before."
+      ],
+      "specRef": "§2.1 (Optimizations 1 and 2); §5.5 (Figure 5.7); §8.2 (lines 20–29)",
+      "goals": [
+        {
+          "id": "grinding",
+          "text": "Grinding and rejection leave the chance that one hash yields a challenge a cheater can answer as it was."
+        }
+      ]
+    },
+    {
+      "id": "witness",
+      "title": "Extended witness",
+      "kind": "data",
+      "lane": "proof",
+      "order": 1,
+      "status": "written",
+      "purpose": "Records the key and the S-box values of one AES evaluation as the bits the proof commits to.",
+      "plain": [
+        "To prove it knows the key, the signer runs the encryption and writes down the bits a checker needs: the key, the outputs of the key schedule’s S-boxes, and the full state every second round. Everything else follows from these by linear steps. The signer publishes the witness masked by the committed bits, $d = w ⊕ u$, which commits to it."
+      ],
+      "precise": [
+        "FAEST.ExtendWitness gives $w ∈ \\{0,1\\}^ℓ$, $ℓ = ℓ_{ke} + β ℓ_{enc}$: $ℓ_{ke} = λ + 8 S_{ke}$ bits for the key and the key-schedule S-box outputs, and $ℓ_{enc} = (R/2 − 1) N_{st-bits}$ for the states of the even rounds. In FAEST-EM the key schedule runs on the public input in the clear, so $ℓ_{ke} = λ$. Publishing $d = w ⊕ u$ lets the verifier move its keys to $q′ = q + d · Δ$, a commitment to $w$."
+      ],
+      "specRef": "§2.2 (Witness extension); §3.1 (Table 3.3); §7.2; §7.6",
+      "goals": []
+    },
+    {
+      "id": "aes",
+      "title": "AES constraints",
+      "kind": "construction",
+      "lane": "proof",
+      "order": 2,
+      "status": "written",
+      "concept": "binary-fields",
+      "purpose": "Writes ‘k encrypts x to y’ as polynomial equations of degree at most 7 on the committed bits.",
+      "plain": [
+        "Everything in AES is linear over bits except the S-box inversion. The proof commits to the state at every second round, runs one round forward from it and one round backward from the next committed state, and asks that the two meet. Each S-box output is a degree-7 polynomial in its input, so every equation has degree at most 7."
+      ],
+      "precise": [
+        "Key schedule: commit to each SubWord output $b$ and require $b̂^2 â − b̂ = 0$ and $â^2 b̂ − â = 0$ in $F_{2^8}$, which force $b̂ = â^{−1}$ or both zero (Proposition 7.4).",
+        "Encryption: from a committed even-round state, evaluate forward to the next S-box inputs, and backward from the next committed state (or from $y$) through the inverse S-box; $x^{−1} = x^{254}$ is computed from the Galois conjugates, which are linear in the bits, so both sides have degree at most $d_{zk} = 7$. There are $C = ℓ + 2S_{ke} + β · S_{enc}/2 + 1$ constraints."
+      ],
+      "specRef": "§2.2 (Evaluating Constraints); §7.2 (Proposition 7.4); §7.7–§7.9; §3.1 (Table 3.3)",
+      "goals": [
+        {
+          "id": "sound",
+          "text": "The constraints all hold exactly when the committed bits are an evaluation of $E_k$ taking $x$ to $y$."
+        }
+      ]
+    },
+    {
+      "id": "quicksilver",
+      "title": "QuickSilver check",
+      "kind": "construction",
+      "lane": "proof",
+      "order": 4,
+      "status": "written",
+      "concept": "quicksilver",
+      "purpose": "Checks all constraints at once at the hidden point Δ, with masks so the answer reveals nothing.",
+      "plain": [
+        "Each committed value is a line in $Δ$ that the verifier knows only at one point. Multiplying lines gives polynomials, so the signer can evaluate every constraint on its lines while the verifier evaluates at its point. A hash combines the constraints into one, the signer sends the combined polynomial’s coefficients, masked, and the verifier checks them at $Δ$. A false constraint survives for at most 7 values of $Δ$."
+      ],
+      "precise": [
+        "The signer holds $ρ_i(X) = u_i X + v_i$ and the verifier $q_i = ρ_i(Δ)$. Evaluating a degree-$d$ constraint gives the signer a polynomial whose top coefficient is the constraint’s value, and the verifier its value at $Δ$. ZKHash under $chall_2$ combines the $C$ constraints into $f̂$; the signer sends $ã_1, …, ã_{d_{zk}−1}$, masked with the first $d_{zk} − 1$ field masks, and the verifier derives $ã_0$ from its evaluation. A false combined constraint passes for at most $d_{zk}$ values of $Δ$; with the combination the error is about $2^{−λ} + d_{zk} 2^{−λ}$."
+      ],
+      "specRef": "§2.2 (Proving Constraints; Adding Zero-Knowledge); §4.2 (ZKHash); §7.1",
+      "goals": [
+        {
+          "id": "sound",
+          "text": "A false constraint of degree at most d passes for at most d values of Δ, and true constraints always pass.",
+          "establishedBy": [
+            "quicksilver"
+          ]
+        },
+        {
+          "id": "zk",
+          "text": "The masked answer reveals nothing about the witness beyond the constraints holding."
+        }
+      ]
+    },
+    {
+      "id": "vole-check",
+      "title": "VOLE consistency",
+      "kind": "construction",
+      "lane": "proof",
+      "order": 5,
+      "status": "written",
+      "purpose": "Hashes the committed values and tags with a random linear hash, so inconsistent corrections are caught.",
+      "plain": [
+        "A cheating signer could send corrections that do not line up, committing to different bits in different small VOLEs. Before learning $Δ$, the signer hashes its committed values and their tags with a random linear hash; the verifier later hashes its keys and checks the same linear equation. A linear hash keeps the equation for an honest signer, and a random one catches a dishonest one."
+      ],
+      "precise": [
+        "VOLEHash, keyed by $chall_1$, maps the $ℓ + d_{zk} − 1$ committed elements and four masks to four elements of $F_{2^λ}$: five polynomial evaluations combined by a random matrix, plus the masks, which hide the rest. It is $ε_v$-almost universal with $ε_v = 2^{−4λ}(1 + 2^{−4})$ for $ℓ + d_{zk} − 1 ≤ 2^{12}$, and hiding (Lemma 4.6). The check is the one of the KOS OT extension; the specification shows that with a $4λ$-bit output it binds the signer to consistent correlations over $F_{2^λ}$ (§10.6).",
+        "It cannot force the committed values to be bits; the proof adds constraints for that."
+      ],
+      "specRef": "§2.1 (VOLE Consistency Check); §4.2.3 (Lemma 4.6); §10.6",
+      "goals": [
+        {
+          "id": "complete",
+          "text": "Hashing correlated values and tags with a linear map keeps the correlation, so an honest signer passes.",
+          "establishedBy": [
+            "vole-hash"
+          ]
+        },
+        {
+          "id": "universal",
+          "text": "VOLEHash is $2^{−4λ}(1 + 2^{−4})$-almost universal for inputs of at most $2^{12}$ elements."
+        }
+      ]
+    },
+    {
+      "id": "fields",
+      "title": "Binary fields",
+      "kind": "primitive",
+      "lane": "proof",
+      "order": 3,
+      "status": "written",
+      "concept": "binary-fields",
+      "purpose": "The fields of 2^8, 2^λ and 2^{3λ} elements the scheme computes in, as polynomials modulo fixed moduli.",
+      "plain": [
+        "AES computes with bytes as elements of a field of 256 elements; the proof works in a field of $2^λ$ elements, and FAEST’s leaf commitments in one of $2^{3λ}$. Each is bit strings multiplied as polynomials and reduced modulo a fixed polynomial, which must be irreducible for the result to be a field."
+      ],
+      "precise": [
+        "$P_8 = α^8 + α^4 + α^3 + α + 1$ (AES), $P_{128} = α^{128} + α^7 + α^2 + α + 1$, $P_{192} = α^{192} + α^7 + α^2 + α + 1$, $P_{256} = α^{256} + α^{10} + α^5 + α^2 + 1$, and $P_{384}$, $P_{576}$, $P_{768}$ for $F_{2^{3λ}}$. ByteCombine embeds $F_{2^8}$ in $F_{2^λ}$ through fixed generators (Appendix A.1)."
+      ],
+      "specRef": "§3.2 (Finite field Arithmetic); Appendix A.1",
+      "goals": [
+        {
+          "id": "moduli",
+          "text": "$P_8$, $P_{128}$, $P_{192}$ and $P_{256}$ are irreducible.",
+          "establishedBy": [
+            "binary-field-moduli"
+          ]
+        },
+        {
+          "id": "arith",
+          "text": "Carry-less multiplication followed by reduction modulo an irreducible modulus is multiplication in the field.",
+          "establishedBy": [
+            "binary-field-arith"
+          ]
+        },
+        {
+          "id": "wide",
+          "text": "$P_{384}$, $P_{576}$ and $P_{768}$ are irreducible."
+        }
+      ]
+    },
+    {
+      "id": "fiat-shamir",
+      "title": "Fiat–Shamir",
+      "kind": "construction",
+      "lane": "proof",
+      "order": 6,
+      "status": "written",
+      "concept": "fiat-shamir",
+      "purpose": "Replaces the verifier’s three challenges with hashes of everything sent before each one.",
+      "plain": [
+        "The interactive proof has three challenge rounds. Each challenge becomes a hash of the previous challenge and the signer’s latest message, starting from a hash of the public key and the message. Forging then means making a hash answer helpfully, three times over; the security argument bounds that round by round."
+      ],
+      "precise": [
+        "$chall_i = H_2^i(chall_{i−1} ‖ msg_i)$ with $chall_0 = μ$, SHAKE128 for $λ = 128$ and SHAKE256 otherwise, domain-separated by a final byte. The signature drops what the verifier can rebuild from $chall_3$ and the opening."
+      ],
+      "specRef": "§2.3 (Transforming the Argument to a Non-Interactive Signature Scheme); §3.3",
+      "goals": [
+        {
+          "id": "cma",
+          "text": "For multi-round Fiat–Shamir signatures, forgery is bounded by key recovery, the round-by-round error times the hash queries, and the cost of simulating signatures.",
+          "establishedBy": [
+            "multiround-cma"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forgery",
+      "title": "Forgery bound",
+      "kind": "property",
+      "lane": "security",
+      "order": 1,
+      "status": "written",
+      "purpose": "Bounds a forger by the pseudorandomness of the one-way function, plus explicit terms, in the random-oracle model.",
+      "plain": [
+        "The specification proves that forging is hard if the hashes behave like random functions and the one-way function looks random on random keys. The proof first removes signing queries by simulating signatures, then swaps the public key for one with no key at all, so that a forgery would have to break the soundness of the proof itself, round by round."
+      ],
+      "precise": [
+        "Theorem 10.42: with $ρ$ uniform, $H_3$ a PRF and the other hashes random oracles, for at most $2^{64}$ signing queries, $Adv^{EUF-CMA} ≤ 2 Adv^{EUF-KO} + ε_{CMA}$, with $ε_{CMA}$ PRF and PRP terms for the seed derivation and tree, and query terms over $2^{2λ}$, $2^{3λ+64}$, $2^{8λ+64}$, $2^{128+λ}$ and $2^λ$.",
+        "Theorem 10.30: $Adv^{EUF-KO} ≤ (1 − |dom|/|cod|)^{−1} · (Adv^{Snd} + Adv^{PRG}_{OWF})$, where the soundness term has the round-by-round term $(Q_{2,1} + Q_{2,2} + Q_{2,3} + 8) d_{zk}/2^λ$, and a leaf-commitment term: $τ(Q_0 + Q_C)/2^λ$ for FAEST, a PRG injectivity term for FAEST-EM. A QROM bound is in §10.11 (Theorem 10.53)."
+      ],
+      "specRef": "§10.7; §10.8 (Theorem 10.30); §10.10 (Theorem 10.42); §10.11",
+      "goals": [
+        {
+          "id": "rom",
+          "text": "In the random-oracle model, a forger yields a distinguisher for the one-way function as a PRG, up to the stated terms."
+        },
+        {
+          "id": "quantum",
+          "text": "The same holds against a quantum forger in the quantum random-oracle model."
+        }
+      ]
+    },
+    {
+      "id": "owf",
+      "title": "AES as a one-way function",
+      "kind": "problem",
+      "lane": "security",
+      "order": 2,
+      "status": "written",
+      "purpose": "The assumption every bound rests on: AES outputs on a random key look random, so the key cannot be found.",
+      "plain": [
+        "FAEST’s security rests on AES itself: the bound needs $k ↦ E_k(x)$ to look random for a random key, which is implied by AES being a good pseudorandom function. No attack is known that forges without recovering the key. Assay states key recovery for a keyed function as a problem, and assumes nothing about AES."
+      ],
+      "precise": [
+        "$E_{128}(k, x) = AES128_k(x)$; for $λ = 192, 256$, $E_λ(k, x) = AES_k(x) ‖ AES_k(x ⊕ 1)$, since one block leaves many keys; FAEST-EM uses $E^{EM}_λ(k, x) = Rijndael-λ_x(k) ⊕ k$, an Even–Mansour construction keyed by the public $x$.",
+        "The proof needs the PRG security of $E$; §10.2 derives it from PRF security of AES in counter mode and, for FAEST-EM, from Even–Mansour as a PRP in the ideal permutation model, and shows one-wayness (Lemma 10.1)."
+      ],
+      "specRef": "§3.1 (One-Way Functions); §10.2",
+      "context": [
+        "keyed-owf"
+      ],
+      "goals": [
+        {
+          "id": "hard",
+          "text": "Distinguishing $E_k(x)$ from random, for a random key, is infeasible at the parameter sizes."
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "keygen",
+      "to": "owf",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "bavc",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "vole-check",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "quicksilver",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "fiat-shamir",
+      "type": "uses"
+    },
+    {
+      "from": "verify",
+      "to": "bavc",
+      "type": "uses"
+    },
+    {
+      "from": "verify",
+      "to": "quicksilver",
+      "type": "uses"
+    },
+    {
+      "from": "verify",
+      "to": "fiat-shamir",
+      "type": "uses"
+    },
+    {
+      "from": "to-vole",
+      "to": "bavc",
+      "type": "uses"
+    },
+    {
+      "from": "combine",
+      "to": "to-vole",
+      "type": "uses"
+    },
+    {
+      "from": "crt-masks",
+      "to": "combine",
+      "type": "uses"
+    },
+    {
+      "from": "fiat-shamir",
+      "to": "challenge",
+      "type": "uses"
+    },
+    {
+      "from": "challenge",
+      "to": "bavc",
+      "type": "uses"
+    },
+    {
+      "from": "quicksilver",
+      "to": "aes",
+      "type": "uses"
+    },
+    {
+      "from": "quicksilver",
+      "to": "combine",
+      "type": "uses"
+    },
+    {
+      "from": "quicksilver",
+      "to": "crt-masks",
+      "type": "uses"
+    },
+    {
+      "from": "vole-check",
+      "to": "combine",
+      "type": "uses"
+    },
+    {
+      "from": "vole-check",
+      "to": "crt-masks",
+      "type": "uses"
+    },
+    {
+      "from": "aes",
+      "to": "witness",
+      "type": "uses"
+    },
+    {
+      "from": "aes",
+      "to": "fields",
+      "type": "uses"
+    },
+    {
+      "from": "forgery",
+      "to": "fiat-shamir",
+      "type": "uses"
+    },
+    {
+      "from": "forgery",
+      "to": "owf",
+      "type": "reduces-to",
+      "reading": true,
+      "note": "The reduction is the specification’s (Theorems 10.42 and 10.30); Assay’s multi-round bound is generic and is not stated for FAEST’s keys or commitments."
+    }
+  ],
+  "limits": [
+    "The Assay results cited here are generic: VOLE from seeds, QuickSilver’s check, linear hashes, binary fields and multi-round Fiat–Shamir. None is stated for FAEST’s own algorithms, byte encodings or parameter sets.",
+    "Every security statement is a bound by a named assumption, in an idealised model. Reading it as security is the assumption that AES (or Even–Mansour on Rijndael) behaves as a pseudorandom function for random keys.",
+    "The size columns are recomputed from the published formulas; they check the specification’s arithmetic, not an implementation."
+  ]
+}
