@@ -6,7 +6,7 @@
   "icon": "grid",
   "subject": "scheme",
   "family": "Code-based signature, proved in the head",
-  "summary": "The secret is a sparse binary vector whose product with a public matrix is published. A signature proves knowledge of it with VOLE in the head.",
+  "summary": "The secret is a string of bits with very few 1s; its product with a public matrix is published. A signature proves the signer knows it, without showing it.",
   "scope": "The cited results are generic: seed trees, VOLE from seeds, linear hashes, binary fields, Fiat–Shamir and syndrome-decoding reductions, not SDitH’s own code.",
   "standardisation": "Third-round candidate in NIST’s additional signatures process (May 2026). This page follows the version 3.0 specification.",
   "contentStatus": "complete",
@@ -1854,7 +1854,7 @@
       "figure": {
         "type": "scene",
         "title": "One block of the secret as eleven witness bits",
-        "description": "A block of 185 places has its single 1 at position 77, counting from 0. The position is written with four digits for sizes 4, 4, 4 and 3: the digits are 1, 3, 0 and 1. Each digit becomes a short vector with a single 1 at that place: 0100, 0001, 1000 and 010. Dropping the last bit of each leaves 010, 000, 100 and 01, which are 11 witness bits.",
+        "description": "A block of 185 places has its single 1 at place 77, counting from 0. The place is written with four digits, for short vectors of sizes 4, 4, 4 and 3: the digits are 1, 3, 0 and 1. Each digit picks the place of the single 1 in its short vector. One bit of each short vector is dropped, because the others determine it, which leaves 3, 3, 3 and 2 bits: 11 witness bits.",
         "rows": [
           {
             "items": [
@@ -1879,19 +1879,19 @@
             "items": [
               {
                 "glyph": "1",
-                "label": "0100"
+                "label": "of 4"
               },
               {
                 "glyph": "3",
-                "label": "0001"
+                "label": "of 4"
               },
               {
                 "glyph": "0",
-                "label": "1000"
+                "label": "of 4"
               },
               {
                 "glyph": "1",
-                "label": "010"
+                "label": "of 3"
               }
             ],
             "flow": false
@@ -1899,9 +1899,10 @@
           {
             "step": {
               "icon": "eye-off",
-              "label": "drop each last bit",
+              "label": "a short vector per digit",
               "lines": [
-                "the others determine it"
+                "each with a single 1;",
+                "one bit of each is dropped"
               ]
             }
           },
@@ -1909,7 +1910,7 @@
             "items": [
               {
                 "icon": "bits",
-                "label": "010 000 100 01",
+                "label": "3 + 3 + 3 + 2 bits",
                 "sub": "11 witness bits",
                 "role": "secret"
               }
@@ -1917,7 +1918,7 @@
           }
         ]
       },
-      "figureCaption": "SDitH3-L1: blocks of 185 places and arities $(4, 4, 4, 3)$. Place 77, counting from 0, is $1 + 4 · 3 + 16 · 0 + 64 · 1$; each digit is the place of the 1 in a short vector (Algorithm 1)."
+      "figureCaption": "SDitH3-L1: blocks of 185 places and arities $(4, 4, 4, 3)$. Place 77, counting from 0, is $1 + 4 · 3 + 16 · 0 + 64 · 1$; each digit picks the place of the 1 in one short vector (Algorithm 1)."
     },
     {
       "id": "constraints",
@@ -2268,35 +2269,36 @@
       ],
       "figure": {
         "type": "scene",
-        "title": "The shape of the forgery argument",
-        "description": "The argument starts from a forger that may ask for signatures. A forgery comes either from knowing a solution of the syndrome decoding instance or from beating the soundness of the proof. The specification gives this argument and defers the formal proof to a later version.",
+        "title": "What the unforgeability statement rests on",
+        "description": "The specification assumes that syndrome decoding is hard, models the hash as a random oracle and the block cipher as an ideal cipher. Under these, it says, unforgeability follows from the soundness and the zero knowledge of the underlying proof. It defers the formal proof to a later version.",
         "rows": [
           {
-            "items": [
-              {
-                "icon": "person",
-                "label": "a forger",
-                "sub": "may ask for signatures"
-              }
-            ]
+            "step": {
+              "icon": "mountain",
+              "label": "assumed and modelled",
+              "lines": [
+                "syndrome decoding is hard",
+                "the hash: a random oracle",
+                "the cipher: an ideal cipher"
+              ]
+            }
           },
           {
             "step": {
-              "icon": "question",
-              "label": "how can it succeed?"
+              "icon": "shield",
+              "label": "the proof underneath",
+              "lines": [
+                "its soundness and",
+                "its zero knowledge"
+              ]
             }
           },
           {
             "items": [
               {
-                "icon": "mountain",
-                "label": "solve the key’s",
-                "sub": "decoding problem"
-              },
-              {
-                "icon": "shield",
-                "label": "beat the proof’s",
-                "sub": "soundness"
+                "icon": "pen",
+                "label": "unforgeability",
+                "sub": "formal proof deferred"
               }
             ]
           }
@@ -2368,8 +2370,7 @@
               "label": "run the RSD solver",
               "lines": [
                 "on the smaller instance"
-              ],
-              "role": "hash"
+              ]
             }
           },
           {
@@ -2454,8 +2455,7 @@
               "label": "↑ assumed hard",
               "lines": [
                 "from (H, y) back to such an x"
-              ],
-              "role": "hash"
+              ]
             },
             "flow": false
           }

@@ -6,7 +6,7 @@
   "icon": "cipher",
   "subject": "scheme",
   "family": "Signature from a block cipher, proved in the head",
-  "summary": "The secret is an AES key; the public key is an input and its encryption. A signature proves knowledge of the key with VOLE in the head.",
+  "summary": "The secret is an AES key; the public key is an input and its encryption. A signature proves that the signer knows the key, without showing it.",
   "scope": "Cited: the FAEST model at a pinned commit, on all twelve sets, and Assay’s generic results. The specification’s own proofs are not checked.",
   "standardisation": "Third-round candidate in NIST’s additional signatures process (May 2026). This page follows the version 3.0 specification.",
   "contentStatus": "complete",
@@ -1609,7 +1609,7 @@
               {
                 "label": "hidden index 1",
                 "length": 11,
-                "role": "public"
+                "role": "hash"
               },
               {
                 "label": "hidden index 2",
@@ -1619,7 +1619,7 @@
               {
                 "label": "hidden index 3",
                 "length": 11,
-                "role": "public"
+                "role": "hash"
               },
               {
                 "label": "hidden index 4",
@@ -1629,7 +1629,7 @@
               {
                 "label": "hidden index 5",
                 "length": 11,
-                "role": "public"
+                "role": "hash"
               },
               {
                 "label": "hidden index 6",
@@ -1639,7 +1639,7 @@
               {
                 "label": "hidden index 7",
                 "length": 11,
-                "role": "public"
+                "role": "hash"
               },
               {
                 "label": "hidden index 8",
@@ -1649,7 +1649,7 @@
               {
                 "label": "hidden index 9",
                 "length": 11,
-                "role": "public"
+                "role": "hash"
               },
               {
                 "label": "hidden index 10",
@@ -2307,8 +2307,7 @@
               "label": "↑ assumed hard",
               "lines": [
                 "from (x, y) back to a key"
-              ],
-              "role": "hash"
+              ]
             },
             "flow": false
           }

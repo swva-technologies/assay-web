@@ -8,11 +8,11 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#fbfaf7">
   <title>FAEST, explained — Assay</title>
-  <meta name="description" content="The secret is an AES key; the public key is an input and its encryption. A signature proves knowledge of the key with VOLE in the head.">
+  <meta name="description" content="The secret is an AES key; the public key is an input and its encryption. A signature proves that the signer knows the key, without showing it.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Assay, explained">
   <meta property="og:title" content="FAEST, explained — Assay">
-  <meta property="og:description" content="The secret is an AES key; the public key is an input and its encryption. A signature proves knowledge of the key with VOLE in the head.">
+  <meta property="og:description" content="The secret is an AES key; the public key is an input and its encryption. A signature proves that the signer knows the key, without showing it.">
   <meta property="og:url" content="https://swva-technologies.github.io/assay-web/schemes/faest.html">
   <meta property="og:image" content="https://swva-technologies.github.io/assay-web/social.png">
   <meta property="og:image:width" content="1200">
@@ -48,7 +48,7 @@
       <header class="page-head">
         <p class="eyebrow">Signature from a block cipher, proved in the head</p>
         <h1>FAEST</h1>
-        <p class="lede">The secret is an AES key; the public key is an input and its encryption. A signature proves knowledge of the key with VOLE in the head.</p>
+        <p class="lede">The secret is an AES key; the public key is an input and its encryption. A signature proves that the signer knows the key, without showing it.</p>
         <p class="map-meta"><span class="status status-planned">Complete</span> Follows <a href="https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/FAEST_specifications.pdf" rel="noopener noreferrer">FAEST v3: Algorithm Specifications</a>, version 3.0. Evidence from <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer">Assay at <code>c717797</code></a>. Cited: the FAEST model at a pinned commit, on all twelve sets, and Assay’s generic results. The specification’s own proofs are not checked.</p>
       </header>
       <nav class="page-jump" id="page-jump" aria-label="On this page"><ul><li><a href="#story">In pictures</a></li><li><a href="#anatomy">Sizes</a></li><li><a href="#blocks">Building blocks (16)</a></li><li><a href="#map">How they fit</a></li><li><a href="#more">More</a></li></ul></nav>
@@ -938,15 +938,15 @@
 <text class="dg-title" x="8" y="23">Challenge 3</text>
 <text class="dg-small" x="272" y="23" text-anchor="end">128 bits</text>
 <path class="dg-part dg-hash dg-tint-hash" d="M8 30H53.38V44H8z"/>
-<path class="dg-part dg-public dg-tint-public" d="M53.38 30H98.75V44H53.38z"/>
+<path class="dg-part dg-hash dg-tint-hash" d="M53.38 30H98.75V44H53.38z"/>
 <path class="dg-part dg-hash dg-tint-hash" d="M98.75 30H144.13V44H98.75z"/>
-<path class="dg-part dg-public dg-tint-public" d="M144.13 30H189.5V44H144.13z"/>
+<path class="dg-part dg-hash dg-tint-hash" d="M144.13 30H189.5V44H144.13z"/>
 <path class="dg-part dg-hash dg-tint-hash" d="M189.5 30H234.88V44H189.5z"/>
-<path class="dg-part dg-public dg-tint-public" d="M234.88 30H272V44H16.25V58H8V44H234.88z"/>
+<path class="dg-part dg-hash dg-tint-hash" d="M234.88 30H272V44H16.25V58H8V44H234.88z"/>
 <path class="dg-part dg-hash dg-tint-hash" d="M16.25 44H61.63V58H16.25z"/>
-<path class="dg-part dg-public dg-tint-public" d="M61.63 44H107V58H61.63z"/>
+<path class="dg-part dg-hash dg-tint-hash" d="M61.63 44H107V58H61.63z"/>
 <path class="dg-part dg-hash dg-tint-hash" d="M107 44H152.38V58H107z"/>
-<path class="dg-part dg-public dg-tint-public" d="M152.38 44H197.75V58H152.38z"/>
+<path class="dg-part dg-hash dg-tint-hash" d="M152.38 44H197.75V58H152.38z"/>
 <path class="dg-part dg-hash dg-tint-hash" d="M197.75 44H243.13V58H197.75z"/>
 <path class="dg-part" d="M243.13 44H272V58H243.13z"/>
 <text class="dg-part-number" x="12" y="41">1</text>
@@ -963,7 +963,7 @@
 <text class="dg-part-number" x="247.13" y="55">12</text>
 </svg>
             </div>
-            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-hash"></span>hashing and randomness</li></ul>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-hash"></span>hashing and randomness</li></ul>
             <figcaption>FAEST-128s: parts 1 to 11, of 11 bits each, name the hidden seed of each of the 11 vectors, and together they are <span class="math">Δ</span>. Part 12 is the 7 bits that grinding forces to zero.</figcaption>
           </figure></div><div class="block-text"><div class="plain"><p>The last challenge picks, for each vector, the seed that stays hidden, and those choices together are <span class="math">Δ</span>. The signer rehashes with a counter until the challenge ends in <span class="math">w<sub>grind</sub></span> zero bits and its opening is short enough. A forger has to pay the same hashes for every attempt, so this work lets the trees be smaller without making a bad challenge more likely per hash.</p></div><details class="precise" id="challenge-precise"><summary>Precisely</summary><p><span class="math">chall<sub>3</sub></span> has <span class="math">λ</span> bits. DecodeAllChall3 checks that its last <span class="math">w<sub>grind</sub></span> bits are zero and cuts the first <span class="math">λ − w<sub>grind</sub></span> into <span class="math">Δ<sub>0</sub>, …, Δ<sub>τ−1</sub></span> of <span class="math">k</span> or <span class="math">k − 1</span> bits. Rejecting openings over <span class="math">T<sub>open</sub></span> draws from the same domain and always rejects some challenges; the specification argues this only makes forgery harder, since each attempt costs a hash and is as likely to be bad as before.</p><p class="provenance">Specification: §2.1 (Optimizations 1 and 2); §5.5 (Figure 5.7); §8.2 (lines 20–29)</p></details><p class="provenance review">Not yet reviewed.</p></div></div>
           <div class="block-part in-assay" id="challenge-goals"><h5>What Assay proves or checks about it</h5><ul class="goals"><li class="goal" id="challenge-goal-grinding"><p><span class="vchip vchip-none">No evidence</span> Grinding and rejection leave the chance that one hash yields a challenge a cheater can answer as it was.</p><p class="provenance">No cited result, check or test bears on this goal yet.</p></li><li class="goal" id="challenge-goal-injective"><p><span class="vchip vchip-proved">Proved</span> Distinct grinding-valid challenges give distinct keys <span class="math">Δ</span>.</p><details class="evidence"><summary>Evidence (1)</summary><ul class="claims"><li data-claim="source:faest-delta"><span class="status status-proved">Proved</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay-faest/blob/2ce1913a0f3ce41530db696c7a9af86668edc97f/FAEST/CrtLift.lean#L198" rel="noopener noreferrer">FAEST.deltaKey_injective</a></span> <span class="decl-module">(swva-technologies/assay-faest, <code>FAEST/CrtLift.lean</code>)</span><br>Two grinding-valid challenges <span class="math">chall<sub>3</sub></span> with the same key <span class="math">Δ = W<sub>CRT</sub> · Δ′</span> are equal.</div></li></ul></details></li></ul></div>
@@ -1313,14 +1313,14 @@
 <rect class="dg-tile dg-public dg-tint-public" x="120" y="150" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="128" y="158" width="24" height="24"/>
 <text class="dg-item" x="140" y="205" text-anchor="middle">block y</text>
 </g>
-<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="230" width="256" height="44" rx="8"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="230" width="256" height="44" rx="8"/>
 <use class="dg-icon" href="#i-mountain" x="22" y="240" width="24" height="24"/>
 <text class="dg-step dg-step-label" x="156" y="249" text-anchor="middle">↑ assumed hard</text>
 <text class="dg-small" x="156" y="265" text-anchor="middle">from (x, y) back to a key</text>
 </g>
 </svg>
             </div>
-            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-hash"></span>hashing and randomness</li></ul>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-public"></span>public</li></ul>
             <figcaption>An assumption, not a result: nothing on this page proves that AES is hard to invert.</figcaption>
           </figure></div><div class="block-text"><div class="plain"><p>FAEST’s security rests on AES itself: the bound needs <span class="math">k ↦ E<sub>k</sub>(x)</span> to look random for a random key, which is implied by AES being a good pseudorandom function. No attack is known that forges without recovering the key. Assay states key recovery for a keyed function as a problem, and assumes nothing about AES.</p></div><details class="precise" id="owf-precise"><summary>Precisely</summary><p><span class="math">E<sub>128</sub>(k, x) = AES128<sub>k</sub>(x)</span>; for <span class="math">λ = 192, 256</span>, <span class="math">E<sub>λ</sub>(k, x) = AES<sub>k</sub>(x) ‖ AES<sub>k</sub>(x ⊕ 1)</span>, since one block leaves many keys; FAEST-EM uses <span class="math">E<sup>EM</sup><sub>λ</sub>(k, x) = Rijndael-λ<sub>x</sub>(k) ⊕ k</span>, an Even–Mansour construction keyed by the public <span class="math">x</span>.</p>
 <p>The proof needs the PRG security of <span class="math">E</span>; §10.2 derives it from PRF security of AES in counter mode and, for FAEST-EM, from Even–Mansour as a PRP in the ideal permutation model, and shows one-wayness (Lemma 10.1).</p><p class="provenance">Specification: §3.1 (One-Way Functions); §10.2</p></details><p class="provenance review">Not yet reviewed.</p></div></div>

@@ -273,7 +273,7 @@
           },
           {
             "title": "Run the reference beside the model",
-            "text": "A file of known answers fixes about a hundred inputs. Differential tests run the model and the reference C code on as many fresh inputs as a run asks for. Keys and signed messages must be equal, and both sides must give the same verdict on honest and on modified signatures. The C code is built with sanitizers, so a memory error stops the run.",
+            "text": "A file of known answers fixes about a hundred inputs. Differential tests run the model and the reference C code on as many fresh inputs as a run asks for. Keys and signed messages must be equal, and both sides must give the same verdict on honest and on modified signatures. The C code is meant to be built with sanitizers, so a memory error stops the run.",
             "figure": {
               "type": "scene",
               "title": "The model and the reference on the same fresh input",
@@ -878,7 +878,7 @@
       "status": "written",
       "specRef": "Assay `docs/DEVELOPMENT.md` §4.3b",
       "plain": [
-        "A file of known answers fixes a model's output on about a hundred inputs, all drawn the same way. Differential tests compare the model with the reference implementation itself, on as many fresh inputs as a run asks for. A small C driver links the reference through NIST's signature API and answers one request per line; the reference is built with AddressSanitizer and UBSan.",
+        "A file of known answers fixes a model's output on about a hundred inputs, all drawn the same way. Differential tests compare the model with the reference implementation itself, on as many fresh inputs as a run asks for. A small C driver links the reference through NIST's signature API and answers one request per line; the reference is meant to be built with AddressSanitizer and UBSan.",
         "Keys and signed messages must be equal, or both sides must fail. Verification must give the same verdict on the honest signature and on modified ones: a flipped bit of the signature, the message or the public key, a replaced byte, a truncated or extended signature, a random signature.",
         "A disagreement or a crash is a finding about the reference. It goes to the scheme's authors privately and is not published until it is disclosed."
       ],

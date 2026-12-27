@@ -8,11 +8,11 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#fbfaf7">
   <title>SDitH, explained — Assay</title>
-  <meta name="description" content="The secret is a sparse binary vector whose product with a public matrix is published. A signature proves knowledge of it with VOLE in the head.">
+  <meta name="description" content="The secret is a string of bits with very few 1s; its product with a public matrix is published. A signature proves the signer knows it, without showing it.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Assay, explained">
   <meta property="og:title" content="SDitH, explained — Assay">
-  <meta property="og:description" content="The secret is a sparse binary vector whose product with a public matrix is published. A signature proves knowledge of it with VOLE in the head.">
+  <meta property="og:description" content="The secret is a string of bits with very few 1s; its product with a public matrix is published. A signature proves the signer knows it, without showing it.">
   <meta property="og:url" content="https://swva-technologies.github.io/assay-web/schemes/sdith.html">
   <meta property="og:image" content="https://swva-technologies.github.io/assay-web/social.png">
   <meta property="og:image:width" content="1200">
@@ -42,13 +42,13 @@
     </div>
   </header>
   <main id="main">
-    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-bits" viewBox="0 0 24 24"><path d="M7 4.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M12 4.3v6.4M17 4.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M7 13.3v6.4M12 13.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M17 13.3v6.4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M7.5 12.3l3 3 6-6.3"/></symbol><symbol id="i-curve" viewBox="0 0 24 24"><path d="M4 4v16h16M5.5 16C9 4 12 20 15 12s3.5-6 4.5-6"/></symbol><symbol id="i-dice" viewBox="0 0 24 24"><path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></symbol><symbol id="i-document" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></symbol><symbol id="i-envelope" viewBox="0 0 24 24"><path d="M4.5 6h15A1.5 1.5 0 0 1 21 7.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-10A1.5 1.5 0 0 1 4.5 6zM3.5 7L12 13.5 20.5 7"/><circle cx="12" cy="16" r="1.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-envelope-open" viewBox="0 0 24 24"><path d="M3 10v9.5h18V10M3 10l9-6.5 9 6.5M3 10l9 5.5 9-5.5"/></symbol><symbol id="i-equal" viewBox="0 0 24 24"><path d="M6 9.5h12M6 14.5h12"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12C5.5 6.5 18.5 6.5 21.5 12 18.5 17.5 5.5 17.5 2.5 12zM9.2 12a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M2.5 12C5.5 6.5 18.5 6.5 21.5 12 18.5 17.5 5.5 17.5 2.5 12zM9.2 12a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M4 4l16 16"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></symbol><symbol id="i-line" viewBox="0 0 24 24"><path d="M4 4v16h16M6 17L19 6"/><circle cx="13.1" cy="11" r="1.8" fill="currentColor" stroke="none"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol><symbol id="i-mountain" viewBox="0 0 24 24"><path d="M3 19.5L9.5 7l4 7 2.5-3.5 5 9z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14.5 6L18 9.5"/></symbol><symbol id="i-person" viewBox="0 0 24 24"><path d="M8.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0M5 20c0-4.5 3-7 7-7s7 2.5 7 7"/></symbol><symbol id="i-question" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M9.3 9.6a2.8 2.8 0 1 1 3.9 2.6c-.8.5-1.2 1-1.2 2"/><circle cx="12" cy="17.2" r="1" fill="currentColor" stroke="none"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol><symbol id="i-seed" viewBox="0 0 24 24"><path d="M12 21V11M12 14c-4 0-6-2.5-6-6 4 0 6 2.5 6 6zM12 11c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6z"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3 8-7.5 9.5-4.5-1.5-7.5-5-7.5-9.5V6z"/></symbol><symbol id="i-stack" viewBox="0 0 24 24"><path d="M5 4.5h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zM5 10h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zM5 15.5h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"/></symbol><symbol id="i-stamp" viewBox="0 0 24 24"><path d="M6.5 9.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M8.8 14.1L7.5 21l4.5-2.5 4.5 2.5-1.3-6.9M9.7 9.6l1.7 1.7 3-3.2"/></symbol><symbol id="i-sum" viewBox="0 0 24 24"><path d="M17.5 6V4.5h-11L13 12l-6.5 7.5h11V18"/></symbol><symbol id="i-tree" viewBox="0 0 24 24"><path d="M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M5 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M15 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M2.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M7.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M12.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M17.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M10.8 6.6L8.2 10.4M13.2 6.6l2.6 3.8M6.3 13.9L5 17.4M7.7 13.9L9 17.4M16.3 13.9L15 17.4M17.7 13.9l1.3 3.5"/></symbol><symbol id="i-xor" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M12 3.5v17M3.5 12h17"/></symbol></defs></svg>
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-bits" viewBox="0 0 24 24"><path d="M7 4.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M12 4.3v6.4M17 4.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M7 13.3v6.4M12 13.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M17 13.3v6.4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M7.5 12.3l3 3 6-6.3"/></symbol><symbol id="i-curve" viewBox="0 0 24 24"><path d="M4 4v16h16M5.5 16C9 4 12 20 15 12s3.5-6 4.5-6"/></symbol><symbol id="i-dice" viewBox="0 0 24 24"><path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></symbol><symbol id="i-document" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></symbol><symbol id="i-envelope" viewBox="0 0 24 24"><path d="M4.5 6h15A1.5 1.5 0 0 1 21 7.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-10A1.5 1.5 0 0 1 4.5 6zM3.5 7L12 13.5 20.5 7"/><circle cx="12" cy="16" r="1.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-envelope-open" viewBox="0 0 24 24"><path d="M3 10v9.5h18V10M3 10l9-6.5 9 6.5M3 10l9 5.5 9-5.5"/></symbol><symbol id="i-equal" viewBox="0 0 24 24"><path d="M6 9.5h12M6 14.5h12"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12C5.5 6.5 18.5 6.5 21.5 12 18.5 17.5 5.5 17.5 2.5 12zM9.2 12a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M2.5 12C5.5 6.5 18.5 6.5 21.5 12 18.5 17.5 5.5 17.5 2.5 12zM9.2 12a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M4 4l16 16"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></symbol><symbol id="i-line" viewBox="0 0 24 24"><path d="M4 4v16h16M6 17L19 6"/><circle cx="13.1" cy="11" r="1.8" fill="currentColor" stroke="none"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol><symbol id="i-mountain" viewBox="0 0 24 24"><path d="M3 19.5L9.5 7l4 7 2.5-3.5 5 9z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14.5 6L18 9.5"/></symbol><symbol id="i-question" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M9.3 9.6a2.8 2.8 0 1 1 3.9 2.6c-.8.5-1.2 1-1.2 2"/><circle cx="12" cy="17.2" r="1" fill="currentColor" stroke="none"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol><symbol id="i-seed" viewBox="0 0 24 24"><path d="M12 21V11M12 14c-4 0-6-2.5-6-6 4 0 6 2.5 6 6zM12 11c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6z"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3 8-7.5 9.5-4.5-1.5-7.5-5-7.5-9.5V6z"/></symbol><symbol id="i-stack" viewBox="0 0 24 24"><path d="M5 4.5h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zM5 10h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zM5 15.5h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"/></symbol><symbol id="i-stamp" viewBox="0 0 24 24"><path d="M6.5 9.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M8.8 14.1L7.5 21l4.5-2.5 4.5 2.5-1.3-6.9M9.7 9.6l1.7 1.7 3-3.2"/></symbol><symbol id="i-sum" viewBox="0 0 24 24"><path d="M17.5 6V4.5h-11L13 12l-6.5 7.5h11V18"/></symbol><symbol id="i-tree" viewBox="0 0 24 24"><path d="M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M5 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M15 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M2.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M7.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M12.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M17.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M10.8 6.6L8.2 10.4M13.2 6.6l2.6 3.8M6.3 13.9L5 17.4M7.7 13.9L9 17.4M16.3 13.9L15 17.4M17.7 13.9l1.3 3.5"/></symbol><symbol id="i-xor" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M12 3.5v17M3.5 12h17"/></symbol></defs></svg>
     <div class="container">
       <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Schemes</a></li><li aria-current="page">SDitH</li></ol></nav>
       <header class="page-head">
         <p class="eyebrow">Code-based signature, proved in the head</p>
         <h1>SDitH</h1>
-        <p class="lede">The secret is a sparse binary vector whose product with a public matrix is published. A signature proves knowledge of it with VOLE in the head.</p>
+        <p class="lede">The secret is a string of bits with very few 1s; its product with a public matrix is published. A signature proves the signer knows it, without showing it.</p>
         <p class="map-meta"><span class="status status-planned">Complete</span> Follows <a href="https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/SDitH_specifications.pdf" rel="noopener noreferrer">The Syndrome Decoding in the Head (SD-in-the-Head) Signature Scheme: Algorithm Specifications and Supporting Documentation</a>, version 3.0. Evidence from <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer">Assay at <code>c717797</code></a>. The cited results are generic: seed trees, VOLE from seeds, linear hashes, binary fields, Fiat–Shamir and syndrome-decoding reductions, not SDitH’s own code.</p>
       </header>
       <nav class="page-jump" id="page-jump" aria-label="On this page"><ul><li><a href="#story">In pictures</a></li><li><a href="#anatomy">Sizes</a></li><li><a href="#blocks">Building blocks (16)</a></li><li><a href="#map">How they fit</a></li><li><a href="#more">More</a></li></ul></nav>
@@ -1066,8 +1066,8 @@
           <details class="layer block-fold" id="witness-how"><summary>How it works</summary>
           <div class="block-how"><div class="block-picture"><figure class="figure" id="witness-figure">
             <div class="figure-scroll">
-<svg class="diagram dg-scene" width="280" height="396" viewBox="0 0 280 396" role="img" aria-labelledby="witness-figure-title witness-figure-desc">
-<title id="witness-figure-title">One block of the secret as eleven witness bits</title><desc id="witness-figure-desc">A block of 185 places has its single 1 at position 77, counting from 0. The position is written with four digits for sizes 4, 4, 4 and 3: the digits are 1, 3, 0 and 1. Each digit becomes a short vector with a single 1 at that place: 0100, 0001, 1000 and 010. Dropping the last bit of each leaves 010, 000, 100 and 01, which are 11 witness bits.</desc>
+<svg class="diagram dg-scene" width="280" height="412" viewBox="0 0 280 412" role="img" aria-labelledby="witness-figure-title witness-figure-desc">
+<title id="witness-figure-title">One block of the secret as eleven witness bits</title><desc id="witness-figure-desc">A block of 185 places has its single 1 at place 77, counting from 0. The place is written with four digits, for short vectors of sizes 4, 4, 4 and 3: the digits are 1, 3, 0 and 1. Each digit picks the place of the single 1 in its short vector. One bit of each short vector is dropped, because the others determine it, which leaves 3, 3, 3 and 2 bits: 11 witness bits.</desc>
 <g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="73"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="120" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="140" y="34" text-anchor="middle">77</text>
 <text class="dg-item" x="140" y="63" text-anchor="middle">place of the 1</text>
@@ -1081,36 +1081,37 @@
 </g>
 <g class="dg-node"><rect class="dg-slot" x="8" y="169" width="66" height="58"/>
 <rect class="dg-tile" x="21" y="169" width="40" height="40" rx="8"/><text class="dg-glyph" x="41" y="195" text-anchor="middle">1</text>
-<text class="dg-item" x="41" y="224" text-anchor="middle">0100</text>
+<text class="dg-item" x="41" y="224" text-anchor="middle">of 4</text>
 </g>
 <g class="dg-node"><rect class="dg-slot" x="74" y="169" width="66" height="58"/>
 <rect class="dg-tile" x="87" y="169" width="40" height="40" rx="8"/><text class="dg-glyph" x="107" y="195" text-anchor="middle">3</text>
-<text class="dg-item" x="107" y="224" text-anchor="middle">0001</text>
+<text class="dg-item" x="107" y="224" text-anchor="middle">of 4</text>
 </g>
 <g class="dg-node"><rect class="dg-slot" x="140" y="169" width="66" height="58"/>
 <rect class="dg-tile" x="153" y="169" width="40" height="40" rx="8"/><text class="dg-glyph" x="173" y="195" text-anchor="middle">0</text>
-<text class="dg-item" x="173" y="224" text-anchor="middle">1000</text>
+<text class="dg-item" x="173" y="224" text-anchor="middle">of 4</text>
 </g>
 <g class="dg-node"><rect class="dg-slot" x="206" y="169" width="66" height="58"/>
 <rect class="dg-tile" x="219" y="169" width="40" height="40" rx="8"/><text class="dg-glyph" x="239" y="195" text-anchor="middle">1</text>
-<text class="dg-item" x="239" y="224" text-anchor="middle">010</text>
+<text class="dg-item" x="239" y="224" text-anchor="middle">of 3</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 231V245" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-box-2" x="12" y="249" width="256" height="44" rx="8"/>
-<use class="dg-icon" href="#i-eye-off" x="22" y="259" width="24" height="24"/>
-<text class="dg-step dg-step-label" x="156" y="268" text-anchor="middle">drop each last bit</text>
-<text class="dg-small" x="156" y="284" text-anchor="middle">the others determine it</text>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="249" width="256" height="60" rx="8"/>
+<use class="dg-icon" href="#i-eye-off" x="22" y="267" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="268" text-anchor="middle">a short vector per digit</text>
+<text class="dg-small" x="156" y="284" text-anchor="middle">each with a single 1;</text>
+<text class="dg-small" x="156" y="300" text-anchor="middle">one bit of each is dropped</text>
 </g>
-<path class="dg-arrow dg-flow" d="M140 297V311" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="315" width="264" height="73"/>
-<rect class="dg-tile dg-secret dg-tint-secret" x="120" y="315" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="128" y="323" width="24" height="24"/>
-<text class="dg-item" x="140" y="370" text-anchor="middle">010 000 100 01</text>
-<text class="dg-small" x="140" y="385" text-anchor="middle">11 witness bits</text>
+<path class="dg-arrow dg-flow" d="M140 313V327" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="331" width="264" height="73"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="120" y="331" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="128" y="339" width="24" height="24"/>
+<text class="dg-item" x="140" y="386" text-anchor="middle">3 + 3 + 3 + 2 bits</text>
+<text class="dg-small" x="140" y="401" text-anchor="middle">11 witness bits</text>
 </g>
 </svg>
             </div>
             <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li></ul>
-            <figcaption>SDitH3-L1: blocks of 185 places and arities <span class="math">(4, 4, 4, 3)</span>. Place 77, counting from 0, is <span class="math">1 + 4 · 3 + 16 · 0 + 64 · 1</span>; each digit is the place of the 1 in a short vector (Algorithm 1).</figcaption>
+            <figcaption>SDitH3-L1: blocks of 185 places and arities <span class="math">(4, 4, 4, 3)</span>. Place 77, counting from 0, is <span class="math">1 + 4 · 3 + 16 · 0 + 64 · 1</span>; each digit picks the place of the 1 in one short vector (Algorithm 1).</figcaption>
           </figure></div><div class="block-text"><div class="plain"><p>Each block of the secret has a single 1 among <span class="math">n/w</span> places. Instead of committing to all those bits, the signer writes the block as a tensor product of <span class="math">d</span> short vectors, each with a single 1, and commits only to the short vectors, dropping each one’s last bit, which the others determine. With arities <span class="math">(4, 4, 4, 3)</span>, a block costs 11 witness bits.</p></div><details class="precise" id="witness-precise"><summary>Precisely</summary><p>Each block is a tensor product <span class="math">e<sub>i</sub> = b<sub>i,1</sub> ⊗ … ⊗ b<sub>i,d</sub></span>, where <span class="math">b<sub>i,j</sub> = (b<sub>i,j,1</sub>, …, b<sub>i,j,μ<sub>j</sub>−1</sub>, 1 − Σ<sub>k</sub> b<sub>i,j,k</sub>)</span>; the witness holds the bits <span class="math">b<sub>i,j,k</sub></span>, <span class="math">|wit| = w · Σ<sub>j</sub> (μ<sub>j</sub> − 1)</span> bits. Arities of 4 rather than 2 cost a few witness bits and lower the constraint degree to <span class="math">d</span>; the specification picks <span class="math">d</span> to minimise <span class="math">|wit| + λ(d − 1)</span>, giving <span class="math">μ = (4,4,4,3)</span> or <span class="math">(4,4,4,4)</span>.</p><p class="provenance">Specification: §2.2 (SD modeling); §3.1.1 (Algorithm 1); §4.1</p></details><p class="provenance review">Not yet reviewed.</p></div></div>
           <div class="block-part in-assay" id="witness-goals"><h5>What Assay proves or checks about it</h5><p class="provenance">No goals stated for this block.</p></div>
           <div class="block-part connections"><h5>How it connects</h5><ul id="witness-links"><li><a href="#keygen">Key generation</a>, <a href="#constraints">RSD constraints</a> use it.</li></ul><p class="provenance"><a href="#map" data-on-map="witness">See it among the other blocks</a></p></div>
@@ -1307,28 +1308,27 @@
           <details class="layer block-fold" id="forgery-how"><summary>How it works</summary>
           <div class="block-how"><div class="block-picture"><figure class="figure" id="forgery-figure">
             <div class="figure-scroll">
-<svg class="diagram dg-scene" width="280" height="246" viewBox="0 0 280 246" role="img" aria-labelledby="forgery-figure-title forgery-figure-desc">
-<title id="forgery-figure-title">The shape of the forgery argument</title><desc id="forgery-figure-desc">The argument starts from a forger that may ask for signatures. A forgery comes either from knowing a solution of the syndrome decoding instance or from beating the soundness of the proof. The specification gives this argument and defers the formal proof to a later version.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="73"/>
-<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-person" x="128" y="16" width="24" height="24"/>
-<text class="dg-item" x="140" y="63" text-anchor="middle">a forger</text>
-<text class="dg-small" x="140" y="78" text-anchor="middle">may ask for signatures</text>
+<svg class="diagram dg-scene" width="280" height="269" viewBox="0 0 280 269" role="img" aria-labelledby="forgery-figure-title forgery-figure-desc">
+<title id="forgery-figure-title">What the unforgeability statement rests on</title><desc id="forgery-figure-desc">The specification assumes that syndrome decoding is hard, models the hash as a random oracle and the block cipher as an ideal cipher. Under these, it says, unforgeability follows from the soundness and the zero knowledge of the underlying proof. It defers the formal proof to a later version.</desc>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="8" width="256" height="76" rx="8"/>
+<use class="dg-icon" href="#i-mountain" x="22" y="34" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="27" text-anchor="middle">assumed and modelled</text>
+<text class="dg-small" x="156" y="43" text-anchor="middle">syndrome decoding is hard</text>
+<text class="dg-small" x="156" y="59" text-anchor="middle">the hash: a random oracle</text>
+<text class="dg-small" x="156" y="75" text-anchor="middle">the cipher: an ideal cipher</text>
 </g>
-<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-box-2" x="12" y="103" width="256" height="40" rx="8"/>
-<use class="dg-icon" href="#i-question" x="22" y="111" width="24" height="24"/>
-<text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">how can it succeed?</text>
+<path class="dg-arrow dg-flow" d="M140 88V102" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="106" width="256" height="60" rx="8"/>
+<use class="dg-icon" href="#i-shield" x="22" y="124" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="125" text-anchor="middle">the proof underneath</text>
+<text class="dg-small" x="156" y="141" text-anchor="middle">its soundness and</text>
+<text class="dg-small" x="156" y="157" text-anchor="middle">its zero knowledge</text>
 </g>
-<path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="132" height="73"/>
-<rect class="dg-tile" x="54" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-mountain" x="62" y="173" width="24" height="24"/>
-<text class="dg-item" x="74" y="220" text-anchor="middle">solve the key’s</text>
-<text class="dg-small" x="74" y="235" text-anchor="middle">decoding problem</text>
-</g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="165" width="132" height="73"/>
-<rect class="dg-tile" x="186" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-shield" x="194" y="173" width="24" height="24"/>
-<text class="dg-item" x="206" y="220" text-anchor="middle">beat the proof’s</text>
-<text class="dg-small" x="206" y="235" text-anchor="middle">soundness</text>
+<path class="dg-arrow dg-flow" d="M140 170V184" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="188" width="264" height="73"/>
+<rect class="dg-tile" x="120" y="188" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-pen" x="128" y="196" width="24" height="24"/>
+<text class="dg-item" x="140" y="243" text-anchor="middle">unforgeability</text>
+<text class="dg-small" x="140" y="258" text-anchor="middle">formal proof deferred</text>
 </g>
 </svg>
             </div>
@@ -1359,7 +1359,7 @@
 <text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">permute columns, drop rows</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="165" width="256" height="44" rx="8"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="165" width="256" height="44" rx="8"/>
 <use class="dg-icon" href="#i-question" x="22" y="175" width="24" height="24"/>
 <text class="dg-step dg-step-label" x="156" y="184" text-anchor="middle">run the RSD solver</text>
 <text class="dg-small" x="156" y="200" text-anchor="middle">on the smaller instance</text>
@@ -1372,7 +1372,7 @@
 </g>
 </svg>
             </div>
-            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-hash"></span>hashing and randomness</li><li><span class="swatch swatch-proof"></span>checks</li></ul>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-proof"></span>checks</li></ul>
             <figcaption>The reduction of Theorem 5.1. It relates the two problems; it does not show that either is hard.</figcaption>
           </figure></div><div class="block-text"><div class="plain"><p>The keys are instances of regular syndrome decoding. The specification’s Theorem 5.1 shows that a solver for it would also solve ordinary syndrome decoding with a little more redundancy, losing a factor that the parameters compensate. One step of its proof is heuristic; Assay proves the reduction with an exact additive term instead.</p></div><details class="precise" id="regular-precise"><summary>Precisely</summary><p>Theorem 5.1: for <span class="math">k<sub>sd</sub> ≤ k<sub>rsd</sub> ≤ n − w log<sub>2</sub>(n/w) − log<sub>2</sub> θ</span>, an RSD solver with success <span class="math">ε<sub>rsd</sub></span> gives an SD solver on <span class="math">(n, k<sub>sd</sub>, w)</span> with <span class="math">ε<sub>sd</sub> ≥ e<sup>−1/θ</sup> (n/w)<sup>w</sup> / binom{n}{w} · ε<sub>rsd</sub></span>: permute the columns, drop <span class="math">k<sub>rsd</sub> − k<sub>sd</sub></span> rows, solve, and keep the answer if it satisfies the dropped rows. The factor <span class="math">e<sup>−1/θ</sup></span> is the specification’s heuristic estimate that the answer is unique.</p>
 <p>Assay proves, for uniform matrices, <span class="math">(n/w)<sup>w</sup> / binom{n}{w} · (ε<sub>rsd</sub> − δ) ≤ ε<sub>sd</sub></span> with <span class="math">δ = (R − 1)/2<sup>n−k<sub>rsd</sub></sup></span> and <span class="math">R = (n/w)<sup>w</sup></span> regular vectors; under the rule above <span class="math">δ &lt; 1/θ</span>. Separately, SD with a uniform matrix reduces to RSD with a systematic one, as the keys are drawn, losing also <span class="math">1/p</span> for <span class="math">p</span> the probability that a uniform square matrix is invertible.</p><p class="provenance">Specification: §5.1 (Theorem 5.1); §4.1</p></details><p class="provenance review">Not yet reviewed.</p></div></div>
@@ -1408,14 +1408,14 @@
 <rect class="dg-tile dg-public dg-tint-public" x="120" y="165" width="40" height="40" rx="8"/><text class="dg-glyph" x="140" y="191" text-anchor="middle">y</text>
 <text class="dg-item" x="140" y="220" text-anchor="middle">syndrome y</text>
 </g>
-<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="245" width="256" height="44" rx="8"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="245" width="256" height="44" rx="8"/>
 <use class="dg-icon" href="#i-mountain" x="22" y="255" width="24" height="24"/>
 <text class="dg-step dg-step-label" x="156" y="264" text-anchor="middle">↑ assumed hard</text>
 <text class="dg-small" x="156" y="280" text-anchor="middle">from (H, y) back to such an x</text>
 </g>
 </svg>
             </div>
-            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-hash"></span>hashing and randomness</li></ul>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-public"></span>public</li></ul>
             <figcaption>An assumption, not a result: nothing on this page proves that syndrome decoding is hard.</figcaption>
           </figure></div><div class="block-text"><p class="builds-on">Builds on <a href="../concepts/syndrome-decoding.html">Syndrome decoding</a>, explained on its own page.</p><div class="plain"><p>Syndrome decoding for random binary codes has been attacked since Prange in the 1960s, through Stern, Dumer and the memory-hungry algorithms after 2010. The parameters are chosen so that the best known attacks on the corresponding unstructured instance cost more than the target, plus the reduction’s loss. Assay states the problems and reductions, and assumes neither hard.</p></div><details class="precise" id="sd-precise"><summary>Precisely</summary><p><span class="math">k<sub>sd</sub> = n − ⌈log<sub>2</sub> binom{n}{w}⌉</span>, the largest SD dimension of density at most 1. For <span class="math">λ′ ∈ {143, 207, 272}</span> the best binary SD attacks on <span class="math">(n, k<sub>sd</sub>, w)</span> must cost more than <span class="math">λ′ + log<sub>2</sub>(binom{n}{w} / (n/w)<sup>w</sup>) + 1/(θ ln 2)</span> bits, estimated with the Syndrome Decoding Estimator, a logarithmic memory-access cost and memory up to <span class="math">2<sup>143</sup></span> (category I) or <span class="math">2<sup>160</sup></span> (III, V).</p><p class="provenance">Specification: §4.1 (RSD parameters; equation (10)); §5.2</p></details><p class="provenance review">Not yet reviewed.</p></div></div>
           <div class="block-part in-assay" id="sd-goals"><h5>What Assay proves or checks about it</h5><ul class="goals"><li class="goal" id="sd-goal-hard"><p><span class="vchip vchip-none">No evidence</span> The best known attacks on the corresponding SD instances cost more than the target plus the reduction’s loss.</p><p class="provenance">No cited result, check or test bears on this goal yet.</p></li></ul></div>
