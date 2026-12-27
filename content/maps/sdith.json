@@ -327,6 +327,810 @@
       }
     ]
   },
+  "story": {
+    "intro": "SDitH in three acts. Each step is one picture; the blocks named under a step are explained further down the page.",
+    "acts": [
+      {
+        "id": "keys",
+        "title": "Make keys",
+        "summary": "The signer picks a secret string of bits with a single 1 in each block, multiplies it by a large public matrix, and publishes the short result.",
+        "steps": [
+          {
+            "title": "Draw a secret with one 1 in each block",
+            "text": "The signer draws a secret vector $x$ of bits. It is cut into $w$ blocks of equal length, and each block holds exactly one 1. A vector of this shape is called *regular*.",
+            "figure": {
+              "type": "bits",
+              "title": "A toy regular vector",
+              "description": "A toy secret of 12 bits, cut into three blocks of four bits. Each block holds exactly one 1: block 1 is 0100, block 2 is 0001 and block 3 is 1000.",
+              "unit": "bit",
+              "scale": 20,
+              "fields": [
+                {
+                  "label": "block 1",
+                  "length": 4,
+                  "value": "0100",
+                  "role": "secret"
+                },
+                {
+                  "label": "block 2",
+                  "length": 4,
+                  "value": "0001",
+                  "role": "secret"
+                },
+                {
+                  "label": "block 3",
+                  "length": 4,
+                  "value": "1000",
+                  "role": "secret"
+                }
+              ]
+            },
+            "exact": [
+              "ExpandWitness draws $w$ positions in $\\{0, …, m − 1\\}$ with $m = n/w$ from a seed, and $x$ is the concatenation of the $w$ blocks with a single 1 at those positions (§3.1.1, Algorithm 1). In SDitH3-L1, $x$ has 10,360 bits in 56 blocks of 185."
+            ],
+            "blocks": [
+              "keygen",
+              "witness"
+            ]
+          },
+          {
+            "title": "Multiply it by a public matrix",
+            "text": "A second seed is stretched into a large random binary matrix, which gives the parity-check matrix $H$. The signer multiplies: $y = Hx$, the *syndrome* of $x$. It is much shorter than $x$.",
+            "figure": {
+              "type": "scene",
+              "title": "Computing the syndrome",
+              "description": "The secret vector x and the public matrix H, which is stretched from a seed, are multiplied. The result is the syndrome y, which is public.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "glyph": "x",
+                      "label": "secret x",
+                      "sub": "regular",
+                      "role": "secret"
+                    },
+                    {
+                      "icon": "grid",
+                      "label": "matrix H",
+                      "sub": "from a seed",
+                      "role": "public"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "grid",
+                    "label": "multiply",
+                    "lines": [
+                      "y = H · x, bits added modulo 2"
+                    ]
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "glyph": "y",
+                      "label": "syndrome y",
+                      "sub": "n − k bits",
+                      "role": "public"
+                    }
+                  ]
+                }
+              ]
+            },
+            "exact": [
+              "ExpandH gives $H′$ from $seed_{pk}$, and $H$ is $H′$ beside an identity matrix of size $n − k$ (standard form); $y = Hx ∈ F_2^{n−k}$ (§3.1.1, Algorithm 2). In SDitH3-L1, $y$ has 432 bits."
+            ],
+            "blocks": [
+              "keygen"
+            ]
+          },
+          {
+            "title": "Publish the seed and the syndrome",
+            "text": "The public key is the matrix’s seed and $y$; the signer keeps $x$. Forging should take finding a regular $x$ with $Hx = y$, which is the regular syndrome decoding problem. That it is hard for these sizes is an assumption, not a theorem.",
+            "figure": {
+              "type": "scene",
+              "title": "Who holds what after key generation",
+              "description": "Two columns, the signer and anyone else. The signer holds the secret vector x and sends the public key, the seed of the matrix and the syndrome y, to everyone.",
+              "columns": [
+                {
+                  "id": "signer",
+                  "label": "Signer",
+                  "role": "secret"
+                },
+                {
+                  "id": "anyone",
+                  "label": "Anyone",
+                  "role": "public"
+                }
+              ],
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "at": "signer",
+                      "glyph": "x",
+                      "label": "secret x",
+                      "role": "secret"
+                    }
+                  ]
+                },
+                {
+                  "send": {
+                    "from": "signer",
+                    "to": "anyone",
+                    "icon": "lock",
+                    "label": "public key",
+                    "sub": "(seed, y)",
+                    "role": "public"
+                  }
+                }
+              ]
+            },
+            "blocks": [
+              "regular",
+              "sd"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sign",
+        "title": "Sign",
+        "summary": "A signature is a proof that the signer knows the secret, bound to the message. The signer commits to the secret as lines, a hash challenges it three times, and it opens the lines at one point.",
+        "steps": [
+          {
+            "title": "Commit to seeds with one tree",
+            "text": "The signer draws a fresh salt and a root seed, and grows the root into one tree of seeds. The leaves are dealt in turn to $τ$ repetitions, $N$ seeds each. One hash of the leaves’ commitments fixes every seed before any challenge is known.",
+            "analogy": "A sealed envelope: what is inside is fixed once it is sealed, and nobody reads it until it is opened. Here the seal is a hash.",
+            "figure": {
+              "type": "scene",
+              "title": "Committing to seeds through one tree",
+              "description": "One random root seed is grown into a tree. Its leaves are tau times N seeds, which stay secret. A hash of the leaves’ commitments gives one short commitment.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "seed",
+                      "label": "one root seed",
+                      "sub": "and a salt",
+                      "role": "secret"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "tree",
+                    "label": "grow one tree",
+                    "lines": [
+                      "its leaves go to τ repetitions"
+                    ]
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "seed",
+                      "label": "τ × N seeds",
+                      "sub": "secret",
+                      "role": "secret"
+                    },
+                    {
+                      "icon": "envelope",
+                      "label": "commitment",
+                      "sub": "one hash",
+                      "role": "hash"
+                    }
+                  ]
+                }
+              ]
+            },
+            "blocks": [
+              "bavc"
+            ]
+          },
+          {
+            "title": "Turn the seeds into lines",
+            "text": "Each repetition stretches its seeds into random strings and adds them up twice, plainly and weighted by each seed’s label. The two sums are a line. Published corrections give all $τ$ lines one slope and put the witness on the merged line.",
+            "figure": {
+              "type": "scene",
+              "title": "From seeds to one line that carries the witness",
+              "description": "Each repetition adds up the strings stretched from its seeds in two ways, which gives a line. The signer publishes corrections, and the tau lines merge into one line over a large field whose constant term is the witness.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "seed",
+                      "label": "N seeds",
+                      "sub": "per repetition",
+                      "role": "secret"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "sum",
+                    "label": "add them up twice",
+                    "lines": [
+                      "plainly, and weighted by label"
+                    ]
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "line",
+                      "label": "τ small lines",
+                      "sub": "slope · X + v",
+                      "role": "secret"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "xor",
+                    "label": "publish corrections",
+                    "lines": [
+                      "one slope for all; the witness"
+                    ],
+                    "role": "public"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "line",
+                      "label": "one long line",
+                      "sub": "witness + r · X",
+                      "role": "secret"
+                    }
+                  ]
+                }
+              ]
+            },
+            "exact": [
+              "BLC.Commit: $r^{(e)}_{acc} = Σ_i r^{(e)}_{rnd,i}$ and $r^{(e)}_{base} = Σ_i ϕ_{Gray}(i) · r^{(e)}_{rnd,i}$; the corrections are $r^{(0)}_{acc} − r^{(e)}_{acc}$ for $e > 0$ and $Δ_{wit} = wit − r_{wit}$; the committed lines are $P_{wit}(X) = wit + r_{base,wit} · X$ and $P_{rnd}(X) = r_{rnd} + r_{base,rnd} · X$ over $F_{2^λ}$ (§3.2.5, Algorithm 10)."
+            ],
+            "blocks": [
+              "lines",
+              "merge",
+              "witness"
+            ]
+          },
+          {
+            "title": "Challenge 1: do the lines share a slope?",
+            "text": "A hash of the commitment and the corrections gives a random matrix $M$. The signer applies it to every line. The result for the shared slope goes into the signature, and the results for the other terms go into the next hash.",
+            "figure": {
+              "type": "scene",
+              "title": "The first challenge and the consistency check",
+              "description": "Two columns, the signer and the hash. The signer feeds the commitment and the corrections to the hash, which returns a random matrix M. The signer then applies M to every line.",
+              "columns": [
+                {
+                  "id": "signer",
+                  "label": "Signer",
+                  "role": "secret"
+                },
+                {
+                  "id": "hash",
+                  "label": "Hash",
+                  "role": "hash"
+                }
+              ],
+              "rows": [
+                {
+                  "send": {
+                    "from": "signer",
+                    "to": "hash",
+                    "icon": "envelope",
+                    "label": "commitment",
+                    "sub": "and corrections",
+                    "role": "hash"
+                  }
+                },
+                {
+                  "send": {
+                    "from": "hash",
+                    "to": "signer",
+                    "icon": "dice",
+                    "label": "matrix M",
+                    "sub": "challenge 1",
+                    "role": "hash"
+                  }
+                },
+                {
+                  "step": {
+                    "label": "apply M",
+                    "lines": [
+                      "to every line"
+                    ],
+                    "role": "proof",
+                    "at": "signer"
+                  }
+                }
+              ]
+            },
+            "exact": [
+              "$h_{aux} = Hash_{aux}(h_{com}, aux[1], …, aux[τ − 1])$ expands to $M$; $α′_{plain}$ is the check matrix times $r^{(0)}_{acc}$ and is sent, $α′_{base}$ is the check matrix times the $r^{(e)}_{base}$, and $h_{lines} = Hash_{lines}(h_{aux}, α′_{plain}, α′_{base}, Δ_{wit})$ (§3.2.5, Algorithm 10)."
+            ],
+            "blocks": [
+              "consistency",
+              "fiat-shamir"
+            ]
+          },
+          {
+            "title": "Challenge 2: combine the equations",
+            "text": "“$x$ is regular and $Hx = y$” is written as polynomial equations in the witness bits. The second hash gives random weights that combine them into one. Evaluated on the lines, the combination is a polynomial $P_α$ whose constant term is zero when the equations hold. The signer adds a random mask and keeps its coefficients for the signature.",
+            "analogy": "Checking a long calculation by redoing it at one spot that the person who wrote it could not predict.",
+            "figure": {
+              "type": "scene",
+              "title": "The second challenge and the combined polynomial",
+              "description": "Two columns, the signer and the hash. The signer feeds the digest of its lines to the hash, which returns random weights. The signer combines the equations with those weights, evaluates the combination on its lines and masks it, which gives the polynomial P alpha.",
+              "columns": [
+                {
+                  "id": "signer",
+                  "label": "Signer",
+                  "role": "secret"
+                },
+                {
+                  "id": "hash",
+                  "label": "Hash",
+                  "role": "hash"
+                }
+              ],
+              "rows": [
+                {
+                  "send": {
+                    "from": "signer",
+                    "to": "hash",
+                    "icon": "envelope",
+                    "label": "digest of the lines",
+                    "role": "hash"
+                  }
+                },
+                {
+                  "send": {
+                    "from": "hash",
+                    "to": "signer",
+                    "icon": "dice",
+                    "label": "weights γ",
+                    "sub": "challenge 2",
+                    "role": "hash"
+                  }
+                },
+                {
+                  "step": {
+                    "label": "build Pα",
+                    "lines": [
+                      "weighted sum",
+                      "on the lines,",
+                      "plus a mask"
+                    ],
+                    "role": "proof",
+                    "at": "signer"
+                  }
+                }
+              ]
+            },
+            "exact": [
+              "$(γ, γ′)$ = ExpandBatchingChallenge$(h_{lines})$, and $P_α(X) = P_0(X) · X + Σ_j γ_j f_j(P_1(X), …, P_{|wit|}(X))$ has degree at most $d$, with $P_0$ the mask built from $P_{rnd}$. Its constant term is $Σ_j γ_j f_j(wit)$, so $P_α = Σ_{0<i≤d} α_i X^i$ for an honest signer (§3.1.2; §3.2.6, Algorithm 19)."
+            ],
+            "blocks": [
+              "constraints",
+              "piop",
+              "fields"
+            ]
+          },
+          {
+            "title": "Challenge 3: pick the point Δ",
+            "text": "The third hash takes the public key, the lines’ digest, the coefficients of $P_α$ and the message. It picks one leaf of each repetition to stay hidden, and those choices together fix the point $Δ$. The signer rehashes with a counter until some extra bits are zero and the opening is short enough.",
+            "figure": {
+              "type": "scene",
+              "title": "The third challenge",
+              "description": "Two columns, the signer and the hash. The signer feeds the coefficients of P alpha and the message to the hash, with the public key and the digest of the lines. The hash returns the hidden leaf of each repetition, which together fix the point Delta.",
+              "columns": [
+                {
+                  "id": "signer",
+                  "label": "Signer",
+                  "role": "secret"
+                },
+                {
+                  "id": "hash",
+                  "label": "Hash",
+                  "role": "hash"
+                }
+              ],
+              "rows": [
+                {
+                  "send": {
+                    "from": "signer",
+                    "to": "hash",
+                    "icon": "document",
+                    "label": "coefficients, message",
+                    "sub": "with pk and the lines’ digest",
+                    "role": "proof"
+                  }
+                },
+                {
+                  "send": {
+                    "from": "hash",
+                    "to": "signer",
+                    "icon": "dice",
+                    "label": "hidden leaves",
+                    "sub": "challenge 3: they fix Δ",
+                    "role": "hash"
+                  }
+                },
+                {
+                  "step": {
+                    "label": "retry with",
+                    "lines": [
+                      "a counter until",
+                      "it is accepted"
+                    ],
+                    "role": "hash",
+                    "at": "signer"
+                  }
+                }
+              ]
+            },
+            "exact": [
+              "$h_{piop} = Hash_{piop}(pk, h_{lines}, α_1, …, α_d, msg)$. ExpandEvaluationChallenge$(h_{piop}, ctr)$ gives $i^{*(0)}, …, i^{*(τ−1)}$ and a $w_{pow}$-bit $v_{pow}$; $Δ_{inv} = ψ(i^{*(0)}, …, i^{*(τ−1)})$ and $Δ = Δ_{inv}^{−1}$. The counter grows until $v_{pow} = 0$, $Δ_{inv} ≠ 0$ and the opening has at most $T_{open}$ nodes (§3.2.5, Algorithm 11)."
+            ],
+            "blocks": [
+              "challenge",
+              "fiat-shamir"
+            ]
+          },
+          {
+            "title": "Open every seed but one per repetition",
+            "text": "The signer publishes the tree nodes from which every seed but the hidden ones can be regrown, and the commitments of the hidden leaves. The signature is the salt, the third hash, the corrections, this opening and all coefficients of $P_α$ but the first.",
+            "figure": {
+              "type": "scene",
+              "title": "Opening the tree and assembling the signature",
+              "description": "The signer opens the tree: it publishes the nodes that give back every seed except the hidden ones. With the salt, the third hash, the corrections and the coefficients, the opening forms the signature.",
+              "rows": [
+                {
+                  "step": {
+                    "icon": "envelope-open",
+                    "label": "open the tree",
+                    "lines": [
+                      "every seed but the hidden ones"
+                    ],
+                    "role": "hash"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "seed",
+                      "label": "tree nodes",
+                      "sub": "and counter",
+                      "role": "hash"
+                    },
+                    {
+                      "icon": "bits",
+                      "label": "corrections",
+                      "role": "public"
+                    },
+                    {
+                      "icon": "curve",
+                      "label": "coefficients",
+                      "sub": "of Pα",
+                      "role": "proof"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "stamp",
+                    "label": "the signature",
+                    "lines": [
+                      "with the salt and third hash"
+                    ]
+                  }
+                }
+              ]
+            },
+            "exact": [
+              "$σ = salt ‖ h_{piop} ‖ aux ‖ pdecom ‖ (α_2, …, α_d)$, with $aux$ the corrections, $α′_{plain}$ and $Δ_{wit}$, and $pdecom$ the counter, the sibling nodes padded to $T_{open} · λ$ bits and the $τ$ hidden leaves’ commitments (§3.1.2, Algorithm 3; Algorithms 8 and 11)."
+            ],
+            "blocks": [
+              "bavc",
+              "sign"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "verify",
+        "title": "Verify",
+        "summary": "The verifier never sees the hidden seeds. It regrows the others, which gives it one point of each line, redoes the checks at that point and compares one hash.",
+        "steps": [
+          {
+            "title": "Regrow the seeds, get one point of each line",
+            "text": "From the third hash and the counter the verifier recomputes which leaves are hidden, and $Δ$. It regrows every other seed from the opening. With all seeds but one, it can compute each small line at exactly one place, the hidden seed’s label; merged and corrected, these give the signer’s lines at $Δ$.",
+            "figure": {
+              "type": "scene",
+              "title": "Rebuilding one point of each line from the opening",
+              "description": "From the opened tree nodes and the third hash, the verifier regrows every seed except the hidden ones. From them it computes two things: the value of the signer’s lines at the point Delta, and the commitment the signer must have made.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "envelope-open",
+                      "label": "opened nodes",
+                      "role": "hash"
+                    },
+                    {
+                      "icon": "dice",
+                      "label": "third hash",
+                      "sub": "gives Δ",
+                      "role": "hash"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "tree",
+                    "label": "regrow the tree",
+                    "lines": [
+                      "all seeds but the hidden ones"
+                    ]
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "glyph": "Δ",
+                      "label": "lines at Δ",
+                      "sub": "one point each",
+                      "role": "public"
+                    },
+                    {
+                      "icon": "envelope",
+                      "label": "commitment",
+                      "sub": "recomputed",
+                      "role": "hash"
+                    }
+                  ]
+                }
+              ]
+            },
+            "exact": [
+              "BLC.RecomputeEvaluation: for each $e$, $r_{share}[e] = Σ_{i ≠ i^*[e]} (ϕ_{Gray}(i^*[e]) − ϕ_{Gray}(i)) · r_{rnd,i}$, corrected by $aux[e]$ times the hidden label for $e > 0$; then $p_{wit} = Δ_{wit} + Δ · r_{eval,wit}$ and $p_{rnd} = Δ · r_{eval,rnd}$. It rejects when $v_{pow} ≠ 0$ or $Δ_{inv} = 0$ (§3.2.5, Algorithm 12)."
+            ],
+            "blocks": [
+              "bavc",
+              "lines",
+              "merge",
+              "challenge"
+            ]
+          },
+          {
+            "title": "Redo the consistency check",
+            "text": "The verifier recomputes the matrix $M$ and applies it to its own values. With the signer’s value for the shared slope, from the signature, it works out what the signer must have fed to the second hash, and so recomputes the digest of the lines.",
+            "figure": {
+              "type": "scene",
+              "title": "Recomputing the digest of the lines",
+              "description": "The verifier recomputes the matrix M from the commitment and the corrections, applies it to its values at the point Delta, subtracts the signer’s slope value times the point, and hashes the result into the digest of the lines.",
+              "rows": [
+                {
+                  "step": {
+                    "icon": "hash",
+                    "label": "matrix M again",
+                    "lines": [
+                      "from commitment and corrections"
+                    ],
+                    "role": "hash"
+                  }
+                },
+                {
+                  "step": {
+                    "icon": "equal",
+                    "label": "apply M to its values",
+                    "lines": [
+                      "subtract the slope part"
+                    ],
+                    "role": "proof"
+                  }
+                },
+                {
+                  "step": {
+                    "icon": "hash",
+                    "label": "digest of the lines",
+                    "lines": [
+                      "as the signer hashed it"
+                    ],
+                    "role": "hash"
+                  }
+                }
+              ]
+            },
+            "exact": [
+              "$α′_{eval}$ is the check matrix times the verifier’s matrix $Q$ of shares, $α′_{base} = α′_{eval} − α′_{plain} · Δ_{inv}$, and $h_{lines}$ is recomputed from them (§3.2.5, Algorithm 12)."
+            ],
+            "blocks": [
+              "consistency"
+            ]
+          },
+          {
+            "title": "Evaluate the equations at Δ and compare",
+            "text": "The verifier evaluates the combined equations on its values at $Δ$, which gives $P_α(Δ)$, and solves for the one coefficient the signature leaves out. It hashes the public key, the lines’ digest, all the coefficients and the message, and accepts exactly when the result is the third hash in the signature.",
+            "figure": {
+              "type": "scene",
+              "title": "Recovering the missing coefficient and comparing hashes",
+              "description": "The verifier evaluates the combined equations at Delta, solves for the missing first coefficient, hashes all the coefficients with the public key, the digest of the lines and the message, and accepts if the result equals the third hash from the signature.",
+              "rows": [
+                {
+                  "step": {
+                    "icon": "curve",
+                    "label": "evaluate at Δ",
+                    "lines": [
+                      "recover the first coefficient"
+                    ],
+                    "role": "proof"
+                  }
+                },
+                {
+                  "step": {
+                    "icon": "hash",
+                    "label": "hash the coefficients",
+                    "lines": [
+                      "with pk, digest and message"
+                    ],
+                    "role": "hash"
+                  }
+                },
+                {
+                  "step": {
+                    "icon": "check",
+                    "label": "equals the third hash?",
+                    "lines": [
+                      "then accept"
+                    ],
+                    "role": "proof"
+                  }
+                }
+              ]
+            },
+            "exact": [
+              "$p_α$ = PIOP.Verifier.Run$(Δ, p_{wit}, p_{rnd}, h_{lines}, (H′, y))$, $α_1 = Δ^{−1}(p_α − Σ_{i=2}^{d} α_i Δ^i)$, and the verifier accepts when $Hash_{piop}(pk, h_{lines}, α_1, …, α_d, msg) = h_{piop}$ (§3.1.3, Algorithm 4)."
+            ],
+            "blocks": [
+              "piop",
+              "verify"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "anatomy": {
+    "intro": "All three strings drawn to one scale, so the lengths compare honestly. Most of a signature is the opened tree nodes and the corrections; the keys are slivers.",
+    "unit": "byte",
+    "perRow": 512,
+    "strings": [
+      {
+        "id": "public-key",
+        "label": "Public key",
+        "check": "sdith-public-key-size",
+        "parts": [
+          {
+            "key": "seed",
+            "label": "Seed of the matrix",
+            "text": "$λ$ bits that expand to $H′$",
+            "role": "public",
+            "block": "keygen"
+          },
+          {
+            "key": "syndrome",
+            "label": "Syndrome y",
+            "text": "$y = Hx$, $n − k$ bits",
+            "role": "public",
+            "block": "keygen"
+          }
+        ]
+      },
+      {
+        "id": "secret-key",
+        "label": "Secret key",
+        "check": "sdith-secret-key-size",
+        "parts": [
+          {
+            "key": "seed",
+            "label": "Seed of the matrix",
+            "text": "the same seed as in the public key",
+            "role": "public",
+            "block": "keygen"
+          },
+          {
+            "key": "syndrome",
+            "label": "Syndrome y",
+            "text": "the same $y$ as in the public key",
+            "role": "public",
+            "block": "keygen"
+          },
+          {
+            "key": "witness",
+            "label": "Witness",
+            "text": "the compressed secret $x$, filled up to whole bytes",
+            "role": "secret",
+            "block": "witness"
+          }
+        ]
+      },
+      {
+        "id": "signature",
+        "label": "Signature",
+        "check": "sdith-signature-size",
+        "parts": [
+          {
+            "key": "salt",
+            "label": "Salt",
+            "text": "$λ$ fresh random bits that separate this signature from every other",
+            "role": "hash",
+            "block": "fiat-shamir"
+          },
+          {
+            "key": "hash",
+            "label": "Third hash",
+            "text": "$h_{piop}$, which gives the hidden leaves and $Δ$; the verifier recomputes it",
+            "role": "hash",
+            "block": "challenge"
+          },
+          {
+            "key": "corrections",
+            "label": "Slope corrections",
+            "text": "$τ − 1$ vectors that give every small line the first one’s slope",
+            "role": "public",
+            "block": "merge"
+          },
+          {
+            "key": "consistency",
+            "label": "Consistency value",
+            "text": "$α′_{plain}$, the check matrix applied to the shared slope",
+            "role": "proof",
+            "block": "consistency"
+          },
+          {
+            "key": "witness",
+            "label": "Witness correction",
+            "text": "$Δ_{wit}$, the witness added to a committed random string",
+            "role": "public",
+            "block": "merge"
+          },
+          {
+            "key": "counter",
+            "label": "Counter",
+            "text": "the count of rehashes that produced the accepted challenge",
+            "role": "hash",
+            "block": "challenge"
+          },
+          {
+            "key": "nodes",
+            "label": "Tree nodes",
+            "text": "at most $T_{open}$ nodes that give back every seed but the hidden ones, padded with zeros",
+            "role": "hash",
+            "block": "bavc"
+          },
+          {
+            "key": "commitments",
+            "label": "Hidden commitments",
+            "text": "the commitments of the $τ$ hidden leaves",
+            "role": "hash",
+            "block": "bavc"
+          },
+          {
+            "key": "coefficients",
+            "label": "Coefficients",
+            "text": "$α_2, …, α_d$ of the masked polynomial $P_α$",
+            "role": "proof",
+            "block": "piop"
+          }
+        ]
+      }
+    ]
+  },
   "lanes": [
     {
       "id": "algorithms",
@@ -374,7 +1178,58 @@
           "text": "The secret key has the size Table 4 lists for each parameter set.",
           "check": "sdith-secret-key-size"
         }
-      ]
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Key generation: what is kept and what is published",
+        "description": "Two columns, the signer and anyone else. The signer draws a regular secret x, computes the syndrome y as the product of the matrix H and x, keeps x, and sends the seed of the matrix and y to everyone as the public key.",
+        "columns": [
+          {
+            "id": "signer",
+            "label": "Signer",
+            "role": "secret"
+          },
+          {
+            "id": "anyone",
+            "label": "Anyone",
+            "role": "public"
+          }
+        ],
+        "rows": [
+          {
+            "items": [
+              {
+                "at": "signer",
+                "glyph": "x",
+                "label": "secret x",
+                "sub": "one 1 per block",
+                "role": "secret"
+              }
+            ]
+          },
+          {
+            "step": {
+              "label": "y = H · x",
+              "lines": [
+                "for a matrix H",
+                "from a seed"
+              ],
+              "at": "signer"
+            }
+          },
+          {
+            "send": {
+              "from": "signer",
+              "to": "anyone",
+              "icon": "lock",
+              "label": "public key",
+              "sub": "(seed, y)",
+              "role": "public"
+            }
+          }
+        ]
+      },
+      "figureCaption": "The secret never leaves the signer. The public key is the seed of the matrix and the syndrome."
     },
     {
       "id": "sign",
@@ -406,7 +1261,86 @@
           "text": "The size formula gives the signature size Tables 4 and 5 list for each parameter set.",
           "check": "sdith-signature-size"
         }
-      ]
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Signing: three challenges, each from a hash",
+        "description": "Two columns, the signer and the hash. The signer commits to its lines and passes the commitment and corrections to the hash, which returns the matrix M. It passes the digest of its lines, and the hash returns the weights. It passes the coefficients and the message, and the hash returns the hidden leaves, which fix Delta. Last, the signer opens every seed but one of each repetition.",
+        "columns": [
+          {
+            "id": "signer",
+            "label": "Signer",
+            "role": "secret"
+          },
+          {
+            "id": "hash",
+            "label": "Hash",
+            "role": "hash"
+          }
+        ],
+        "rows": [
+          {
+            "send": {
+              "from": "signer",
+              "to": "hash",
+              "label": "commitment, corrections",
+              "role": "hash"
+            }
+          },
+          {
+            "send": {
+              "from": "hash",
+              "to": "signer",
+              "label": "matrix M",
+              "role": "hash"
+            }
+          },
+          {
+            "send": {
+              "from": "signer",
+              "to": "hash",
+              "label": "digest of the lines"
+            }
+          },
+          {
+            "send": {
+              "from": "hash",
+              "to": "signer",
+              "label": "weights γ",
+              "role": "hash"
+            }
+          },
+          {
+            "send": {
+              "from": "signer",
+              "to": "hash",
+              "label": "coefficients, message",
+              "role": "proof"
+            }
+          },
+          {
+            "send": {
+              "from": "hash",
+              "to": "signer",
+              "label": "hidden leaves",
+              "sub": "they fix Δ",
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "label": "open seeds",
+              "lines": [
+                "all but one",
+                "per repetition"
+              ],
+              "role": "hash",
+              "at": "signer"
+            }
+          }
+        ]
+      },
+      "figureCaption": "The hash stands where a verifier would in the interactive proof: each challenge depends on everything the signer has fixed so far."
     },
     {
       "id": "verify",
@@ -429,7 +1363,60 @@
           "id": "correct",
           "text": "Every signature the signing algorithm outputs is accepted."
         }
-      ]
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Verification: regrow, recompute, compare",
+        "description": "The verifier starts from the message, the public key and the signature. It regrows the opened seeds, which gives it the lines’ values at Delta, evaluates the combined equations there to recover the missing coefficient, and accepts if hashing gives back the hash in the signature.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "document",
+                "label": "message"
+              },
+              {
+                "icon": "lock",
+                "label": "public key",
+                "role": "public"
+              },
+              {
+                "icon": "stamp",
+                "label": "signature"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "tree",
+              "label": "regrow the opened seeds",
+              "lines": [
+                "the lines’ values at Δ"
+              ]
+            }
+          },
+          {
+            "step": {
+              "icon": "curve",
+              "label": "evaluate the equations at Δ",
+              "lines": [
+                "recover the coefficient α₁"
+              ],
+              "role": "proof"
+            }
+          },
+          {
+            "step": {
+              "icon": "check",
+              "label": "the hash matches?",
+              "lines": [
+                "then accept"
+              ],
+              "role": "proof"
+            }
+          }
+        ]
+      }
     },
     {
       "id": "bavc",
@@ -461,7 +1448,33 @@
           "id": "binding",
           "text": "The commitment binds the signer to every leaf seed, and hides the unopened ones."
         }
-      ]
+      ],
+      "figure": {
+        "type": "tree",
+        "title": "One tree for two repetitions of four seeds",
+        "description": "A binary tree of depth 3 with eight leaves, numbered 0 to 7 and dealt in turn to two repetitions: the even leaves belong to repetition 0 and the odd leaves to repetition 1. Leaf 2, of repetition 0, and leaf 5, of repetition 1, stay hidden. Four nodes are published: the parent of leaves 0 and 1, leaf 3, leaf 4, and the parent of leaves 6 and 7. From them every leaf except leaves 2 and 5 can be recomputed, and those two cannot.",
+        "depth": 3,
+        "roles": {
+          "4": "public",
+          "7": "public",
+          "10": "secret",
+          "11": "public",
+          "12": "public",
+          "13": "secret"
+        },
+        "labels": {
+          "8": "e0",
+          "9": "e1",
+          "10": "e0",
+          "11": "e1",
+          "12": "e0",
+          "13": "e1",
+          "14": "e0",
+          "15": "e1"
+        },
+        "leafLabels": true
+      },
+      "figureCaption": "A toy tree for $τ = 2$ repetitions of $N = 4$ seeds. The leaves are dealt in turn: e0 and e1 name the repetition. One leaf of each repetition stays hidden, and the four marked nodes are published: every other leaf can be regrown from them, and the hidden ones cannot."
     },
     {
       "id": "lines",
@@ -489,7 +1502,71 @@
             "vole-from-seeds"
           ]
         }
-      ]
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "A line from four seeds",
+        "description": "Four strings, each stretched from a seed and labelled 00, 01, 11 and 10; the one labelled 11 stays hidden. The signer adds all four to get the slope u, and adds those whose label has bit j set to get v j. The verifier, with every string but the hidden one, computes the line’s value at the hidden label. In each bit j, that value is v j plus bit j of the hidden label times u.",
+        "rows": [
+          {
+            "items": [
+              {
+                "glyph": "r₀",
+                "label": "label 00"
+              },
+              {
+                "glyph": "r₁",
+                "label": "label 01"
+              },
+              {
+                "glyph": "r₂",
+                "label": "label 11",
+                "sub": "hidden",
+                "role": "secret"
+              },
+              {
+                "glyph": "r₃",
+                "label": "label 10"
+              }
+            ],
+            "flow": false
+          },
+          {
+            "step": {
+              "icon": "sum",
+              "label": "signer: sums of all four",
+              "lines": [
+                "plain: the slope u",
+                "by label bit j: vⱼ"
+              ],
+              "role": "secret"
+            }
+          },
+          {
+            "step": {
+              "icon": "sum",
+              "label": "verifier: sums of three",
+              "lines": [
+                "the line at the hidden label"
+              ],
+              "role": "public"
+            },
+            "flow": false
+          },
+          {
+            "step": {
+              "icon": "equal",
+              "label": "bit j: vⱼ ⊕ δⱼ · u",
+              "lines": [
+                "δ: the hidden label"
+              ],
+              "role": "proof"
+            },
+            "flow": false
+          }
+        ]
+      },
+      "figureCaption": "With four seeds a label has two bits. The labels follow a Gray code, so consecutive labels differ in one bit. SDitH uses $N = 2^κ$ seeds per repetition, with $κ$ of 7 or 11."
     },
     {
       "id": "merge",
@@ -516,7 +1593,67 @@
           "id": "merged",
           "text": "The merged line opens at $Δ$ to $ψ$ of the τ small openings, and its constant terms are the witness."
         }
-      ]
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "From several small lines to one long line",
+        "description": "Several small lines, each with its own random slope. The signer publishes the difference between the first slope and each other slope, after which all lines have the same slope. Read side by side, they form one line over the large field, which can be opened at one of N to the tau points. Swapping its two terms and publishing one more correction puts the witness in the constant term.",
+        "rows": [
+          {
+            "items": [
+              {
+                "glyph": "P₀",
+                "label": "line 0",
+                "role": "secret"
+              },
+              {
+                "glyph": "P₁",
+                "label": "line 1",
+                "role": "secret"
+              },
+              {
+                "glyph": "…",
+                "label": "up to τ − 1"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "xor",
+              "label": "publish corrections",
+              "lines": [
+                "first slope − each other slope"
+              ],
+              "role": "public"
+            }
+          },
+          {
+            "items": [
+              {
+                "glyph": "P̂",
+                "label": "one long line",
+                "sub": "one slope",
+                "role": "secret"
+              },
+              {
+                "glyph": "Δ",
+                "label": "one point",
+                "sub": "of N^τ"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "repeat",
+              "label": "swap the two terms",
+              "lines": [
+                "and correct: constant = witness"
+              ],
+              "role": "public"
+            }
+          }
+        ]
+      }
     },
     {
       "id": "consistency",
@@ -547,7 +1684,71 @@
           "text": "$B$ is large enough: $\\binom{τ}{2} · 2^{−(λ+B)} ≤ 2^{−λ}$.",
           "check": "sdith-consistency"
         }
-      ]
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "The same random matrix on every line",
+        "description": "Two columns, the signer and the verifier. The signer holds its lines, the verifier one point of each. Both apply the same random matrix. The signer sends the result for the shared slope, and the verifier checks that its own results, less that slope value times the point, are the constant terms the signer hashed.",
+        "columns": [
+          {
+            "id": "signer",
+            "label": "Signer",
+            "role": "secret"
+          },
+          {
+            "id": "verifier",
+            "label": "Verifier",
+            "role": "public"
+          }
+        ],
+        "rows": [
+          {
+            "items": [
+              {
+                "at": "signer",
+                "icon": "line",
+                "label": "τ lines",
+                "sub": "slope, constant",
+                "role": "secret"
+              },
+              {
+                "at": "verifier",
+                "glyph": "Δ",
+                "label": "one point",
+                "sub": "of each line",
+                "role": "public"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "the same random matrix M",
+              "role": "hash"
+            }
+          },
+          {
+            "send": {
+              "from": "signer",
+              "to": "verifier",
+              "label": "M applied to the slope",
+              "role": "proof"
+            }
+          },
+          {
+            "step": {
+              "label": "compare",
+              "lines": [
+                "its results with",
+                "what was hashed"
+              ],
+              "role": "proof",
+              "at": "verifier"
+            }
+          }
+        ]
+      },
+      "figureCaption": "In the signature the hashed constant terms are not sent: the verifier computes the values they must have and feeds them to the hash that gives the next challenge."
     },
     {
       "id": "challenge",
@@ -575,7 +1776,62 @@
           "id": "grinding",
           "text": "Grinding and rejection leave the chance that one hash yields a challenge a cheater can answer as it was."
         }
-      ]
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "From the third hash to the hidden leaves and Δ",
+        "description": "The third hash and a counter are expanded into one hidden leaf for each repetition, which together fix the point Delta, and into a few grinding bits. The challenge is accepted when the grinding bits are zero, the point is not zero and the opening needs few enough nodes; otherwise the counter goes up by one and the expansion is repeated.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "hash",
+                "label": "third hash",
+                "role": "hash"
+              },
+              {
+                "icon": "repeat",
+                "label": "counter",
+                "sub": "starts at 0",
+                "role": "hash"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "dice",
+              "label": "expand",
+              "role": "hash"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "tree",
+                "label": "τ hidden leaves",
+                "sub": "together: Δ",
+                "role": "hash"
+              },
+              {
+                "icon": "bits",
+                "label": "grinding bits",
+                "sub": "must be zero"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "check",
+              "label": "accepted?",
+              "lines": [
+                "else: counter + 1, expand again"
+              ],
+              "role": "proof"
+            }
+          }
+        ]
+      },
+      "figureCaption": "The signer repeats this until it is accepted; the verifier expands once, with the counter from the signature, and rejects if the bits are not zero."
     },
     {
       "id": "witness",
@@ -593,7 +1849,74 @@
         "Each block is a tensor product $e_i = b_{i,1} ⊗ … ⊗ b_{i,d}$, where $b_{i,j} = (b_{i,j,1}, …, b_{i,j,μ_j−1}, 1 − Σ_k b_{i,j,k})$; the witness holds the bits $b_{i,j,k}$, $|wit| = w · Σ_j (μ_j − 1)$ bits. Arities of 4 rather than 2 cost a few witness bits and lower the constraint degree to $d$; the specification picks $d$ to minimise $|wit| + λ(d − 1)$, giving $μ = (4,4,4,3)$ or $(4,4,4,4)$."
       ],
       "specRef": "§2.2 (SD modeling); §3.1.1 (Algorithm 1); §4.1",
-      "goals": []
+      "goals": [],
+      "figure": {
+        "type": "scene",
+        "title": "One block of the secret as eleven witness bits",
+        "description": "A block of 185 places has its single 1 at position 77, counting from 0. The position is written with four digits for sizes 4, 4, 4 and 3: the digits are 1, 3, 0 and 1. Each digit becomes a short vector with a single 1 at that place: 0100, 0001, 1000 and 010. Dropping the last bit of each leaves 010, 000, 100 and 01, which are 11 witness bits.",
+        "rows": [
+          {
+            "items": [
+              {
+                "glyph": "77",
+                "label": "place of the 1",
+                "sub": "in a block of 185",
+                "role": "secret"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "grid",
+              "label": "write it with four digits",
+              "lines": [
+                "for sizes 4, 4, 4 and 3"
+              ]
+            }
+          },
+          {
+            "items": [
+              {
+                "glyph": "1",
+                "label": "0100"
+              },
+              {
+                "glyph": "3",
+                "label": "0001"
+              },
+              {
+                "glyph": "0",
+                "label": "1000"
+              },
+              {
+                "glyph": "1",
+                "label": "010"
+              }
+            ],
+            "flow": false
+          },
+          {
+            "step": {
+              "icon": "eye-off",
+              "label": "drop each last bit",
+              "lines": [
+                "the others determine it"
+              ]
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "bits",
+                "label": "010 000 100 01",
+                "sub": "11 witness bits",
+                "role": "secret"
+              }
+            ]
+          }
+        ]
+      },
+      "figureCaption": "SDitH3-L1: blocks of 185 places and arities $(4, 4, 4, 3)$. Place 77, counting from 0, is $1 + 4 · 3 + 16 · 0 + 64 · 1$; each digit is the place of the 1 in a short vector (Algorithm 1)."
     },
     {
       "id": "constraints",
@@ -617,7 +1940,53 @@
           "id": "exact",
           "text": "The constraints all hold exactly when the witness bits encode a regular $x$ with $Hx = y$."
         }
-      ]
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Two kinds of equation on the witness bits",
+        "description": "The witness bits must satisfy two kinds of equation. First, each short vector has at most one 1 among its kept bits; these equations are quadratic. Second, the secret x rebuilt from the short vectors satisfies H times x equals y; each coordinate of x is a product of d terms, so these equations have degree d.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "bits",
+                "label": "witness bits",
+                "role": "secret"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "eye",
+              "label": "kept bits: at most one 1",
+              "lines": [
+                "per short vector; quadratic"
+              ],
+              "role": "proof"
+            }
+          },
+          {
+            "step": {
+              "icon": "grid",
+              "label": "rebuilt x: H · x = y",
+              "lines": [
+                "products of d terms: degree d"
+              ],
+              "role": "proof"
+            },
+            "flow": false
+          },
+          {
+            "items": [
+              {
+                "glyph": "f",
+                "label": "equations",
+                "sub": "degree at most d"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "fields",
@@ -651,7 +2020,54 @@
             "binary-field-arith"
           ]
         }
-      ]
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Multiplying two elements of the field",
+        "description": "Two bit strings of lambda bits are read as polynomials whose coefficients are their bits, multiplied as polynomials, and reduced modulo a fixed irreducible polynomial, which gives a string of lambda bits again.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "bits",
+                "label": "λ bits"
+              },
+              {
+                "icon": "bits",
+                "label": "λ bits"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "curve",
+              "label": "read bits as coefficients",
+              "lines": [
+                "of a polynomial in ξ"
+              ]
+            }
+          },
+          {
+            "step": {
+              "icon": "grid",
+              "label": "multiply as polynomials",
+              "lines": [
+                "modulo ξ¹²⁸ + ξ⁷ + ξ² + ξ + 1"
+              ],
+              "role": "proof"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "bits",
+                "label": "λ bits again"
+              }
+            ]
+          }
+        ]
+      },
+      "figureCaption": "The field of $2^{128}$ elements, for category I. The fields of $2^{192}$ and $2^{256}$ elements work the same way, with longer strings and the other moduli of Table 2."
     },
     {
       "id": "piop",
@@ -683,7 +2099,71 @@
           "id": "zk",
           "text": "$P_α$ and one evaluation of each line reveal nothing about the witness beyond the constraints holding."
         }
-      ]
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Lines on one side, one point on the other",
+        "description": "Two columns, the signer and the verifier. The signer holds each witness bit as a line; the verifier holds the value of each line at one hidden point Delta. Both evaluate the combined equations, the signer on lines and the verifier at its point. The signer sends the masked coefficients, and the verifier checks them at Delta.",
+        "columns": [
+          {
+            "id": "signer",
+            "label": "Signer",
+            "role": "secret"
+          },
+          {
+            "id": "verifier",
+            "label": "Verifier",
+            "role": "public"
+          }
+        ],
+        "rows": [
+          {
+            "items": [
+              {
+                "at": "signer",
+                "icon": "line",
+                "label": "lines",
+                "sub": "wit + r · X",
+                "role": "secret"
+              },
+              {
+                "at": "verifier",
+                "glyph": "Δ",
+                "label": "one point",
+                "sub": "each line at Δ",
+                "role": "public"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "curve",
+              "label": "evaluate the equations",
+              "lines": [
+                "lines multiply to polynomials"
+              ]
+            }
+          },
+          {
+            "send": {
+              "from": "signer",
+              "to": "verifier",
+              "icon": "eye-off",
+              "label": "coefficients",
+              "sub": "masked",
+              "role": "proof"
+            }
+          },
+          {
+            "step": {
+              "icon": "check",
+              "label": "check at Δ",
+              "role": "proof",
+              "at": "verifier"
+            }
+          }
+        ]
+      }
     },
     {
       "id": "fiat-shamir",
@@ -710,7 +2190,58 @@
             "multiround-cma"
           ]
         }
-      ]
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Each challenge is a hash of what came before",
+        "description": "A chain of three hashes. The matrix M comes from a hash of the commitment and the corrections. The weights come from a hash of that and the consistency values. The hidden leaves and Delta come from a hash of that, the public key, the coefficients and the message.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "envelope",
+                "label": "commitment",
+                "role": "hash"
+              },
+              {
+                "icon": "bits",
+                "label": "corrections",
+                "role": "public"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "challenge 1: matrix M",
+              "lines": [
+                "from the two above"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "challenge 2: weights γ",
+              "lines": [
+                "with the consistency values"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "challenge 3: Δ",
+              "lines": [
+                "with pk, coefficients, message"
+              ],
+              "role": "hash"
+            }
+          }
+        ]
+      }
     },
     {
       "id": "forgery",
@@ -733,7 +2264,44 @@
           "id": "euf-cma",
           "text": "In the random-oracle and ideal-cipher models, a forger yields a syndrome decoding solver, up to the soundness and simulation terms."
         }
-      ]
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "The shape of the forgery argument",
+        "description": "The argument starts from a forger that may ask for signatures. A forgery comes either from knowing a solution of the syndrome decoding instance or from beating the soundness of the proof. The specification gives this argument and defers the formal proof to a later version.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "person",
+                "label": "a forger",
+                "sub": "may ask for signatures"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "question",
+              "label": "how can it succeed?"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "mountain",
+                "label": "solve the key’s",
+                "sub": "decoding problem"
+              },
+              {
+                "icon": "shield",
+                "label": "beat the proof’s",
+                "sub": "soundness"
+              }
+            ]
+          }
+        ]
+      },
+      "figureCaption": "The specification’s argument (§5.3), in the random-oracle and ideal-cipher models. It gives no formal proof in version 3.0."
     },
     {
       "id": "regular",
@@ -771,7 +2339,51 @@
             "sd-systematic"
           ]
         }
-      ]
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Using a regular-decoding solver on an ordinary instance",
+        "description": "An ordinary syndrome decoding instance is turned into a regular one: its columns are permuted at random and some rows are dropped. A solver for the regular problem is run on the result, and its answer is kept if it also satisfies the dropped rows.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "grid",
+                "label": "SD instance",
+                "sub": "(H, y)",
+                "role": "public"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "repeat",
+              "label": "permute columns, drop rows"
+            }
+          },
+          {
+            "step": {
+              "icon": "question",
+              "label": "run the RSD solver",
+              "lines": [
+                "on the smaller instance"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "check",
+              "label": "satisfies the dropped rows?",
+              "lines": [
+                "then it solves the SD instance"
+              ],
+              "role": "proof"
+            }
+          }
+        ]
+      },
+      "figureCaption": "The reduction of Theorem 5.1. It relates the two problems; it does not show that either is hard."
     },
     {
       "id": "sd",
@@ -795,7 +2407,60 @@
           "id": "hard",
           "text": "The best known attacks on the corresponding SD instances cost more than the target plus the reduction’s loss."
         }
-      ]
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Easy one way, assumed hard the other",
+        "description": "From a vector x with few ones and a matrix H, multiplying gives the syndrome y, which is easy. Going back from H and y to a vector with w ones is assumed to be infeasible for these sizes; this is an assumption, not a theorem.",
+        "rows": [
+          {
+            "items": [
+              {
+                "glyph": "x",
+                "label": "vector x",
+                "sub": "w ones",
+                "role": "secret"
+              },
+              {
+                "icon": "grid",
+                "label": "matrix H",
+                "sub": "random",
+                "role": "public"
+              }
+            ],
+            "flow": false
+          },
+          {
+            "step": {
+              "icon": "grid",
+              "label": "↓ easy: multiply"
+            },
+            "flow": false
+          },
+          {
+            "items": [
+              {
+                "glyph": "y",
+                "label": "syndrome y",
+                "role": "public"
+              }
+            ],
+            "flow": false
+          },
+          {
+            "step": {
+              "icon": "mountain",
+              "label": "↑ assumed hard",
+              "lines": [
+                "from (H, y) back to such an x"
+              ],
+              "role": "hash"
+            },
+            "flow": false
+          }
+        ]
+      },
+      "figureCaption": "An assumption, not a result: nothing on this page proves that syndrome decoding is hard."
     }
   ],
   "edges": [

@@ -588,9 +588,9 @@ html:not(.js) .map-info { display: none; }
 
 /* The anatomy: the drawing, and beside it (below it on a phone) what each
    numbered part is. */
-.pick { display: none; align-items: center; gap: var(--space-2); font-size: var(--step--1); font-weight: 600; }
+.pick { display: none; align-items: center; flex-wrap: wrap; gap: var(--space-2); font-size: var(--step--1); font-weight: 600; }
 .js .pick { display: flex; }
-.pick select { font: inherit; font-weight: 400; min-height: 2.75rem; padding: 0 var(--space-3); border: 1px solid var(--ink-muted); border-radius: var(--radius); background: var(--surface); color: var(--ink); max-width: 100%; }
+.pick select { font: inherit; font-weight: 400; min-height: 2.75rem; padding: 0 var(--space-3); border: 1px solid var(--ink-muted); border-radius: var(--radius); background: var(--surface); color: var(--ink); max-width: 100%; min-width: 0; }
 .anatomy-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin-bottom: var(--space-4); }
 .anatomy-cases .figure { margin: 0; }
 .anatomy-string h3 { font-size: var(--step-0); margin: 0 0 var(--space-2); }

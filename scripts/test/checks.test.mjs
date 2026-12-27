@@ -104,6 +104,26 @@ test('SDitH: Tables 4 and 5 of the specification, and hand counts', async () => 
   assert.equal(runCheck('sdith-secret-key-size', rowsTable([{ set: 'x', lambda: 128, codim: 432, w: 56, mu: '4,4,4,3', sk: 147 }])).meets, true);
   // L3: 73 · 12 = 876 witness bits, so 1660 bits round up to 208 bytes.
   assert.equal(runCheck('sdith-secret-key-size', rowsTable([{ set: 'x', lambda: 192, codim: 592, w: 73, mu: '4,4,4,4', sk: 208 }])).meets, true);
+  // The parts each size is the sum of, in the order the fields are encoded.
+  for (const [id, column] of [['sdith-public-key-size', 'pk'], ['sdith-secret-key-size', 'sk'], ['sdith-signature-size', 'sig']]) {
+    const sets = checkParts(id, sdith.parameters);
+    assert.equal(sets.length, 12);
+    sets.forEach((s, i) => {
+      assert.ok(s.parts.every((p) => p.bits > 0n && p.bits % 8n === 0n), `${s.set}: whole bytes`);
+      assert.equal(Number(s.parts.reduce((n, p) => n + p.bits, 0n)) / 8, sdith.parameters.rows[i][column], `${s.set}: ${column}`);
+    });
+  }
+  const inBytes = (id, i = 0) => Object.fromEntries(checkParts(id, sdith.parameters)[i].parts.map((p) => [p.key, Number(p.bits) / 8]));
+  // SDitH3-L1-gf2-short by hand, in bytes (§4.2 and Algorithms 3, 8, 10, 11):
+  // salt λ; h_piop 2λ; 10 corrections of 616 + 384 + 144 bits; α′_plain of
+  // λ + B = 144 bits; Δ_wit of 616 bits; the 32-bit counter; T_open = 109
+  // nodes of λ bits; 11 leaf commitments of 2λ bits; α_2, α_3, α_4.
+  assert.deepEqual(inBytes('sdith-signature-size'), { salt: 16, hash: 32, corrections: 1430, consistency: 18, witness: 77, counter: 4, nodes: 1744, commitments: 352, coefficients: 48 });
+  assert.deepEqual(inBytes('sdith-public-key-size'), { seed: 16, syndrome: 54 });
+  assert.deepEqual(inBytes('sdith-secret-key-size'), { seed: 16, syndrome: 54, witness: 77 });
+  // L3: the witness is 876 bits; its part is 110 bytes, four of whose bits pad the key.
+  assert.equal(sdith.parameters.rows[2].set, 'SDitH3-L3-gf2-short');
+  assert.deepEqual(inBytes('sdith-secret-key-size', 2), { seed: 24, syndrome: 74, witness: 110 });
   // Soundness: 11 · 11 − log2 4 + 9 = 128 exactly; one grinding bit less misses.
   const snd = (wpow) => runCheck('sdith-soundness', rowsTable([{ set: 'x', lambda: 128, tau: 11, kappa: 11, wpow, mu: '4,4,4,3' }])).meets;
   assert.equal(snd(9), true);

@@ -244,8 +244,10 @@ by verdict, such as "1 proved, 1 checked". It never gets a single mark.
 
 A size check may also give `parts(row)`: the pieces its size is the sum of,
 each `{ key, bits }`, in the order they are encoded. The anatomy draws them.
-The two FAEST checks do; their parts are tested against the specification's
-table (`checks.test.mjs`).
+The FAEST and SDitH size checks do (a public key, SDitH's secret key and a
+signature each); their parts are tested against the specifications' tables
+(`checks.test.mjs`). A size that the formula rounds up to whole bytes counts
+the padding with its last field.
 
 A check may give `display`, how its value is written on the page (the
 challenge space as a power of two); otherwise the value is shown as it is.

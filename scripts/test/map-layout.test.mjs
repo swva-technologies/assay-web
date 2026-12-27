@@ -133,8 +133,8 @@ test('the page: a concise start, every block one step away, every layer one more
   assert.equal([...html.matchAll(/id="reading-level"/g)].length, 1);
 });
 
-test('a scheme page with a story and an anatomy: pictures first, one act and one set showing', async () => {
-  const faest = JSON.parse(await readFile(new URL('../../content/maps/faest.json', import.meta.url), 'utf8'));
+for (const scheme of ['faest', 'sdith']) test(`${scheme}: a scheme page with a story and an anatomy: pictures first, one act and one set showing`, async () => {
+  const faest = JSON.parse(await readFile(new URL(`../../content/maps/${scheme}.json`, import.meta.url), 'utf8'));
   const concepts = faest.blocks.map((b) => b.concept).filter(Boolean);
   const joined = joinMap(faest, { library, concepts });
   assert.deepEqual(joined.errors, []);
@@ -161,6 +161,9 @@ test('a scheme page with a story and an anatomy: pictures first, one act and one
     assert.ok(b.icon && b.figure, b.id);
     assert.match(html, new RegExp(`id="${b.id}-figure`));
   }
+  // Every step names blocks, and every part of a string its block or none.
+  for (const step of acts.flatMap((a) => a.steps)) assert.ok(step.blocks?.length, step.title);
+  assert.match(html, /<h2 id="anatomy-heading">What a public key(, a secret key)? and a signature are made of<\/h2>/);
   assert.doesNotMatch(html, /<script|on\w+=|style=/);
 });
 

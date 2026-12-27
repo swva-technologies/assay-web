@@ -118,10 +118,16 @@ export const CHECKS = {
     title: 'The public key size follows from the parameters',
     formula: 'bytes = (λ + (n − k)) / 8: the seed of H′ and the syndrome y (SDitH v3.0, §4.2)',
     columns: ['set', 'lambda', 'codim', 'pk'],
+    /* pk = (seed_pk, y): the λ-bit seed of H′, then the syndrome of n − k
+       bits (§4.2). */
+    parts(r) {
+      wholeNumbers(r, ['lambda', 'codim']);
+      return [{ key: 'seed', bits: BigInt(r.lambda) }, { key: 'syndrome', bits: BigInt(r.codim) }];
+    },
     run(rows) {
       return rows.map((r) => {
-        wholeNumbers(r, ['lambda', 'codim', 'pk']);
-        const bits = r.lambda + r.codim;
+        wholeNumbers(r, ['pk']);
+        const bits = Number(this.parts(r).reduce((n, p) => n + p.bits, 0n));
         if (bits % 8 !== 0) throw new Error(`${r.set}: ${bits} bits is not a whole number of bytes`);
         return { set: String(r.set), value: `${bits / 8} B`, target: `${r.pk} B`, meets: bits / 8 === r.pk };
       });
@@ -131,11 +137,22 @@ export const CHECKS = {
     title: 'The secret key size follows from the parameters',
     formula: 'bytes = ⌈(λ + (n − k) + w · Σ (μ_i − 1)) / 8⌉: the seed of H′, the syndrome y and the witness (SDitH v3.0, §4.2)',
     columns: ['set', 'lambda', 'codim', 'w', 'mu', 'sk'],
+    /* sk = (seed_pk, y, wit): the public key's two fields, then the witness
+       of w · Σ (μ_i − 1) bits (§4.2). The formula rounds the whole key up
+       to bytes; the witness is the last field, so the padding is counted
+       with it: its part is the witness and the bits that fill its last
+       byte. */
+    parts(r) {
+      wholeNumbers(r, ['lambda', 'codim', 'w']);
+      const head = r.lambda + r.codim;
+      const bytes = Math.ceil((head + witnessBits(r)) / 8);
+      return [{ key: 'seed', bits: BigInt(r.lambda) }, { key: 'syndrome', bits: BigInt(r.codim) }, { key: 'witness', bits: BigInt(8 * bytes - head) }];
+    },
     run(rows) {
       return rows.map((r) => {
-        wholeNumbers(r, ['lambda', 'codim', 'w', 'sk']);
-        const bits = r.lambda + r.codim + witnessBits(r);
-        const bytes = Math.ceil(bits / 8);
+        wholeNumbers(r, ['sk']);
+        const bits = this.parts(r).reduce((n, p) => n + p.bits, 0n);
+        const bytes = Number(bits / 8n);
         return { set: String(r.set), value: `${bytes} B`, target: `${r.sk} B`, meets: bytes === r.sk };
       });
     },
@@ -144,14 +161,35 @@ export const CHECKS = {
     title: 'The signature size follows from the parameters',
     formula: 'bits = 3λ + (τ − 1)(|wit|₂ + (d − 1)λ + λ + B) + (λ + B) + |wit|₂ + (d − 1)λ + λT_open + 2λτ + 32, with |wit|₂ = 8⌈w · Σ (μ_i − 1) / 8⌉ and d the number of arities μ_i (SDitH v3.0, §4.2); bytes = bits / 8',
     columns: ['set', 'lambda', 'tau', 'w', 'mu', 'b', 'topen', 'sig'],
+    /* The signature's fields in the order Algorithm 3 serialises them,
+       σ = salt ‖ h_piop ‖ aux ‖ pdecom ‖ (α_2, …, α_d), each with the term
+       of §4.2's formula that counts it. 3λ is the λ-bit salt and the
+       2λ-bit h_piop; aux is the τ − 1 corrections, then α′_plain and Δ_wit
+       (Algorithm 10, line 25); pdecom is the 32-bit counter and the BAVC
+       opening, T_open nodes of λ bits and τ leaf commitments of 2λ bits
+       (Algorithms 8 and 11). */
+    parts(r) {
+      wholeNumbers(r, ['lambda', 'tau', 'w', 'b', 'topen']);
+      if (r.tau < 1) throw new Error(`${r.set}: τ counts repetitions, at least 1`);
+      const [lambda, tau, b, topen] = [r.lambda, r.tau, r.b, r.topen].map(BigInt);
+      const d = BigInt(arities(r).length);
+      const wit = 8n * ((BigInt(witnessBits(r)) + 7n) / 8n);
+      return [
+        { key: 'salt', bits: lambda },
+        { key: 'hash', bits: 2n * lambda },
+        { key: 'corrections', bits: (tau - 1n) * (wit + (d - 1n) * lambda + lambda + b) },
+        { key: 'consistency', bits: lambda + b },
+        { key: 'witness', bits: wit },
+        { key: 'counter', bits: 32n },
+        { key: 'nodes', bits: lambda * topen },
+        { key: 'commitments', bits: 2n * lambda * tau },
+        { key: 'coefficients', bits: (d - 1n) * lambda },
+      ];
+    },
     run(rows) {
       return rows.map((r) => {
-        wholeNumbers(r, ['lambda', 'tau', 'w', 'b', 'topen', 'sig']);
-        if (r.tau < 1) throw new Error(`${r.set}: τ counts repetitions, at least 1`);
-        const [lambda, tau, b, topen] = [r.lambda, r.tau, r.b, r.topen].map(BigInt);
-        const d = BigInt(arities(r).length);
-        const wit = 8n * ((BigInt(witnessBits(r)) + 7n) / 8n);
-        const bits = 3n * lambda + (tau - 1n) * (wit + (d - 1n) * lambda + lambda + b) + (lambda + b) + wit + (d - 1n) * lambda + lambda * topen + 2n * lambda * tau + 32n;
+        wholeNumbers(r, ['sig']);
+        const bits = this.parts(r).reduce((n, p) => n + p.bits, 0n);
         if (bits % 8n !== 0n) throw new Error(`${r.set}: ${bits} bits is not a whole number of bytes`);
         const bytes = bits / 8n;
         return { set: String(r.set), value: `${bytes} B`, target: `${r.sig} B`, meets: bytes === BigInt(r.sig) };
