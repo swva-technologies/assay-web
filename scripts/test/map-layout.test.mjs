@@ -250,3 +250,14 @@ test('no edge runs through a lane title, on either map, at any width', async () 
     }
   }
 });
+
+test('an anatomy label is text everywhere it is shown, the heading included', async () => {
+  const map = JSON.parse(await readFile(new URL('../../content/maps/faest.json', import.meta.url), 'utf8'));
+  map.anatomy.strings[0].label = '<img src=x>';
+  const concepts = map.blocks.map((b) => b.concept).filter(Boolean);
+  const joined = joinMap(map, { library, concepts });
+  if (!joined.model) { assert.ok(joined.errors.length > 0); return; }
+  const html = mapPage(joined.model, library, new Map(concepts.map((id) => [id, { id, title: id }])));
+  assert.doesNotMatch(html, /<img src=x/);
+  assert.match(html, /What a &lt;img src=x&gt;/);
+});

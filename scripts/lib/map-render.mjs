@@ -304,7 +304,7 @@ function anatomyHtml(model) {
     return `<h3>${inline(str.label)}, in ${a.unit}s</h3><div class="table-wrap"><table class="compact"><thead><tr><th scope="col">Parameter set</th>${head}<th scope="col">Total</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }).join('');
   return `<section class="anatomy" id="anatomy" aria-labelledby="anatomy-heading">
-        <h2 id="anatomy-heading">${a.strings.length > 1 ? `What ${listOf(a.strings.map((x) => `a ${plain(x.label).toLowerCase()}`))} are made of` : `What a ${plain(a.strings[0].label).toLowerCase()} is made of`}</h2>
+        <h2 id="anatomy-heading">${a.strings.length > 1 ? `What ${listOf(a.strings.map((x) => `a ${esc(plain(x.label).toLowerCase())}`))} are made of` : `What a ${esc(plain(a.strings[0].label).toLowerCase())} is made of`}</h2>
         ${a.intro ? `<p>${inline(a.intro)}</p>` : ''}
         <p class="pick"><label for="anatomy-set">Parameter set</label> <select id="anatomy-set" data-anatomy-for="anatomy-cases">${options}</select></p>
         <div class="anatomy-body">
