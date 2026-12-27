@@ -180,3 +180,15 @@ test('a goal cites a result from a source repository, linked at that repository\
   assert.equal(e.label, 'example/model');
   assert.equal(model.blocks[0].goals[0].verdict.verdict, 'proved');
 });
+
+test('a source lends a claim where it resolves, never its evidence', () => {
+  const m = fixture();
+  m.sources = { ex: { repository: 'example/model', commit: 'c'.repeat(40), status: 'proved', declarations: ['Ex.b'] } };
+  m.claims = { 'ex-a': { source: 'ex', status: 'tested', module: 'Ex/A.lean', declarations: ['Ex.a'], statement: 'A result.', surface: { 'Ex.a': 'Tested' } } };
+  m.blocks[0].goals[0].establishedBy = ['ex-a'];
+  const { model } = joinMap(m, { library });
+  const g = model.blocks[0].goals[0];
+  assert.equal(g.evidence[0].claim.status, 'tested');
+  assert.deepEqual(g.evidence[0].claim.declarations, ['Ex.a']);
+  assert.notEqual(g.verdict.verdict, 'proved');
+});

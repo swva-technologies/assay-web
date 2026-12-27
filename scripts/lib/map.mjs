@@ -330,7 +330,10 @@ export function joinMap(m, { library, concepts = [], derived: snapshot = null, s
   const sourcedClaims = m.claims ?? {};
   for (const id of Object.keys(sourcedClaims)) if (has(claims, id)) errors.push(`claims.${id}: Assay's library has a claim of that id; choose another`);
   const cite = (id, at) => {
-    const sourced = has(sourcedClaims, id) ? { ...sourcedClaims[id], ...m.sources[sourcedClaims[id].source] } : null;
+    // Only where the claim resolves comes from its source; its evidence
+    // (status, declarations, grounding) is the claim's own, as checked.
+    const src = has(sourcedClaims, id) ? m.sources[sourcedClaims[id].source] : null;
+    const sourced = src ? { ...sourcedClaims[id], repository: src.repository, commit: src.commit } : null;
     const claim = sourced ?? (has(claims, id) ? claims[id] : null);
     if (!claim) { errors.push(`${at}: no claim ${id}, in Assay's library or the map's claims`); return null; }
     errors.push(...groundingProblems(id, claim).map((e) => `${at}: ${e}`));
