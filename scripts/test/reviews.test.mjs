@@ -1,7 +1,7 @@
 /* Review records hold to the text that was reviewed. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { checkManifestReviews, conceptAsManifest } from '../check-reviews.mjs';
+import { checkManifestReviews, conceptAsManifest, mapAsManifest } from '../check-reviews.mjs';
 
 const C1 = 'a'.repeat(40);
 const library = { claims: { k: { status: 'proved', statement: 'S', lines: { x: 1 } } } };
@@ -75,4 +75,17 @@ test('a concept section is held to its text and to the references it follows', (
   assert.equal(check(concept(done)).records, 1);
   assert.equal(check(concept({ ...done, plain: ['changed'] })).problems.length, 1);
   assert.equal(check(concept(done, { r: { label: 'R', title: 'T', date: '2023', url: 'https://example.org/' } })).problems.length, 1, 'a new edition of a reference');
+});
+
+test('a map\'s own claim, and the source commit it resolves at, are part of the reviewed text', () => {
+  const src = { ex: { repository: 'example/model', commit: 'c'.repeat(40) } };
+  const own = { 'ex-a': { source: 'ex', status: 'proved', statement: 'S' } };
+  const mapBlock = { id: 'b', status: 'written', plain: ['p'], goals: [{ id: 'g', text: 't', establishedBy: ['ex-a'] }] };
+  const map = (b, claims, sources) => ({ id: 'm', provenance: { author: 'A' }, blocks: [b], claims, sources });
+  const at = history({ [`${C1}:content/maps/m.json`]: JSON.stringify(map(mapBlock, own, src)), [`${C1}:content/assay.json`]: JSON.stringify(library) });
+  const rev = { ...mapBlock, reviewed: { by: 'R', date: '2026-12-27', commit: C1 } };
+  const check = (claims, sources) => checkManifestReviews('content/maps/m.json', map(rev, claims, sources), library, at, mapAsManifest).problems.length;
+  assert.equal(check(own, src), 0);
+  assert.equal(check({ 'ex-a': { ...own['ex-a'], statement: 'stronger' } }, src), 1);
+  assert.equal(check(own, { ex: { ...src.ex, commit: 'd'.repeat(40) } }), 1);
 });

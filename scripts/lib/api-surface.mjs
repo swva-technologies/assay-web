@@ -91,7 +91,7 @@ export function parseApiSurface(markdown) {
 }
 
 const nameMatches = (full, token) => full === token || full.endsWith(`.${token}`);
-const moduleMatches = (path, token) => path === `Assay/${token}` || path.endsWith(`/${token}`);
+const moduleMatches = (path, token) => path === token || path === `Assay/${token}` || path.endsWith(`/${token}`);
 
 /** The rows that list a fully qualified declaration in a module (Assay/…).
     A row's module is where its listed names live; a theorem the Status cell
@@ -119,26 +119,26 @@ export function crossCheck(claim, rows) {
     const found = rowsFor(rows, d, claim.module);
     const supporting = (claim.supporting ?? []).includes(d);
     if (found.length === 0) {
-      if (!supporting) problems.push(`${d} is not in Assay's API table (in ${claim.module}); cite a headline declaration, or list it under "supporting"`);
+      if (!supporting) problems.push(`${d} is not in the API table (in ${claim.module}); cite a headline declaration, or list it under "supporting"`);
       continue;
     }
-    if (supporting) problems.push(`${d} is in Assay's API table; it is not "supporting"`);
+    if (supporting) problems.push(`${d} is in the API table; it is not "supporting"`);
     const categories = [...new Set(found.map((r) => categoryIn(r, d)))];
     const listedAsDefinition = (claim.definitions ?? []).includes(d);
     // A claim may cite the definitions its theorem is about; the table calls
     // them definitions, and the claim must say so (the page labels them).
     if (categories.includes('definition') && claim.status !== 'definition') {
-      if (!listedAsDefinition) problems.push(`${d}: Assay's table calls it a definition; list it under "definitions"`);
-    } else if (listedAsDefinition) problems.push(`${d} is listed under "definitions", but Assay's table says "${found.map((r) => r.status).join('" and "')}"`);
+      if (!listedAsDefinition) problems.push(`${d}: the table calls it a definition; list it under "definitions"`);
+    } else if (listedAsDefinition) problems.push(`${d} is listed under "definitions", but the table says "${found.map((r) => r.status).join('" and "')}"`);
     else if (!categories.includes(claim.status)) {
-      problems.push(`${d}: the chip says ${claim.status}, Assay's table says "${found.map((r) => r.status).join('" and "')}"`);
+      problems.push(`${d}: the chip says ${claim.status}, the table says "${found.map((r) => r.status).join('" and "')}"`);
     } else evidence += 1;
     surface[d] = found.map((r) => (categoryIn(r, d) === 'definition' && r.category !== 'definition' ? 'Definition' : r.status)).join('; ');
   }
   // Definitions and supporting names are exempt from the match, so the chip
   // must rest on at least one name the table gives that very status.
   if (evidence === 0 && problems.length === 0) {
-    problems.push(`${claim.declarations.join(', ')}: no cited name has the status "${claim.status}" in Assay's table; the chip needs one that does (a claim of definitions alone is a "definition")`);
+    problems.push(`${claim.declarations.join(', ')}: no cited name has the status "${claim.status}" in the table; the chip needs one that does (a claim of definitions alone is a "definition")`);
   }
   return { problems, surface };
 }

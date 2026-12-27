@@ -49,7 +49,8 @@ Assay's layering check or by the gates' results in Assay's own CI run.
 | `overview` | no | `{ text, figure?, figureCaption? }`, shown closed near the end of the page, for specialists |
 | `errata` | no | As in a manifest |
 | `specification` | for a scheme | `{ title, version, date, url }`, as in a manifest |
-| `sources` | no | Repositories beyond Assay, as in a manifest |
+| `sources` | no | Public repositories beyond Assay, as in a manifest, each `{ repository, commit, statusSource? }`; `statusSource` names the source's status table (default `docs/API_SURFACE.md`) |
+| `claims` | no | Claims on a source's own theorems, keyed by id, as in a manifest (`source`, `status`, `module`, `declarations`, `statement`); an id may not repeat one of Assay's library |
 | `provenance` | yes | `{ author, reviewed? }`, as in a manifest |
 | `parameters` | no | The parameter table, as in a manifest; recomputed checks read it |
 | `lanes` | yes | `[{ id, title }]`, in drawing order; a title is at most 28 characters |
@@ -99,7 +100,8 @@ Assay's layering check or by the gates' results in Assay's own CI run.
   interfaces and data. They are shown but establish nothing.
 - `goals`: what the block is meant to achieve.
   - `text` states the property, in at most 200 characters.
-  - `establishedBy` lists the library claims that would establish it.
+  - `establishedBy` lists the claims that would establish it: Assay's
+    library, or the map's own `claims`.
   - `check` names a recomputed check.
   - `refutedBy` lists publications that refute it: `[{ text, date, url }]`.
   - `layer` names a layer of the layering check, recomputed over the

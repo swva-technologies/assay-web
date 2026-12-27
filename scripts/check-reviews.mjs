@@ -50,8 +50,11 @@ const without = (o, ...keys) => Object.fromEntries(Object.entries(o).filter(([k]
     version is a change to what was reviewed. */
 export function blockText(block, library, m) {
   const sources = m.sources ?? {};
+  const own = m.claims ?? {}; // a map's claims on its sources' theorems
   const claims = (block.claims ?? []).map((c) => (typeof c === 'string'
-    ? { ...claimText(library.claims[c] ?? { missing: c }), at: library.assay ?? null }
+    ? (Object.hasOwn(own, c)
+      ? { ...claimText(own[c]), at: sources[own[c].source] ?? null }
+      : { ...claimText(library.claims[c] ?? { missing: c }), at: library.assay ?? null })
     : { ...claimText(c), at: (c.source === 'assay' ? library.assay : sources[c.source]) ?? null }));
   return canonical({ ...without(block, 'reviewed'), claims, specification: m.specification ?? null });
 }

@@ -95,14 +95,14 @@ test('a definition among a claim’s names does not become a qualifier', () => {
 
 /* Each contradiction between overlay and evidence is refused. */
 const REFUSED = [
-  ['an unknown claim', (m) => { m.blocks[0].goals[0].establishedBy = ['no-such-claim']; }, /no Assay library claim no-such-claim/],
+  ['an unknown claim', (m) => { m.blocks[0].goals[0].establishedBy = ['no-such-claim']; }, /no claim no-such-claim/],
   ['a definition as evidence', (m) => { m.blocks[0].goals[0].establishedBy = ['kat-scheme']; }, /is a interface, which establishes nothing/],
   ['a status word in a goal', (m) => { m.blocks[0].goals[0].text = 'The count is proved.'; }, /says "proved"/],
   ['a status word in a purpose', (m) => { m.blocks[1].purpose = 'A verified seed tree.'; }, /says "verified"/],
   ['an unknown check', (m) => { m.blocks[0].goals[1].check = 'vibes'; }, /check must be one of/],
   ['a check without its columns', (m) => { m.parameters = { caption: 'x', columns: [{ key: 'set', label: 'Set' }], rows: [{ set: 'a' }] }; }, /lacks category, t, w, s/],
   ['an inherited check name', (m) => { m.blocks[0].goals[1].check = 'constructor'; }, /check must be one of/],
-  ['an inherited claim name', (m) => { m.blocks[0].goals[0].establishedBy = ['toString']; }, /no Assay library claim toString/],
+  ['an inherited claim name', (m) => { m.blocks[0].goals[0].establishedBy = ['toString']; }, /no claim toString/],
   ['an inherited kind', (m) => { m.blocks[0].kind = 'hasOwnProperty'; }, /kind must be one of/],
   ['an inherited edge type', (m) => { m.edges[0].type = '__proto__'; }, /type must be one of/],
   ['an unknown lane', (m) => { m.blocks[0].lane = 'nowhere'; }, /lane "nowhere"/],
@@ -117,8 +117,12 @@ const REFUSED = [
   ['an unknown kind', (m) => { m.blocks[0].kind = 'magic'; }, /kind must be one of/],
   ['a written block without layers', (m) => { m.blocks[0].status = 'written'; }, /plain and precise layers/],
   ['a refutation without a source', (m) => { m.blocks[0].goals[0].refutedBy = [{ text: 'no' }]; }, /https url of the publication/],
-  ['a context that is not a claim', (m) => { m.blocks[3].context = ['nope']; }, /no Assay library claim nope/],
+  ['a context that is not a claim', (m) => { m.blocks[3].context = ['nope']; }, /no claim nope/],
   ['a wrong schema', (m) => { m.schema = 'assay-web/map@0'; }, /schema must be/],
+  ['a sourced claim from no source', (m) => { m.claims = { 'ex-a': { ...{ source: 'ex', status: 'proved', module: 'Ex/A.lean', declarations: ['Ex.a'], statement: 'A result.', surface: { 'Ex.a': 'Proved' } }, source: 'nowhere' } }; m.sources = { ex: { repository: 'example/model', commit: 'c'.repeat(40) } }; }, /source "nowhere" is not in/],
+  ['a sourced claim that shadows a library claim', (m) => { m.sources = { ex: { repository: 'example/model', commit: 'c'.repeat(40) } }; m.claims = { 'seed-tree': { source: 'ex', status: 'proved', module: 'Ex/A.lean', declarations: ['Ex.a'], statement: 'A result.', surface: { 'Ex.a': 'Proved' } } }; }, /Assay's library has a claim of that id/],
+  ['a sourced claim cited as context', (m) => { m.sources = { ex: { repository: 'example/model', commit: 'c'.repeat(40) } }; m.claims = { 'ex-a': { source: 'ex', status: 'proved', module: 'Ex/A.lean', declarations: ['Ex.a'], statement: 'A result.', surface: { 'Ex.a': 'Proved' }, lines: { 'Ex.a': 1 } } }; m.blocks[3].context = ['ex-a']; }, /context cites Assay's library only/],
+  ['an ungrounded sourced claim', (m) => { m.sources = { ex: { repository: 'example/model', commit: 'c'.repeat(40) } }; m.claims = { 'ex-a': { ...{ source: 'ex', status: 'proved', module: 'Ex/A.lean', declarations: ['Ex.a'], statement: 'A result.', surface: { 'Ex.a': 'Proved' } }, surface: undefined } }; m.blocks[0].goals[0].establishedBy = ['ex-a']; }, /not grounded for Ex.a/],
 ];
 
 for (const [name, change, pattern] of REFUSED) {
@@ -226,4 +230,18 @@ test('a block’s icon is one of the site’s set', () => {
   assert.deepEqual(joinMap(m, { library }).errors, []);
   m.blocks[0].icon = 'unicorn';
   assert.match(joinMap(m, { library }).errors.join('\n'), /icon/);
+});
+
+test('a goal cites a result from a source repository, linked at that repository\'s commit', () => {
+  const m = fixture();
+  m.sources = { ex: { repository: 'example/model', commit: 'c'.repeat(40) } };
+  m.claims = { 'ex-a': { source: 'ex', status: 'proved', module: 'Ex/A.lean', declarations: ['Ex.a'], statement: 'A result.', surface: { 'Ex.a': 'Proved' } } };
+  m.blocks[0].goals[0].establishedBy = ['ex-a'];
+  const { errors, model } = joinMap(m, { library });
+  assert.deepEqual(errors, []);
+  const e = model.blocks[0].goals[0].evidence[0];
+  assert.equal(e.repository, 'example/model');
+  assert.equal(e.commit, 'c'.repeat(40));
+  assert.equal(e.label, 'example/model');
+  assert.equal(model.blocks[0].goals[0].verdict.verdict, 'proved');
 });
