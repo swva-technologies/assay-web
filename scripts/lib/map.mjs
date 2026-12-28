@@ -12,7 +12,7 @@
 
 import { inline, checkHref } from './markup.mjs';
 import { checkFigure, ROLES } from './figure.mjs';
-import { ID, DATE, REPO, COMMIT, isText, checkText, checkReview, checkClaim, BLOCK_STATUSES, INTERACTIVE, CONTENT_STATUSES } from './schema.mjs';
+import { ID, DATE, PUBLISHED, REPO, COMMIT, isText, checkText, checkReview, checkClaim, BLOCK_STATUSES, INTERACTIVE, CONTENT_STATUSES } from './schema.mjs';
 import { ICONS } from './figures/icons.mjs';
 import { CHECKS, runCheck, checkParts } from './checks.mjs';
 import { goalVerdict, blockSummary, summaryText, CONTEXT_STATUSES } from './verdict.mjs';
@@ -213,8 +213,8 @@ export function checkMap(m, { concepts = [] } = {}) {
     }
     if (!has(CONTENT_STATUSES, m.contentStatus)) errors.push(`contentStatus must be one of ${Object.keys(CONTENT_STATUSES).join(', ')}`);
     const spec = m.specification;
-    if (!spec || !isText(spec.title) || !isText(spec.version) || !DATE.test(spec.date ?? '') || checkHref(spec.url) || !String(spec.url).startsWith('https://')) {
-      errors.push('specification needs title, version, date (YYYY-MM-DD) and an https url');
+    if (!spec || !isText(spec.title) || !isText(spec.version) || !PUBLISHED.test(spec.date ?? '') || checkHref(spec.url) || !String(spec.url).startsWith('https://')) {
+      errors.push('specification needs title, version, date (YYYY-MM-DD, or YYYY-MM when only the month is published) and an https url');
     }
   }
   for (const [key, s] of Object.entries(m.sources ?? {})) {

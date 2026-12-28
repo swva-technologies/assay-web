@@ -133,3 +133,49 @@ test('SDitH: Tables 4 and 5 of the specification, and hand counts', async () => 
   assert.equal(cons(16), true);
   assert.equal(cons(9), false);
 });
+
+test('LMS: the sizes of RFC 9858 Table 3 and the chain counts of the RFCs, and hand counts', async () => {
+  const rowsTable = (rows) => ({ caption: 'x', columns: Object.keys(rows[0]).map((key) => ({ key, label: key })), rows });
+  const lms = JSON.parse(await readFile(new URL('../../content/maps/lms.json', import.meta.url), 'utf8'));
+  for (const id of ['lms-chain-count', 'lms-public-key-size', 'lms-signature-size', 'lms-two-level-signature-size']) {
+    const r = runCheck(id, lms.parameters);
+    assert.equal(r.meets, true, id);
+    assert.equal(r.rows.length, 8, id);
+  }
+  // p for every LM-OTS type: RFC 8554 Table 1 (n = 32) and RFC 9858 Table 1 (n = 24).
+  const count = (n, w, p) => runCheck('lms-chain-count', rowsTable([{ set: 'x', n, w, p }])).meets;
+  for (const [n, ps] of [[32, { 1: 265, 2: 133, 4: 67, 8: 34 }], [24, { 1: 200, 2: 101, 4: 51, 8: 26 }]]) {
+    for (const [w, p] of Object.entries(ps)) {
+      assert.equal(count(n, Number(w), p), true, `n = ${n}, w = ${w}`);
+      assert.equal(count(n, Number(w), p + 1), false);
+    }
+  }
+  assert.throws(() => count(32, 3, 90), /w is 1, 2, 4 or 8/);
+  // N32-H15-W4 by hand, in bytes: L − 1 and q; the LM-OTS type; C; 67 chain
+  // values; the LMS type; 15 path nodes.
+  const inBytes = (id) => Object.fromEntries(checkParts(id, lms.parameters)[0].parts.map((p) => [p.key, Number(p.bits) / 8]));
+  assert.deepEqual(inBytes('lms-signature-size'), { numbers: 8, 'ots-type': 4, randomizer: 32, chains: 2144, 'tree-type': 4, path: 480 });
+  assert.deepEqual(inBytes('lms-public-key-size'), { levels: 4, types: 8, identifier: 16, root: 32 });
+  // Two levels: the top signature, the lower key of 24 + 32 bytes, and a
+  // lower signature with ten path nodes.
+  assert.deepEqual(inBytes('lms-two-level-signature-size'), { levels: 4, 'top-ots': 2184, 'top-path': 484, 'lower-key': 56, 'lower-ots': 2184, 'lower-path': 324 });
+  assert.equal(runCheck('lms-signature-size', rowsTable([{ set: 'x', n: 32, p: 67, h: 15, sig: 2673 }])).meets, false);
+});
+
+test('SLH-DSA: Table 2 of FIPS 205, and hand counts', async () => {
+  const slh = JSON.parse(await readFile(new URL('../../content/maps/slh-dsa.json', import.meta.url), 'utf8'));
+  for (const id of ['slhdsa-public-key-size', 'slhdsa-secret-key-size', 'slhdsa-signature-size', 'slhdsa-digest-size']) {
+    const r = runCheck(id, slh.parameters);
+    assert.equal(r.meets, true, id);
+    assert.equal(r.rows.length, 6, id);
+  }
+  // 128s by hand, in bytes: R; 14 trees of a secret and 12 nodes; an XMSS
+  // signature of 35 chain values and 9 nodes; six more of them.
+  const parts = Object.fromEntries(checkParts('slhdsa-signature-size', slh.parameters)[0].parts.map((p) => [p.key, Number(p.bits) / 8]));
+  assert.deepEqual(parts, { randomizer: 16, fors: 14 * 13 * 16, 'bottom-layer': 44 * 16, 'upper-layers': 6 * 44 * 16 });
+  // One byte off, or layers that do not divide the height, is caught.
+  const change = (over) => ({ ...slh.parameters, rows: [{ ...slh.parameters.rows[0], ...over }] });
+  assert.equal(runCheck('slhdsa-signature-size', change({ sig: 7857 })).meets, false);
+  assert.equal(runCheck('slhdsa-digest-size', change({ m: 31 })).meets, false);
+  assert.throws(() => runCheck('slhdsa-signature-size', change({ d: 8 })), /divide/);
+});

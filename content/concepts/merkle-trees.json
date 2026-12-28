@@ -1,0 +1,222 @@
+{
+  "schema": "assay-web/concept@1",
+  "id": "merkle-trees",
+  "order": 9,
+  "title": "Merkle trees",
+  "icon": "tree",
+  "summary": "Hash many values two by two up to one root. The root stands for all of them, and a short path shows that a value is among them.",
+  "references": {
+    "merkle": {
+      "label": "Merkle, 1989",
+      "title": "A Certified Digital Signature (CRYPTO ’89)",
+      "date": "1989",
+      "url": "https://doi.org/10.1007/0-387-34805-0_21"
+    },
+    "rfc": {
+      "label": "RFC 8554",
+      "title": "Leighton-Micali Hash-Based Signatures (RFC 8554)",
+      "date": "2019-04",
+      "url": "https://www.rfc-editor.org/rfc/rfc8554.html"
+    },
+    "fips": {
+      "label": "FIPS 205",
+      "title": "Stateless Hash-Based Digital Signature Standard (FIPS 205)",
+      "date": "2024-08-13",
+      "url": "https://doi.org/10.6028/NIST.FIPS.205"
+    }
+  },
+  "intro": "A Merkle tree turns many public keys into one. Hash-based signatures use it to join one-time keys, and stack trees on trees to join even more.",
+  "sections": [
+    {
+      "id": "root",
+      "title": "One root for many values",
+      "status": "written",
+      "lead": "Each node is the hash of its two children, so the root depends on every leaf.",
+      "figure": {
+        "type": "tree",
+        "title": "A tree over eight values",
+        "description": "A binary tree of depth 3. The leaves, numbered 0 to 7, are hashes of eight values. Each node above is the hash of its two children, and the root at the top is published.",
+        "depth": 3,
+        "roles": {
+          "1": "public",
+          "8": "hash",
+          "9": "hash",
+          "10": "hash",
+          "11": "hash",
+          "12": "hash",
+          "13": "hash",
+          "14": "hash",
+          "15": "hash"
+        },
+        "leafLabels": true
+      },
+      "figureCaption": "Publishing the root fixes all eight leaves.",
+      "plain": [
+        "Hash each value to get the leaves. Then hash the leaves two by two, and the results two by two, until one value is left: the root.",
+        "Change any leaf and the root changes, unless two different inputs with the same hash turn up on the way. So whoever publishes the root is bound to all the leaves."
+      ],
+      "precise": [
+        "A tree of height $h$ has $2^h$ leaves and takes $2^h − 1$ hashes above them. If two different lists of leaves gave the same root, then going down from the root there would be a node where the hashes agree and the inputs differ: a collision. Schemes add the node’s position to each hash, so an attacker must hit one given place."
+      ],
+      "specRef": "[merkle]; [rfc] §5.3; [fips] §6.1"
+    },
+    {
+      "id": "path",
+      "title": "A path shows one value",
+      "status": "written",
+      "lead": "With one neighbour per level, anyone can recompute the root from a single leaf.",
+      "figure": {
+        "type": "tree",
+        "title": "The path of leaf 2",
+        "description": "A tree with eight leaves. For leaf 2 the path is leaf 3, the parent of leaves 0 and 1, and the parent of leaves 4 to 7. The nodes above leaf 2 are computed from these, up to the root.",
+        "depth": 3,
+        "roles": {
+          "10": "hash",
+          "5": "hash",
+          "2": "hash",
+          "1": "public",
+          "11": "proof",
+          "4": "proof",
+          "3": "proof"
+        },
+        "leafLabels": true
+      },
+      "figureCaption": "Three neighbours are enough for eight leaves. The verifier computes the nodes in between.",
+      "plain": [
+        "To show that a value is leaf 2, list the neighbour of each node on the way up: leaf 3, then the node over leaves 0 and 1, then the node over leaves 4 to 7. The verifier hashes upwards and compares the result with the root.",
+        "The list is short: 10 hashes for a thousand leaves, 20 for a million."
+      ],
+      "precise": [
+        "At height $i$ the neighbour of the node over leaf $q$ has index $⌊q/2^i⌋ ⊕ 1$. The bit $⌊q/2^i⌋ mod 2$ says whether the running value goes on the left or on the right. The path holds $h$ values."
+      ],
+      "specRef": "[rfc] §5.4; [fips] §6.2 and §6.3"
+    },
+    {
+      "id": "many-time",
+      "title": "From one-time keys to a long-lived key",
+      "status": "written",
+      "lead": "Put a one-time key under every leaf: the root is then a public key for $2^h$ signatures.",
+      "figure": {
+        "type": "scene",
+        "title": "A signature under a tree",
+        "description": "A one-time key signs the message. The path shows that this key is under the root. The root is the public key.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "document",
+                "label": "message"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "stamp",
+              "label": "one-time key signs",
+              "lines": [
+                "the key of one leaf"
+              ]
+            }
+          },
+          {
+            "step": {
+              "icon": "tree",
+              "label": "path to the root",
+              "lines": [
+                "shows the key belongs"
+              ],
+              "role": "proof"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "lock",
+                "label": "public key",
+                "sub": "the root",
+                "role": "public"
+              }
+            ]
+          }
+        ]
+      },
+      "figureCaption": "Each leaf signs once. The verifier learns the one-time key from the signature, and trusts it because of the path.",
+      "plain": [
+        "A [one-time key](hash-chains.html) is of little use alone. Under a tree, thousands of them share one short public key: a signature is a one-time signature together with the path of its leaf.",
+        "The signer must not use a leaf twice. Either it keeps a counter, as LMS does, or it picks a leaf at random among so many that repeats are rare, and puts keys there that survive a few of them, as SLH-DSA does."
+      ],
+      "precise": [
+        "For one-time signatures from which the verifier recomputes the one-time public key, the key itself need not be sent: its hash is the leaf the path starts from. Building the root takes all $2^h$ one-time keys, which is what limits $h$."
+      ],
+      "specRef": "[merkle]; [rfc] §5; [fips] §6"
+    },
+    {
+      "id": "trees-of-trees",
+      "title": "Trees that sign trees",
+      "status": "written",
+      "lead": "A leaf can sign the root of another tree, so a few small trees reach a huge number of leaves.",
+      "figure": {
+        "type": "stack",
+        "title": "Three layers of small trees",
+        "description": "Three layers. The tree at the top has the public root. A leaf of the top tree signs the root of a tree in the middle layer, and a leaf of that tree signs the root of a tree in the bottom layer, whose leaves sign messages.",
+        "width": 320,
+        "layers": [
+          [
+            {
+              "id": "top",
+              "label": "Top tree",
+              "lines": [
+                "its root is public"
+              ],
+              "role": "public"
+            }
+          ],
+          [
+            {
+              "id": "middle",
+              "label": "A middle tree",
+              "lines": [
+                "root signed above"
+              ]
+            }
+          ],
+          [
+            {
+              "id": "bottom",
+              "label": "A bottom tree",
+              "lines": [
+                "root signed above"
+              ]
+            }
+          ]
+        ],
+        "imports": [
+          {
+            "from": "top",
+            "to": "middle"
+          },
+          {
+            "from": "middle",
+            "to": "bottom"
+          }
+        ]
+      },
+      "figureCaption": "Only the trees on the way to the leaf in use have to be computed.",
+      "plain": [
+        "Building one tree with $2^{60}$ leaves is out of the question. Instead, the leaves of a top tree sign the roots of trees below it, and so on. To sign, only one tree per layer has to exist.",
+        "A signature then carries one one-time signature and one path for each layer, so more layers make signing faster and signatures longer."
+      ],
+      "precise": [
+        "With $d$ layers of height $h′$ there are $2^{dh′}$ bottom leaves, while a signature needs $d$ trees of $2^{h′}$ leaves. HSS has up to eight layers, each with its own key; SLH-DSA calls the structure a *hypertree* and derives all its trees from one secret seed."
+      ],
+      "specRef": "[rfc] §6; [fips] §7"
+    }
+  ],
+  "limits": [
+    "That no two inputs with the same hash turn up is an assumption about the hash function, not a result.",
+    "The trees in the figures are toys. The trees in the schemes on this site have between $2^3$ and $2^{25}$ leaves each."
+  ],
+  "provenance": {
+    "author": "Assay web app maintainers (first draft, for review)"
+  }
+}

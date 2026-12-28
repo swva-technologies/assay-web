@@ -1,0 +1,2171 @@
+{
+  "schema": "assay-web/map@1",
+  "id": "slh-dsa",
+  "order": 4,
+  "title": "SLH-DSA",
+  "icon": "stack",
+  "subject": "scheme",
+  "family": "Stateless hash-based signature",
+  "summary": "A tower of hash trees so large that each message picks its own key at random. Security rests on a hash function alone, and there is nothing to count.",
+  "scope": "Cited: the SLH-DSA model at a pinned commit, on all twelve sets; its forgery bound is for the six SHAKE sets.",
+  "standardisation": "NIST standard FIPS 205 (13 August 2024), based on SPHINCS+.",
+  "contentStatus": "complete",
+  "specification": {
+    "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+    "version": "final",
+    "date": "2024-08-13",
+    "url": "https://doi.org/10.6028/NIST.FIPS.205"
+  },
+  "provenance": {
+    "author": "Assay web app maintainers (first draft, for review)"
+  },
+  "overview": {
+    "text": [
+      "SLH-DSA signs with a hash function and nothing else. A message is hashed to one of a vast number of *few-time* keys, which signs it by revealing some of its secrets. A tower of Merkle trees, the *hypertree*, joins all those keys under one root, the public key.",
+      "Simpler hash-based schemes, such as [LMS](lms.html), use each key once and must keep count. SLH-DSA is *stateless*: its keys survive a few uses, and there are so many that random choice is enough. The price is longer signatures and slower signing.",
+      "A Lean model of SLH-DSA, written on Assay and VCVio, reproduces all 1,248 of NIST’s ACVP test records, and its theorems are on the same definitions. Each block cites what that model proves or tests about it."
+    ]
+  },
+  "parameters": {
+    "caption": "From Table 2 of the standard. Each row is two parameter sets, SLH-DSA-SHA2 and SLH-DSA-SHAKE, with the same numbers: “s” is for small signatures, “f” for fast signing. Every set has $lg_w = 4$. The digest length $m$ and the three size columns are recomputed on this page.",
+    "columns": [
+      {
+        "key": "set",
+        "label": "Parameter set"
+      },
+      {
+        "key": "category",
+        "label": "NIST category"
+      },
+      {
+        "key": "n",
+        "label": "n"
+      },
+      {
+        "key": "h",
+        "label": "h"
+      },
+      {
+        "key": "d",
+        "label": "d"
+      },
+      {
+        "key": "hp",
+        "label": "h′"
+      },
+      {
+        "key": "a",
+        "label": "a"
+      },
+      {
+        "key": "k",
+        "label": "k"
+      },
+      {
+        "key": "m",
+        "label": "m"
+      },
+      {
+        "key": "pk",
+        "label": "Public key (bytes)"
+      },
+      {
+        "key": "sk",
+        "label": "Private key (bytes)"
+      },
+      {
+        "key": "sig",
+        "label": "Signature (bytes)"
+      }
+    ],
+    "rows": [
+      {
+        "set": "128s",
+        "category": 1,
+        "n": 16,
+        "h": 63,
+        "d": 7,
+        "hp": 9,
+        "a": 12,
+        "k": 14,
+        "m": 30,
+        "pk": 32,
+        "sk": 64,
+        "sig": 7856
+      },
+      {
+        "set": "128f",
+        "category": 1,
+        "n": 16,
+        "h": 66,
+        "d": 22,
+        "hp": 3,
+        "a": 6,
+        "k": 33,
+        "m": 34,
+        "pk": 32,
+        "sk": 64,
+        "sig": 17088
+      },
+      {
+        "set": "192s",
+        "category": 3,
+        "n": 24,
+        "h": 63,
+        "d": 7,
+        "hp": 9,
+        "a": 14,
+        "k": 17,
+        "m": 39,
+        "pk": 48,
+        "sk": 96,
+        "sig": 16224
+      },
+      {
+        "set": "192f",
+        "category": 3,
+        "n": 24,
+        "h": 66,
+        "d": 22,
+        "hp": 3,
+        "a": 8,
+        "k": 33,
+        "m": 42,
+        "pk": 48,
+        "sk": 96,
+        "sig": 35664
+      },
+      {
+        "set": "256s",
+        "category": 5,
+        "n": 32,
+        "h": 64,
+        "d": 8,
+        "hp": 8,
+        "a": 14,
+        "k": 22,
+        "m": 47,
+        "pk": 64,
+        "sk": 128,
+        "sig": 29792
+      },
+      {
+        "set": "256f",
+        "category": 5,
+        "n": 32,
+        "h": 68,
+        "d": 17,
+        "hp": 4,
+        "a": 9,
+        "k": 35,
+        "m": 49,
+        "pk": 64,
+        "sk": 128,
+        "sig": 49856
+      }
+    ]
+  },
+  "story": {
+    "intro": "SLH-DSA in four acts. Each step is one picture; the blocks named under a step are explained further down the page.",
+    "acts": [
+      {
+        "id": "keys",
+        "title": "Make keys",
+        "summary": "Three short random values stand for an enormous tower of trees. Only the tree at the top is computed.",
+        "steps": [
+          {
+            "title": "Draw three short values",
+            "text": "The signer draws two secret values and one public one. The first secret grows every key in the tower, the second is used once per signature, and the public value goes into every hash.",
+            "figure": {
+              "type": "scene",
+              "title": "The three random values",
+              "description": "Three values are drawn at random. SK.seed is secret and grows all keys. SK.prf is secret and is used in every signature. PK.seed is public and goes into every hash.",
+              "rows": [
+                {
+                  "step": {
+                    "icon": "dice",
+                    "label": "draw at random",
+                    "lines": [
+                      "16, 24 or 32 bytes each"
+                    ],
+                    "role": "hash"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "seed",
+                      "label": "SK.seed",
+                      "sub": "all keys",
+                      "role": "secret"
+                    },
+                    {
+                      "icon": "key",
+                      "label": "SK.prf",
+                      "sub": "randomizers",
+                      "role": "secret"
+                    },
+                    {
+                      "icon": "grid",
+                      "label": "PK.seed",
+                      "sub": "every hash",
+                      "role": "public"
+                    }
+                  ]
+                }
+              ]
+            },
+            "blocks": [
+              "keygen"
+            ]
+          },
+          {
+            "title": "Imagine a tower of trees",
+            "text": "The keys form a tower. Each leaf of a tree signs the root of a tree one layer below, and each leaf at the bottom signs a key that signs messages. Every key comes from the secret seed, so nothing has to be stored.",
+            "analogy": "A family tree that grows from one name: nobody writes it all down, but any branch can be worked out when it is needed.",
+            "figure": {
+              "type": "stack",
+              "title": "The tower of trees",
+              "description": "Layers from top to bottom. The top tree’s root is public. A leaf of each tree signs the root of a tree in the layer below. A leaf of a bottom tree signs a few-time key, which signs the message.",
+              "width": 320,
+              "layers": [
+                [
+                  {
+                    "id": "top",
+                    "label": "Top tree",
+                    "lines": [
+                      "its root is public"
+                    ],
+                    "role": "public"
+                  }
+                ],
+                [
+                  {
+                    "id": "mid",
+                    "label": "A tree in each layer",
+                    "lines": [
+                      "root signed above"
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "id": "low",
+                    "label": "A bottom tree",
+                    "lines": [
+                      "root signed above"
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "id": "fors",
+                    "label": "A few-time key",
+                    "lines": [
+                      "signs the message"
+                    ],
+                    "role": "hash"
+                  }
+                ]
+              ],
+              "imports": [
+                {
+                  "from": "top",
+                  "to": "mid"
+                },
+                {
+                  "from": "mid",
+                  "to": "low"
+                },
+                {
+                  "from": "low",
+                  "to": "fors"
+                }
+              ]
+            },
+            "exact": [
+              "For 128s there are $d = 7$ layers of trees of height $h′ = 9$. The bottom layer has $2^{h} = 2^{63}$ leaves in all, each with its own few-time key."
+            ],
+            "blocks": [
+              "hypertree",
+              "xmss"
+            ]
+          },
+          {
+            "title": "Publish the top",
+            "text": "The signer computes the top tree only. Its root and the public value are the public key, 32 bytes in the smallest sets.",
+            "figure": {
+              "type": "scene",
+              "title": "Who holds what after key generation",
+              "description": "The signer computes the top tree from its seed, keeps the two secret values, and sends the public seed and the root to everyone.",
+              "columns": [
+                {
+                  "id": "signer",
+                  "label": "Signer",
+                  "role": "secret"
+                },
+                {
+                  "id": "anyone",
+                  "label": "Anyone",
+                  "role": "public"
+                }
+              ],
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "at": "signer",
+                      "icon": "seed",
+                      "label": "2 secrets",
+                      "role": "secret"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "at": "signer",
+                    "label": "top tree",
+                    "lines": [
+                      "512 leaves",
+                      "in 128s"
+                    ]
+                  }
+                },
+                {
+                  "send": {
+                    "from": "signer",
+                    "to": "anyone",
+                    "icon": "lock",
+                    "label": "public key",
+                    "sub": "seed and root",
+                    "role": "public"
+                  }
+                }
+              ]
+            },
+            "blocks": [
+              "keygen"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sign",
+        "title": "Sign",
+        "summary": "The message picks its own place in the tower. A few-time key there signs it, and the layers above vouch for that key.",
+        "steps": [
+          {
+            "title": "Let the hash pick a leaf",
+            "text": "The signer hashes the message together with a value that others cannot predict. Part of the result names one leaf at the bottom of the tower; the rest is what gets signed there.",
+            "figure": {
+              "type": "scene",
+              "title": "What the message hash decides",
+              "description": "A randomizer R and the message are hashed. One part of the result names a leaf of the tower and the other part, the digest, is what will be signed.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "document",
+                      "label": "message"
+                    },
+                    {
+                      "icon": "dice",
+                      "label": "randomizer",
+                      "sub": "R",
+                      "role": "hash"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "hash",
+                    "label": "hash",
+                    "role": "hash"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "tree",
+                      "label": "which leaf",
+                      "sub": "of 2⁶³"
+                    },
+                    {
+                      "icon": "bits",
+                      "label": "digest",
+                      "sub": "to be signed"
+                    }
+                  ]
+                }
+              ]
+            },
+            "exact": [
+              "$2^{63}$ is for the 128s and 192s sets; the others have $2^{64}$, $2^{66}$ or $2^{68}$ leaves."
+            ],
+            "blocks": [
+              "digest"
+            ]
+          },
+          {
+            "title": "Reveal one secret per small tree",
+            "text": "At that leaf sits a forest of small trees full of secret values. The digest names one value in each tree. The signer reveals those, each with its path to the root of its tree.",
+            "figure": {
+              "type": "matrix",
+              "title": "One value from each tree",
+              "description": "Three toy trees with eight secret values each. The digest names value 2 of tree 0, value 6 of tree 1 and value 0 of tree 2. Those three are revealed; the others stay secret.",
+              "rows": [
+                [
+                  "·",
+                  "·",
+                  "●",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·"
+                ],
+                [
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "●",
+                  "·"
+                ],
+                [
+                  "●",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·"
+                ]
+              ],
+              "rowLabels": [
+                "tree 0",
+                "tree 1",
+                "tree 2"
+              ],
+              "colLabels": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7"
+              ],
+              "regions": [
+                {
+                  "rows": [
+                    0,
+                    0
+                  ],
+                  "cols": [
+                    2,
+                    2
+                  ],
+                  "role": "public"
+                },
+                {
+                  "rows": [
+                    1,
+                    1
+                  ],
+                  "cols": [
+                    6,
+                    6
+                  ],
+                  "role": "public"
+                },
+                {
+                  "rows": [
+                    2,
+                    2
+                  ],
+                  "cols": [
+                    0,
+                    0
+                  ],
+                  "role": "public"
+                }
+              ]
+            },
+            "exact": [
+              "A toy forest. The 128s sets have $k = 14$ trees of $2^{12}$ values each; 256f has 35 trees of $2^9$."
+            ],
+            "blocks": [
+              "fors"
+            ]
+          },
+          {
+            "title": "Sign upwards, layer by layer",
+            "text": "A one-time key in the bottom layer signs the forest’s public key. The next layer signs the root of that tree, and so on, until the top tree.",
+            "figure": {
+              "type": "scene",
+              "title": "Climbing the layers",
+              "description": "The forest’s key is signed by a one-time key, which with its path gives a tree root. That root is signed in the next layer, and so on until the public root.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "hash",
+                      "label": "forest key",
+                      "role": "hash"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "stamp",
+                    "label": "one-time key signs it",
+                    "lines": [
+                      "add the path to the root"
+                    ]
+                  }
+                },
+                {
+                  "step": {
+                    "icon": "stamp",
+                    "label": "sign that root",
+                    "lines": [
+                      "one layer up"
+                    ]
+                  }
+                },
+                {
+                  "step": {
+                    "icon": "repeat",
+                    "label": "… up to the top tree",
+                    "lines": [
+                      "7 layers in 128s"
+                    ]
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "lock",
+                      "label": "public root",
+                      "role": "public"
+                    }
+                  ]
+                }
+              ]
+            },
+            "exact": [
+              "One-time keys in the tower never sign two different things: what they sign is fixed by the seed, not by the message."
+            ],
+            "blocks": [
+              "hypertree",
+              "wots",
+              "xmss"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "verify",
+        "title": "Verify",
+        "summary": "The verifier walks the same way up, only by hashing, and compares the end with the public root.",
+        "steps": [
+          {
+            "title": "Rebuild the forest’s key",
+            "text": "The verifier hashes the message the same way and learns the leaf and the digest. The revealed values and their paths give the roots of the small trees, and those give the forest’s public key.",
+            "figure": {
+              "type": "scene",
+              "title": "From the signature to the forest’s key",
+              "description": "The verifier hashes the message to get the leaf and the digest. The revealed values and their paths give the roots of the small trees, whose hash is the forest’s key.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "document",
+                      "label": "message"
+                    },
+                    {
+                      "icon": "bits",
+                      "label": "values",
+                      "sub": "with paths",
+                      "role": "public"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "tree",
+                    "label": "climb each small tree",
+                    "role": "hash"
+                  }
+                },
+                {
+                  "step": {
+                    "icon": "hash",
+                    "label": "hash the roots together",
+                    "role": "hash"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "hash",
+                      "label": "forest key",
+                      "role": "hash"
+                    }
+                  ]
+                }
+              ]
+            },
+            "blocks": [
+              "verify",
+              "fors"
+            ]
+          },
+          {
+            "title": "Climb the tower and compare",
+            "text": "For each layer the verifier finishes the hash chains and follows the path, which gives the next root. After the last layer it must hold exactly the root in the public key.",
+            "figure": {
+              "type": "scene",
+              "title": "Climbing to the public root",
+              "description": "In each layer, the chains are finished to give a one-time key, and the path gives the tree’s root. After the top layer the result is compared with the public root.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "hash",
+                      "label": "forest key",
+                      "role": "hash"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "repeat",
+                    "label": "finish the chains",
+                    "lines": [
+                      "gives a one-time key"
+                    ],
+                    "role": "hash"
+                  }
+                },
+                {
+                  "step": {
+                    "icon": "tree",
+                    "label": "follow the path",
+                    "lines": [
+                      "gives the next root"
+                    ],
+                    "role": "hash"
+                  }
+                },
+                {
+                  "step": {
+                    "icon": "check",
+                    "label": "equals the public root?",
+                    "lines": [
+                      "after the last layer"
+                    ],
+                    "role": "proof"
+                  }
+                }
+              ]
+            },
+            "blocks": [
+              "verify",
+              "hypertree"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "stateless",
+        "title": "No counting",
+        "summary": "Many hash-based signatures must remember which keys they used. SLH-DSA has so many that it can pick at random.",
+        "steps": [
+          {
+            "title": "Repeats are rare, and survivable",
+            "text": "With so many leaves, two signatures seldom land on the same one. When they do, the forest there has given away a few more values, but a forger still needs one in every tree, at the places its own message picks.",
+            "analogy": "Losing a few keys of a large bunch does not open a door that needs a different key in each of fourteen locks.",
+            "figure": {
+              "type": "matrix",
+              "title": "Two signatures on one forest",
+              "description": "Three toy trees with eight secret values each. Two signatures landed on this forest, so two values are known in each tree. A forger’s digest must hit a known value in all three trees.",
+              "rows": [
+                [
+                  "·",
+                  "·",
+                  "●",
+                  "·",
+                  "·",
+                  "●",
+                  "·",
+                  "·"
+                ],
+                [
+                  "·",
+                  "●",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "●",
+                  "·"
+                ],
+                [
+                  "●",
+                  "·",
+                  "·",
+                  "●",
+                  "·",
+                  "·",
+                  "·",
+                  "·"
+                ]
+              ],
+              "rowLabels": [
+                "tree 0",
+                "tree 1",
+                "tree 2"
+              ],
+              "colLabels": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7"
+              ]
+            },
+            "exact": [
+              "In this toy a random digest hits known values with chance $(2/8)^3 = 1/64$. In 128s, after $s$ signatures at one leaf, it is at most $(s/2^{12})^{14}$."
+            ],
+            "blocks": [
+              "fors",
+              "digest"
+            ]
+          },
+          {
+            "title": "The price: size and speed",
+            "text": "No counter to keep, no backup to fear, and only a hash function to trust. In exchange, signatures are thousands of bytes long, and signing takes a very large number of hashes.",
+            "figure": {
+              "type": "tape",
+              "title": "The two signature sizes at category 1",
+              "description": "Two signatures drawn to one scale. The small set 128s has signatures of 7,856 bytes, the fast set 128f of 17,088 bytes.",
+              "unit": "byte",
+              "perRow": 1024,
+              "key": false,
+              "strings": [
+                {
+                  "label": "128s: smaller",
+                  "parts": [
+                    {
+                      "label": "signature",
+                      "length": 7856,
+                      "role": "public"
+                    }
+                  ]
+                },
+                {
+                  "label": "128f: faster to sign",
+                  "parts": [
+                    {
+                      "label": "signature",
+                      "length": 17088,
+                      "role": "public"
+                    }
+                  ]
+                }
+              ]
+            },
+            "exact": [
+              "The “s” sets have few, taller layers: fewer one-time signatures to send, but bigger trees to build for each signature. The “f” sets have many low layers."
+            ],
+            "blocks": [
+              "sign",
+              "hypertree"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "anatomy": {
+    "intro": "All strings drawn to one scale, so the lengths compare honestly. The keys are tiny; a signature is one few-time signature and one one-time signature with its path for every layer of the tower.",
+    "unit": "byte",
+    "perRow": 1024,
+    "strings": [
+      {
+        "id": "public-key",
+        "label": "Public key",
+        "check": "slhdsa-public-key-size",
+        "parts": [
+          {
+            "key": "seed",
+            "label": "PK.seed",
+            "text": "goes into every hash of this key",
+            "role": "public",
+            "block": "addresses"
+          },
+          {
+            "key": "root",
+            "label": "PK.root",
+            "text": "the root of the top tree",
+            "role": "public",
+            "block": "hypertree"
+          }
+        ]
+      },
+      {
+        "id": "secret-key",
+        "label": "Private key",
+        "check": "slhdsa-secret-key-size",
+        "parts": [
+          {
+            "key": "sk-seed",
+            "label": "SK.seed",
+            "text": "grows every secret in the tower",
+            "role": "secret",
+            "block": "keygen"
+          },
+          {
+            "key": "sk-prf",
+            "label": "SK.prf",
+            "text": "derives the randomizer of each signature",
+            "role": "secret",
+            "block": "digest"
+          },
+          {
+            "key": "pk-seed",
+            "label": "PK.seed",
+            "text": "a copy of the public seed",
+            "role": "public",
+            "block": "keygen"
+          },
+          {
+            "key": "pk-root",
+            "label": "PK.root",
+            "text": "a copy of the public root",
+            "role": "public",
+            "block": "keygen"
+          }
+        ]
+      },
+      {
+        "id": "signature",
+        "label": "Signature",
+        "check": "slhdsa-signature-size",
+        "parts": [
+          {
+            "key": "randomizer",
+            "label": "Randomizer R",
+            "text": "hashed with the message",
+            "role": "hash",
+            "block": "digest"
+          },
+          {
+            "key": "fors",
+            "label": "Few-time signature",
+            "text": "$k$ revealed secrets, each with a path of $a$ hashes",
+            "role": "public",
+            "block": "fors"
+          },
+          {
+            "key": "bottom-layer",
+            "label": "Bottom layer",
+            "text": "a one-time signature on the few-time key, and its path",
+            "role": "proof",
+            "block": "wots"
+          },
+          {
+            "key": "upper-layers",
+            "label": "Layers above",
+            "text": "$d − 1$ one-time signatures on tree roots, each with its path",
+            "role": "neutral",
+            "block": "hypertree"
+          }
+        ]
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "algorithms",
+      "title": "Algorithms"
+    },
+    {
+      "id": "message",
+      "title": "Signing the message"
+    },
+    {
+      "id": "tower",
+      "title": "The tower"
+    },
+    {
+      "id": "security",
+      "title": "Security"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "keygen",
+      "title": "Key generation",
+      "kind": "algorithm",
+      "lane": "algorithms",
+      "order": 1,
+      "status": "written",
+      "purpose": "Draws three short values and computes the root of the top tree.",
+      "icon": "key",
+      "plain": [
+        "The private key is two secret values and a copy of the public key. $SK.seed$ grows every key in the tower, and $SK.prf$ is used to derive each signature’s randomizer. The public key is the public seed and the top root. Nothing in it changes when the key is used."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Key generation: what is kept and what is published",
+        "description": "Two columns, the signer and anyone else. The signer draws SK.seed and SK.prf, computes the top tree’s root, and sends PK.seed and PK.root to everyone as the public key.",
+        "columns": [
+          {
+            "id": "signer",
+            "label": "Signer",
+            "role": "secret"
+          },
+          {
+            "id": "anyone",
+            "label": "Anyone",
+            "role": "public"
+          }
+        ],
+        "rows": [
+          {
+            "items": [
+              {
+                "at": "signer",
+                "icon": "seed",
+                "label": "SK.seed",
+                "role": "secret"
+              },
+              {
+                "at": "signer",
+                "icon": "key",
+                "label": "SK.prf",
+                "role": "secret"
+              }
+            ]
+          },
+          {
+            "step": {
+              "at": "signer",
+              "label": "top root",
+              "lines": [
+                "of the tree",
+                "at the top"
+              ]
+            }
+          },
+          {
+            "send": {
+              "from": "signer",
+              "to": "anyone",
+              "icon": "lock",
+              "label": "public key",
+              "sub": "PK.seed, PK.root",
+              "role": "public"
+            }
+          }
+        ]
+      },
+      "figureCaption": "The private key never changes, so it can be copied and restored from a backup.",
+      "precise": [
+        "$SK.seed$, $SK.prf$ and $PK.seed$ are $n$ random bytes each. $PK.root$ is the root of the XMSS tree at layer $d − 1$, computed by $xmss\\_node(SK.seed, 0, h′, PK.seed, ADRS)$. Encoded, $PK = PK.seed ‖ PK.root$ has $2n$ bytes and $SK = SK.seed ‖ SK.prf ‖ PK.seed ‖ PK.root$ has $4n$."
+      ],
+      "specRef": "FIPS 205 §9.1 (Algorithm 18), §10.1 (Algorithm 21)",
+      "goals": [
+        {
+          "id": "pk-size",
+          "text": "The public key has the size Table 2 lists for each parameter set.",
+          "check": "slhdsa-public-key-size",
+          "establishedBy": [
+            "slh-sizes"
+          ]
+        },
+        {
+          "id": "sk-size",
+          "text": "The private key has $4n$ bytes.",
+          "check": "slhdsa-secret-key-size",
+          "establishedBy": [
+            "slh-sizes"
+          ]
+        },
+        {
+          "id": "kat",
+          "text": "Key generation reproduces NIST’s test vectors for all twelve sets.",
+          "establishedBy": [
+            "slh-keygen-kat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sign",
+      "title": "Signing",
+      "kind": "algorithm",
+      "lane": "algorithms",
+      "order": 2,
+      "status": "written",
+      "purpose": "Hashes the message to a leaf and a digest, signs the digest there, and signs upwards to the root.",
+      "icon": "pen",
+      "plain": [
+        "Signing has three parts, which are also the three parts of the signature: the randomizer, the few-time signature on the digest, and one one-time signature with its path for every layer. The signer builds one whole tree in every layer, which is where the time goes."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "The three parts of a signature",
+        "description": "The message is hashed with a randomizer R. The few-time key at the chosen leaf signs the digest. The tower signs that few-time key. The signature is these three parts.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "document",
+                "label": "message"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "dice",
+              "label": "randomize and hash",
+              "lines": [
+                "part 1: R"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "grid",
+              "label": "few-time signature",
+              "lines": [
+                "part 2: FORS"
+              ]
+            }
+          },
+          {
+            "step": {
+              "icon": "stack",
+              "label": "sign up the tower",
+              "lines": [
+                "part 3: d layers"
+              ]
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "document",
+                "label": "signature",
+                "role": "public"
+              }
+            ]
+          }
+        ]
+      },
+      "precise": [
+        "$R = PRF_{msg}(SK.prf, opt\\_rand, M)$ and $digest = H_{msg}(R, PK.seed, PK.root, M)$. Then $SIG = R ‖ SIG_{FORS} ‖ SIG_{HT}$, with $SIG_{FORS}$ on the first $⌈ka/8⌉$ bytes of the digest and $SIG_{HT}$ on the FORS public key. In the hedged variant, the default, $opt\\_rand$ is $n$ fresh random bytes; in the deterministic one it is $PK.seed$."
+      ],
+      "specRef": "FIPS 205 §9.2 (Algorithm 19)",
+      "goals": [
+        {
+          "id": "sig-size",
+          "text": "The signature has the size Table 2 lists for each parameter set.",
+          "check": "slhdsa-signature-size",
+          "establishedBy": [
+            "slh-sizes"
+          ]
+        },
+        {
+          "id": "kat",
+          "text": "Signing reproduces NIST’s test vectors for all twelve sets.",
+          "establishedBy": [
+            "slh-sign-kat"
+          ]
+        },
+        {
+          "id": "correct",
+          "text": "Every honest signature is accepted, at every parameter set.",
+          "establishedBy": [
+            "slh-correct"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Verification",
+      "kind": "algorithm",
+      "lane": "algorithms",
+      "order": 3,
+      "status": "written",
+      "purpose": "Recomputes the way from the message to the public root, using only hashes.",
+      "icon": "check",
+      "plain": [
+        "The verifier checks the length, hashes the message with the $R$ it received, and rebuilds the few-time key from the revealed values. It then climbs the tower, one layer at a time. If it ends at the public root, the signature is accepted. This takes far fewer hashes than signing."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Verification step by step",
+        "description": "The verifier hashes the message, recomputes the few-time key from the signature, climbs the layers, and compares the result with the public root.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "document",
+                "label": "message"
+              },
+              {
+                "icon": "document",
+                "label": "signature",
+                "role": "public"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "leaf and digest",
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "grid",
+              "label": "few-time key",
+              "lines": [
+                "from the revealed values"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "stack",
+              "label": "climb d layers",
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "equal",
+              "label": "compare with PK.root",
+              "role": "proof"
+            }
+          }
+        ]
+      },
+      "precise": [
+        "A signature whose length is not $(1 + k(1 + a) + h + d · len) · n$ is rejected. Otherwise the verifier computes the digest, the FORS public key with $fors\\_pkFromSig$, and calls $ht\\_verify$, which runs $xmss\\_pkFromSig$ once per layer and compares the last root with $PK.root$."
+      ],
+      "specRef": "FIPS 205 §9.3 (Algorithm 20)",
+      "goals": [
+        {
+          "id": "correct",
+          "text": "Every honest signature is accepted, for every seed, message and context.",
+          "establishedBy": [
+            "slh-correct"
+          ]
+        },
+        {
+          "id": "kat",
+          "text": "Verification gives NIST’s verdicts, on valid and on altered signatures.",
+          "establishedBy": [
+            "slh-verify-kat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "framing",
+      "title": "Contexts",
+      "kind": "construction",
+      "lane": "algorithms",
+      "order": 4,
+      "status": "written",
+      "purpose": "Keeps signatures made for one purpose from being valid for another.",
+      "icon": "envelope",
+      "plain": [
+        "An application can add a short context string, such as its name, which is signed together with the message. There are two forms: the message itself, or a hash of it for very long messages. A first byte keeps the two apart."
+      ],
+      "figure": {
+        "type": "tape",
+        "title": "What is signed, for a 20-byte context and a 32-byte hash",
+        "description": "Two byte strings to one scale. The pure form is a zero byte, a length byte, the context of 20 bytes and the message, drawn with 60 bytes. The pre-hash form is a one byte, a length byte, the context of 20 bytes, an 11-byte name of the hash function and the 32-byte hash of the message.",
+        "unit": "byte",
+        "perRow": 32,
+        "strings": [
+          {
+            "label": "Pure",
+            "parts": [
+              {
+                "label": "0, then the length",
+                "length": 2,
+                "role": "hash"
+              },
+              {
+                "label": "context",
+                "length": 20,
+                "role": "public"
+              },
+              {
+                "label": "message",
+                "length": 60
+              }
+            ]
+          },
+          {
+            "label": "Pre-hash",
+            "parts": [
+              {
+                "label": "1, then the length",
+                "length": 2,
+                "role": "hash"
+              },
+              {
+                "label": "context",
+                "length": 20,
+                "role": "public"
+              },
+              {
+                "label": "name of the hash",
+                "length": 11
+              },
+              {
+                "label": "hash of the message",
+                "length": 32
+              }
+            ]
+          }
+        ]
+      },
+      "precise": [
+        "Pure signing signs $M′ = 0 ‖ |ctx| ‖ ctx ‖ M$. Pre-hash signing signs $M′ = 1 ‖ |ctx| ‖ ctx ‖ OID ‖ PH_M$, where $OID$ is the encoded identifier of the hash. The first two fields are one byte each, and a context longer than 255 bytes is refused."
+      ],
+      "specRef": "FIPS 205 §10.2 and §10.3 (Algorithms 22 to 25)",
+      "goals": [
+        {
+          "id": "refuse",
+          "text": "A context of more than 255 bytes is refused, by signing and by verification.",
+          "establishedBy": [
+            "slh-context"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "digest",
+      "title": "Message digest",
+      "kind": "primitive",
+      "lane": "message",
+      "order": 1,
+      "status": "written",
+      "purpose": "Hashes the message to a place in the tower and to the digest that gets signed there.",
+      "icon": "hash",
+      "plain": [
+        "One hash decides everything that depends on the message: which tree, which leaf, and which value in each small tree. The randomizer $R$ goes in first, so nobody can work out ahead of time where a message will land."
+      ],
+      "figure": {
+        "type": "tape",
+        "title": "The digest of the 128s sets",
+        "description": "The 30 bytes of the message digest for the 128s sets. The first 21 bytes select one of 4,096 values in each of 14 trees. The next 7 bytes give the tree in the bottom layer and the last 2 bytes give the leaf in that tree.",
+        "unit": "byte",
+        "perRow": 30,
+        "strings": [
+          {
+            "label": "Digest",
+            "parts": [
+              {
+                "label": "values to reveal",
+                "length": 21,
+                "role": "public"
+              },
+              {
+                "label": "tree",
+                "length": 7,
+                "role": "hash"
+              },
+              {
+                "label": "leaf",
+                "length": 2,
+                "role": "proof"
+              }
+            ]
+          }
+        ]
+      },
+      "figureCaption": "For 128s: $14 · 12 = 168$ bits choose the values, 54 bits the tree, 9 bits the leaf.",
+      "precise": [
+        "$H_{msg}$ returns $m = ⌈ka/8⌉ + ⌈(h − h/d)/8⌉ + ⌈h/(8d)⌉$ bytes: $md$, whose first $ka$ bits are $k$ indices of $a$ bits, then $idx_{tree}$ modulo $2^{h − h/d}$, then $idx_{leaf}$ modulo $2^{h/d}$. The public key is an input of $H_{msg}$, so a digest computed for one key is of no use for another."
+      ],
+      "specRef": "FIPS 205 §9.2 (Algorithm 19, lines 3 to 10), §11",
+      "goals": [
+        {
+          "id": "length",
+          "text": "The digest has the length Table 2 lists for each parameter set.",
+          "check": "slhdsa-digest-size"
+        },
+        {
+          "id": "spread",
+          "text": "An attacker cannot steer a message to a leaf and digest of its choice."
+        }
+      ]
+    },
+    {
+      "id": "fors",
+      "title": "Few-time signature",
+      "kind": "construction",
+      "lane": "message",
+      "order": 2,
+      "status": "written",
+      "purpose": "Signs a digest by revealing one secret from each of k small trees (FORS). A few signatures per key are safe.",
+      "icon": "grid",
+      "plain": [
+        "FORS stands for forest of random subsets. Each of $k$ trees holds $2^a$ secret values, and the digest picks one from each. After one signature a forger knows one value per tree; its own digest would have to ask for exactly those. Each further signature on the same forest makes that a little likelier, not certain."
+      ],
+      "figure": {
+        "type": "matrix",
+        "title": "A digest picks one value per tree",
+        "description": "Three toy trees with eight secret values each. The digest 2, 6, 0 names one value in each tree; those three are revealed with their paths.",
+        "rows": [
+          [
+            "·",
+            "·",
+            "●",
+            "·",
+            "·",
+            "·",
+            "·",
+            "·"
+          ],
+          [
+            "·",
+            "·",
+            "·",
+            "·",
+            "·",
+            "·",
+            "●",
+            "·"
+          ],
+          [
+            "●",
+            "·",
+            "·",
+            "·",
+            "·",
+            "·",
+            "·",
+            "·"
+          ]
+        ],
+        "rowLabels": [
+          "tree 0",
+          "tree 1",
+          "tree 2"
+        ],
+        "colLabels": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "regions": [
+          {
+            "rows": [
+              0,
+              0
+            ],
+            "cols": [
+              2,
+              2
+            ],
+            "role": "public"
+          },
+          {
+            "rows": [
+              1,
+              1
+            ],
+            "cols": [
+              6,
+              6
+            ],
+            "role": "public"
+          },
+          {
+            "rows": [
+              2,
+              2
+            ],
+            "cols": [
+              0,
+              0
+            ],
+            "role": "public"
+          }
+        ]
+      },
+      "figureCaption": "The digest here is $(2, 6, 0)$. The real forests have between 14 and 35 trees.",
+      "precise": [
+        "The secret at index $i$ of tree $j$ is $PRF(PK.seed, SK.seed, ADRS)$ at its own address; its leaf is $F$ of it. $SIG_{FORS}$ has $k$ entries, a secret and a path of $a$ nodes, so $k(1 + a)n$ bytes. The public key is $T_k$ of the $k$ roots. After $s$ signatures at one leaf, a fresh digest is covered with probability at most $(s/2^a)^k$."
+      ],
+      "specRef": "FIPS 205 §8 (Algorithms 14 to 17)",
+      "goals": [
+        {
+          "id": "cover",
+          "text": "Within the signing limit, no digest a forger can find asks only for revealed values."
+        }
+      ]
+    },
+    {
+      "id": "hypertree",
+      "title": "Hypertree",
+      "kind": "construction",
+      "lane": "tower",
+      "order": 1,
+      "status": "written",
+      "concept": "merkle-trees",
+      "purpose": "Joins an astronomical number of keys under one root, with small trees in several layers.",
+      "icon": "stack",
+      "plain": [
+        "One tree over $2^{63}$ keys could never be computed. The hypertree cuts it into layers of small trees. The leaves of each tree sign the roots of trees below. For one signature only one tree per layer has to be built, and all of them follow from the seed."
+      ],
+      "figure": {
+        "type": "stack",
+        "title": "Layers of trees",
+        "description": "The top tree’s root is public. In each layer below, a tree’s root is signed by a leaf of the tree above. At the bottom, a leaf signs a few-time key.",
+        "width": 320,
+        "layers": [
+          [
+            {
+              "id": "top",
+              "label": "Top tree",
+              "lines": [
+                "its root is public"
+              ],
+              "role": "public"
+            }
+          ],
+          [
+            {
+              "id": "mid",
+              "label": "A tree in each layer",
+              "lines": [
+                "root signed above"
+              ]
+            }
+          ],
+          [
+            {
+              "id": "low",
+              "label": "A bottom tree",
+              "lines": [
+                "root signed above"
+              ]
+            }
+          ],
+          [
+            {
+              "id": "fors",
+              "label": "A few-time key",
+              "lines": [
+                "signs the message"
+              ],
+              "role": "hash"
+            }
+          ]
+        ],
+        "imports": [
+          {
+            "from": "top",
+            "to": "mid"
+          },
+          {
+            "from": "mid",
+            "to": "low"
+          },
+          {
+            "from": "low",
+            "to": "fors"
+          }
+        ]
+      },
+      "precise": [
+        "The hypertree has total height $h$ and $d$ layers of XMSS trees of height $h′ = h/d$. $SIG_{HT}$ is $d$ XMSS signatures: the lowest signs the FORS public key, and the one at layer $j$ signs the root of the tree at layer $j − 1$. The leaf at layer $j$ is the next $h′$ bits of the tree index. It has $(h + d · len)n$ bytes."
+      ],
+      "specRef": "FIPS 205 §7 (Algorithms 12 and 13)",
+      "goals": [
+        {
+          "id": "binding",
+          "text": "No key outside the tower can be passed off as one of its bottom keys."
+        }
+      ]
+    },
+    {
+      "id": "xmss",
+      "title": "One tree",
+      "kind": "construction",
+      "lane": "tower",
+      "order": 2,
+      "status": "written",
+      "concept": "merkle-trees",
+      "purpose": "Joins the one-time keys of one tree under its root (XMSS); a path shows which key was used.",
+      "icon": "tree",
+      "plain": [
+        "Each tree of the tower is a Merkle tree over one-time public keys. A signature from it is a one-time signature and the path from that key’s leaf to the root."
+      ],
+      "figure": {
+        "type": "tree",
+        "title": "The path of leaf 5",
+        "description": "A tree with eight leaves. Leaf 5 signs. Its path is leaf 4, the parent of leaves 6 and 7, and the parent of leaves 0 to 3. The verifier computes the nodes above leaf 5 up to the root.",
+        "depth": 3,
+        "roles": {
+          "1": "public",
+          "2": "proof",
+          "3": "hash",
+          "6": "hash",
+          "7": "proof",
+          "12": "proof",
+          "13": "hash"
+        },
+        "leafLabels": true
+      },
+      "figureCaption": "A toy of height 3. The trees of the parameter sets have height 3, 4, 8 or 9.",
+      "precise": [
+        "A leaf is a compressed WOTS+ public key; an inner node is $H(PK.seed, ADRS, left ‖ right)$ with its height and index in the address. $SIG_{XMSS} = SIG_{WOTS+} ‖ AUTH$ has $(len + h′)n$ bytes. $xmss\\_pkFromSig$ recomputes the root from it."
+      ],
+      "specRef": "FIPS 205 §6 (Algorithms 9 to 11)",
+      "goals": [
+        {
+          "id": "binding",
+          "text": "Under one root, no second key can take the place of a leaf."
+        }
+      ]
+    },
+    {
+      "id": "wots",
+      "title": "One-time signature",
+      "kind": "construction",
+      "lane": "tower",
+      "order": 3,
+      "status": "written",
+      "concept": "hash-chains",
+      "purpose": "Signs a tree root or a few-time key with hash chains and a checksum (WOTS+).",
+      "icon": "repeat",
+      "plain": [
+        "Inside the tower, each key signs exactly one thing: the root of the tree below it, or the few-time key at the bottom. A one-time signature is enough. It cuts the value into digits of four bits, releases one point on each hash chain, and adds three checksum digits."
+      ],
+      "figure": {
+        "type": "matrix",
+        "title": "One released value per chain",
+        "description": "A toy with five chains of positions 0 to 3. The digits 2, 0, 3 of the message and 1, 0 of the checksum each release one value. Earlier positions stay secret, later ones can be computed by anyone.",
+        "rows": [
+          [
+            "?",
+            "?",
+            "●",
+            "→"
+          ],
+          [
+            "●",
+            "→",
+            "→",
+            "→"
+          ],
+          [
+            "?",
+            "?",
+            "?",
+            "●"
+          ],
+          [
+            "?",
+            "●",
+            "→",
+            "→"
+          ],
+          [
+            "●",
+            "→",
+            "→",
+            "→"
+          ]
+        ],
+        "rowLabels": [
+          "digit 2",
+          "digit 0",
+          "digit 3",
+          "check 1",
+          "check 0"
+        ],
+        "colLabels": [
+          "0",
+          "1",
+          "2",
+          "3"
+        ],
+        "regions": [
+          {
+            "rows": [
+              0,
+              0
+            ],
+            "cols": [
+              2,
+              2
+            ],
+            "role": "public"
+          },
+          {
+            "rows": [
+              1,
+              1
+            ],
+            "cols": [
+              0,
+              0
+            ],
+            "role": "public"
+          },
+          {
+            "rows": [
+              2,
+              2
+            ],
+            "cols": [
+              3,
+              3
+            ],
+            "role": "public"
+          },
+          {
+            "rows": [
+              3,
+              3
+            ],
+            "cols": [
+              1,
+              1
+            ],
+            "role": "public"
+          },
+          {
+            "rows": [
+              4,
+              4
+            ],
+            "cols": [
+              0,
+              0
+            ],
+            "role": "public"
+          }
+        ]
+      },
+      "figureCaption": "A toy with digits 0 to 3; SLH-DSA has digits 0 to 15.",
+      "precise": [
+        "With $lg_w = 4$, $w = 16$: $len_1 = 2n$ message digits, $len_2 = 3$ checksum digits, so $len = 2n + 3$ chains of 15 steps. Step $j$ is $F(PK.seed, ADRS, tmp)$ with $j$ in the address. The public key is $T_{len}$ of the chain ends. All sets use $lg_w = 4$."
+      ],
+      "specRef": "FIPS 205 §5 (Algorithms 5 to 8)",
+      "goals": [
+        {
+          "id": "one-way",
+          "text": "From a released value, no earlier value of its chain can be found."
+        }
+      ]
+    },
+    {
+      "id": "addresses",
+      "title": "Addresses",
+      "kind": "construction",
+      "lane": "tower",
+      "order": 4,
+      "status": "written",
+      "purpose": "Gives every hash in the tower its own input, so that work on one does not help with any other.",
+      "icon": "line",
+      "plain": [
+        "Every hash takes the public seed and an address: which layer, which tree, what for, and where. An attacker who tries many inputs is therefore always working on a single place of a single key."
+      ],
+      "figure": {
+        "type": "tape",
+        "title": "An address for one step of a chain",
+        "description": "The 32 bytes of an address of a hash chain step: 4 bytes for the layer, 12 for the tree, 4 for the type of use, 4 for the key pair, 4 for the chain and 4 for the step.",
+        "unit": "byte",
+        "perRow": 32,
+        "strings": [
+          {
+            "label": "Address",
+            "parts": [
+              {
+                "label": "layer",
+                "length": 4
+              },
+              {
+                "label": "tree",
+                "length": 12,
+                "role": "public"
+              },
+              {
+                "label": "type of use",
+                "length": 4,
+                "role": "hash"
+              },
+              {
+                "label": "key pair",
+                "length": 4
+              },
+              {
+                "label": "chain",
+                "length": 4
+              },
+              {
+                "label": "step",
+                "length": 4
+              }
+            ]
+          }
+        ]
+      },
+      "precise": [
+        "$ADRS$ has 32 bytes: layer (4), tree (12), type (4) and 12 bytes whose meaning depends on the type. The seven types are the WOTS+ chain, WOTS+ public key, tree node, FORS tree node, FORS roots, WOTS+ secret and FORS secret. The SHA2 sets use a 22-byte compressed form."
+      ],
+      "specRef": "FIPS 205 §4.2 (Figures 2 to 9), §11.2 (Figure 18)",
+      "goals": [
+        {
+          "id": "distinct",
+          "text": "Within one key, no two different hash calls have the same address."
+        }
+      ]
+    },
+    {
+      "id": "forgery",
+      "title": "Forgery bound",
+      "kind": "property",
+      "lane": "security",
+      "order": 1,
+      "status": "written",
+      "purpose": "Bounds any forger, for the SHAKE sets, when the hash is modelled as a random function.",
+      "icon": "shield",
+      "plain": [
+        "A forger must either find a digest that asks only for revealed secrets, or break a hash somewhere on the way to the root. If the hash behaved like a perfectly random function, the best it could do is guess. The bound counts how likely that is after a given number of hashes and signatures.",
+        "That model is an idealisation: SHAKE is a fixed function, not a random one. The model has no such bound for the SHA2 sets."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "The two ways to forge",
+        "description": "A forger that is accepted either found a digest that asks only for revealed values, or broke a hash on the way to the root. With a random function, both are only guessing.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "person",
+                "label": "a forger",
+                "sub": "sees signatures"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "check",
+              "label": "its signature is accepted"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "grid",
+                "label": "lucky digest",
+                "sub": "all revealed",
+                "role": "public"
+              },
+              {
+                "icon": "hash",
+                "label": "broken hash",
+                "sub": "in the tower",
+                "role": "hash"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "dice",
+              "label": "both are guessing",
+              "lines": [
+                "if the hash is random"
+              ],
+              "role": "proof"
+            }
+          }
+        ]
+      },
+      "precise": [
+        "For every SHAKE set in pure mode, an adversary with at most $q_h$ hash queries and $q_s$ signing queries to VCVio’s byte-level random-oracle scheme has a strong-forgery advantage bounded by a FORS coverage term growing with $q_h + 1$, terms of order $q_h/2^{8n}$ for the tower’s hashes, and smaller terms, one for unlucky public seeds. The scheme, with the oracle answered by SHAKE, computes the model’s signing and verification.",
+        "The bound does not limit $q_s$; the standard’s sets are designed for up to $2^{64}$ signatures per key, and the coverage term grows with that number."
+      ],
+      "specRef": "FIPS 205 §11 (security strength categories)",
+      "goals": [
+        {
+          "id": "rom",
+          "text": "With SHAKE as a random oracle, a strong forger against pure SLH-DSA has at most the stated advantage.",
+          "establishedBy": [
+            "slh-suf"
+          ]
+        },
+        {
+          "id": "hedged",
+          "text": "With fresh randomness in every signature, a sharper bound of the same shape holds.",
+          "establishedBy": [
+            "slh-suf-hedged"
+          ]
+        },
+        {
+          "id": "bridge",
+          "text": "With the oracle answered by SHAKE, the scheme of that bound computes the byte-level functions.",
+          "establishedBy": [
+            "slh-bridge"
+          ]
+        },
+        {
+          "id": "sha2",
+          "text": "The same holds for the SHA2 sets."
+        }
+      ]
+    },
+    {
+      "id": "hash-function",
+      "title": "The hash function",
+      "kind": "problem",
+      "lane": "security",
+      "order": 2,
+      "status": "written",
+      "purpose": "The assumption that all rests on: SHA-2 or SHAKE256 has no structure an attacker can use.",
+      "icon": "mountain",
+      "plain": [
+        "SLH-DSA makes no assumption beyond its hash function, not even one about secret structure in numbers or lattices. That is the reason for its existence among the post-quantum standards: if those problems turn out to be easier than believed, this scheme still stands."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Easy one way, assumed hard the other",
+        "description": "Hashing an input is easy. Going back from a hash to an input is assumed to be infeasible.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "document",
+                "label": "input"
+              }
+            ],
+            "flow": false
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "↓ easy: hash it",
+              "role": "hash"
+            },
+            "flow": false
+          },
+          {
+            "items": [
+              {
+                "icon": "bits",
+                "label": "hash value",
+                "sub": "16, 24 or 32 bytes",
+                "role": "public"
+              }
+            ],
+            "flow": false
+          },
+          {
+            "step": {
+              "icon": "mountain",
+              "label": "↑ assumed hard",
+              "lines": [
+                "back to any input"
+              ]
+            },
+            "flow": false
+          }
+        ]
+      },
+      "figureCaption": "An assumption, not a result: nothing on this page shows that SHAKE256 behaves like a random function.",
+      "precise": [
+        "The six functions are $PRF$, $PRF_{msg}$, $H_{msg}$, $F$, $H$ and $T_ℓ$. In the SHAKE sets all are SHAKE256 on concatenated inputs. In the SHA2 sets of category 1 they use SHA-256; in categories 3 and 5, $PRF$ and $F$ use SHA-256 and the others SHA-512, with HMAC for $PRF_{msg}$ and MGF1 for $H_{msg}$."
+      ],
+      "specRef": "FIPS 205 §4.1, §11.1 and §11.2",
+      "goals": [
+        {
+          "id": "hard",
+          "text": "The hash behaves, for every attack that matters here, like a random function."
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "keygen",
+      "to": "xmss",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "framing",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "digest",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "fors",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "hypertree",
+      "type": "uses"
+    },
+    {
+      "from": "verify",
+      "to": "framing",
+      "type": "uses"
+    },
+    {
+      "from": "verify",
+      "to": "digest",
+      "type": "uses"
+    },
+    {
+      "from": "verify",
+      "to": "fors",
+      "type": "uses"
+    },
+    {
+      "from": "verify",
+      "to": "hypertree",
+      "type": "uses"
+    },
+    {
+      "from": "hypertree",
+      "to": "xmss",
+      "type": "uses"
+    },
+    {
+      "from": "xmss",
+      "to": "wots",
+      "type": "uses"
+    },
+    {
+      "from": "xmss",
+      "to": "addresses",
+      "type": "uses"
+    },
+    {
+      "from": "wots",
+      "to": "addresses",
+      "type": "uses"
+    },
+    {
+      "from": "fors",
+      "to": "addresses",
+      "type": "uses"
+    },
+    {
+      "from": "addresses",
+      "to": "hash-function",
+      "type": "uses"
+    },
+    {
+      "from": "digest",
+      "to": "hash-function",
+      "type": "uses"
+    },
+    {
+      "from": "forgery",
+      "to": "fors",
+      "type": "uses"
+    },
+    {
+      "from": "forgery",
+      "to": "hash-function",
+      "type": "assumes",
+      "basis": "slh-suf",
+      "note": "The bound models SHAKE as one random oracle. It is not a statement about the fixed function SHAKE256."
+    }
+  ],
+  "limits": [
+    "The SLH-DSA model’s theorems are on its own executable definitions, which reproduce the test vectors; much of the proof is VCVio’s, which the model restates and ties to its functions.",
+    "The forgery bound is in the random-oracle model, for pure mode and the SHAKE sets only. It is not a statement about SHAKE256 as a fixed function, and it does not cover quantum queries.",
+    "The size columns are recomputed from the published formulas; they check the standard’s arithmetic, not an implementation."
+  ],
+  "sources": {
+    "slh-dsa": {
+      "repository": "swva-technologies/assay-slhdsa",
+      "commit": "bce4511cf16ecb04de5b6d33271400114f18fbc9"
+    }
+  },
+  "claims": {
+    "slh-sizes": {
+      "source": "slh-dsa",
+      "status": "proved",
+      "module": "SlhDsa/Parameters.lean",
+      "declarations": [
+        "SlhDsa.ParamSet.sizes"
+      ],
+      "statement": "For the twelve parameter sets, the model’s public-key, private-key and signature lengths are those of FIPS 205, Table 2.",
+      "surface": {
+        "SlhDsa.ParamSet.sizes": "Proved"
+      },
+      "lines": {
+        "SlhDsa.ParamSet.sizes": 37
+      }
+    },
+    "slh-keygen-kat": {
+      "source": "slh-dsa",
+      "status": "tested",
+      "module": "SlhDsa/Scheme.lean",
+      "declarations": [
+        "SlhDsa.keygen"
+      ],
+      "statement": "The model’s key generation reproduces all 120 records of NIST’s ACVP key-generation vectors.",
+      "surface": {
+        "SlhDsa.keygen": "Tested: all 1,248 records of the ACVP keyGen, sigGen and sigVer vector sets (`lake exe acvp`)"
+      },
+      "lines": {
+        "SlhDsa.keygen": 64
+      }
+    },
+    "slh-sign-kat": {
+      "source": "slh-dsa",
+      "status": "tested",
+      "module": "SlhDsa/Scheme.lean",
+      "declarations": [
+        "SlhDsa.sign"
+      ],
+      "statement": "The model’s signing reproduces all 624 records of NIST’s ACVP signing vectors: internal, pure and pre-hash, deterministic and hedged.",
+      "surface": {
+        "SlhDsa.sign": "Tested: all 1,248 records of the ACVP keyGen, sigGen and sigVer vector sets (`lake exe acvp`)"
+      },
+      "lines": {
+        "SlhDsa.sign": 75
+      }
+    },
+    "slh-verify-kat": {
+      "source": "slh-dsa",
+      "status": "tested",
+      "module": "SlhDsa/Scheme.lean",
+      "declarations": [
+        "SlhDsa.verify"
+      ],
+      "statement": "The model’s verification gives the expected verdict on all 504 records of NIST’s ACVP verification vectors.",
+      "surface": {
+        "SlhDsa.verify": "Tested: all 1,248 records of the ACVP keyGen, sigGen and sigVer vector sets (`lake exe acvp`)"
+      },
+      "lines": {
+        "SlhDsa.verify": 87
+      }
+    },
+    "slh-correct": {
+      "source": "slh-dsa",
+      "status": "proved",
+      "module": "SlhDsa/Correctness.lean",
+      "declarations": [
+        "SlhDsa.verify_sign"
+      ],
+      "statement": "At every parameter set, for every seed, message, valid framing and signing mode, the signature under the generated private key is accepted under the generated public key.",
+      "surface": {
+        "SlhDsa.verify_sign": "Proved"
+      },
+      "lines": {
+        "SlhDsa.verify_sign": 64
+      }
+    },
+    "slh-context": {
+      "source": "slh-dsa",
+      "status": "proved",
+      "module": "SlhDsa/Correctness.lean",
+      "declarations": [
+        "SlhDsa.sign_verify_of_encode_error"
+      ],
+      "statement": "A context of more than 255 bytes is refused by the model’s signing and verification.",
+      "surface": {
+        "SlhDsa.sign_verify_of_encode_error": "Proved"
+      },
+      "lines": {
+        "SlhDsa.sign_verify_of_encode_error": 87
+      }
+    },
+    "slh-bridge": {
+      "source": "slh-dsa",
+      "status": "proved",
+      "module": "SlhDsa/Security.lean",
+      "declarations": [
+        "SlhDsa.verify_eq_wireShakeScheme",
+        "SlhDsa.wireShakeScheme_sign",
+        "SlhDsa.sign_encodeSecretKey"
+      ],
+      "statement": "At the six SHAKE sets, with its oracle answered by SHAKE, VCVio’s random-oracle scheme verifies exactly as the model’s pure verification does, and signs as its deterministic signing does.",
+      "surface": {
+        "SlhDsa.verify_eq_wireShakeScheme": "Proved",
+        "SlhDsa.wireShakeScheme_sign": "Proved",
+        "SlhDsa.sign_encodeSecretKey": "Proved"
+      },
+      "lines": {
+        "SlhDsa.verify_eq_wireShakeScheme": 49,
+        "SlhDsa.wireShakeScheme_sign": 80,
+        "SlhDsa.sign_encodeSecretKey": 100
+      }
+    },
+    "slh-suf": {
+      "source": "slh-dsa",
+      "status": "assumption",
+      "module": "SlhDsa/Security.lean",
+      "declarations": [
+        "SlhDsa.strongUnforgeableAdvantage_le"
+      ],
+      "statement": "At the six SHAKE sets, a strong forger against pure-mode SLH-DSA has at most VCVio’s bound in $q_h$ and $q_s$, whatever the source of $opt\\_rand$.",
+      "assumption": "Random-oracle model: SHAKE is one random oracle, and the adversary makes at most q_h hash and q_s signing queries.",
+      "surface": {
+        "SlhDsa.strongUnforgeableAdvantage_le": "Proved under assumption: random-oracle model (SHAKE modelled as one random oracle), the adversary's query budget `adv.RomQueryBound qh qs`"
+      },
+      "lines": {
+        "SlhDsa.strongUnforgeableAdvantage_le": 117
+      }
+    },
+    "slh-suf-hedged": {
+      "source": "slh-dsa",
+      "status": "assumption",
+      "module": "SlhDsa/Security.lean",
+      "declarations": [
+        "SlhDsa.strongUnforgeableAdvantage_le_hedged"
+      ],
+      "statement": "With $opt\\_rand$ uniform in every signature, VCVio’s sharper bound holds at the six SHAKE sets.",
+      "assumption": "Random-oracle model: SHAKE is one random oracle, and the adversary makes at most q_h hash and q_s signing queries.",
+      "surface": {
+        "SlhDsa.strongUnforgeableAdvantage_le_hedged": "Proved under assumption: random-oracle model (SHAKE modelled as one random oracle), the adversary's query budget `adv.RomQueryBound qh qs`"
+      },
+      "lines": {
+        "SlhDsa.strongUnforgeableAdvantage_le_hedged": 129
+      }
+    }
+  }
+}

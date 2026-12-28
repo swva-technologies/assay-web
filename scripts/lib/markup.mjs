@@ -44,12 +44,14 @@ function linkHtml(text, href, errors) {
 /* Math is shown as written, with one exception: `^` and `_` raise or lower
    what follows them, a `{…}` group (which may hold more of the same), a run
    of digits, or one character. `2^{128}`, `x^8`, `Q_i`, `F_{2^κ}`. Every
-   character is escaped; only <sup> and <sub> are added. */
+   character is escaped; only <sup> and <sub> are added. A backslash keeps the
+   next character as it is, so `opt\_rand` has an underscore, not a subscript. */
 export function mathHtml(s) {
   let out = '';
   let i = 0;
   while (i < s.length) {
     const c = s[i];
+    if (c === '\\' && i + 1 < s.length) { out += escapeHtml(s[i + 1]); i += 2; continue; }
     if ((c === '^' || c === '_') && i + 1 < s.length) {
       const tag = c === '^' ? 'sup' : 'sub';
       let body;
@@ -58,7 +60,8 @@ export function mathHtml(s) {
         let depth = 0;
         let j = i + 1;
         for (; j < s.length; j += 1) {
-          if (s[j] === '{') depth += 1;
+          if (s[j] === '\\') j += 1;
+          else if (s[j] === '{') depth += 1;
           else if (s[j] === '}' && (depth -= 1) === 0) break;
         }
         if (j < s.length) { body = mathHtml(s.slice(i + 2, j)); next = j + 1; }
@@ -87,7 +90,7 @@ const HTML_EMIT = {
 // Plain text: what a reader sees, with no markup at all. Used where text
 // goes into an attribute or an SVG <text> (escaped again by the caller).
 const TEXT_EMIT = {
-  text: (s) => s, code: (s) => s, math: (s) => s, strong: (s) => s, em: (s) => s,
+  text: (s) => s, code: (s) => s, math: (s) => s.replace(/\\(.)/g, '$1'), strong: (s) => s, em: (s) => s,
   link: (text, href, errors) => {
     const problem = checkHref(href);
     if (problem) errors.push(`link ${JSON.stringify(href)}: ${problem}`);
@@ -123,7 +126,7 @@ function scan(source, errors, insideLink, emit) {
     }
     if (c === '$') {
       const end = until('$', i + 1);
-      if (end > i + 1) { out += emit.math(unescape(source.slice(i + 1, end))); i = end + 1; continue; }
+      if (end > i + 1) { out += emit.math(source.slice(i + 1, end)); i = end + 1; continue; }
     }
     if (c === '*' && source[i + 1] === '*') {
       const end = until('**', i + 2);

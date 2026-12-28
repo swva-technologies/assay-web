@@ -1,5 +1,5 @@
 <!-- title: Start here — Assay, explained -->
-<!-- description: What a digital signature is, why new schemes are needed, the three ideas every scheme on this site uses, and how to read a page, in pictures. -->
+<!-- description: What a digital signature is, why new schemes are needed, the three ideas behind the schemes on this site, and how to read a page, in pictures. -->
 <!-- nav: start -->
 <div class="container">
       <header class="page-head">
@@ -23,17 +23,17 @@
       <section class="primer" id="quantum" aria-labelledby="quantum-heading">
         <div class="primer-text">
           <h2 id="quantum-heading"><span class="step-n">2</span> What “post-quantum” means</h2>
-          <p>Every signature scheme rests on a mathematical problem that is easy to set up and believed to be infeasible to solve. The schemes in wide use today rest on factoring large numbers or on discrete logarithms, and a large enough quantum computer would solve both.</p>
+          <p>Every signature scheme rests on a problem that is easy to set up and believed to be infeasible to solve. The schemes in wide use today rest on factoring large numbers or on discrete logarithms, and a large enough quantum computer would solve both.</p>
           <p>A <em>post-quantum</em> scheme rests on a different kind of problem, for which no fast algorithm is known, quantum or not. That is a statement about what is known. No scheme on this site, and no scheme in use anywhere, comes with a proof that its problem is hard.</p>
         </div>
         <div class="primer-picture">
-          <!-- figure:start/quantum The schemes on this site rest on problems about error-correcting codes and about block ciphers such as AES. -->
+          <!-- figure:start/quantum The schemes on this site rest on error-correcting codes, on block ciphers such as AES, and on hash functions. -->
         </div>
       </section>
 
       <section id="ideas" aria-labelledby="ideas-heading">
-        <h2 id="ideas-heading"><span class="step-n">3</span> Three ideas every scheme here uses</h2>
-        <p>The schemes on this site are all built the same way: the signer proves that it knows the secret key without showing it. Three ideas make that possible.</p>
+        <h2 id="ideas-heading"><span class="step-n">3</span> Three ideas behind these schemes</h2>
+        <p>Three ideas carry the schemes on this site: a hash, a commitment and a challenge. How they are put together makes two families.</p>
         <div class="grid grid-3 primer-ideas">
           <div class="card">
             <h3><!-- icon:hash --> A hash</h3>
@@ -53,6 +53,10 @@
           </div>
         </div>
         <p>A signature has no verifier to ask the question. Instead, the question is computed by hashing the commitment together with the message, so the signer cannot choose it. This step is called the <a href="concepts/fiat-shamir.html">Fiat–Shamir transform</a>, and it is why a signature is bound to its message.</p>
+        <ul>
+          <li><strong>Proofs of knowledge.</strong> The signer proves that it knows the secret key without showing it: it commits, the hash asks, and it answers. <a href="schemes/sdith.html">SDitH</a> and <a href="schemes/faest.html">FAEST</a> work this way.</li>
+          <li><strong>Hash-based signatures.</strong> The public key is a commitment, by hashing, to a large store of secrets. The hash of the message says which of them to reveal. <a href="schemes/slh-dsa.html">SLH-DSA</a> and <a href="schemes/lms.html">LMS</a> work this way, from <a href="concepts/hash-chains.html">hash chains</a> and <a href="concepts/merkle-trees.html">Merkle trees</a>.</li>
+        </ul>
       </section>
 
       <section id="checked" aria-labelledby="checked-heading">
@@ -80,7 +84,7 @@
       <section id="reading" aria-labelledby="reading-heading">
         <h2 id="reading-heading"><span class="step-n">5</span> How to read a scheme’s page</h2>
         <ol class="next-steps">
-          <li><strong>In pictures.</strong> The scheme in three acts (make keys, sign, verify), one picture a step.</li>
+          <li><strong>In pictures.</strong> The scheme in a few acts (make keys, sign, verify), one picture a step.</li>
           <li><strong>Sizes.</strong> What a public key and a signature are made of, drawn to scale.</li>
           <li><strong>Building blocks.</strong> One card for each part. Open a card for its picture, how it works, and what Assay proves or checks about it.</li>
           <li><strong>How they fit.</strong> A map of which block uses which.</li>

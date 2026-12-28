@@ -1,0 +1,2591 @@
+{
+  "schema": "assay-web/map@1",
+  "id": "lms",
+  "order": 5,
+  "title": "LMS",
+  "icon": "tree",
+  "subject": "scheme",
+  "family": "Stateful hash-based signature",
+  "summary": "A tree of one-time keys built from nothing but a hash function. Each signature uses up one leaf, so the signer has to keep count.",
+  "scope": "Cited: the LMS model at a pinned commit, for the types of RFC 8554 and RFC 9858. The proofs those RFCs refer to are not checked.",
+  "standardisation": "RFC 8554 (April 2019), with more parameter sets in RFC 9858 (October 2025). NIST SP 800-208 (October 2020) approves LMS and its multi-tree form HSS.",
+  "contentStatus": "complete",
+  "specification": {
+    "title": "RFC 8554: Leighton-Micali Hash-Based Signatures",
+    "version": "as published, extended by RFC 9858",
+    "date": "2019-04",
+    "url": "https://www.rfc-editor.org/rfc/rfc8554.html"
+  },
+  "provenance": {
+    "author": "Assay web app maintainers (first draft, for review)"
+  },
+  "overview": {
+    "text": [
+      "LMS signs with hashing alone. A *one-time* key is a set of hash chains: releasing a point on each chain signs one message. A Merkle tree joins many one-time keys under one root, which is the public key, and a signature shows that its one-time key is under that root.",
+      "The price is *state*: each one-time key may sign once only, so the signer must keep count and never go back. HSS, the multi-tree form in [RFC 8554](https://www.rfc-editor.org/rfc/rfc8554.html), stacks trees to reach more signatures. This page covers both, with the parameter sets that [RFC 9858](https://www.rfc-editor.org/rfc/rfc9858.html) adds.",
+      "A Lean model of LMS and HSS, written on Assay, reproduces the test cases of both RFCs and NIST’s ACVP vectors, and its theorems are on the same definitions. Each block cites what that model proves or tests about it."
+    ]
+  },
+  "parameters": {
+    "caption": "Eight of the parameter choices, named by hash length $n$, tree height $h$ and digit size $w$. The signature columns are those of RFC 9858 Table 3, with one level and with a second tree of height 10 below; the public key is the HSS format’s length. All three are recomputed on this page. SHA-256 and SHAKE256 types have the same sizes. One tree of height $h$ signs $2^h$ messages.",
+    "columns": [
+      {
+        "key": "set",
+        "label": "Parameter set"
+      },
+      {
+        "key": "n",
+        "label": "n (bytes)"
+      },
+      {
+        "key": "h",
+        "label": "h"
+      },
+      {
+        "key": "w",
+        "label": "w"
+      },
+      {
+        "key": "p",
+        "label": "p"
+      },
+      {
+        "key": "pk",
+        "label": "Public key (bytes)"
+      },
+      {
+        "key": "sig",
+        "label": "Signature, one tree (bytes)"
+      },
+      {
+        "key": "sig2",
+        "label": "Signature, two trees (bytes)"
+      }
+    ],
+    "rows": [
+      {
+        "set": "N32-H15-W4",
+        "n": 32,
+        "h": 15,
+        "w": 4,
+        "p": 67,
+        "pk": 60,
+        "sig": 2672,
+        "sig2": 5236
+      },
+      {
+        "set": "N32-H15-W8",
+        "n": 32,
+        "h": 15,
+        "w": 8,
+        "p": 34,
+        "pk": 60,
+        "sig": 1616,
+        "sig2": 3124
+      },
+      {
+        "set": "N32-H20-W4",
+        "n": 32,
+        "h": 20,
+        "w": 4,
+        "p": 67,
+        "pk": 60,
+        "sig": 2832,
+        "sig2": 5396
+      },
+      {
+        "set": "N32-H20-W8",
+        "n": 32,
+        "h": 20,
+        "w": 8,
+        "p": 34,
+        "pk": 60,
+        "sig": 1776,
+        "sig2": 3284
+      },
+      {
+        "set": "N24-H15-W4",
+        "n": 24,
+        "h": 15,
+        "w": 4,
+        "p": 51,
+        "pk": 52,
+        "sig": 1624,
+        "sig2": 3172
+      },
+      {
+        "set": "N24-H15-W8",
+        "n": 24,
+        "h": 15,
+        "w": 8,
+        "p": 26,
+        "pk": 52,
+        "sig": 1024,
+        "sig2": 1972
+      },
+      {
+        "set": "N24-H20-W4",
+        "n": 24,
+        "h": 20,
+        "w": 4,
+        "p": 51,
+        "pk": 52,
+        "sig": 1744,
+        "sig2": 3292
+      },
+      {
+        "set": "N24-H20-W8",
+        "n": 24,
+        "h": 20,
+        "w": 8,
+        "p": 26,
+        "pk": 52,
+        "sig": 1144,
+        "sig2": 2092
+      }
+    ]
+  },
+  "story": {
+    "intro": "LMS in four acts. Each step is one picture; the blocks named under a step are explained further down the page.",
+    "acts": [
+      {
+        "id": "keys",
+        "title": "Make keys",
+        "summary": "The signer turns one secret into thousands of one-time keys, and joins them all under a single short public key.",
+        "steps": [
+          {
+            "title": "Start many chains from one secret",
+            "text": "From one secret seed the signer derives a row of secret values. It hashes each one again and again, a fixed number of times. The ends of these chains are public; the starts stay secret.",
+            "analogy": "A turnstile that turns one way only: anyone can push it forward, nobody can push it back. Hashing is the push.",
+            "figure": {
+              "type": "scene",
+              "title": "From a seed to the ends of the hash chains",
+              "description": "One secret seed gives a row of secret starts. Each start is hashed 15 times in a row. The results, the chain ends, are public.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "seed",
+                      "label": "one seed",
+                      "sub": "secret",
+                      "role": "secret"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "hash",
+                    "label": "derive the starts",
+                    "role": "hash"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "glyph": "x₀",
+                      "label": "start 0",
+                      "sub": "secret",
+                      "role": "secret"
+                    },
+                    {
+                      "glyph": "x₁",
+                      "label": "start 1",
+                      "sub": "secret",
+                      "role": "secret"
+                    },
+                    {
+                      "glyph": "…",
+                      "label": "67 starts",
+                      "sub": "secret",
+                      "role": "secret"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "repeat",
+                    "label": "hash each 15 times",
+                    "lines": [
+                      "one result feeds the next"
+                    ],
+                    "role": "hash"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "glyph": "y₀",
+                      "label": "end 0",
+                      "sub": "public",
+                      "role": "public"
+                    },
+                    {
+                      "glyph": "y₁",
+                      "label": "end 1",
+                      "sub": "public",
+                      "role": "public"
+                    },
+                    {
+                      "glyph": "…",
+                      "label": "67 ends",
+                      "sub": "public",
+                      "role": "public"
+                    }
+                  ]
+                }
+              ]
+            },
+            "exact": [
+              "The numbers are those of $w = 4$ and $n = 32$: $p = 67$ chains of $2^w − 1 = 15$ steps. The starts are $x_q[i] = H(I ‖ q ‖ i ‖ 0xff ‖ SEED)$ (RFC 8554, Appendix A, which recommends this derivation but does not require it)."
+            ],
+            "blocks": [
+              "chains",
+              "one-time"
+            ]
+          },
+          {
+            "title": "Hash the ends into one leaf",
+            "text": "One set of chains can sign one message only. The signer prepares a set for every message it will ever sign, and hashes the ends of each set down to one short value, the leaf.",
+            "figure": {
+              "type": "scene",
+              "title": "Many one-time keys, one leaf each",
+              "description": "Several sets of chains, numbered 0, 1 and so on. The ends of each set are hashed together into one leaf.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "repeat",
+                      "label": "set 0",
+                      "sub": "one message",
+                      "role": "secret"
+                    },
+                    {
+                      "icon": "repeat",
+                      "label": "set 1",
+                      "sub": "one message",
+                      "role": "secret"
+                    },
+                    {
+                      "glyph": "…",
+                      "label": "and so on"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "hash",
+                    "label": "hash the ends of each set",
+                    "role": "hash"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "hash",
+                      "label": "leaf 0",
+                      "role": "hash"
+                    },
+                    {
+                      "icon": "hash",
+                      "label": "leaf 1",
+                      "role": "hash"
+                    },
+                    {
+                      "glyph": "…",
+                      "label": "2ʰ leaves"
+                    }
+                  ]
+                }
+              ]
+            },
+            "blocks": [
+              "one-time"
+            ]
+          },
+          {
+            "title": "Join the leaves in a tree",
+            "text": "Leaves are hashed two by two, then the results two by two, up to a single value: the root. The root is the public key, and it fixes every leaf below it.",
+            "figure": {
+              "type": "tree",
+              "title": "A small Merkle tree",
+              "description": "A binary tree with eight leaves, numbered 0 to 7. Every node above the leaves is the hash of its two children. The root at the top is public.",
+              "depth": 3,
+              "roles": {
+                "1": "public"
+              },
+              "leafLabels": true
+            },
+            "exact": [
+              "A tree of height $h$ has $2^h$ leaves; RFC 8554 has $h = 5, 10, 15, 20, 25$. The picture has $h = 3$."
+            ],
+            "blocks": [
+              "merkle",
+              "keygen"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sign",
+        "title": "Sign",
+        "summary": "The signer takes a leaf it has never used, releases a point on each of its chains, and shows the way from that leaf to the root.",
+        "steps": [
+          {
+            "title": "Take the next unused leaf",
+            "text": "Every signature uses up one leaf, for good. The signer keeps a counter of the next free leaf, and must store the new count before it lets the signature out.",
+            "analogy": "A book of numbered cheques: tear out the next one, and never write on the same cheque twice.",
+            "figure": {
+              "type": "scene",
+              "title": "Using up a leaf",
+              "description": "The signer reads its counter, which says that leaf 2 is free. It writes 3 to storage, and only then signs with leaf 2.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "bits",
+                      "label": "counter",
+                      "sub": "next: 2",
+                      "role": "secret"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "stamp",
+                    "label": "store 3 first",
+                    "lines": [
+                      "on disk, not in a cache"
+                    ],
+                    "role": "proof"
+                  }
+                },
+                {
+                  "step": {
+                    "icon": "pen",
+                    "label": "then sign with leaf 2"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "document",
+                      "label": "signature",
+                      "sub": "from leaf 2",
+                      "role": "public"
+                    }
+                  ]
+                }
+              ]
+            },
+            "blocks": [
+              "leaf-counter"
+            ]
+          },
+          {
+            "title": "Turn the message into digits",
+            "text": "The signer hashes the message with a fresh random-looking value, and cuts the hash into small digits. It appends a checksum, which goes down whenever a digit goes up.",
+            "figure": {
+              "type": "scene",
+              "title": "From a message to digits",
+              "description": "The message and a randomizer C are hashed. The hash is cut into 64 digits from 0 to 15, and three checksum digits are added.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "document",
+                      "label": "message"
+                    },
+                    {
+                      "icon": "dice",
+                      "label": "randomizer",
+                      "sub": "C",
+                      "role": "hash"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "hash",
+                    "label": "hash",
+                    "role": "hash"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "bits",
+                      "label": "64 digits",
+                      "sub": "each 0 to 15"
+                    },
+                    {
+                      "icon": "sum",
+                      "label": "checksum",
+                      "sub": "3 more digits",
+                      "role": "proof"
+                    }
+                  ]
+                }
+              ]
+            },
+            "blocks": [
+              "message-hash",
+              "checksum"
+            ]
+          },
+          {
+            "title": "Stop each chain at its digit",
+            "text": "Each digit says how far to walk along one chain. The signer releases the value it reaches there. Everything further along is easy for anyone; everything before stays secret.",
+            "figure": {
+              "type": "matrix",
+              "title": "Releasing one value on each chain",
+              "description": "Five toy chains with positions 0 to 3. The digits are 2, 0 and 3 for the message and 1 and 0 for the checksum. On each chain the value at the digit’s position is released. Positions before it stay unknown to others; positions after it can be computed by anyone.",
+              "rows": [
+                [
+                  "?",
+                  "?",
+                  "●",
+                  "→"
+                ],
+                [
+                  "●",
+                  "→",
+                  "→",
+                  "→"
+                ],
+                [
+                  "?",
+                  "?",
+                  "?",
+                  "●"
+                ],
+                [
+                  "?",
+                  "●",
+                  "→",
+                  "→"
+                ],
+                [
+                  "●",
+                  "→",
+                  "→",
+                  "→"
+                ]
+              ],
+              "rowLabels": [
+                "digit 2",
+                "digit 0",
+                "digit 3",
+                "check 1",
+                "check 0"
+              ],
+              "colLabels": [
+                "0",
+                "1",
+                "2",
+                "3"
+              ],
+              "regions": [
+                {
+                  "rows": [
+                    0,
+                    0
+                  ],
+                  "cols": [
+                    2,
+                    2
+                  ],
+                  "role": "public"
+                },
+                {
+                  "rows": [
+                    1,
+                    1
+                  ],
+                  "cols": [
+                    0,
+                    0
+                  ],
+                  "role": "public"
+                },
+                {
+                  "rows": [
+                    2,
+                    2
+                  ],
+                  "cols": [
+                    3,
+                    3
+                  ],
+                  "role": "public"
+                },
+                {
+                  "rows": [
+                    3,
+                    3
+                  ],
+                  "cols": [
+                    1,
+                    1
+                  ],
+                  "role": "public"
+                },
+                {
+                  "rows": [
+                    4,
+                    4
+                  ],
+                  "cols": [
+                    0,
+                    0
+                  ],
+                  "role": "public"
+                }
+              ]
+            },
+            "exact": [
+              "A toy with $w = 2$: digits run from 0 to 3. ● is released, ? stays secret, → is what anyone can compute from ●. The checksum is $(3−2)+(3−0)+(3−3) = 4$, written $1, 0$ in base 4."
+            ],
+            "blocks": [
+              "chains",
+              "one-time"
+            ]
+          },
+          {
+            "title": "Add the way to the root",
+            "text": "Last, the signer adds the neighbour of each node on the way up from the leaf. With those a verifier can recompute the root, and nothing else about the tree.",
+            "figure": {
+              "type": "tree",
+              "title": "The path from leaf 2",
+              "description": "A tree with eight leaves. Leaf 2 was used. Its neighbours on the way up are published: leaf 3, the parent of leaves 0 and 1, and the parent of leaves 4 to 7. The nodes above leaf 2 can then be recomputed up to the root.",
+              "depth": 3,
+              "roles": {
+                "1": "public",
+                "2": "hash",
+                "3": "proof",
+                "4": "proof",
+                "5": "hash",
+                "10": "hash",
+                "11": "proof"
+              },
+              "leafLabels": true
+            },
+            "blocks": [
+              "path",
+              "sign"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "verify",
+        "title": "Verify",
+        "summary": "Verifying is only hashing: finish the chains, climb the tree, and compare with the public key.",
+        "steps": [
+          {
+            "title": "Finish every chain",
+            "text": "The verifier hashes the message into the same digits. From each released value it walks the rest of the chain, and hashes all the ends into a leaf.",
+            "figure": {
+              "type": "scene",
+              "title": "The verifier finishes the chains",
+              "description": "The verifier computes the digits from the message, walks each chain from the released value to its end, and hashes the ends into a leaf.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "document",
+                      "label": "message"
+                    },
+                    {
+                      "icon": "bits",
+                      "label": "values",
+                      "sub": "from the signature",
+                      "role": "public"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "repeat",
+                    "label": "walk to each end",
+                    "lines": [
+                      "15 − digit steps"
+                    ],
+                    "role": "hash"
+                  }
+                },
+                {
+                  "step": {
+                    "icon": "hash",
+                    "label": "hash the ends",
+                    "role": "hash"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "hash",
+                      "label": "leaf",
+                      "role": "hash"
+                    }
+                  ]
+                }
+              ]
+            },
+            "blocks": [
+              "verify",
+              "one-time"
+            ]
+          },
+          {
+            "title": "Climb to the root and compare",
+            "text": "The leaf and the published neighbours give the root, one hash per level. If it equals the public key, the signature is accepted.",
+            "figure": {
+              "type": "scene",
+              "title": "From the leaf to the public key",
+              "description": "The leaf is hashed with one neighbour per level until one value is left. That value is compared with the root in the public key.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "hash",
+                      "label": "leaf",
+                      "role": "hash"
+                    },
+                    {
+                      "icon": "tree",
+                      "label": "neighbours",
+                      "sub": "one per level",
+                      "role": "proof"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "hash",
+                    "label": "hash level by level",
+                    "role": "hash"
+                  }
+                },
+                {
+                  "step": {
+                    "icon": "check",
+                    "label": "equals the public root?",
+                    "lines": [
+                      "yes: accept"
+                    ],
+                    "role": "proof"
+                  }
+                }
+              ]
+            },
+            "blocks": [
+              "path",
+              "verify"
+            ]
+          },
+          {
+            "title": "Why changing the message fails",
+            "text": "A different message has different digits. If one goes up, a forger can walk forward. But then the checksum goes down, and some checksum chain would have to be walked backwards.",
+            "figure": {
+              "type": "matrix",
+              "title": "A forger must go back on some chain",
+              "description": "The same five toy chains. The forger wants message digits 2, 1 and 3, so it walks the second chain one step forward. The checksum falls from 4 to 3, whose digits are 0 and 3, so the fourth chain must go from position 1 back to position 0, which is infeasible.",
+              "rows": [
+                [
+                  "?",
+                  "?",
+                  "●",
+                  "→"
+                ],
+                [
+                  "?",
+                  "●",
+                  "→",
+                  "→"
+                ],
+                [
+                  "?",
+                  "?",
+                  "?",
+                  "●"
+                ],
+                [
+                  "●",
+                  "→",
+                  "→",
+                  "→"
+                ],
+                [
+                  "?",
+                  "?",
+                  "?",
+                  "●"
+                ]
+              ],
+              "rowLabels": [
+                "digit 2",
+                "digit 0→1",
+                "digit 3",
+                "check 1→0",
+                "check 0→3"
+              ],
+              "colLabels": [
+                "0",
+                "1",
+                "2",
+                "3"
+              ],
+              "regions": [
+                {
+                  "rows": [
+                    0,
+                    0
+                  ],
+                  "cols": [
+                    2,
+                    2
+                  ],
+                  "role": "public"
+                },
+                {
+                  "rows": [
+                    1,
+                    1
+                  ],
+                  "cols": [
+                    1,
+                    1
+                  ],
+                  "role": "public"
+                },
+                {
+                  "rows": [
+                    2,
+                    2
+                  ],
+                  "cols": [
+                    3,
+                    3
+                  ],
+                  "role": "public"
+                },
+                {
+                  "rows": [
+                    3,
+                    3
+                  ],
+                  "cols": [
+                    0,
+                    0
+                  ],
+                  "role": "secret"
+                },
+                {
+                  "rows": [
+                    4,
+                    4
+                  ],
+                  "cols": [
+                    3,
+                    3
+                  ],
+                  "role": "public"
+                }
+              ]
+            },
+            "exact": [
+              "The new digits are $2, 1, 3$ and the new checksum is $1 + 2 + 0 = 3$, written $0, 3$. On the fourth chain the signature gave position 1, and the forger needs position 0."
+            ],
+            "blocks": [
+              "checksum",
+              "forgery"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "grow",
+        "title": "Grow",
+        "summary": "To sign more messages without building one huge tree, HSS lets a tree sign the roots of other trees.",
+        "steps": [
+          {
+            "title": "Let a tree sign another tree",
+            "text": "The leaves of a top tree sign the public keys of lower trees, and the lower trees sign messages. When a lower tree is used up, the next leaf of the top tree certifies a new one.",
+            "analogy": "A head office stamps the seals of its branches, and the branches stamp the letters.",
+            "figure": {
+              "type": "scene",
+              "title": "Two levels of trees",
+              "description": "The top tree’s root is the public key. One of its leaves signs the public key of a lower tree. A leaf of the lower tree signs the message.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "tree",
+                      "label": "top tree",
+                      "sub": "its root is public",
+                      "role": "public"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "stamp",
+                    "label": "one leaf signs",
+                    "lines": [
+                      "the lower tree’s public key"
+                    ]
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "tree",
+                      "label": "lower tree",
+                      "sub": "made when needed"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "pen",
+                    "label": "one leaf signs",
+                    "lines": [
+                      "the message"
+                    ]
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "document",
+                      "label": "message"
+                    }
+                  ]
+                }
+              ]
+            },
+            "blocks": [
+              "hss"
+            ]
+          },
+          {
+            "title": "Check from the top down",
+            "text": "A two-level signature holds two tree signatures and the lower tree’s public key. The verifier checks the upper signature first; it vouches for the key that checks the lower one.",
+            "figure": {
+              "type": "scene",
+              "title": "Verifying two levels",
+              "description": "With the public key the verifier checks the top tree’s signature on the lower tree’s key. With that key it checks the lower tree’s signature on the message.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "lock",
+                      "label": "public key",
+                      "sub": "top root",
+                      "role": "public"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "check",
+                    "label": "check signature 1",
+                    "lines": [
+                      "on the lower key"
+                    ],
+                    "role": "proof"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "lock",
+                      "label": "lower key",
+                      "sub": "now trusted",
+                      "role": "public"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "check",
+                    "label": "check signature 2",
+                    "lines": [
+                      "on the message"
+                    ],
+                    "role": "proof"
+                  }
+                }
+              ]
+            },
+            "exact": [
+              "HSS allows up to eight levels. One level is plain LMS with a 4-byte count in front of the key and of the signature (RFC 8554, §6)."
+            ],
+            "blocks": [
+              "hss"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "anatomy": {
+    "intro": "All strings drawn to one scale, so the lengths compare honestly. A signature is chain values first, then the path up the tree; the public key is a sliver.",
+    "unit": "byte",
+    "perRow": 512,
+    "strings": [
+      {
+        "id": "public-key",
+        "label": "Public key",
+        "check": "lms-public-key-size",
+        "parts": [
+          {
+            "key": "levels",
+            "label": "Number of levels",
+            "text": "1 for a single tree, up to 8",
+            "role": "neutral",
+            "block": "hss"
+          },
+          {
+            "key": "types",
+            "label": "Type codes",
+            "text": "name the tree height, the hash and the digit size",
+            "role": "neutral",
+            "block": "keygen"
+          },
+          {
+            "key": "identifier",
+            "label": "Identifier I",
+            "text": "16 random bytes that start every hash of this key",
+            "role": "public",
+            "block": "hash-prefix"
+          },
+          {
+            "key": "root",
+            "label": "Root",
+            "text": "the top of the Merkle tree",
+            "role": "public",
+            "block": "merkle"
+          }
+        ]
+      },
+      {
+        "id": "signature",
+        "label": "One-tree signature",
+        "check": "lms-signature-size",
+        "parts": [
+          {
+            "key": "numbers",
+            "label": "Level count and leaf",
+            "text": "zero for a single tree, then the number $q$ of the leaf used",
+            "role": "neutral",
+            "block": "leaf-counter"
+          },
+          {
+            "key": "ots-type",
+            "label": "One-time type",
+            "text": "the code of the hash and digit size",
+            "role": "neutral",
+            "block": "one-time"
+          },
+          {
+            "key": "randomizer",
+            "label": "Randomizer C",
+            "text": "hashed with the message",
+            "role": "hash",
+            "block": "message-hash"
+          },
+          {
+            "key": "chains",
+            "label": "Chain values",
+            "text": "one released value for each of the $p$ chains",
+            "role": "public",
+            "block": "chains"
+          },
+          {
+            "key": "tree-type",
+            "label": "Tree type",
+            "text": "the code of the tree height",
+            "role": "neutral",
+            "block": "merkle"
+          },
+          {
+            "key": "path",
+            "label": "Path",
+            "text": "one neighbour for each of the $h$ levels",
+            "role": "proof",
+            "block": "path"
+          }
+        ]
+      },
+      {
+        "id": "signature-two",
+        "label": "Two-tree signature",
+        "check": "lms-two-level-signature-size",
+        "parts": [
+          {
+            "key": "levels",
+            "label": "Level count",
+            "text": "one: the number of levels minus one",
+            "role": "neutral",
+            "block": "hss"
+          },
+          {
+            "key": "top-ots",
+            "label": "Top one-time part",
+            "text": "the top tree’s leaf number and one-time signature on the lower key",
+            "role": "public",
+            "block": "one-time"
+          },
+          {
+            "key": "top-path",
+            "label": "Top path",
+            "text": "from that leaf to the public root",
+            "role": "proof",
+            "block": "path"
+          },
+          {
+            "key": "lower-key",
+            "label": "Lower public key",
+            "text": "the key of the lower tree, which the top tree signed",
+            "role": "neutral",
+            "block": "hss"
+          },
+          {
+            "key": "lower-ots",
+            "label": "Lower one-time part",
+            "text": "the lower tree’s leaf number and one-time signature on the message",
+            "role": "public",
+            "block": "one-time"
+          },
+          {
+            "key": "lower-path",
+            "label": "Lower path",
+            "text": "from that leaf to the lower tree’s root",
+            "role": "proof",
+            "block": "path"
+          }
+        ]
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "algorithms",
+      "title": "Algorithms"
+    },
+    {
+      "id": "one-time",
+      "title": "One-time signature"
+    },
+    {
+      "id": "tree",
+      "title": "Tree and state"
+    },
+    {
+      "id": "security",
+      "title": "Security"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "keygen",
+      "title": "Key generation",
+      "kind": "algorithm",
+      "lane": "algorithms",
+      "order": 1,
+      "status": "written",
+      "purpose": "Derives every one-time key from one seed and publishes the root of the tree over them.",
+      "icon": "key",
+      "plain": [
+        "The signer draws a seed and a 16-byte identifier $I$. From the seed it computes every one-time key, hashes each into a leaf, and builds the tree. The public key is the root with $I$ and two codes that name the parameters. This is the slow part: every chain of every leaf is walked to its end."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Key generation: what is kept and what is published",
+        "description": "Two columns, the signer and anyone else. The signer draws a seed, builds the tree of one-time keys, keeps the seed and a leaf counter, and sends the root and the identifier I to everyone as the public key.",
+        "columns": [
+          {
+            "id": "signer",
+            "label": "Signer",
+            "role": "secret"
+          },
+          {
+            "id": "anyone",
+            "label": "Anyone",
+            "role": "public"
+          }
+        ],
+        "rows": [
+          {
+            "items": [
+              {
+                "at": "signer",
+                "icon": "seed",
+                "label": "seed",
+                "sub": "random",
+                "role": "secret"
+              }
+            ]
+          },
+          {
+            "step": {
+              "at": "signer",
+              "label": "build tree",
+              "lines": [
+                "all 2ʰ",
+                "one-time keys"
+              ]
+            }
+          },
+          {
+            "items": [
+              {
+                "at": "signer",
+                "icon": "bits",
+                "label": "counter",
+                "sub": "starts at 0",
+                "role": "secret"
+              }
+            ]
+          },
+          {
+            "send": {
+              "from": "signer",
+              "to": "anyone",
+              "icon": "lock",
+              "label": "public key",
+              "sub": "root and I",
+              "role": "public"
+            }
+          }
+        ]
+      },
+      "figureCaption": "The seed never leaves the signer. The counter is part of the private key too.",
+      "precise": [
+        "An LMS public key is $u32str(type) ‖ u32str(otstype) ‖ I ‖ T[1]$, that is $24 + m$ bytes with $m$ the hash length; the HSS public key puts the number of levels in front, $u32str(L) ‖ pub[0]$. Each private element is $x_q[i] = H(I ‖ u32str(q) ‖ u16str(i) ‖ u8str(0xff) ‖ SEED)$ with the derivation of Appendix A, so the private key is $(I, SEED)$ and the next leaf $q$."
+      ],
+      "specRef": "RFC 8554 §5.2, §5.3 and §6.1; Appendix A",
+      "goals": [
+        {
+          "id": "pk-size",
+          "text": "The public key has the size its format gives, for each parameter set.",
+          "check": "lms-public-key-size"
+        },
+        {
+          "id": "types",
+          "text": "The type codes, tree heights and hash lengths are those of the two RFCs’ tables.",
+          "establishedBy": [
+            "lms-types"
+          ]
+        },
+        {
+          "id": "kat",
+          "text": "Key generation reproduces the published test vectors.",
+          "establishedBy": [
+            "lms-tree-kat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sign",
+      "title": "Signing",
+      "kind": "algorithm",
+      "lane": "algorithms",
+      "order": 2,
+      "status": "written",
+      "purpose": "Signs with one unused leaf: a one-time signature and the path from its leaf to the root.",
+      "icon": "pen",
+      "plain": [
+        "The signer takes the next leaf, signs the message with that leaf’s one-time key, and adds the neighbours on the way up the tree. Most of the signature is chain values and path hashes. Signing itself only hashes; the tree need not be rebuilt if the signer keeps enough of it."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "What goes into an LMS signature",
+        "description": "The next leaf number is read from the counter. The one-time key of that leaf signs the message. The signature is the leaf number, the one-time signature and the path to the root.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "document",
+                "label": "message"
+              },
+              {
+                "icon": "bits",
+                "label": "leaf number",
+                "sub": "q, never reused",
+                "role": "secret"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "pen",
+              "label": "one-time signature",
+              "lines": [
+                "with leaf q"
+              ]
+            }
+          },
+          {
+            "step": {
+              "icon": "tree",
+              "label": "path of leaf q",
+              "lines": [
+                "h neighbours"
+              ],
+              "role": "proof"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "document",
+                "label": "signature",
+                "sub": "q, chains, path",
+                "role": "public"
+              }
+            ]
+          }
+        ]
+      },
+      "precise": [
+        "An LMS signature is $u32str(q) ‖ lmots\\_signature ‖ u32str(type) ‖ path[0] ‖ … ‖ path[h−1]$, with $lmots\\_signature = u32str(otstype) ‖ C ‖ y[0] ‖ … ‖ y[p−1]$. With one level, the HSS signature is the same after $u32str(0)$."
+      ],
+      "specRef": "RFC 8554 §4.5 (Algorithm 3), §5.4 and §6.2",
+      "goals": [
+        {
+          "id": "sig-size",
+          "text": "The one-tree signature has the size RFC 9858 lists for each parameter set.",
+          "check": "lms-signature-size"
+        },
+        {
+          "id": "kat",
+          "text": "Signing reproduces the published test vectors.",
+          "establishedBy": [
+            "lms-ots-kat",
+            "lms-hss-kat"
+          ]
+        },
+        {
+          "id": "correct",
+          "text": "A signature at any leaf inside the tree is accepted under the tree’s public key.",
+          "establishedBy": [
+            "lms-correct"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Verification",
+      "kind": "algorithm",
+      "lane": "algorithms",
+      "order": 3,
+      "status": "written",
+      "purpose": "Recomputes the root from the message and the signature, and compares it with the public key.",
+      "icon": "check",
+      "plain": [
+        "The verifier needs no secret and keeps no state. It checks the type codes and the length, finishes every chain, hashes the ends into the leaf, climbs to a root and compares. Any mismatch means rejection."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Verification step by step",
+        "description": "The verifier hashes the message into digits, finishes the chains from the released values, hashes the ends into the leaf, climbs with the path, and compares the result with the public root.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "document",
+                "label": "message"
+              },
+              {
+                "icon": "document",
+                "label": "signature",
+                "role": "public"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "repeat",
+              "label": "finish the chains",
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "tree",
+              "label": "climb the tree",
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "equal",
+              "label": "compare with the root",
+              "lines": [
+                "equal: accept"
+              ],
+              "role": "proof"
+            }
+          }
+        ]
+      },
+      "precise": [
+        "Algorithm 4b computes a candidate $Kc$ for the one-time public key from $C$, the message and the $y[i]$, each iterated $2^w − 1 − a_i$ more times. Algorithm 6a hashes $Kc$ into the leaf $2^h + q$ and climbs: at node $r$, the hash takes the path value on the left when $r$ is odd, on the right when it is even. A signature whose types differ from the public key’s, or whose length is wrong, is invalid."
+      ],
+      "specRef": "RFC 8554 §4.6 and §5.4.2 (Algorithms 4a, 4b, 6 and 6a)",
+      "goals": [
+        {
+          "id": "correct",
+          "text": "Every honest signature is accepted, at every leaf and for every message.",
+          "establishedBy": [
+            "lms-correct"
+          ]
+        },
+        {
+          "id": "kat",
+          "text": "Verification gives the published verdicts, on valid and on altered signatures.",
+          "establishedBy": [
+            "lms-tree-kat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hss",
+      "title": "Trees that sign trees",
+      "kind": "construction",
+      "lane": "algorithms",
+      "order": 4,
+      "status": "written",
+      "purpose": "Lets the leaves of one tree certify the roots of others, so that small trees serve many messages.",
+      "icon": "stack",
+      "plain": [
+        "One tree with $2^{25}$ leaves takes long to build. HSS stacks trees instead: a top tree signs the public keys of lower trees, for up to eight levels. Only the trees in use have to exist. The price is size: a signature carries one LMS signature per level.",
+        "Every level has its own identifier and seed, and its own counter."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "A signature over two levels",
+        "description": "The top tree’s leaf signs the lower tree’s public key, and the lower tree’s leaf signs the message. Both signatures and the lower public key go into the signature.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "tree",
+                "label": "top tree",
+                "role": "public"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "stamp",
+              "label": "signs the lower key"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "tree",
+                "label": "lower tree"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "pen",
+              "label": "signs the message"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "document",
+                "label": "two signatures",
+                "sub": "and the lower key",
+                "role": "public"
+              }
+            ]
+          }
+        ]
+      },
+      "precise": [
+        "An HSS signature is $u32str(L−1) ‖ sig[0] ‖ pub[1] ‖ sig[1] ‖ … ‖ pub[L−1] ‖ sig[L−1]$, where $sig[i]$ is the LMS signature of level $i$ on $pub[i+1]$, and $sig[L−1]$ is on the message. $L$ runs from 1 to 8. The parameter table’s two-level column has a lower tree of height 10."
+      ],
+      "specRef": "RFC 8554 §6 (Algorithms 7 and 8), §6.3",
+      "goals": [
+        {
+          "id": "correct",
+          "text": "For one to eight levels, every honest signature is accepted.",
+          "establishedBy": [
+            "lms-hss-correct"
+          ]
+        },
+        {
+          "id": "size",
+          "text": "The two-level signature has the size RFC 9858 lists for each parameter set.",
+          "check": "lms-two-level-signature-size"
+        },
+        {
+          "id": "forgery",
+          "text": "A forger against the whole stack yields solvers for the hash problems of its levels.",
+          "establishedBy": [
+            "lms-hss-suf"
+          ]
+        },
+        {
+          "id": "kat",
+          "text": "The two-level test cases of the RFCs are reproduced.",
+          "establishedBy": [
+            "lms-hss-kat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chains",
+      "title": "Hash chains",
+      "kind": "construction",
+      "lane": "one-time",
+      "order": 1,
+      "status": "written",
+      "concept": "hash-chains",
+      "purpose": "Commits to one digit per chain: walking forward is easy, walking back means inverting the hash.",
+      "icon": "repeat",
+      "plain": [
+        "A chain starts from a secret value and hashes it $2^w − 1$ times. Releasing the value at position $a$ says “the digit is $a$”: anyone can walk on from there to the public end and check it. A larger $w$ means fewer chains, so shorter signatures, but each chain is exponentially longer."
+      ],
+      "figure": {
+        "type": "matrix",
+        "title": "One chain, from its secret start to its public end",
+        "description": "A chain with positions 0 to 3. Position 0 is the secret start. Position 1 is released for the digit 1. Positions 2 and 3 can be computed by anyone, and position 3 is the public end.",
+        "rows": [
+          [
+            "x₀",
+            "x₁",
+            "x₂",
+            "x₃"
+          ]
+        ],
+        "colLabels": [
+          "0",
+          "1",
+          "2",
+          "3"
+        ],
+        "regions": [
+          {
+            "rows": [
+              0,
+              0
+            ],
+            "cols": [
+              0,
+              0
+            ],
+            "role": "secret"
+          },
+          {
+            "rows": [
+              0,
+              0
+            ],
+            "cols": [
+              1,
+              1
+            ],
+            "role": "public"
+          }
+        ],
+        "brackets": [
+          {
+            "cols": [
+              2,
+              3
+            ],
+            "label": "public"
+          }
+        ]
+      },
+      "figureCaption": "Digit 1 with $w = 2$: position 1 is in the signature, position 0 stays secret.",
+      "precise": [
+        "Step $j$ of chain $i$ at leaf $q$ is $tmp = H(I ‖ u32str(q) ‖ u16str(i) ‖ u8str(j) ‖ tmp)$. The signature holds $y[i]$, the start $x[i]$ after steps $0, …, a_i − 1$; the verifier does steps $a_i, …, 2^w − 2$. RFC 8554 has $w = 1, 2, 4, 8$, so chains of 1, 3, 15 or 255 steps."
+      ],
+      "specRef": "RFC 8554 §4.3, §4.5 and §4.6; Appendix B",
+      "goals": [
+        {
+          "id": "correct",
+          "text": "Finishing the chains of an honest one-time signature gives the signer’s one-time public key.",
+          "establishedBy": [
+            "lms-ots-correct"
+          ]
+        },
+        {
+          "id": "one-way",
+          "text": "From a released value, no earlier value of the chain can be found."
+        }
+      ]
+    },
+    {
+      "id": "checksum",
+      "title": "Checksum digits",
+      "kind": "construction",
+      "lane": "one-time",
+      "order": 2,
+      "status": "written",
+      "purpose": "Adds digits that fall when message digits rise, so that no other message is reachable by hashing forward.",
+      "icon": "sum",
+      "plain": [
+        "Without a checksum, anyone could walk chains forward and sign a message whose digits are all at least as large. The checksum adds up the distances to the chain ends. If any message digit goes up, the sum goes down, so at least one checksum digit goes down too, and that chain would have to be walked back."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "The checksum moves the other way",
+        "description": "If a message digit goes up, the checksum goes down, so some checksum digit goes down, and a chain would have to be walked backwards.",
+        "rows": [
+          {
+            "items": [
+              {
+                "glyph": "↑",
+                "label": "a message digit",
+                "sub": "goes up"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "sum",
+              "label": "sum of distances falls",
+              "role": "proof"
+            }
+          },
+          {
+            "items": [
+              {
+                "glyph": "↓",
+                "label": "a checksum digit",
+                "sub": "goes down",
+                "role": "proof"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "cross",
+              "label": "needs an earlier value",
+              "lines": [
+                "walk a chain back: stuck"
+              ]
+            }
+          }
+        ]
+      },
+      "precise": [
+        "$Cksm(S) = (Σ_{i=0}^{u−1} (2^w − 1 − coef(S, i, w))) << ls$ over the $u = ⌈8n/w⌉$ digits of the hash. The digits signed are those of $Q ‖ Cksm(Q)$, $p = u + v$ in all. For two different digests, neither digit string is at least the other in every position: such encodings are called *incomparable*."
+      ],
+      "specRef": "RFC 8554 §4.4 (Algorithm 2), §9.3; Appendix B",
+      "goals": [
+        {
+          "id": "count",
+          "text": "The number of chains is what Appendix B computes.",
+          "check": "lms-chain-count",
+          "establishedBy": [
+            "lms-ots-types"
+          ]
+        },
+        {
+          "id": "word",
+          "text": "The digits are a codeword of the Winternitz encoding, whose codewords are pairwise incomparable.",
+          "establishedBy": [
+            "lms-digits"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "message-hash",
+      "title": "Message hash",
+      "kind": "primitive",
+      "lane": "one-time",
+      "order": 3,
+      "status": "written",
+      "purpose": "Hashes the message with the leaf’s identity and a per-signature value, so that prepared collisions do not help.",
+      "icon": "hash",
+      "plain": [
+        "The message is hashed together with the identifier, the leaf number and a value $C$ that the signer picks for this signature. An attacker who prepares two messages in advance cannot make their hashes meet, since it does not know $C$ until the signature is out."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Hashing the message for one leaf",
+        "description": "The identifier I, the leaf number q, the randomizer C and the message go into the hash. The output Q is cut into digits.",
+        "rows": [
+          {
+            "items": [
+              {
+                "glyph": "I",
+                "label": "identifier",
+                "role": "public"
+              },
+              {
+                "glyph": "q",
+                "label": "leaf"
+              },
+              {
+                "glyph": "C",
+                "label": "randomizer",
+                "role": "hash"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "hash with the message",
+              "role": "hash"
+            }
+          },
+          {
+            "items": [
+              {
+                "glyph": "Q",
+                "label": "message hash",
+                "sub": "n bytes",
+                "role": "hash"
+              }
+            ]
+          }
+        ]
+      },
+      "precise": [
+        "$Q = H(I ‖ u32str(q) ‖ u16str(D_{MESG}) ‖ C ‖ message)$ with $D_{MESG} = 0x8181$. $C$ has $n$ bytes, and must be drawn at random or by another process that cannot be predicted. The LMS model derives it from the seed, as in Appendix A with $i = 0xfffd$, which reproduces the test cases of both RFCs."
+      ],
+      "specRef": "RFC 8554 §4.5 (Algorithm 3), §7.1",
+      "goals": [
+        {
+          "id": "collision",
+          "text": "Finding a second message whose digits can be signed from an existing signature is infeasible."
+        }
+      ]
+    },
+    {
+      "id": "one-time",
+      "title": "One-time signature",
+      "kind": "construction",
+      "lane": "one-time",
+      "order": 4,
+      "status": "written",
+      "purpose": "Signs one message with one set of chains (LM-OTS); its public key is a single hash of the chain ends.",
+      "icon": "stamp",
+      "plain": [
+        "LM-OTS puts the pieces together: hash the message, cut it into digits with a checksum, and release one value per chain. It is safe for one message only. Two signatures from the same chains reveal two points on many of them, and a forger may take the lower one each time."
+      ],
+      "figure": {
+        "type": "matrix",
+        "title": "What two signatures from one leaf give away",
+        "description": "Five toy chains. One signature released positions 2, 0, 3, 1 and 0, and a second one positions 0, 3, 1, 1 and 1. The figure marks the lower position of each pair: 0, 0, 1, 1 and 0. Everything from there on is now known.",
+        "rows": [
+          [
+            "●",
+            "→",
+            "→",
+            "→"
+          ],
+          [
+            "●",
+            "→",
+            "→",
+            "→"
+          ],
+          [
+            "?",
+            "●",
+            "→",
+            "→"
+          ],
+          [
+            "?",
+            "●",
+            "→",
+            "→"
+          ],
+          [
+            "●",
+            "→",
+            "→",
+            "→"
+          ]
+        ],
+        "rowLabels": [
+          "2 and 0",
+          "0 and 3",
+          "3 and 1",
+          "1 and 1",
+          "0 and 1"
+        ],
+        "colLabels": [
+          "0",
+          "1",
+          "2",
+          "3"
+        ],
+        "regions": [
+          {
+            "rows": [
+              0,
+              0
+            ],
+            "cols": [
+              0,
+              0
+            ],
+            "role": "secret"
+          },
+          {
+            "rows": [
+              1,
+              1
+            ],
+            "cols": [
+              0,
+              0
+            ],
+            "role": "secret"
+          },
+          {
+            "rows": [
+              2,
+              2
+            ],
+            "cols": [
+              1,
+              1
+            ],
+            "role": "secret"
+          },
+          {
+            "rows": [
+              3,
+              3
+            ],
+            "cols": [
+              1,
+              1
+            ],
+            "role": "secret"
+          },
+          {
+            "rows": [
+              4,
+              4
+            ],
+            "cols": [
+              0,
+              0
+            ],
+            "role": "secret"
+          }
+        ]
+      },
+      "figureCaption": "● marks the lowest value now known on each chain. The more signatures, the more digit strings a forger can reach.",
+      "precise": [
+        "The one-time public key is $K = H(I ‖ u32str(q) ‖ u16str(D_{PBLC}) ‖ y[0] ‖ … ‖ y[p−1])$ over the chain ends, with $D_{PBLC} = 0x8080$. The signature is $u32str(type) ‖ C ‖ y[0] ‖ … ‖ y[p−1]$, that is $4 + n(p + 1)$ bytes."
+      ],
+      "specRef": "RFC 8554 §4 (Algorithms 0, 1, 3 and 4b)",
+      "goals": [
+        {
+          "id": "correct",
+          "text": "The key recomputed from an honest signature is the signer’s one-time public key.",
+          "establishedBy": [
+            "lms-ots-correct"
+          ]
+        },
+        {
+          "id": "kat",
+          "text": "One-time signing and verification reproduce the published test vectors.",
+          "establishedBy": [
+            "lms-ots-kat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "merkle",
+      "title": "Merkle tree",
+      "kind": "construction",
+      "lane": "tree",
+      "order": 1,
+      "status": "written",
+      "concept": "merkle-trees",
+      "purpose": "Binds all one-time public keys to one short value, the root.",
+      "icon": "tree",
+      "plain": [
+        "Each leaf is a hash of one one-time public key. Each inner node is a hash of its two children. Changing any leaf changes the root, unless two inputs with the same hash are found. So publishing the root fixes all the one-time keys at once."
+      ],
+      "figure": {
+        "type": "tree",
+        "title": "A tree over eight one-time keys",
+        "description": "A binary tree of depth 3. The eight leaves, numbered 0 to 7, are hashes of one-time public keys. The root, at the top, is in the public key.",
+        "depth": 3,
+        "roles": {
+          "1": "public",
+          "8": "hash",
+          "9": "hash",
+          "10": "hash",
+          "11": "hash",
+          "12": "hash",
+          "13": "hash",
+          "14": "hash",
+          "15": "hash"
+        },
+        "leafLabels": true
+      },
+      "precise": [
+        "Nodes are numbered from the root, $1$, with children $2r$ and $2r + 1$. A leaf is $T[r] = H(I ‖ u32str(r) ‖ u16str(D_{LEAF}) ‖ K_{r − 2^h})$ for $r ≥ 2^h$, an inner node is $T[r] = H(I ‖ u32str(r) ‖ u16str(D_{INTR}) ‖ T[2r] ‖ T[2r+1])$, with $D_{LEAF} = 0x8282$ and $D_{INTR} = 0x8383$. The heights are 5, 10, 15, 20 and 25."
+      ],
+      "specRef": "RFC 8554 §5.3 (Algorithm 5)",
+      "goals": [
+        {
+          "id": "tree",
+          "text": "The tree that key generation computes level by level is the recursive tree of the RFC.",
+          "establishedBy": [
+            "lms-tree"
+          ]
+        },
+        {
+          "id": "binding",
+          "text": "No second set of leaves with the same root can be found."
+        }
+      ]
+    },
+    {
+      "id": "path",
+      "title": "Authentication path",
+      "kind": "construction",
+      "lane": "tree",
+      "order": 2,
+      "status": "written",
+      "concept": "merkle-trees",
+      "purpose": "Shows that a leaf is under the root with one hash per level.",
+      "icon": "line",
+      "plain": [
+        "To show that a leaf belongs to the tree, the signer lists the neighbour of each node between the leaf and the root. The verifier hashes upwards. For a tree of a million leaves that is 20 hashes, not a million."
+      ],
+      "figure": {
+        "type": "tree",
+        "title": "The path of leaf 2",
+        "description": "A tree with eight leaves. The path of leaf 2 is leaf 3, the parent of leaves 0 and 1, and the parent of leaves 4 to 7. From leaf 2 and these, the verifier computes the remaining nodes up to the root.",
+        "depth": 3,
+        "roles": {
+          "1": "public",
+          "2": "hash",
+          "3": "proof",
+          "4": "proof",
+          "5": "hash",
+          "10": "hash",
+          "11": "proof"
+        },
+        "leafLabels": true
+      },
+      "figureCaption": "For leaf 2, the signature carries the nodes marked as checks; the verifier computes the others on the way up.",
+      "precise": [
+        "$path[i]$ is the sibling of the node at height $i$ above leaf $q$. Starting from $r = 2^h + q$, the verifier computes the parent $⌊r/2⌋$ from the node and $path[i]$, on the side the parity of $r$ gives, until $r = 1$."
+      ],
+      "specRef": "RFC 8554 §5.4 and §5.4.2 (Algorithm 6a)",
+      "goals": [
+        {
+          "id": "climb",
+          "text": "Climbing from any node along its siblings gives the root.",
+          "establishedBy": [
+            "lms-climb"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "leaf-counter",
+      "title": "Leaf counter",
+      "kind": "construction",
+      "lane": "tree",
+      "order": 3,
+      "status": "written",
+      "purpose": "Makes sure that no leaf ever signs twice. This is a duty of the signer, not something a verifier can check.",
+      "icon": "lock",
+      "plain": [
+        "Security needs each leaf to be used at most once, over the whole life of the key. A copy of the key restored from a backup, or a crash before the counter is stored, can break that. This is why LMS suits signers that control their state, such as a signing device for firmware, and why it is not a general replacement for other signatures."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Two ways to lose count",
+        "description": "A signer restored from an old backup uses leaf 2 again. Two machines that share one key both use leaf 2. Either way one leaf signs two messages.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "computer",
+                "label": "old backup",
+                "sub": "counter: 2"
+              },
+              {
+                "icon": "computer",
+                "label": "second copy",
+                "sub": "counter: 2"
+              }
+            ],
+            "flow": false
+          },
+          {
+            "step": {
+              "icon": "cross",
+              "label": "both sign with leaf 2",
+              "lines": [
+                "two messages, one leaf"
+              ]
+            }
+          },
+          {
+            "step": {
+              "icon": "question",
+              "label": "chains given away twice",
+              "lines": [
+                "forgery may be possible"
+              ]
+            }
+          }
+        ]
+      },
+      "precise": [
+        "The private key holds the next leaf $q$. When it is kept in nonvolatile storage, the RFC requires the update to be stored before the signature is released. It warns about caches, and suggests keeping the second-level key of a hierarchy only in memory, so that a restart begins a new lower tree. When all $2^h$ leaves are used, signing must stop."
+      ],
+      "specRef": "RFC 8554 §5.4.1, §9.2",
+      "goals": [
+        {
+          "id": "once",
+          "text": "No leaf signs two messages."
+        }
+      ]
+    },
+    {
+      "id": "hash-prefix",
+      "title": "Security string",
+      "kind": "construction",
+      "lane": "tree",
+      "order": 4,
+      "status": "written",
+      "purpose": "Gives every hash call its own prefix, so that work on one call does not help with any other.",
+      "icon": "grid",
+      "plain": [
+        "Every hash starts with the key’s identifier, the position in the tree, and the purpose of the call. An attacker who hashes many guesses can therefore aim them at one place only, not at all places of all keys at once."
+      ],
+      "figure": {
+        "type": "tape",
+        "title": "The inputs of three hash calls",
+        "description": "Three byte strings drawn to one scale, for 32-byte hashes. A chain step has a 16-byte identifier, a 4-byte leaf number, a 2-byte chain number, a 1-byte step number and a 32-byte value. A leaf has the identifier, a 4-byte node number, the 2-byte constant 0x8282 and a 32-byte key hash. An inner node has the identifier, the node number, the constant 0x8383 and two 32-byte children.",
+        "unit": "byte",
+        "perRow": 32,
+        "strings": [
+          {
+            "label": "Chain step",
+            "parts": [
+              {
+                "label": "identifier I",
+                "length": 16,
+                "role": "public"
+              },
+              {
+                "label": "leaf q",
+                "length": 4
+              },
+              {
+                "label": "chain i",
+                "length": 2,
+                "role": "hash"
+              },
+              {
+                "label": "step j",
+                "length": 1,
+                "role": "hash"
+              },
+              {
+                "label": "chain value",
+                "length": 32,
+                "role": "secret"
+              }
+            ]
+          },
+          {
+            "label": "Leaf",
+            "parts": [
+              {
+                "label": "identifier I",
+                "length": 16,
+                "role": "public"
+              },
+              {
+                "label": "node r",
+                "length": 4
+              },
+              {
+                "label": "0x8282",
+                "length": 2,
+                "role": "hash"
+              },
+              {
+                "label": "one-time key K",
+                "length": 32,
+                "role": "public"
+              }
+            ]
+          },
+          {
+            "label": "Inner node",
+            "parts": [
+              {
+                "label": "identifier I",
+                "length": 16,
+                "role": "public"
+              },
+              {
+                "label": "node r",
+                "length": 4
+              },
+              {
+                "label": "0x8383",
+                "length": 2,
+                "role": "hash"
+              },
+              {
+                "label": "two children",
+                "length": 64,
+                "role": "public"
+              }
+            ]
+          }
+        ]
+      },
+      "precise": [
+        "Every input starts $I ‖ u32str(q or r)$ and then two bytes that are a chain number, at most 264, or one of $D_{PBLC}, D_{MESG}, D_{LEAF}, D_{INTR}$, all above 32768. A chain step has $j ≤ 254$ in the next byte, and the seed derivation has 255 there. So within one identifier, every call of the scheme has a distinct prefix."
+      ],
+      "specRef": "RFC 8554 §7.1, §9.1",
+      "goals": [
+        {
+          "id": "distinct",
+          "text": "Within one key, no two different hash calls share their prefix."
+        }
+      ]
+    },
+    {
+      "id": "forgery",
+      "title": "Forgery bound",
+      "kind": "property",
+      "lane": "security",
+      "order": 1,
+      "status": "written",
+      "purpose": "Bounds any forger by the chance of breaking named properties of the hash function.",
+      "icon": "shield",
+      "plain": [
+        "A forged signature either contains a chain value from before a released point, or different data with the same hash somewhere on the way to the root. The argument turns a forger into a solver for one of those hash problems, and adds up the chances.",
+        "It is about signers that keep to the rule: in the model each leaf signs at most once. It says how the scheme rests on the hash function, not that the hash function is good."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Where a forgery must break the hash",
+        "description": "A forgery that is accepted leads to one of three things: a chain walked backwards, two inputs with one hash, or secret starts told apart from random ones.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "person",
+                "label": "a forger",
+                "sub": "one use per leaf"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "check",
+              "label": "its signature is accepted"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "repeat",
+                "label": "chain",
+                "sub": "walked back",
+                "role": "secret"
+              },
+              {
+                "icon": "hash",
+                "label": "collision",
+                "sub": "in the tree",
+                "role": "hash"
+              },
+              {
+                "icon": "seed",
+                "label": "starts",
+                "sub": "not random",
+                "role": "secret"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "shield",
+              "label": "each is a hash problem",
+              "lines": [
+                "the chances add up"
+              ],
+              "role": "proof"
+            }
+          }
+        ]
+      },
+      "precise": [
+        "In the LMS model the byte-level functions, with one epoch per leaf, encode VCVio’s generalized XMSS. An adversary with $q_s$ signing queries has a strong-forgery advantage of at most the PRF advantage of a named reduction against $(I, SEED)$, plus target-collision, preimage and undetectability terms of the prefixed hash, the chain ones multiplied by the number of chain positions, plus a term for the message encoding. For HSS the bound adds up the LMS bound of every level at every certified leaf.",
+        "The model’s security verifiers also check that a signature’s leaf is the one the forgery names. That this loses nothing is argued in the model’s documentation, not proved. RFC 8554 cites proofs in the random-oracle model instead (Katz, 2016; Fluhrer, 2017)."
+      ],
+      "specRef": "RFC 8554 §9, §9.1 (random-oracle results it cites)",
+      "goals": [
+        {
+          "id": "lms",
+          "text": "A strong forger against one tree yields solvers for named properties of the prefixed hash.",
+          "establishedBy": [
+            "lms-suf"
+          ]
+        },
+        {
+          "id": "hss",
+          "text": "The same holds for one to eight levels of trees.",
+          "establishedBy": [
+            "lms-hss-suf"
+          ]
+        },
+        {
+          "id": "encoding",
+          "text": "The scheme that bound is about signs and verifies exactly as the byte-level functions do.",
+          "establishedBy": [
+            "lms-encodes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hash-function",
+      "title": "The hash function",
+      "kind": "problem",
+      "lane": "security",
+      "order": 2,
+      "status": "written",
+      "purpose": "The assumption that all rests on: SHA-256 or SHAKE256 has no exploitable structure.",
+      "icon": "mountain",
+      "plain": [
+        "LMS needs no number theory and no new problem. It needs a good hash function: one that cannot be run backwards, for which no second input with the same output can be found, and whose outputs on a secret seed look random. SHA-256 and SHAKE256 are believed to be such functions. Quantum computers speed up the search, but the known attacks remain out of reach at these output lengths."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Easy one way, assumed hard the other",
+        "description": "Hashing an input is easy. Going back from a hash to an input, or finding a second input with the same hash, is assumed to be infeasible.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "document",
+                "label": "input"
+              }
+            ],
+            "flow": false
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "↓ easy: hash it",
+              "role": "hash"
+            },
+            "flow": false
+          },
+          {
+            "items": [
+              {
+                "icon": "bits",
+                "label": "hash value",
+                "sub": "24 or 32 bytes",
+                "role": "public"
+              }
+            ],
+            "flow": false
+          },
+          {
+            "step": {
+              "icon": "mountain",
+              "label": "↑ assumed hard",
+              "lines": [
+                "back to any input"
+              ]
+            },
+            "flow": false
+          }
+        ]
+      },
+      "figureCaption": "An assumption, not a result: nothing on this page shows that SHA-256 is hard to invert.",
+      "precise": [
+        "RFC 8554 fixes SHA-256 with 32-byte outputs; RFC 9858 adds SHA-256 cut to 24 bytes and SHAKE256 with 32 or 24 bytes. The forgery bound needs, of the hash with the security string in front: pseudorandomness when keyed with the seed, target-collision resistance, preimage resistance and undetectability across the prefixes the scheme uses."
+      ],
+      "specRef": "RFC 8554 §9; RFC 9858 §2, §3 and §8",
+      "goals": [
+        {
+          "id": "hard",
+          "text": "These properties hold at the output lengths the parameter sets use."
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "keygen",
+      "to": "one-time",
+      "type": "uses"
+    },
+    {
+      "from": "keygen",
+      "to": "merkle",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "one-time",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "path",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "leaf-counter",
+      "type": "uses"
+    },
+    {
+      "from": "verify",
+      "to": "one-time",
+      "type": "uses"
+    },
+    {
+      "from": "verify",
+      "to": "path",
+      "type": "uses"
+    },
+    {
+      "from": "hss",
+      "to": "keygen",
+      "type": "uses"
+    },
+    {
+      "from": "hss",
+      "to": "sign",
+      "type": "uses"
+    },
+    {
+      "from": "hss",
+      "to": "verify",
+      "type": "uses"
+    },
+    {
+      "from": "one-time",
+      "to": "chains",
+      "type": "uses"
+    },
+    {
+      "from": "one-time",
+      "to": "checksum",
+      "type": "uses"
+    },
+    {
+      "from": "one-time",
+      "to": "message-hash",
+      "type": "uses"
+    },
+    {
+      "from": "path",
+      "to": "merkle",
+      "type": "uses"
+    },
+    {
+      "from": "chains",
+      "to": "hash-prefix",
+      "type": "uses"
+    },
+    {
+      "from": "message-hash",
+      "to": "hash-prefix",
+      "type": "uses"
+    },
+    {
+      "from": "merkle",
+      "to": "hash-prefix",
+      "type": "uses"
+    },
+    {
+      "from": "hash-prefix",
+      "to": "hash-function",
+      "type": "uses"
+    },
+    {
+      "from": "forgery",
+      "to": "checksum",
+      "type": "uses"
+    },
+    {
+      "from": "forgery",
+      "to": "hash-function",
+      "type": "reduces-to",
+      "basis": "lms-suf",
+      "note": "The bound is by the advantages of named reductions against properties of the prefixed hash. No assumption is made that they are small."
+    }
+  ],
+  "limits": [
+    "The LMS model’s theorems are on its own executable definitions, which reproduce the test vectors. They assume a signer that uses each leaf at most once; nothing here checks that a real signer does.",
+    "Every security statement is a bound by the advantages of named reductions against the hash function. Reading it as security is the assumption that SHA-256 or SHAKE256 has those properties.",
+    "The size columns are recomputed from the published formats; they check the RFCs’ arithmetic, not an implementation."
+  ],
+  "sources": {
+    "lms": {
+      "repository": "swva-technologies/assay-lms",
+      "commit": "e9a331e63ec630407dede919f97752b0c352af79"
+    }
+  },
+  "claims": {
+    "lms-ots-types": {
+      "source": "lms",
+      "status": "proved",
+      "module": "LMS/Parameters.lean",
+      "declarations": [
+        "LMS.OtsType.table"
+      ],
+      "statement": "For the 16 one-time types, the number of chains $p$ and the checksum shift $ls$ that the model derives are those of RFC 8554 Table 1 and RFC 9858 Table 1.",
+      "surface": {
+        "LMS.OtsType.table": "Proved"
+      },
+      "lines": {
+        "LMS.OtsType.table": 160
+      }
+    },
+    "lms-types": {
+      "source": "lms",
+      "status": "proved",
+      "module": "LMS/Parameters.lean",
+      "declarations": [
+        "LMS.LmsType.table"
+      ],
+      "statement": "The type codes, hash lengths and heights of the model’s 20 tree types are those of RFC 8554 Table 2 and RFC 9858 Table 2.",
+      "surface": {
+        "LMS.LmsType.table": "Proved"
+      },
+      "lines": {
+        "LMS.LmsType.table": 169
+      }
+    },
+    "lms-ots-correct": {
+      "source": "lms",
+      "status": "proved",
+      "module": "LMS/Correctness.lean",
+      "declarations": [
+        "LMS.OtsType.candidate_sign"
+      ],
+      "statement": "The key recomputed from an LM-OTS signature is the signer’s public key hash, for every message, given $p$ private elements and a randomizer of $n$ bytes.",
+      "surface": {
+        "LMS.OtsType.candidate_sign": "Proved"
+      },
+      "lines": {
+        "LMS.OtsType.candidate_sign": 75
+      }
+    },
+    "lms-correct": {
+      "source": "lms",
+      "status": "proved",
+      "module": "LMS/Correctness.lean",
+      "declarations": [
+        "LMS.LmsType.lmsVerify_sign"
+      ],
+      "statement": "For every type of the tables, seed, message and leaf $q < 2^h$, the model’s signature at leaf $q$ is accepted under the tree’s public key.",
+      "surface": {
+        "LMS.LmsType.lmsVerify_sign": "Proved"
+      },
+      "lines": {
+        "LMS.LmsType.lmsVerify_sign": 372
+      }
+    },
+    "lms-hss-correct": {
+      "source": "lms",
+      "status": "proved",
+      "module": "LMS/Correctness.lean",
+      "declarations": [
+        "LMS.hssVerify_sign"
+      ],
+      "statement": "An HSS signature over one to eight well-formed levels is accepted under the HSS public key, for every message.",
+      "surface": {
+        "LMS.hssVerify_sign": "Proved"
+      },
+      "lines": {
+        "LMS.hssVerify_sign": 542
+      }
+    },
+    "lms-digits": {
+      "source": "lms",
+      "status": "proved",
+      "module": "LMS/Checksum.lean",
+      "declarations": [
+        "LMS.OtsType.digits_eq_word"
+      ],
+      "statement": "The digits of $Q ‖ Cksm(Q)$ are VCVio’s Winternitz word of the digits of $Q$, up to the order of the checksum digits.",
+      "surface": {
+        "LMS.OtsType.digits_eq_word": "Proved"
+      },
+      "lines": {
+        "LMS.OtsType.digits_eq_word": 139
+      }
+    },
+    "lms-tree": {
+      "source": "lms",
+      "status": "proved",
+      "module": "LMS/TreeSpec.lean",
+      "declarations": [
+        "LMS.LmsType.tree_getElem"
+      ],
+      "statement": "Node $j$ of every level of the model’s executable tree is that node of the recursive specification of RFC 8554, Algorithm 5.",
+      "surface": {
+        "LMS.LmsType.tree_getElem": "Proved"
+      },
+      "lines": {
+        "LMS.LmsType.tree_getElem": 106
+      }
+    },
+    "lms-climb": {
+      "source": "lms",
+      "status": "proved",
+      "module": "LMS/TreeSpec.lean",
+      "declarations": [
+        "LMS.LmsType.climb_node"
+      ],
+      "statement": "Climbing from a node of the tree along its siblings, as Algorithm 6a does, reaches the root.",
+      "surface": {
+        "LMS.LmsType.climb_node": "Proved"
+      },
+      "lines": {
+        "LMS.LmsType.climb_node": 114
+      }
+    },
+    "lms-encodes": {
+      "source": "lms",
+      "status": "proved",
+      "module": "LMS/GxmssBytes.lean",
+      "declarations": [
+        "LMS.Gxmss.publicKeyOf_eq",
+        "LMS.Gxmss.run_output_eq",
+        "LMS.Gxmss.verify_of_lmsVerify"
+      ],
+      "statement": "The model’s byte-level public keys and signatures encode those of VCVio’s generalized XMSS, and a signature that its verification accepts at its leaf encodes one that the generalized scheme accepts. For tree and one-time types with the same hash.",
+      "surface": {
+        "LMS.Gxmss.publicKeyOf_eq": "Proved",
+        "LMS.Gxmss.run_output_eq": "Proved",
+        "LMS.Gxmss.verify_of_lmsVerify": "Proved"
+      },
+      "lines": {
+        "LMS.Gxmss.publicKeyOf_eq": 185,
+        "LMS.Gxmss.run_output_eq": 243,
+        "LMS.Gxmss.verify_of_lmsVerify": 485
+      }
+    },
+    "lms-suf": {
+      "source": "lms",
+      "status": "proved",
+      "module": "LMS/Security.lean",
+      "declarations": [
+        "LMS.Gxmss.byteScheme_strongUnforgeableAdvantage_le"
+      ],
+      "statement": "With each leaf signing at most once, a strong forger against the model’s byte-level LMS with $q_s$ signing queries has at most VCVio’s bound for generalized XMSS: a PRF advantage against $(I, SEED)$ plus tweakable-hash and encoding terms, each the advantage of a named reduction.",
+      "surface": {
+        "LMS.Gxmss.byteScheme_strongUnforgeableAdvantage_le": "Proved (a bound by the advantages of named reductions; no assumption is made that they are small)"
+      },
+      "lines": {
+        "LMS.Gxmss.byteScheme_strongUnforgeableAdvantage_le": 102
+      }
+    },
+    "lms-hss-suf": {
+      "source": "lms",
+      "status": "proved",
+      "module": "LMS/HssSecurity.lean",
+      "declarations": [
+        "LMS.Gxmss.hssScheme_strongUnforgeableAdvantage_le"
+      ],
+      "statement": "For one to eight levels, a strong forger against the model’s HSS functions has at most the sum of the LMS bounds of every level of every certified chain, for named reductions. Each leaf signs at most once.",
+      "surface": {
+        "LMS.Gxmss.hssScheme_strongUnforgeableAdvantage_le": "Proved (a bound by the advantages of named reductions; no assumption is made that they are small)"
+      },
+      "lines": {
+        "LMS.Gxmss.hssScheme_strongUnforgeableAdvantage_le": 514
+      }
+    },
+    "lms-ots-kat": {
+      "source": "lms",
+      "status": "tested",
+      "module": "LMS/Ots.lean",
+      "declarations": [
+        "LMS.OtsType.sign",
+        "LMS.OtsType.candidate"
+      ],
+      "statement": "The model’s one-time signing reproduces the RFCs’ test cases, and its recomputed keys are used in every verification of the test vectors.",
+      "surface": {
+        "LMS.OtsType.sign": "Tested: RFC key generation and signing, every verification",
+        "LMS.OtsType.candidate": "Tested: RFC key generation and signing, every verification"
+      },
+      "lines": {
+        "LMS.OtsType.sign": 83,
+        "LMS.OtsType.candidate": 92
+      }
+    },
+    "lms-tree-kat": {
+      "source": "lms",
+      "status": "tested",
+      "module": "LMS/Tree.lean",
+      "declarations": [
+        "LMS.LmsType.publicKey",
+        "LMS.lmsVerify"
+      ],
+      "statement": "The model’s LMS public keys and verdicts agree with NIST’s ACVP vectors and with the RFCs’ test cases.",
+      "surface": {
+        "LMS.LmsType.publicKey": "Tested: ACVP keyGen, sigGen and sigVer; the RFC cases",
+        "LMS.lmsVerify": "Tested: ACVP keyGen, sigGen and sigVer; the RFC cases"
+      },
+      "lines": {
+        "LMS.LmsType.publicKey": 66,
+        "LMS.lmsVerify": 130
+      }
+    },
+    "lms-hss-kat": {
+      "source": "lms",
+      "status": "tested",
+      "module": "LMS/Hss.lean",
+      "declarations": [
+        "LMS.hssPublicKey",
+        "LMS.hssSign",
+        "LMS.hssVerify"
+      ],
+      "statement": "The model reproduces the HSS test cases of RFC 8554 and RFC 9858, and refuses more than eight levels.",
+      "surface": {
+        "LMS.hssPublicKey": "Tested: the RFC cases; 1, 8 and 9 levels (`levelBound`, more than 8 rejected)",
+        "LMS.hssSign": "Tested: the RFC cases; 1, 8 and 9 levels (`levelBound`, more than 8 rejected)",
+        "LMS.hssVerify": "Tested: the RFC cases; 1, 8 and 9 levels (`levelBound`, more than 8 rejected)"
+      },
+      "lines": {
+        "LMS.hssPublicKey": 87,
+        "LMS.hssSign": 108,
+        "LMS.hssVerify": 56
+      }
+    }
+  }
+}

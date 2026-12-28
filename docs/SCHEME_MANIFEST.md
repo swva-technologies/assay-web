@@ -90,7 +90,7 @@ list, `{ "note": "..." }` a callout. Inside a string:
 | --- | --- |
 | `` `code` `` | code |
 | `*emphasis*`, `**strong**` | emphasis, strong |
-| `$C(t, w) · n^w$` | notation, shown as written (use Unicode: `≤`, `Δ`, `−`), except that `^` and `_` raise and lower the next `{group}`, run of digits or character: `2^{128}`, `F_{2^κ}`, `Q_i` |
+| `$C(t, w) · n^w$` | notation, shown as written (use Unicode: `≤`, `Δ`, `−`), except that `^` and `_` raise and lower the next `{group}`, run of digits or character: `2^{128}`, `F_{2^κ}`, `Q_i`. A backslash keeps the next character: `opt\_rand` |
 | `[text](https://…)` | an external link |
 | `[text](../index.html#anchor)`, `[text](#anchor)` | a link within the site (checked) |
 | `\*` | a literal `*` (any character) |

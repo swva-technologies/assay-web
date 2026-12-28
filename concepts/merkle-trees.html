@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>Merkle trees — Assay, explained</title>
+  <meta name="description" content="Hash many values two by two up to one root. The root stands for all of them, and a short path shows that a value is among them.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Assay, explained">
+  <meta property="og:title" content="Merkle trees — Assay, explained">
+  <meta property="og:description" content="Hash many values two by two up to one root. The root stands for all of them, and a short path shows that a value is among them.">
+  <meta property="og:url" content="https://swva-technologies.github.io/assay-web/concepts/merkle-trees.html">
+  <meta property="og:image" content="https://swva-technologies.github.io/assay-web/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, explained: post-quantum signature schemes drawn block by block, with what has been checked by machine about each block.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../css/assay.css?v=cc3140840784">
+  <script src="../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../images/logo-light.png?v=c5f990b01b82" alt="Assay, explained: overview" width="77" height="120"><img class="brand-logo on-dark" src="../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, explained: overview" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">Start here</span><span class="nav-short">Start</span></a></li>
+          <li><a href="../schemes/index.html">Schemes</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">Concepts</a></li>
+          <li><a href="../how-it-works.html"><span class="nav-long">How Assay works</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="Dark theme"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-document" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol><symbol id="i-stamp" viewBox="0 0 24 24"><path d="M6.5 9.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M8.8 14.1L7.5 21l4.5-2.5 4.5 2.5-1.3-6.9M9.7 9.6l1.7 1.7 3-3.2"/></symbol><symbol id="i-tree" viewBox="0 0 24 24"><path d="M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M5 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M15 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M2.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M7.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M12.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M17.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M10.8 6.6L8.2 10.4M13.2 6.6l2.6 3.8M6.3 13.9L5 17.4M7.7 13.9L9 17.4M16.3 13.9L15 17.4M17.7 13.9l1.3 3.5"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Concepts</a></li><li aria-current="page">Merkle trees</li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">Concept</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-tree"/></svg></span> Merkle trees</h1>
+        <p class="lede">Hash many values two by two up to one root. The root stands for all of them, and a short path shows that a value is among them.</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="Reading level">
+            <span class="reading-level-label">Read it</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="On this page"><ul><li><a href="#root">1 One root for many values</a></li><li><a href="#path">2 A path shows one value</a></li><li><a href="#many-time">3 From one-time keys to a long-lived key</a></li><li><a href="#trees-of-trees">4 Trees that sign trees</a></li><li><a href="#used-by">In the schemes</a></li><li><a href="#limits">Limits</a></li><li><a href="#provenance">Sources</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="root" aria-labelledby="root-title">
+          <h2 class="section-title" id="root-title"><span class="step-n">1</span> One root for many values</h2>
+          <p class="section-lead">Each node is the hash of its two children, so the root depends on every leaf.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="root-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-tree" width="280" height="240" viewBox="0 0 280 240" role="img" aria-labelledby="root-figure-title root-figure-desc">
+<title id="root-figure-title">A tree over eight values</title><desc id="root-figure-desc">A binary tree of depth 3. The leaves, numbered 0 to 7, are hashes of eight values. Each node above is the hash of its two children, and the root at the top is published.</desc>
+<path class="dg-tree-edge" d="M140 38L76 68"/>
+<path class="dg-tree-edge" d="M140 38L204 68"/>
+<path class="dg-tree-edge" d="M76 94L44 124"/>
+<path class="dg-tree-edge" d="M76 94L108 124"/>
+<path class="dg-tree-edge" d="M204 94L172 124"/>
+<path class="dg-tree-edge" d="M204 94L236 124"/>
+<path class="dg-tree-edge" d="M44 150L28 180"/>
+<path class="dg-tree-edge" d="M44 150L60 180"/>
+<path class="dg-tree-edge" d="M108 150L92 180"/>
+<path class="dg-tree-edge" d="M108 150L124 180"/>
+<path class="dg-tree-edge" d="M172 150L156 180"/>
+<path class="dg-tree-edge" d="M172 150L188 180"/>
+<path class="dg-tree-edge" d="M236 150L220 180"/>
+<path class="dg-tree-edge" d="M236 150L252 180"/>
+<g class="dg-node" data-node="1"><rect class="dg-box dg-public dg-thick dg-fill-public" x="128" y="12" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="2"><rect class="dg-box" x="64" y="68" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="3"><rect class="dg-box" x="192" y="68" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="4"><rect class="dg-box" x="32" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="5"><rect class="dg-box" x="96" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="6"><rect class="dg-box" x="160" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="7"><rect class="dg-box" x="224" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="8"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="16" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="9"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="48" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="10"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="80" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="11"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="112" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="12"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="144" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="13"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="176" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="14"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="208" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="15"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="240" y="180" width="24" height="26" rx="5"/>
+</g>
+<text class="dg-small" x="28" y="222" text-anchor="middle">0</text>
+<text class="dg-small" x="60" y="222" text-anchor="middle">1</text>
+<text class="dg-small" x="92" y="222" text-anchor="middle">2</text>
+<text class="dg-small" x="124" y="222" text-anchor="middle">3</text>
+<text class="dg-small" x="156" y="222" text-anchor="middle">4</text>
+<text class="dg-small" x="188" y="222" text-anchor="middle">5</text>
+<text class="dg-small" x="220" y="222" text-anchor="middle">6</text>
+<text class="dg-small" x="252" y="222" text-anchor="middle">7</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-hash"></span>hashing and randomness</li></ul>
+            <figcaption>Publishing the root fixes all eight leaves.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>Hash each value to get the leaves. Then hash the leaves two by two, and the results two by two, until one value is left: the root.</p>
+<p>Change any leaf and the root changes, unless two different inputs with the same hash turn up on the way. So whoever publishes the root is bound to all the leaves.</p></div>
+          <details class="precise" id="root-precise">
+            <summary>Precisely</summary>
+            <p>A tree of height <span class="math">h</span> has <span class="math">2<sup>h</sup></span> leaves and takes <span class="math">2<sup>h</sup> − 1</span> hashes above them. If two different lists of leaves gave the same root, then going down from the root there would be a node where the hashes agree and the inputs differ: a collision. Schemes add the node’s position to each hash, so an attacker must hit one given place.</p>
+            <p class="provenance">Source: <a href="https://doi.org/10.1007/0-387-34805-0_21" rel="noopener noreferrer">Merkle, 1989</a>; <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §5.3; <a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §6.1</p>
+          </details>
+          <p class="provenance review">Not yet reviewed.</p></div></div>
+          <div class="in-assay">
+            <h3>What Assay proves or checks about it</h3>
+            <p class="provenance">No Assay result is cited for this section yet.</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="path" aria-labelledby="path-title">
+          <h2 class="section-title" id="path-title"><span class="step-n">2</span> A path shows one value</h2>
+          <p class="section-lead">With one neighbour per level, anyone can recompute the root from a single leaf.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="path-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-tree" width="280" height="240" viewBox="0 0 280 240" role="img" aria-labelledby="path-figure-title path-figure-desc">
+<title id="path-figure-title">The path of leaf 2</title><desc id="path-figure-desc">A tree with eight leaves. For leaf 2 the path is leaf 3, the parent of leaves 0 and 1, and the parent of leaves 4 to 7. The nodes above leaf 2 are computed from these, up to the root.</desc>
+<path class="dg-tree-edge" d="M140 38L76 68"/>
+<path class="dg-tree-edge" d="M140 38L204 68"/>
+<path class="dg-tree-edge" d="M76 94L44 124"/>
+<path class="dg-tree-edge" d="M76 94L108 124"/>
+<path class="dg-tree-edge" d="M204 94L172 124"/>
+<path class="dg-tree-edge" d="M204 94L236 124"/>
+<path class="dg-tree-edge" d="M44 150L28 180"/>
+<path class="dg-tree-edge" d="M44 150L60 180"/>
+<path class="dg-tree-edge" d="M108 150L92 180"/>
+<path class="dg-tree-edge" d="M108 150L124 180"/>
+<path class="dg-tree-edge" d="M172 150L156 180"/>
+<path class="dg-tree-edge" d="M172 150L188 180"/>
+<path class="dg-tree-edge" d="M236 150L220 180"/>
+<path class="dg-tree-edge" d="M236 150L252 180"/>
+<g class="dg-node" data-node="1"><rect class="dg-box dg-public dg-thick dg-fill-public" x="128" y="12" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="2"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="64" y="68" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="3"><rect class="dg-box dg-proof dg-thick dg-fill-proof" x="192" y="68" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="4"><rect class="dg-box dg-proof dg-thick dg-fill-proof" x="32" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="5"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="96" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="6"><rect class="dg-box" x="160" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="7"><rect class="dg-box" x="224" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="8"><rect class="dg-box" x="16" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="9"><rect class="dg-box" x="48" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="10"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="80" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="11"><rect class="dg-box dg-proof dg-thick dg-fill-proof" x="112" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="12"><rect class="dg-box" x="144" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="13"><rect class="dg-box" x="176" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="14"><rect class="dg-box" x="208" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="15"><rect class="dg-box" x="240" y="180" width="24" height="26" rx="5"/>
+</g>
+<text class="dg-small" x="28" y="222" text-anchor="middle">0</text>
+<text class="dg-small" x="60" y="222" text-anchor="middle">1</text>
+<text class="dg-small" x="92" y="222" text-anchor="middle">2</text>
+<text class="dg-small" x="124" y="222" text-anchor="middle">3</text>
+<text class="dg-small" x="156" y="222" text-anchor="middle">4</text>
+<text class="dg-small" x="188" y="222" text-anchor="middle">5</text>
+<text class="dg-small" x="220" y="222" text-anchor="middle">6</text>
+<text class="dg-small" x="252" y="222" text-anchor="middle">7</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-hash"></span>hashing and randomness</li><li><span class="swatch swatch-proof"></span>checks</li></ul>
+            <figcaption>Three neighbours are enough for eight leaves. The verifier computes the nodes in between.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>To show that a value is leaf 2, list the neighbour of each node on the way up: leaf 3, then the node over leaves 0 and 1, then the node over leaves 4 to 7. The verifier hashes upwards and compares the result with the root.</p>
+<p>The list is short: 10 hashes for a thousand leaves, 20 for a million.</p></div>
+          <details class="precise" id="path-precise">
+            <summary>Precisely</summary>
+            <p>At height <span class="math">i</span> the neighbour of the node over leaf <span class="math">q</span> has index <span class="math">⌊q/2<sup>i</sup>⌋ ⊕ 1</span>. The bit <span class="math">⌊q/2<sup>i</sup>⌋ mod 2</span> says whether the running value goes on the left or on the right. The path holds <span class="math">h</span> values.</p>
+            <p class="provenance">Source: <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §5.4; <a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §6.2 and §6.3</p>
+          </details>
+          <p class="provenance review">Not yet reviewed.</p></div></div>
+          <div class="in-assay">
+            <h3>What Assay proves or checks about it</h3>
+            <p class="provenance">No Assay result is cited for this section yet.</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="many-time" aria-labelledby="many-time-title">
+          <h2 class="section-title" id="many-time-title"><span class="step-n">3</span> From one-time keys to a long-lived key</h2>
+          <p class="section-lead">Put a one-time key under every leaf: the root is then a public key for <span class="math">2<sup>h</sup></span> signatures.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="many-time-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="301" viewBox="0 0 280 301" role="img" aria-labelledby="many-time-figure-title many-time-figure-desc">
+<title id="many-time-figure-title">A signature under a tree</title><desc id="many-time-figure-desc">A one-time key signs the message. The path shows that this key is under the root. The root is the public key.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="58"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">message</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="88" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-stamp" x="22" y="98" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">one-time key signs</text>
+<text class="dg-small" x="156" y="123" text-anchor="middle">the key of one leaf</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="154" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-tree" x="22" y="164" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="173" text-anchor="middle">path to the root</text>
+<text class="dg-small" x="156" y="189" text-anchor="middle">shows the key belongs</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 202V216" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="220" width="264" height="73"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="220" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-lock" x="128" y="228" width="24" height="24"/>
+<text class="dg-item" x="140" y="275" text-anchor="middle">public key</text>
+<text class="dg-small" x="140" y="290" text-anchor="middle">the root</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-proof"></span>checks</li></ul>
+            <figcaption>Each leaf signs once. The verifier learns the one-time key from the signature, and trusts it because of the path.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>A <a href="hash-chains.html">one-time key</a> is of little use alone. Under a tree, thousands of them share one short public key: a signature is a one-time signature together with the path of its leaf.</p>
+<p>The signer must not use a leaf twice. Either it keeps a counter, as LMS does, or it picks a leaf at random among so many that repeats are rare, and puts keys there that survive a few of them, as SLH-DSA does.</p></div>
+          <details class="precise" id="many-time-precise">
+            <summary>Precisely</summary>
+            <p>For one-time signatures from which the verifier recomputes the one-time public key, the key itself need not be sent: its hash is the leaf the path starts from. Building the root takes all <span class="math">2<sup>h</sup></span> one-time keys, which is what limits <span class="math">h</span>.</p>
+            <p class="provenance">Source: <a href="https://doi.org/10.1007/0-387-34805-0_21" rel="noopener noreferrer">Merkle, 1989</a>; <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §5; <a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §6</p>
+          </details>
+          <p class="provenance review">Not yet reviewed.</p></div></div>
+          <div class="in-assay">
+            <h3>What Assay proves or checks about it</h3>
+            <p class="provenance">No Assay result is cited for this section yet.</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="trees-of-trees" aria-labelledby="trees-of-trees-title">
+          <h2 class="section-title" id="trees-of-trees-title"><span class="step-n">4</span> Trees that sign trees</h2>
+          <p class="section-lead">A leaf can sign the root of another tree, so a few small trees reach a huge number of leaves.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="trees-of-trees-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-stack" width="320" height="268" viewBox="0 0 320 268" role="img" aria-labelledby="trees-of-trees-figure-title trees-of-trees-figure-desc">
+<title id="trees-of-trees-figure-title">Three layers of small trees</title><desc id="trees-of-trees-figure-desc">Three layers. The tree at the top has the public root. A leaf of the top tree signs the root of a tree in the middle layer, and a leaf of that tree signs the root of a tree in the bottom layer, whose leaves sign messages.</desc>
+<path class="dg-arrow" d="M160 64C160 87 160 87 160 106" marker-end="url(#dg-head)"/>
+<path class="dg-arrow" d="M160 158C160 181 160 181 160 200" marker-end="url(#dg-head)"/>
+<g class="dg-node" data-node="top"><rect class="dg-box dg-public dg-thick" x="16" y="16" width="288" height="48" rx="8"/>
+<text class="dg-title dg-public-text" x="160" y="37" text-anchor="middle">Top tree</text>
+<text class="dg-small" x="160" y="55" text-anchor="middle">its root is public</text>
+</g>
+<g class="dg-node" data-node="middle"><rect class="dg-box" x="16" y="110" width="288" height="48" rx="8"/>
+<text class="dg-title" x="160" y="131" text-anchor="middle">A middle tree</text>
+<text class="dg-small" x="160" y="149" text-anchor="middle">root signed above</text>
+</g>
+<g class="dg-node" data-node="bottom"><rect class="dg-box" x="16" y="204" width="288" height="48" rx="8"/>
+<text class="dg-title" x="160" y="225" text-anchor="middle">A bottom tree</text>
+<text class="dg-small" x="160" y="243" text-anchor="middle">root signed above</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-public"></span>public</li></ul>
+            <figcaption>Only the trees on the way to the leaf in use have to be computed.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>Building one tree with <span class="math">2<sup>60</sup></span> leaves is out of the question. Instead, the leaves of a top tree sign the roots of trees below it, and so on. To sign, only one tree per layer has to exist.</p>
+<p>A signature then carries one one-time signature and one path for each layer, so more layers make signing faster and signatures longer.</p></div>
+          <details class="precise" id="trees-of-trees-precise">
+            <summary>Precisely</summary>
+            <p>With <span class="math">d</span> layers of height <span class="math">h′</span> there are <span class="math">2<sup>dh′</sup></span> bottom leaves, while a signature needs <span class="math">d</span> trees of <span class="math">2<sup>h′</sup></span> leaves. HSS has up to eight layers, each with its own key; SLH-DSA calls the structure a <em>hypertree</em> and derives all its trees from one secret seed.</p>
+            <p class="provenance">Source: <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §6; <a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §7</p>
+          </details>
+          <p class="provenance review">Not yet reviewed.</p></div></div>
+          <div class="in-assay">
+            <h3>What Assay proves or checks about it</h3>
+            <p class="provenance">No Assay result is cited for this section yet.</p>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">Where the schemes use it</h2>
+          <ul>
+            <li><a href="../schemes/slh-dsa.html#hypertree">SLH-DSA: Hypertree</a></li>
+            <li><a href="../schemes/slh-dsa.html#xmss">SLH-DSA: One tree</a></li>
+            <li><a href="../schemes/lms.html#merkle">LMS: Merkle tree</a></li>
+            <li><a href="../schemes/lms.html#path">LMS: Authentication path</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn"><p>That no two inputs with the same hash turn up is an assumption about the hash function, not a result.</p>
+<p>The trees in the figures are toys. The trees in the schemes on this site have between <span class="math">2<sup>3</sup></span> and <span class="math">2<sup>25</sup></span> leaves each.</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">Where this page comes from</h2>
+          <dl>
+            <dt>Sources</dt><dd><ul class="plain-list"><li><a href="https://doi.org/10.1007/0-387-34805-0_21" rel="noopener noreferrer">A Certified Digital Signature (CRYPTO ’89)</a>, 1989</li><li><a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">Leighton-Micali Hash-Based Signatures (RFC 8554)</a>, 2019-04</li><li><a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">Stateless Hash-Based Digital Signature Standard (FIPS 205)</a>, 2024-08-13</li></ul></dd>
+            <dt>Written by</dt><dd>Assay web app maintainers (first draft, for review)</dd>
+            <dt>Reviewed</dt><dd>0 of 4 written sections</dd>
+            <dt>Content</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/merkle-trees.json" rel="noopener noreferrer"><code>content/concepts/merkle-trees.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>An explainer for <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer"><code>c717797</code></a>, from published sources only.</p>
+      <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

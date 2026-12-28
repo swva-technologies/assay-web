@@ -483,23 +483,29 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
     if (bare.length) fail(`blocks: ${bare.join(', ')} have no picture`);
   }
 
-  // The other scheme page, the page of Assay and the concept pages are
-  // picture-led in the same way: SDitH's story and anatomy, Assay's story,
+  // The other scheme pages, the page of Assay and the concept pages are
+  // picture-led in the same way: each scheme's story and anatomy, Assay's story,
   // and on a concept page a lead and a drawn picture in every section.
   {
-    await page.goto(`${BASE}/schemes/sdith.html`, { waitUntil: 'networkidle' });
     const shown = (sel) => page.$$eval(sel, (as) => as.filter((a) => a.getBoundingClientRect().height > 0).map((a) => a.id || a.dataset.case));
-    if ((await shown('.story-act')).join() !== 'story-keys') fail(`sdith story: the first act shows alone at the start (got ${await shown('.story-act')})`);
-    await page.click('.story .tab[data-tab="story-verify"]');
-    if ((await shown('.story-act')).join() !== 'story-verify') fail(`sdith story: a tab shows its act alone (got ${await shown('.story-act')})`);
-    if ((await page.$$eval('.story-step', (xs) => xs.filter((x) => !x.querySelector('figure.figure svg') || !x.querySelector('.step-blocks a')).length)) !== 0) fail('sdith story: every step has a figure and names its blocks');
-    await page.selectOption('#anatomy-set', 'SDitH3-L1-gf2-short');
-    await page.waitForFunction(() => document.getElementById('anatomy-cases').dataset.case === 'SDitH3-L1-gf2-short', null, { timeout: 3000 }).catch(() => {});
-    if ((await page.$eval('#anatomy-cases', (c) => c.dataset.case)) !== 'SDitH3-L1-gf2-short') fail('sdith anatomy: the chooser draws the chosen set');
-    const text = await page.$eval('#anatomy-cases', (c) => c.textContent);
-    for (const size of ['70 bytes', '147 bytes', '3,721 bytes']) if (!text.includes(size)) fail(`sdith anatomy: the chosen set's drawing does not give ${size}`);
-    const bare = await page.$$eval('article.map-block', (as) => as.filter((a) => !a.querySelector('.block-fold .block-picture svg')).map((a) => a.id));
-    if (bare.length) fail(`sdith blocks: ${bare.join(', ')} have no picture`);
+    for (const [id, set, sizes] of [
+      ['sdith', 'SDitH3-L1-gf2-short', ['70 bytes', '147 bytes', '3,721 bytes']],
+      ['slh-dsa', '256f', ['64 bytes', '128 bytes', '49,856 bytes']],
+      ['lms', 'N24-H20-W8', ['52 bytes', '1,144 bytes', '2,092 bytes']],
+    ]) {
+      await page.goto(`${BASE}/schemes/${id}.html`, { waitUntil: 'networkidle' });
+      if ((await shown('.story-act')).join() !== 'story-keys') fail(`${id} story: the first act shows alone at the start (got ${await shown('.story-act')})`);
+      await page.click('.story .tab[data-tab="story-verify"]');
+      if ((await shown('.story-act')).join() !== 'story-verify') fail(`${id} story: a tab shows its act alone (got ${await shown('.story-act')})`);
+      if ((await page.$$eval('.story-step', (xs) => xs.filter((x) => !x.querySelector('figure.figure svg') || !x.querySelector('.step-blocks a')).length)) !== 0) fail(`${id} story: every step has a figure and names its blocks`);
+      await page.selectOption('#anatomy-set', set);
+      await page.waitForFunction((s) => document.getElementById('anatomy-cases').dataset.case === s, set, { timeout: 3000 }).catch(() => {});
+      if ((await page.$eval('#anatomy-cases', (c) => c.dataset.case)) !== set) fail(`${id} anatomy: the chooser draws the chosen set`);
+      const text = await page.$eval('#anatomy-cases', (c) => c.textContent);
+      for (const size of sizes) if (!text.includes(size)) fail(`${id} anatomy: the chosen set's drawing does not give ${size}`);
+      const bare = await page.$$eval('article.map-block', (as) => as.filter((a) => !a.querySelector('.block-fold .block-picture svg')).map((a) => a.id));
+      if (bare.length) fail(`${id} blocks: ${bare.join(', ')} have no picture`);
+    }
 
     await page.goto(`${BASE}/how-it-works.html`, { waitUntil: 'networkidle' });
     if ((await shown('.story-act')).join() !== 'story-problem') fail(`assay story: the first act shows alone at the start (got ${await shown('.story-act')})`);

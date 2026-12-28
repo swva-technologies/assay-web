@@ -45,7 +45,9 @@ export const REPO = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
 const MODULE = /^[A-Za-z0-9_]+(\/[A-Za-z0-9_]+)*\.lean$/;
 const DECL = /^[A-Za-z_][\w']*(\.[A-Za-z_][\w']*)*$/;
 export const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const DATE_OR_YEAR = /^\d{4}(-\d{2}-\d{2})?$/;
+/** A publication's date: some, such as RFCs, give only the month. */
+export const PUBLISHED = /^\d{4}-\d{2}(-\d{2})?$/;
+const DATE_OR_YEAR = /^\d{4}(-\d{2}(-\d{2})?)?$/;
 
 export const isText = (v) => typeof v === 'string' && v.trim().length > 0;
 
@@ -198,7 +200,7 @@ export function checkConcept(c, library) {
   if (!Object.keys(refs).length) errors.push('references: at least one source the precise layers follow');
   for (const [key, r] of Object.entries(refs)) {
     if (!ID.test(key)) errors.push(`references.${key}: key must match [a-z][a-z0-9-]*`);
-    if (!r || !isText(r.label) || !isText(r.title) || !DATE_OR_YEAR.test(String(r.date ?? '')) || checkHref(r.url) || !String(r.url).startsWith('https://')) errors.push(`references.${key}: label, title, date (YYYY or YYYY-MM-DD) and an https url are required`);
+    if (!r || !isText(r.label) || !isText(r.title) || !DATE_OR_YEAR.test(String(r.date ?? '')) || checkHref(r.url) || !String(r.url).startsWith('https://')) errors.push(`references.${key}: label, title, date (YYYY, YYYY-MM or YYYY-MM-DD) and an https url are required`);
     if (r?.version !== undefined && !isText(r.version)) errors.push(`references.${key}: version must be text`);
   }
   const p = c.provenance;

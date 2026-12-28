@@ -1669,7 +1669,7 @@
         "Merging only makes sense if the $τ$ lines really share a leading term. Before learning $Δ$, the signer applies one random matrix to every line and reveals the results; the verifier checks that they share a leading term and, after the opening, that they match its own values. The committed vectors end in $λ + B$ random coordinates, so the check reveals nothing about the witness."
       ],
       "precise": [
-        "A random $M$ from the verifier gives $α′_{plain} = [M | I_{λ+B}] · r^{(0)}_{acc} ∈ F_2^{λ+B}$ and $α′^{(e)}_{base} = [M | I_{λ+B}] · r^{(e)}_{base}$ for each $e$. A cheat passes for some pair with probability at most $\\binom{τ}{2} ε_{check}$, where $ε_{check} = \\max_{v≠u} Pr[Mv = Mu]$; $B$ is chosen so that $\\binom{τ}{2} ε_{check} ≤ 2^{−λ}$. For $[M | I_{λ+B}]$ with $M$ uniform, $ε_{check} ≤ 2^{−(λ+B)}$. Assay states this for $[I | M]$, the same matrix with its columns reordered."
+        "A random $M$ from the verifier gives $α′_{plain} = [M | I_{λ+B}] · r^{(0)}_{acc} ∈ F_2^{λ+B}$ and $α′^{(e)}_{base} = [M | I_{λ+B}] · r^{(e)}_{base}$ for each $e$. A cheat passes for some pair with probability at most $C(τ, 2) ε_{check}$, where $ε_{check} = \\max_{v≠u} Pr[Mv = Mu]$; $B$ is chosen so that $C(τ, 2) ε_{check} ≤ 2^{−λ}$. For $[M | I_{λ+B}]$ with $M$ uniform, $ε_{check} ≤ 2^{−(λ+B)}$. Assay states this for $[I | M]$, the same matrix with its columns reordered."
       ],
       "specRef": "§2.1 (The VOLEitH approach, consistency check); §3.2.5 (Commitment routine)",
       "goals": [
@@ -1682,7 +1682,7 @@
         },
         {
           "id": "pairs",
-          "text": "$B$ is large enough: $\\binom{τ}{2} · 2^{−(λ+B)} ≤ 2^{−λ}$.",
+          "text": "$B$ is large enough: $C(τ, 2) · 2^{−(λ+B)} ≤ 2^{−λ}$.",
           "check": "sdith-consistency"
         }
       ],
@@ -2319,18 +2319,18 @@
         "The keys are instances of regular syndrome decoding. The specification’s Theorem 5.1 shows that a solver for it would also solve ordinary syndrome decoding with a little more redundancy, losing a factor that the parameters compensate. One step of its proof is heuristic; Assay proves the reduction with an exact additive term instead."
       ],
       "precise": [
-        "Theorem 5.1: for $k_{sd} ≤ k_{rsd} ≤ n − w \\log_2(n/w) − \\log_2 θ$, an RSD solver with success $ε_{rsd}$ gives an SD solver on $(n, k_{sd}, w)$ with $ε_{sd} ≥ e^{−1/θ} (n/w)^w / \\binom{n}{w} · ε_{rsd}$: permute the columns, drop $k_{rsd} − k_{sd}$ rows, solve, and keep the answer if it satisfies the dropped rows. The factor $e^{−1/θ}$ is the specification’s heuristic estimate that the answer is unique.",
-        "Assay proves, for uniform matrices, $(n/w)^w / \\binom{n}{w} · (ε_{rsd} − δ) ≤ ε_{sd}$ with $δ = (R − 1)/2^{n−k_{rsd}}$ and $R = (n/w)^w$ regular vectors; under the rule above $δ < 1/θ$. Separately, SD with a uniform matrix reduces to RSD with a systematic one, as the keys are drawn, losing also $1/p$ for $p$ the probability that a uniform square matrix is invertible."
+        "Theorem 5.1: for $k_{sd} ≤ k_{rsd} ≤ n − w \\log_2(n/w) − \\log_2 θ$, an RSD solver with success $ε_{rsd}$ gives an SD solver on $(n, k_{sd}, w)$ with $ε_{sd} ≥ e^{−1/θ} (n/w)^w / C(n, w) · ε_{rsd}$: permute the columns, drop $k_{rsd} − k_{sd}$ rows, solve, and keep the answer if it satisfies the dropped rows. The factor $e^{−1/θ}$ is the specification’s heuristic estimate that the answer is unique.",
+        "Assay proves, for uniform matrices, $(n/w)^w / C(n, w) · (ε_{rsd} − δ) ≤ ε_{sd}$ with $δ = (R − 1)/2^{n−k_{rsd}}$ and $R = (n/w)^w$ regular vectors; under the rule above $δ < 1/θ$. Separately, SD with a uniform matrix reduces to RSD with a systematic one, as the keys are drawn, losing also $1/p$ for $p$ the probability that a uniform square matrix is invertible."
       ],
       "specRef": "§5.1 (Theorem 5.1); §4.1",
       "goals": [
         {
           "id": "theorem",
-          "text": "An RSD solver with success $ε_{rsd}$ gives an SD solver with success at least $e^{−1/θ} (n/w)^w / \\binom{n}{w} · ε_{rsd}$."
+          "text": "An RSD solver with success $ε_{rsd}$ gives an SD solver with success at least $e^{−1/θ} (n/w)^w / C(n, w) · ε_{rsd}$."
         },
         {
           "id": "exact",
-          "text": "For uniform matrices, $(n/w)^w / \\binom{n}{w} · (ε_{rsd} − (R − 1)/2^{n−k_{rsd}})$ is at most the SD solver’s success.",
+          "text": "For uniform matrices, $(n/w)^w / C(n, w) · (ε_{rsd} − (R − 1)/2^{n−k_{rsd}})$ is at most the SD solver’s success.",
           "establishedBy": [
             "sd-truncation"
           ]
@@ -2401,7 +2401,7 @@
         "Syndrome decoding for random binary codes has been attacked since Prange in the 1960s, through Stern, Dumer and the memory-hungry algorithms after 2010. The parameters are chosen so that the best known attacks on the corresponding unstructured instance cost more than the target, plus the reduction’s loss. Assay states the problems and reductions, and assumes neither hard."
       ],
       "precise": [
-        "$k_{sd} = n − ⌈\\log_2 \\binom{n}{w}⌉$, the largest SD dimension of density at most 1. For $λ′ ∈ \\{143, 207, 272\\}$ the best binary SD attacks on $(n, k_{sd}, w)$ must cost more than $λ′ + \\log_2(\\binom{n}{w} / (n/w)^w) + 1/(θ \\ln 2)$ bits, estimated with the Syndrome Decoding Estimator, a logarithmic memory-access cost and memory up to $2^{143}$ (category I) or $2^{160}$ (III, V)."
+        "$k_{sd} = n − ⌈\\log_2 C(n, w)⌉$, the largest SD dimension of density at most 1. For $λ′ ∈ \\{143, 207, 272\\}$ the best binary SD attacks on $(n, k_{sd}, w)$ must cost more than $λ′ + \\log_2(C(n, w) / (n/w)^w) + 1/(θ \\ln 2)$ bits, estimated with the Syndrome Decoding Estimator, a logarithmic memory-access cost and memory up to $2^{143}$ (category I) or $2^{160}$ (III, V)."
       ],
       "specRef": "§4.1 (RSD parameters; equation (10)); §5.2",
       "goals": [
