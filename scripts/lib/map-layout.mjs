@@ -18,8 +18,9 @@ export const LAYOUTS = {
 
 const LANE_HEAD = 30; // the lane's title, above its rows, and a line under it for edges
 // How far right of the title's start an edge stays: the build's estimate of
-// the title's width, plus a margin for fonts that run wider.
-const TITLE_CLEAR = 12;
+// the title's width, plus a margin for fonts that run wider. A wider font adds
+// to every character, so the margin grows with the title.
+const titleRight = (width) => Math.ceil(width * 1.12) + 12;
 const ROW_GAP = 30; // room for edges between rows
 const LANE_GAP = 14;
 const LINE = { title: 17, small: 14 };
@@ -149,7 +150,7 @@ export function layoutMap(model, name) {
       y += r.h + ROW_GAP;
     }
     y -= ROW_GAP;
-    lanes.push({ id: lane.id, title: lane.title, y: top, height: y - top + 6, first, titleRight: L.pad + 4 + textWidth(visible(lane.title), 'small') + TITLE_CLEAR });
+    lanes.push({ id: lane.id, title: lane.title, y: top, height: y - top + 6, first, titleRight: L.pad + 4 + titleRight(textWidth(visible(lane.title), 'small')) });
     y += LANE_GAP + ROW_GAP;
   }
   const height = y - LANE_GAP - ROW_GAP + L.pad;
