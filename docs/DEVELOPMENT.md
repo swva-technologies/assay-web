@@ -197,7 +197,7 @@ by id. Fields, checked by `checkConcept` in `scripts/lib/schema.mjs`:
   (`scripts/lib/figures/icons.mjs`), shown beside the title and on the
   concept's card in the lists.
 - `references`: the sources the precise layers follow, by key, each with
-  `label` (short, shown in the source line), `title`, `date` (`YYYY` or
+  `label` (short, shown in the source line), `title`, `date` (`YYYY`, `YYYY-MM` or
   `YYYY-MM-DD`), an https `url` and optionally `version`.
 - `sections`: like scheme blocks (`id`, `title`, `status`, `plain`,
   `precise`, `figure`, `interactive`, `claims`, `reviewed`). A written section

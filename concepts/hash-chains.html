@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>Hash chains — Assay, explained</title>
+  <meta name="description" content="Hash a secret again and again, and release a point on the way: that signs one digit. Many chains and a checksum sign one message, once.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Assay, explained">
+  <meta property="og:title" content="Hash chains — Assay, explained">
+  <meta property="og:description" content="Hash a secret again and again, and release a point on the way: that signs one digit. Many chains and a checksum sign one message, once.">
+  <meta property="og:url" content="https://swva-technologies.github.io/assay-web/concepts/hash-chains.html">
+  <meta property="og:image" content="https://swva-technologies.github.io/assay-web/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, explained: post-quantum signature schemes drawn block by block, with what has been checked by machine about each block.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../css/assay.css?v=cc3140840784">
+  <script src="../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../images/logo-light.png?v=c5f990b01b82" alt="Assay, explained: overview" width="77" height="120"><img class="brand-logo on-dark" src="../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, explained: overview" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">Start here</span><span class="nav-short">Start</span></a></li>
+          <li><a href="../schemes/index.html">Schemes</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">Concepts</a></li>
+          <li><a href="../how-it-works.html"><span class="nav-long">How Assay works</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="Dark theme"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-document" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Concepts</a></li><li aria-current="page">Hash chains</li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">Concept</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-repeat"/></svg></span> Hash chains</h1>
+        <p class="lede">Hash a secret again and again, and release a point on the way: that signs one digit. Many chains and a checksum sign one message, once.</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="Reading level">
+            <span class="reading-level-label">Read it</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="On this page"><ul><li><a href="#chain">1 A chain signs a digit</a></li><li><a href="#digits">2 Many chains sign a hash</a></li><li><a href="#checksum">3 The checksum</a></li><li><a href="#once">4 Once only</a></li><li><a href="#used-by">In the schemes</a></li><li><a href="#limits">Limits</a></li><li><a href="#provenance">Sources</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="chain" aria-labelledby="chain-title">
+          <h2 class="section-title" id="chain-title"><span class="step-n">1</span> A chain signs a digit</h2>
+          <p class="section-lead">The secret is the start, the public key is the end, and a signature on the digit <span class="math">a</span> is the value after <span class="math">a</span> steps.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="chain-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="148" height="114" viewBox="0 0 148 114" role="img" aria-labelledby="chain-figure-title chain-figure-desc">
+<title id="chain-figure-title">A chain of three steps</title><desc id="chain-figure-desc">A chain with positions 0 to 3. Position 0 is the secret start, position 2 is released to sign the digit 2, and position 3 is the public end.</desc>
+<rect class="dg-region dg-secret" x="15" y="37" width="58" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="75" y="37" width="28" height="28" rx="4"/>
+<path class="dg-matrix-bracket" d="M18 36H12V66H18M130 36H136V66H130"/>
+<text class="dg-small" x="29" y="28" text-anchor="middle">0</text>
+<text class="dg-small" x="59" y="28" text-anchor="middle">1</text>
+<text class="dg-small" x="89" y="28" text-anchor="middle">2</text>
+<text class="dg-small" x="119" y="28" text-anchor="middle">3</text>
+<text class="dg-mono dg-cell" x="29" y="56" text-anchor="middle">x₀</text>
+<text class="dg-mono dg-cell" x="59" y="56" text-anchor="middle">x₁</text>
+<text class="dg-mono dg-cell" x="89" y="56" text-anchor="middle">x₂</text>
+<text class="dg-mono dg-cell" x="119" y="56" text-anchor="middle">x₃</text>
+<path class="dg-brace" d="M17 74V80H71V74"/>
+<text class="dg-small" x="44" y="96" text-anchor="middle">secret</text>
+<path class="dg-brace" d="M107 74V80H131V74"/>
+<text class="dg-small" x="119" y="96" text-anchor="middle">end</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-public"></span>public</li></ul>
+            <figcaption>Signing the digit 2 releases position 2. One more step gives the public end; nobody can step back to positions 0 and 1.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>Take a secret value and hash it several times, feeding each result back in. Publish only the last value. To sign the digit 2, release the value after two steps. Anyone can hash it onwards and see that it ends at the published value.</p>
+<p>Walking forward is easy, since hashing is. Walking back would mean finding an input from its hash, which a good hash function does not allow.</p></div>
+          <details class="precise" id="chain-precise">
+            <summary>Precisely</summary>
+            <p>With digits in <span class="math">{0, …, 2<sup>w</sup> − 1}</span>, a chain has <span class="math">2<sup>w</sup> − 1</span> steps: <span class="math">x<sub>j+1</sub> = F<sub>j</sub>(x<sub>j</sub>)</span>. The secret is <span class="math">x<sub>0</sub></span>, the public value <span class="math">x<sub>2<sup>w</sup>−1</sub></span>, the signature on <span class="math">a</span> is <span class="math">x<sub>a</sub></span>, and verification does the remaining <span class="math">2<sup>w</sup> − 1 − a</span> steps. Schemes give each step its own prefix or address, so that no two steps anywhere compute the same function.</p>
+            <p class="provenance">Source: <a href="https://doi.org/10.1007/0-387-34805-0_21" rel="noopener noreferrer">Merkle, 1989</a> for Winternitz’s chains; <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §4.3–§4.6; <a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §5</p>
+          </details>
+          <p class="provenance review">Not yet reviewed.</p></div></div>
+          <div class="in-assay">
+            <h3>What Assay proves or checks about it</h3>
+            <p class="provenance">No Assay result is cited for this section yet.</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="digits" aria-labelledby="digits-title">
+          <h2 class="section-title" id="digits-title"><span class="step-n">2</span> Many chains sign a hash</h2>
+          <p class="section-lead">A message hash is cut into digits, and each digit gets a chain of its own.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="digits-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="282" viewBox="0 0 280 282" role="img" aria-labelledby="digits-figure-title digits-figure-desc">
+<title id="digits-figure-title">From a message to one value per chain</title><desc id="digits-figure-desc">The message is hashed, the hash is cut into digits, and for every digit one value is released on its own chain.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="58"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">message</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="88" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-hash" x="22" y="98" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">hash, then cut</text>
+<text class="dg-small" x="156" y="123" text-anchor="middle">into digits of w bits</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="66" height="58"/>
+<rect class="dg-tile" x="21" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="41" y="180" text-anchor="middle">2</text>
+<text class="dg-item" x="41" y="209" text-anchor="middle">digit</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="74" y="154" width="66" height="58"/>
+<rect class="dg-tile" x="87" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="107" y="180" text-anchor="middle">0</text>
+<text class="dg-item" x="107" y="209" text-anchor="middle">digit</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="154" width="66" height="58"/>
+<rect class="dg-tile" x="153" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="173" y="180" text-anchor="middle">3</text>
+<text class="dg-item" x="173" y="209" text-anchor="middle">digit</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="206" y="154" width="66" height="58"/>
+<rect class="dg-tile" x="219" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="239" y="180" text-anchor="middle">…</text>
+<text class="dg-item" x="239" y="209" text-anchor="middle">more</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 216V230" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-public dg-thick" x="12" y="234" width="256" height="40" rx="8"/>
+<use class="dg-icon" href="#i-repeat" x="22" y="242" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="259" text-anchor="middle">one value per chain</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-hash"></span>hashing and randomness</li></ul>
+            <figcaption>The digits 2, 0 and 3 release position 2, position 0 and position 3 of three chains.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>A digit is only a few bits, so a message is first hashed to a fixed length and the hash is cut into digits. Each digit is signed on its own chain.</p>
+<p>Bigger digits mean fewer chains and a shorter signature, but longer chains: with digits of 8 bits every chain has 255 steps, against 15 for 4 bits.</p></div>
+          <details class="precise" id="digits-precise">
+            <summary>Precisely</summary>
+            <p>An <span class="math">n</span>-byte hash gives <span class="math">⌈8n/w⌉</span> digits. For <span class="math">n = 32</span> that is 64 digits with <span class="math">w = 4</span> and 32 with <span class="math">w = 8</span>, before the checksum. The signature holds one <span class="math">n</span>-byte value per chain.</p>
+            <p class="provenance">Source: <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §4.1 and Appendix B; <a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §5</p>
+          </details>
+          <p class="provenance review">Not yet reviewed.</p></div></div>
+          <div class="in-assay">
+            <h3>What Assay proves or checks about it</h3>
+            <p class="provenance">No Assay result is cited for this section yet.</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="checksum" aria-labelledby="checksum-title">
+          <h2 class="section-title" id="checksum-title"><span class="step-n">3</span> The checksum</h2>
+          <p class="section-lead">Extra digits count the steps left to the ends, so that they fall whenever a message digit rises.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="checksum-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="205" height="200" viewBox="0 0 205 200" role="img" aria-labelledby="checksum-figure-title checksum-figure-desc">
+<title id="checksum-figure-title">Chains for three digits and a checksum</title><desc id="checksum-figure-desc">Five chains with positions 0 to 3. The message digits are 2, 0 and 3, and the checksum digits are 1 and 0. Each chain shows the released position; earlier positions are secret and later ones can be computed by anyone.</desc>
+<rect class="dg-region dg-public" x="132" y="37" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="72" y="67" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="162" y="97" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="102" y="127" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="72" y="157" width="28" height="28" rx="4"/>
+<path class="dg-matrix-bracket" d="M75 36H69V186H75M187 36H193V186H187"/>
+<text class="dg-small" x="86" y="28" text-anchor="middle">0</text>
+<text class="dg-small" x="116" y="28" text-anchor="middle">1</text>
+<text class="dg-small" x="146" y="28" text-anchor="middle">2</text>
+<text class="dg-small" x="176" y="28" text-anchor="middle">3</text>
+<text class="dg-small" x="61" y="56" text-anchor="end">digit 2</text>
+<text class="dg-small" x="61" y="86" text-anchor="end">digit 0</text>
+<text class="dg-small" x="61" y="116" text-anchor="end">digit 3</text>
+<text class="dg-small" x="61" y="146" text-anchor="end">check 1</text>
+<text class="dg-small" x="61" y="176" text-anchor="end">check 0</text>
+<text class="dg-mono dg-cell" x="86" y="56" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="116" y="56" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="146" y="56" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="176" y="56" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="86" y="86" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="116" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="146" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="176" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="86" y="116" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="116" y="116" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="146" y="116" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="176" y="116" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="86" y="146" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="116" y="146" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="146" y="146" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="176" y="146" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="86" y="176" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="116" y="176" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="146" y="176" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="176" y="176" text-anchor="middle">→</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-public"></span>public</li></ul>
+            <figcaption>● is released, ? is secret, → is what anyone can compute. The steps left are 1 + 3 + 0 = 4, which is 1, 0 in base 4.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>There is a gap to close. Given the values for the digits 2, 0, 3, anyone can walk forward and get values for 3, 1, 3. So the signer also signs the total number of steps left on the message chains.</p>
+<p>If any digit goes up, that total goes down, and then at least one of its own digits goes down. For that chain a forger would have to walk back. So the digits of one message never lie at or above those of another in every place.</p></div>
+          <details class="precise" id="checksum-precise">
+            <summary>Precisely</summary>
+            <p>For digits <span class="math">a<sub>1</sub>, …, a<sub>u</sub></span> the checksum is <span class="math">Σ<sub>i</sub> (2<sup>w</sup> − 1 − a<sub>i</sub>)</span>, written in base <span class="math">2<sup>w</sup></span> with <span class="math">v</span> digits. If <span class="math">a ≠ a′</span> and <span class="math">a′<sub>i</sub> ≥ a<sub>i</sub></span> for all message digits, then the checksum of <span class="math">a′</span> is strictly smaller, so some checksum digit is smaller. The set of full digit strings is an <em>antichain</em>: no two are comparable.</p>
+            <p class="provenance">Source: <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §4.4 and §9.3; <a href="https://doi.org/10.1007/0-387-34805-0_21" rel="noopener noreferrer">Merkle, 1989</a> for the idea</p>
+          </details>
+          <p class="provenance review">Not yet reviewed.</p></div></div>
+          <div class="in-assay">
+            <h3>What Assay proves or checks about it</h3>
+            <p class="provenance">No Assay result is cited for this section yet.</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="once" aria-labelledby="once-title">
+          <h2 class="section-title" id="once-title"><span class="step-n">4</span> Once only</h2>
+          <p class="section-lead">A second signature from the same chains reveals other points, and a forger can use the lower of the two on every chain.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="once-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="205" height="200" viewBox="0 0 205 200" role="img" aria-labelledby="once-figure-title once-figure-desc">
+<title id="once-figure-title">After two signatures</title><desc id="once-figure-desc">The same five chains after two signatures, with digits 2, 0, 3, 1, 0 and 0, 3, 1, 1, 1. The lowest known positions are now 0, 0, 1, 1 and 0. Everything from there on can be computed.</desc>
+<rect class="dg-region dg-secret" x="72" y="37" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-secret" x="72" y="67" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-secret" x="102" y="97" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-secret" x="102" y="127" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-secret" x="72" y="157" width="28" height="28" rx="4"/>
+<path class="dg-matrix-bracket" d="M75 36H69V186H75M187 36H193V186H187"/>
+<text class="dg-small" x="86" y="28" text-anchor="middle">0</text>
+<text class="dg-small" x="116" y="28" text-anchor="middle">1</text>
+<text class="dg-small" x="146" y="28" text-anchor="middle">2</text>
+<text class="dg-small" x="176" y="28" text-anchor="middle">3</text>
+<text class="dg-small" x="61" y="56" text-anchor="end">2 and 0</text>
+<text class="dg-small" x="61" y="86" text-anchor="end">0 and 3</text>
+<text class="dg-small" x="61" y="116" text-anchor="end">3 and 1</text>
+<text class="dg-small" x="61" y="146" text-anchor="end">1 and 1</text>
+<text class="dg-small" x="61" y="176" text-anchor="end">0 and 1</text>
+<text class="dg-mono dg-cell" x="86" y="56" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="116" y="56" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="146" y="56" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="176" y="56" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="86" y="86" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="116" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="146" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="176" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="86" y="116" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="116" y="116" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="146" y="116" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="176" y="116" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="86" y="146" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="116" y="146" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="146" y="146" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="176" y="146" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="86" y="176" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="116" y="176" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="146" y="176" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="176" y="176" text-anchor="middle">→</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li></ul>
+            <figcaption>The lowest released position of each chain after signing twice. Far fewer positions are still secret.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>The checksum argument compares a forgery with one signature. After two, a forger may start each chain from the lower of the two released points, and there may be messages whose digits all lie at or above those.</p>
+<p>So a set of chains is a <em>one-time</em> key. To sign many messages, a scheme needs many sets, and a way to publish them all in one short key: a <a href="merkle-trees.html">Merkle tree</a>.</p></div>
+          <details class="precise" id="once-precise">
+            <summary>Precisely</summary>
+            <p>From signatures on digit strings <span class="math">a</span> and <span class="math">b</span>, every string <span class="math">c</span> with <span class="math">c<sub>i</sub> ≥ min(a<sub>i</sub>, b<sub>i</sub>)</span> in all places can be signed. How many such strings are images of messages depends on the parameters. The schemes’ security statements are for at most one signature per key.</p>
+            <p class="provenance">Source: <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §4 and §9.2; <a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §5</p>
+          </details>
+          <p class="provenance review">Not yet reviewed.</p></div></div>
+          <div class="in-assay">
+            <h3>What Assay proves or checks about it</h3>
+            <p class="provenance">No Assay result is cited for this section yet.</p>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">Where the schemes use it</h2>
+          <ul>
+            <li><a href="../schemes/slh-dsa.html#wots">SLH-DSA: One-time signature</a></li>
+            <li><a href="../schemes/lms.html#chains">LMS: Hash chains</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn"><p>The chains in the figures are toys: real parameter sets have between 26 and 265 chains (in RFC 8554 and RFC 9858) and 1, 3, 15 or 255 steps.</p>
+<p>That a chain cannot be walked back is an assumption about the hash function, not a result.</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">Where this page comes from</h2>
+          <dl>
+            <dt>Sources</dt><dd><ul class="plain-list"><li><a href="https://doi.org/10.1007/0-387-34805-0_21" rel="noopener noreferrer">A Certified Digital Signature (CRYPTO ’89)</a>, 1989</li><li><a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">Leighton-Micali Hash-Based Signatures (RFC 8554)</a>, 2019-04</li><li><a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">Stateless Hash-Based Digital Signature Standard (FIPS 205)</a>, 2024-08-13</li></ul></dd>
+            <dt>Written by</dt><dd>Assay web app maintainers (first draft, for review)</dd>
+            <dt>Reviewed</dt><dd>0 of 4 written sections</dd>
+            <dt>Content</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/hash-chains.json" rel="noopener noreferrer"><code>content/concepts/hash-chains.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>An explainer for <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer"><code>c717797</code></a>, from published sources only.</p>
+      <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

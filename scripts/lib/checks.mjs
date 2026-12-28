@@ -40,6 +40,47 @@ function witnessBits(r) {
   return r.w * arities(r).reduce((s, x) => s + x - 1, 0);
 }
 
+/* LM-OTS cuts an n-byte hash into u = ⌈8n / w⌉ digits of w bits and adds a
+   checksum of v digits, one chain for each (RFC 8554, Appendix B). */
+function lmsChainCount(r) {
+  wholeNumbers(r, ['n', 'w']);
+  if (r.n < 1 || ![1, 2, 4, 8].includes(r.w)) throw new Error(`${r.set}: n is at least 1 and w is 1, 2, 4 or 8`);
+  const u = Math.ceil((8 * r.n) / r.w);
+  const sumBits = ((2 ** r.w - 1) * u).toString(2).length; // ⌊log₂⌋ + 1
+  return u + Math.ceil(sumBits / r.w);
+}
+
+/* One LMS signature: the leaf number, the LM-OTS signature (type, C and p
+   chain values), the tree type and the authentication path of h hashes
+   (RFC 8554, §4.5 and §5.4), in bytes. */
+function lmsSignatureBytes(r, h) {
+  wholeNumbers(r, ['n', 'p']);
+  return { ots: 4 + 4 + r.n * (r.p + 1), path: 4 + h * r.n };
+}
+
+/* A size check's rows: the sum of its parts against a column of the table,
+   in bytes. */
+function sizeRows(check, rows, column) {
+  return rows.map((r) => {
+    wholeNumbers(r, [column]);
+    const bits = check.parts(r).reduce((n, p) => n + p.bits, 0n);
+    if (bits % 8n !== 0n) throw new Error(`${r.set}: ${bits} bits is not a whole number of bytes`);
+    return { set: String(r.set), value: `${bits / 8n} B`, target: `${r[column]} B`, meets: bits === 8n * BigInt(r[column]) };
+  });
+}
+
+/** Parts given in bytes, as [key, bytes] in encoded order. */
+const byteParts = (list) => list.map(([key, bytes]) => ({ key, bits: 8n * BigInt(bytes) }));
+
+/* SLH-DSA's WOTS+ has 2n message digits and 3 checksum digits, as its
+   digits have lg_w = 4 bits in every set (FIPS 205, §5). */
+const slhdsaChains = (r) => 2 * r.n + 3;
+
+function slhdsaRow(r) {
+  wholeNumbers(r, ['n', 'h', 'd', 'a', 'k']);
+  if (r.d < 1 || r.h % r.d !== 0) throw new Error(`${r.set}: the d layers divide the height h`);
+}
+
 export const CHECKS = {
   'challenge-space': {
     title: 'The challenge space reaches 2^λ',
@@ -221,6 +262,99 @@ export const CHECKS = {
         wholeNumbers(r, ['tau', 'b']);
         const pairs = (r.tau * (r.tau - 1)) / 2;
         return { set: String(r.set), value: Math.log2(Math.max(pairs, 1)).toFixed(2), target: `2^${r.b}`, meets: BigInt(pairs) <= 2n ** BigInt(r.b) };
+      });
+    },
+  },
+  'lms-chain-count': {
+    title: 'The number of chains follows from the hash and the digit size',
+    formula: 'p = u + v, with u = ⌈8n / w⌉ message digits and v = ⌈(⌊log₂((2^w − 1) · u)⌋ + 1) / w⌉ checksum digits (RFC 8554, Appendix B)',
+    columns: ['set', 'n', 'w', 'p'],
+    run(rows) {
+      return rows.map((r) => {
+        wholeNumbers(r, ['p']);
+        const p = lmsChainCount(r);
+        return { set: String(r.set), value: `${p}`, target: `${r.p}`, meets: p === r.p };
+      });
+    },
+  },
+  'lms-public-key-size': {
+    title: 'The public key size follows from its format',
+    formula: 'bytes = 4 + 4 + 4 + 16 + n: the number of levels, the two type codes, the identifier I and the root (RFC 8554, §5.3 and §6.1)',
+    columns: ['set', 'n', 'pk'],
+    parts(r) {
+      wholeNumbers(r, ['n']);
+      return byteParts([['levels', 4], ['types', 8], ['identifier', 16], ['root', r.n]]);
+    },
+    run(rows) { return sizeRows(this, rows, 'pk'); },
+  },
+  'lms-signature-size': {
+    title: 'The one-tree signature size follows from its format',
+    formula: 'bytes = 4 + 4 + (4 + n + n · p) + 4 + n · h: the level count, the leaf number, the one-time signature, the tree type and the path (RFC 8554, §4.5, §5.4 and §6.2, for L = 1)',
+    columns: ['set', 'n', 'p', 'h', 'sig'],
+    /* u32str(L − 1), then the LMS signature u32str(q) ‖ u32str(otstype) ‖
+       C ‖ y[0] ‖ … ‖ y[p−1] ‖ u32str(type) ‖ path[0] ‖ … ‖ path[h−1]. The
+       two four-byte numbers at the front are one part. */
+    parts(r) {
+      wholeNumbers(r, ['n', 'p', 'h']);
+      return byteParts([['numbers', 8], ['ots-type', 4], ['randomizer', r.n], ['chains', r.n * r.p], ['tree-type', 4], ['path', r.n * r.h]]);
+    },
+    run(rows) { return sizeRows(this, rows, 'sig'); },
+  },
+  'lms-two-level-signature-size': {
+    title: 'The two-level signature size follows from its format',
+    formula: 'bytes = 4 + S(h) + (24 + n) + S(10), with S(h) = 8 + n(p + 1) + 4 + n · h: the level count, the top tree’s signature, the lower tree’s public key, and the lower tree’s signature, for a lower tree of height 10 (RFC 8554, §5.3, §5.4 and §6.2)',
+    columns: ['set', 'n', 'p', 'h', 'sig2'],
+    parts(r) {
+      wholeNumbers(r, ['h']);
+      const top = lmsSignatureBytes(r, r.h);
+      const low = lmsSignatureBytes(r, 10);
+      return byteParts([['levels', 4], ['top-ots', top.ots], ['top-path', top.path], ['lower-key', 24 + r.n], ['lower-ots', low.ots], ['lower-path', low.path]]);
+    },
+    run(rows) { return sizeRows(this, rows, 'sig2'); },
+  },
+  'slhdsa-public-key-size': {
+    title: 'The public key size follows from n',
+    formula: 'bytes = 2n: PK.seed and PK.root (FIPS 205, §9.1)',
+    columns: ['set', 'n', 'pk'],
+    parts(r) {
+      wholeNumbers(r, ['n']);
+      return byteParts([['seed', r.n], ['root', r.n]]);
+    },
+    run(rows) { return sizeRows(this, rows, 'pk'); },
+  },
+  'slhdsa-secret-key-size': {
+    title: 'The private key size follows from n',
+    formula: 'bytes = 4n: SK.seed, SK.prf, PK.seed and PK.root (FIPS 205, §9.1)',
+    columns: ['set', 'n', 'sk'],
+    parts(r) {
+      wholeNumbers(r, ['n']);
+      return byteParts([['sk-seed', r.n], ['sk-prf', r.n], ['pk-seed', r.n], ['pk-root', r.n]]);
+    },
+    run(rows) { return sizeRows(this, rows, 'sk'); },
+  },
+  'slhdsa-signature-size': {
+    title: 'The signature size follows from the parameters',
+    formula: 'bytes = n · (1 + k(1 + a) + h + d(2n + 3)): the randomizer, the FORS signature, and d XMSS signatures of 2n + 3 chain values and h / d path hashes each (FIPS 205, §7, §8 and §9.2)',
+    columns: ['set', 'n', 'h', 'd', 'a', 'k', 'sig'],
+    /* SIG = R ‖ SIG_FORS ‖ SIG_HT, and SIG_HT is one XMSS signature for each
+       layer from the bottom up; the bottom one is a part of its own. */
+    parts(r) {
+      slhdsaRow(r);
+      const xmss = r.n * (slhdsaChains(r) + r.h / r.d);
+      return byteParts([['randomizer', r.n], ['fors', r.n * r.k * (1 + r.a)], ['bottom-layer', xmss], ['upper-layers', (r.d - 1) * xmss]]);
+    },
+    run(rows) { return sizeRows(this, rows, 'sig'); },
+  },
+  'slhdsa-digest-size': {
+    title: 'The digest length follows from what it selects',
+    formula: 'm = ⌈k · a / 8⌉ + ⌈(h − h / d) / 8⌉ + ⌈h / (8d)⌉ bytes: the FORS indices, the tree and the leaf (FIPS 205, §9.2)',
+    columns: ['set', 'h', 'd', 'a', 'k', 'm'],
+    run(rows) {
+      return rows.map((r) => {
+        slhdsaRow(r);
+        wholeNumbers(r, ['m']);
+        const m = Math.ceil((r.k * r.a) / 8) + Math.ceil((r.h - r.h / r.d) / 8) + Math.ceil(r.h / (8 * r.d));
+        return { set: String(r.set), value: `${m} B`, target: `${r.m} B`, meets: m === r.m };
       });
     },
   },

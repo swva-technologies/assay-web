@@ -51,7 +51,7 @@ parts of Assay where a scheme's name blocks, and it has no anatomy.
 | `anatomy` | no | What a key and a signature are made of, drawn to scale (below); needs `parameters` |
 | `overview` | no | `{ text, figure?, figureCaption? }`, shown closed near the end of the page, for specialists |
 | `errata` | no | As in a manifest |
-| `specification` | for a scheme | `{ title, version, date, url }`, as in a manifest |
+| `specification` | for a scheme | `{ title, version, date, url }`, as in a manifest; `date` may be `YYYY-MM` when only the month is published |
 | `sources` | no | Public repositories beyond Assay, as in a manifest, each `{ repository, commit, statusSource? }`; `statusSource` names the source's status table (default `docs/API_SURFACE.md`) |
 | `claims` | no | Claims on a source's own theorems, keyed by id, as in a manifest (`source`, `status`, `module`, `declarations`, `statement`); an id may not repeat one of Assay's library |
 | `provenance` | yes | `{ author, reviewed? }`, as in a manifest |
@@ -251,11 +251,19 @@ by verdict, such as "1 proved, 1 checked". It never gets a single mark.
 | `sdith-soundness` | SDitH v3.0 §2.2, §4.1: τκ − log₂ d + w_pow ≥ λ, compared exactly as 2^(τκ + w_pow) ≥ d · 2^λ | `set`, `lambda`, `tau`, `kappa`, `wpow`, `mu` |
 | `sdith-consistency` | SDitH v3.0 §2.1: C(τ, 2) · 2^(−(λ+B)) ≤ 2^(−λ), that is C(τ, 2) ≤ 2^B | `set`, `tau`, `b` |
 | `faest-public-key-size` | FAEST v3 §8.1: N_st-bits/8 + β·N_st-bits/8 bytes (N_st-bits = 128, β = ⌈λ/128⌉ for FAEST; N_st-bits = λ, β = 1 for FAEST-EM); equal to `pk` | `set`, `variant`, `lambda`, `pk` |
+| `lms-chain-count` | RFC 8554 Appendix B: u = ⌈8n/w⌉, v = ⌈(⌊log₂((2^w − 1)u)⌋ + 1)/w⌉; u + v equal to `p` | `set`, `n`, `w`, `p` |
+| `lms-public-key-size` | RFC 8554 §5.3, §6.1: 4 + 8 + 16 + n bytes (the HSS format); equal to `pk` | `set`, `n`, `pk` |
+| `lms-signature-size` | RFC 8554 §4.5, §5.4, §6.2 with one level: 16 + n(p + 1) + n·h bytes; equal to `sig` | `set`, `n`, `p`, `h`, `sig` |
+| `lms-two-level-signature-size` | RFC 8554 §5.3, §5.4, §6.2 with a lower tree of height 10: 4 + S(h) + (24 + n) + S(10) bytes, with S(h) = 12 + n(p + 1) + n·h; equal to `sig2` | `set`, `n`, `p`, `h`, `sig2` |
+| `slhdsa-public-key-size` | FIPS 205 §9.1: 2n bytes; equal to `pk` | `set`, `n`, `pk` |
+| `slhdsa-secret-key-size` | FIPS 205 §9.1: 4n bytes; equal to `sk` | `set`, `n`, `sk` |
+| `slhdsa-signature-size` | FIPS 205 §7, §8, §9.2: n(1 + k(1 + a) + h + d(2n + 3)) bytes; equal to `sig` | `set`, `n`, `h`, `d`, `a`, `k`, `sig` |
+| `slhdsa-digest-size` | FIPS 205 §9.2: ⌈ka/8⌉ + ⌈(h − h/d)/8⌉ + ⌈h/(8d)⌉ bytes; equal to `m` | `set`, `h`, `d`, `a`, `k`, `m` |
 
 A size check may also give `parts(row)`: the pieces its size is the sum of,
 each `{ key, bits }`, in the order they are encoded. The anatomy draws them.
-The FAEST and SDitH size checks do (a public key, SDitH's secret key and a
-signature each); their parts are tested against the specifications' tables
+All the size checks do (public keys, the private keys of SDitH and SLH-DSA,
+and signatures); their parts are tested against the specifications' tables
 (`checks.test.mjs`). A size that the formula rounds up to whole bytes counts
 the padding with its last field.
 

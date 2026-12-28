@@ -52,7 +52,7 @@ content/pages/        hand-written page bodies
 content/schemes/      manifests for schemes without a map (none at present)
 content/concepts/     one page per idea several schemes share
 content/figures/      diagrams for hand-written pages, and the gallery examples
-content/maps/         maps: SDitH, FAEST, and Assay itself (the how-it-works page)
+content/maps/         maps: SDitH, FAEST, SLH-DSA, LMS, and Assay itself (the how-it-works page)
 content/derived/      source and CI at a pinned commit: Assay's, and each submitted repository's (generated)
 content/submissions/  one pointer per submitted scheme: its public repository and commit
 content/assay.json    the Assay commit pinned and the results cited from it
@@ -69,13 +69,14 @@ docs/                 development guide, manifest and map formats, plan
 The how-it-works page is a map of Assay itself: each part with its goals and
 the verdict their evidence supports, its edges and layering checks read from
 Assay's source and CI at the pinned commit. SDitH and FAEST are maps of their
-building blocks, each following its version 3.0 specification. FAEST's page
-and SDitH's are picture-led throughout: the scheme as a story in three acts,
-its keys and a signature drawn to scale for any parameter set, and a figure
+building blocks, each following its version 3.0 specification; SLH-DSA follows
+FIPS 205, and LMS (with HSS) RFC 8554 and RFC 9858. All four pages are
+picture-led throughout: the scheme as a story in a few acts, its keys and a
+signature drawn to scale for any parameter set, and a figure
 for every block. The page of Assay tells how a scheme is checked in pictures
 and has a figure for every part. "Start here" explains signatures for a
 reader with no background. Shared concepts (group actions, Fiat–Shamir, seed
-trees, binary fields and more) have pages with a one-sentence lead and a
+trees, hash chains, Merkle trees and more) have pages with a one-sentence lead and a
 picture for every section, some with figures to try. The plan for the full app is
 [`docs/planning/PLAN_2026-12_ASSAY_WEB.md`](docs/planning/PLAN_2026-12_ASSAY_WEB.md).
 

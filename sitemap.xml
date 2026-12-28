@@ -5,6 +5,8 @@
   <url><loc>https://swva-technologies.github.io/assay-web/concepts/binary-fields.html</loc></url>
   <url><loc>https://swva-technologies.github.io/assay-web/concepts/fiat-shamir.html</loc></url>
   <url><loc>https://swva-technologies.github.io/assay-web/concepts/group-actions.html</loc></url>
+  <url><loc>https://swva-technologies.github.io/assay-web/concepts/hash-chains.html</loc></url>
+  <url><loc>https://swva-technologies.github.io/assay-web/concepts/merkle-trees.html</loc></url>
   <url><loc>https://swva-technologies.github.io/assay-web/concepts/quicksilver.html</loc></url>
   <url><loc>https://swva-technologies.github.io/assay-web/concepts/seed-trees.html</loc></url>
   <url><loc>https://swva-technologies.github.io/assay-web/concepts/syndrome-decoding.html</loc></url>
@@ -13,6 +15,8 @@
   <url><loc>https://swva-technologies.github.io/assay-web/how-it-works.html</loc></url>
   <url><loc>https://swva-technologies.github.io/assay-web/schemes/</loc></url>
   <url><loc>https://swva-technologies.github.io/assay-web/schemes/faest.html</loc></url>
+  <url><loc>https://swva-technologies.github.io/assay-web/schemes/lms.html</loc></url>
   <url><loc>https://swva-technologies.github.io/assay-web/schemes/sdith.html</loc></url>
+  <url><loc>https://swva-technologies.github.io/assay-web/schemes/slh-dsa.html</loc></url>
   <url><loc>https://swva-technologies.github.io/assay-web/start.html</loc></url>
 </urlset>
