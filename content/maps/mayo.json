@@ -1,0 +1,2648 @@
+{
+  "schema": "assay-web/map@1",
+  "id": "mayo",
+  "order": 7,
+  "title": "MAYO",
+  "icon": "stack",
+  "subject": "scheme",
+  "family": "Multivariate signature with a trapdoor",
+  "summary": "Oil and vinegar with a much smaller key: the secret weak spot is made too small to sign with, then several copies are combined until it is big enough.",
+  "scope": "Cited: the MAYO model at a pinned commit, on all four parameter sets, and Assay’s generic results. Known attacks are not checked.",
+  "standardisation": "Third-round candidate in NIST’s additional signatures process. This page follows the round-3 specification of 31 August 2026.",
+  "contentStatus": "complete",
+  "specification": {
+    "title": "MAYO",
+    "version": "round 3",
+    "date": "2026-08-31",
+    "url": "https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/mayo_specification.pdf"
+  },
+  "provenance": {
+    "author": "Assay web app maintainers (first draft, for review)"
+  },
+  "overview": {
+    "text": [
+      "MAYO is a variant of [UOV](uov.html), the [oil-and-vinegar](../concepts/oil-and-vinegar.html) signature. In both, the public key is a list of quadratic formulas that are zero on a secret subspace, and a signature is a point where the formulas give the hash of the message. UOV’s public keys are large, because the secret subspace must be large enough to sign with.",
+      "MAYO makes the subspace much smaller, which allows smaller formulas and a much shorter key. On its own such a small subspace is useless for signing. So signer and verifier both *whip up* the formulas: they combine $k$ copies into one bigger map with a subspace $k$ times as large. The signature gets longer, since it now holds $k$ points.",
+      "A Lean model of MAYO, written on Assay, reproduces all 400 official known-answer tests, and its theorems are on the same definitions. Each block cites what that model proves or tests about it."
+    ]
+  },
+  "parameters": {
+    "caption": "From Table 2.1 of the specification. All sets compute in the field with 16 elements. The secret key is a seed as long as the salt. The size columns are recomputed on this page.",
+    "columns": [
+      {
+        "key": "set",
+        "label": "Parameter set"
+      },
+      {
+        "key": "category",
+        "label": "NIST category"
+      },
+      {
+        "key": "n",
+        "label": "n"
+      },
+      {
+        "key": "m",
+        "label": "m"
+      },
+      {
+        "key": "o",
+        "label": "o"
+      },
+      {
+        "key": "k",
+        "label": "k"
+      },
+      {
+        "key": "salt",
+        "label": "Salt and secret key (bytes)"
+      },
+      {
+        "key": "pk",
+        "label": "Public key (bytes)"
+      },
+      {
+        "key": "sig",
+        "label": "Signature (bytes)"
+      }
+    ],
+    "rows": [
+      {
+        "set": "MAYO_1",
+        "category": 1,
+        "n": 88,
+        "m": 80,
+        "o": 8,
+        "k": 10,
+        "salt": 24,
+        "pk": 1456,
+        "sig": 464
+      },
+      {
+        "set": "MAYO_2",
+        "category": 1,
+        "n": 86,
+        "m": 64,
+        "o": 13,
+        "k": 5,
+        "salt": 24,
+        "pk": 2928,
+        "sig": 239
+      },
+      {
+        "set": "MAYO_3",
+        "category": 3,
+        "n": 118,
+        "m": 108,
+        "o": 10,
+        "k": 11,
+        "salt": 32,
+        "pk": 2986,
+        "sig": 681
+      },
+      {
+        "set": "MAYO_5",
+        "category": 5,
+        "n": 154,
+        "m": 142,
+        "o": 12,
+        "k": 12,
+        "salt": 40,
+        "pk": 5554,
+        "sig": 964
+      }
+    ]
+  },
+  "story": {
+    "intro": "MAYO in five acts. Each step is one picture; the blocks named under a step are explained further down the page.",
+    "acts": [
+      {
+        "id": "keys",
+        "title": "Make keys",
+        "summary": "A short seed grows into quadratic formulas that are zero on a very small secret subspace.",
+        "steps": [
+          {
+            "title": "Draw one seed",
+            "text": "The signer draws a short random seed. It is the whole secret key. A hash function grows a secret matrix and a public seed from it.",
+            "figure": {
+              "type": "scene",
+              "title": "What the seed grows into",
+              "description": "A secret seed is expanded into a secret matrix O and a public seed.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "seed",
+                      "label": "secret seed",
+                      "sub": "24 to 40 bytes",
+                      "role": "secret"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "hash",
+                    "label": "expand it",
+                    "role": "hash"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "grid",
+                      "label": "matrix O",
+                      "sub": "small secret space",
+                      "role": "secret"
+                    },
+                    {
+                      "icon": "seed",
+                      "label": "public seed",
+                      "sub": "16 bytes",
+                      "role": "public"
+                    }
+                  ]
+                }
+              ]
+            },
+            "blocks": [
+              "keygen",
+              "seeds"
+            ]
+          },
+          {
+            "title": "Hide a small weak spot",
+            "text": "As in UOV, the formulas are zero on a secret subspace. In MAYO this *oil space* is much smaller. A smaller target is harder to find, so the formulas themselves can be smaller too.",
+            "analogy": "A needle in a haystack. If the needle gets smaller, the haystack may get smaller too, and the search stays as hard. The picture is the specification’s own.",
+            "figure": {
+              "type": "scene",
+              "title": "A smaller secret, a smaller key",
+              "description": "In UOV the oil space is large, and so is the space around it. In MAYO the oil space is small, so the space around it can be small too, and the public key shrinks.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "key",
+                      "label": "UOV",
+                      "sub": "large oil space",
+                      "role": "secret"
+                    },
+                    {
+                      "icon": "key",
+                      "label": "MAYO",
+                      "sub": "small oil space",
+                      "role": "secret"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "mountain",
+                    "label": "as hard to find"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "stack",
+                      "label": "UOV key",
+                      "sub": "tens of KB",
+                      "role": "public"
+                    },
+                    {
+                      "icon": "curve",
+                      "label": "MAYO key",
+                      "sub": "a few KB",
+                      "role": "public"
+                    }
+                  ]
+                }
+              ]
+            },
+            "exact": [
+              "For MAYO_2 the oil space has dimension $o = 13$; for uov-Is, at the same security level, it has dimension 64."
+            ],
+            "blocks": [
+              "oil-space",
+              "public-map"
+            ]
+          },
+          {
+            "title": "Publish the formulas",
+            "text": "The public key is the public seed and the last block of every formula. The other blocks can be grown from the seed by anyone.",
+            "figure": {
+              "type": "scene",
+              "title": "Who holds what after key generation",
+              "description": "The signer keeps the secret seed and sends the public seed and the blocks P₃ to everyone.",
+              "columns": [
+                {
+                  "id": "signer",
+                  "label": "Signer",
+                  "role": "secret"
+                },
+                {
+                  "id": "anyone",
+                  "label": "Anyone",
+                  "role": "public"
+                }
+              ],
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "at": "signer",
+                      "icon": "seed",
+                      "label": "secret seed",
+                      "role": "secret"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "at": "signer",
+                    "label": "grow formulas",
+                    "lines": [
+                      "from the seed"
+                    ]
+                  }
+                },
+                {
+                  "send": {
+                    "from": "signer",
+                    "to": "anyone",
+                    "icon": "curve",
+                    "label": "public key",
+                    "sub": "seed and P₃",
+                    "role": "public"
+                  }
+                }
+              ]
+            },
+            "blocks": [
+              "keygen",
+              "public-map"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "whip",
+        "title": "Whip it up",
+        "summary": "The small secret is not enough to sign with. Combining several copies makes it large enough.",
+        "steps": [
+          {
+            "title": "The problem: too few unknowns",
+            "text": "If the signer worked as in UOV, each formula would give one equation, but there would be only as many free unknowns as the oil space has dimensions. That is far too few, and almost always there is no solution.",
+            "figure": {
+              "type": "scene",
+              "title": "One copy is not enough",
+              "description": "With the MAYO_2 parameters, one copy gives 64 equations but only 13 unknowns, so there is almost never a solution.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "line",
+                      "label": "64 equations"
+                    },
+                    {
+                      "icon": "key",
+                      "label": "13 unknowns",
+                      "role": "secret"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "cross",
+                    "label": "no solution",
+                    "lines": [
+                      "almost always"
+                    ]
+                  }
+                }
+              ]
+            },
+            "exact": [
+              "The picture shows MAYO_2: $m = 64$ formulas, and an oil space of dimension $o = 13$."
+            ],
+            "blocks": [
+              "linear-system",
+              "oil-space"
+            ]
+          },
+          {
+            "title": "The fix: several points at once",
+            "text": "Let a signature be $k$ points instead of one, and combine the values of the formulas at all of them into one list. The oil space now counts $k$ times. The recipe for combining is public, so the key does not grow.",
+            "figure": {
+              "type": "scene",
+              "title": "Several points, one result",
+              "description": "The same small formulas are evaluated at five points and at pairs of points. Fixed public matrices mix the values, and their sum is one list of 64 values. The signer has 5 times 13, that is 65, unknowns.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "dice",
+                      "label": "point 1"
+                    },
+                    {
+                      "icon": "dice",
+                      "label": "…"
+                    },
+                    {
+                      "icon": "dice",
+                      "label": "point 5"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "curve",
+                    "label": "the same formulas",
+                    "lines": [
+                      "at points and pairs"
+                    ]
+                  }
+                },
+                {
+                  "step": {
+                    "icon": "xor",
+                    "label": "mix and add",
+                    "lines": [
+                      "with public matrices"
+                    ]
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "line",
+                      "label": "64 equations"
+                    },
+                    {
+                      "icon": "key",
+                      "label": "65 unknowns",
+                      "sub": "5 × 13",
+                      "role": "secret"
+                    }
+                  ]
+                }
+              ]
+            },
+            "exact": [
+              "In MAYO_2, $k · o = 5 · 13 = 65$, which is at least $m = 64$."
+            ],
+            "blocks": [
+              "whipped-map",
+              "whipping-matrices"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sign",
+        "title": "Sign",
+        "summary": "The message becomes a target. The signer fixes most of each point at random and solves linear equations for the rest.",
+        "steps": [
+          {
+            "title": "Hash the message",
+            "text": "The message is hashed with a salt. The result gives the target values, and also a random linear part that is added to the formulas for this one signature.",
+            "figure": {
+              "type": "scene",
+              "title": "What the hash gives",
+              "description": "The message and a salt are hashed. The result gives a target t and a random matrix Λ.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "document",
+                      "label": "message"
+                    },
+                    {
+                      "icon": "dice",
+                      "label": "salt",
+                      "role": "hash"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "hash",
+                    "label": "hash",
+                    "role": "hash"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "stamp",
+                      "label": "target t",
+                      "role": "public"
+                    },
+                    {
+                      "icon": "dice",
+                      "label": "matrix Λ",
+                      "sub": "fresh each time",
+                      "role": "hash"
+                    }
+                  ]
+                }
+              ]
+            },
+            "exact": [
+              "The linear part ties the two sides of the check together, so that a forger cannot prepare a stock of points in advance and wait for a matching hash."
+            ],
+            "blocks": [
+              "digest",
+              "target",
+              "linear-term"
+            ]
+          },
+          {
+            "title": "Fix vinegar, solve for oil",
+            "text": "The signer picks random vinegar for each of the $k$ points. The combined formulas become linear in the oil, and the equations nearly always have a solution. If not, new vinegar is drawn.",
+            "figure": {
+              "type": "scene",
+              "title": "From vinegar to a solution",
+              "description": "Vinegar values are drawn for every point. The combined formulas become a linear system A times x equals y, and elimination finds a solution.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "dice",
+                      "label": "vinegar",
+                      "sub": "for k points",
+                      "role": "hash"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "line",
+                    "label": "A·x = y",
+                    "lines": [
+                      "m equations, k·o unknowns"
+                    ]
+                  }
+                },
+                {
+                  "step": {
+                    "icon": "check",
+                    "label": "pick a solution x",
+                    "lines": [
+                      "if none: new vinegar"
+                    ],
+                    "role": "proof"
+                  }
+                }
+              ]
+            },
+            "blocks": [
+              "vinegar",
+              "linear-system"
+            ]
+          },
+          {
+            "title": "Send the points",
+            "text": "Each point is mixed with the secret matrix, as in UOV. The signature is the $k$ points and the salt.",
+            "figure": {
+              "type": "scene",
+              "title": "What the signature is",
+              "description": "The signer adds O times the oil to the vinegar of each point, and sends all the points and the salt.",
+              "columns": [
+                {
+                  "id": "signer",
+                  "label": "Signer",
+                  "role": "secret"
+                },
+                {
+                  "id": "anyone",
+                  "label": "Anyone",
+                  "role": "public"
+                }
+              ],
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "at": "signer",
+                      "icon": "grid",
+                      "label": "vinegar, oil",
+                      "sub": "for each point",
+                      "role": "secret"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "at": "signer",
+                    "label": "mix with O"
+                  }
+                },
+                {
+                  "send": {
+                    "from": "signer",
+                    "to": "anyone",
+                    "icon": "envelope",
+                    "label": "signature",
+                    "sub": "k points, salt",
+                    "role": "public"
+                  }
+                }
+              ]
+            },
+            "blocks": [
+              "sign",
+              "oil-space"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "verify",
+        "title": "Verify",
+        "summary": "The verifier evaluates the whipped-up formulas at the points and compares with the hash.",
+        "steps": [
+          {
+            "title": "Compute both sides and compare",
+            "text": "The verifier hashes the message with the salt to get the target and the linear part. It then evaluates the formulas at all points, combines the values with the public recipe, and checks that the result is the target.",
+            "figure": {
+              "type": "scene",
+              "title": "The two sides of the check",
+              "description": "The points of the signature go into the whipped-up formulas and the linear part. The result must equal the target from the hash.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "envelope-open",
+                      "label": "k points",
+                      "role": "public"
+                    },
+                    {
+                      "icon": "document",
+                      "label": "message"
+                    }
+                  ]
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "curve",
+                      "label": "evaluate",
+                      "sub": "and combine"
+                    },
+                    {
+                      "icon": "hash",
+                      "label": "hash",
+                      "sub": "with the salt",
+                      "role": "hash"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "equal",
+                    "label": "all m values equal?",
+                    "role": "proof"
+                  }
+                }
+              ]
+            },
+            "blocks": [
+              "verify",
+              "whipped-map",
+              "linear-term",
+              "target"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "price",
+        "title": "The trade",
+        "summary": "Public keys of a few kilobytes, for signatures of a few hundred bytes.",
+        "steps": [
+          {
+            "title": "The keys",
+            "text": "A MAYO public key has 1,456 to 5,554 bytes.",
+            "figure": {
+              "type": "tape",
+              "title": "The four public-key sizes",
+              "description": "Four public keys drawn to one scale: 1,456 bytes for MAYO_1, 2,928 for MAYO_2, 2,986 for MAYO_3 and 5,554 for MAYO_5. Each starts with a 16-byte seed.",
+              "unit": "byte",
+              "perRow": 512,
+              "strings": [
+                {
+                  "label": "MAYO_1",
+                  "parts": [
+                    {
+                      "label": "seed",
+                      "length": 16,
+                      "role": "hash"
+                    },
+                    {
+                      "label": "P₃",
+                      "length": 1440,
+                      "role": "public"
+                    }
+                  ]
+                },
+                {
+                  "label": "MAYO_2",
+                  "parts": [
+                    {
+                      "label": "seed",
+                      "length": 16,
+                      "role": "hash"
+                    },
+                    {
+                      "label": "P₃",
+                      "length": 2912,
+                      "role": "public"
+                    }
+                  ]
+                },
+                {
+                  "label": "MAYO_3",
+                  "parts": [
+                    {
+                      "label": "seed",
+                      "length": 16,
+                      "role": "hash"
+                    },
+                    {
+                      "label": "P₃",
+                      "length": 2970,
+                      "role": "public"
+                    }
+                  ]
+                },
+                {
+                  "label": "MAYO_5",
+                  "parts": [
+                    {
+                      "label": "seed",
+                      "length": 16,
+                      "role": "hash"
+                    },
+                    {
+                      "label": "P₃",
+                      "length": 5538,
+                      "role": "public"
+                    }
+                  ]
+                }
+              ]
+            },
+            "blocks": [
+              "public-map"
+            ]
+          },
+          {
+            "title": "The signatures",
+            "text": "More copies let the key shrink and the signature grow. MAYO_1 and MAYO_2 have the same security goal and choose differently.",
+            "figure": {
+              "type": "tape",
+              "title": "The four signature sizes",
+              "description": "Four signatures drawn to one scale: 464 bytes for MAYO_1, 239 for MAYO_2, 681 for MAYO_3 and 964 for MAYO_5. Each is its points and a salt.",
+              "unit": "byte",
+              "perRow": 128,
+              "strings": [
+                {
+                  "label": "MAYO_1",
+                  "parts": [
+                    {
+                      "label": "points",
+                      "length": 440,
+                      "role": "public"
+                    },
+                    {
+                      "label": "salt",
+                      "length": 24,
+                      "role": "hash"
+                    }
+                  ]
+                },
+                {
+                  "label": "MAYO_2",
+                  "parts": [
+                    {
+                      "label": "points",
+                      "length": 215,
+                      "role": "public"
+                    },
+                    {
+                      "label": "salt",
+                      "length": 24,
+                      "role": "hash"
+                    }
+                  ]
+                },
+                {
+                  "label": "MAYO_3",
+                  "parts": [
+                    {
+                      "label": "points",
+                      "length": 649,
+                      "role": "public"
+                    },
+                    {
+                      "label": "salt",
+                      "length": 32,
+                      "role": "hash"
+                    }
+                  ]
+                },
+                {
+                  "label": "MAYO_5",
+                  "parts": [
+                    {
+                      "label": "points",
+                      "length": 924,
+                      "role": "public"
+                    },
+                    {
+                      "label": "salt",
+                      "length": 40,
+                      "role": "hash"
+                    }
+                  ]
+                }
+              ]
+            },
+            "exact": [
+              "MAYO_1 uses $k = 10$ points and MAYO_2 uses $k = 5$. Next to uov-Is at the same level, MAYO_2 has a public key about 23 times smaller and a signature about 2.5 times larger."
+            ],
+            "blocks": [
+              "whipped-map",
+              "sign"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "anatomy": {
+    "intro": "Drawn to one scale: 256 bytes to a row. The public key is mostly coefficients of formulas, the signature mostly points.",
+    "unit": "byte",
+    "perRow": 256,
+    "strings": [
+      {
+        "id": "public-key",
+        "label": "Public key",
+        "check": "mayo-public-key-size",
+        "parts": [
+          {
+            "key": "seed",
+            "label": "Public seed",
+            "text": "16 bytes that grow $P_1$ and $P_2$ of every formula",
+            "role": "hash",
+            "block": "seeds"
+          },
+          {
+            "key": "p3",
+            "label": "Oil blocks P₃",
+            "text": "$o(o + 1)/2$ coefficients for each of the $m$ formulas, two to a byte",
+            "role": "public",
+            "block": "public-map"
+          }
+        ]
+      },
+      {
+        "id": "signature",
+        "label": "Signature",
+        "check": "mayo-signature-size",
+        "parts": [
+          {
+            "key": "points",
+            "label": "k points",
+            "text": "$s_0, …, s_{k−1}$, each $n$ field elements, two to a byte",
+            "role": "public",
+            "block": "whipped-map"
+          },
+          {
+            "key": "salt",
+            "label": "Salt",
+            "text": "hashed with the message digest",
+            "role": "hash",
+            "block": "target"
+          }
+        ]
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "algorithms",
+      "title": "Algorithms"
+    },
+    {
+      "id": "trapdoor",
+      "title": "The trapdoor"
+    },
+    {
+      "id": "hashing",
+      "title": "Hashing and seeds"
+    },
+    {
+      "id": "security",
+      "title": "Security"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "keygen",
+      "title": "Key generation",
+      "kind": "algorithm",
+      "lane": "algorithms",
+      "order": 1,
+      "status": "written",
+      "purpose": "Grows a public list of quadratic formulas and a small secret subspace from one seed.",
+      "icon": "key",
+      "plain": [
+        "This works as in UOV: the secret seed gives a matrix $O$ and a public seed, the public seed gives most coefficients, and the rest is computed so that the formulas are zero on the subspace of $O$. Only the size of $O$ differs."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "From one seed to a key pair",
+        "description": "A secret seed is expanded to the secret matrix O and a public seed. The public seed gives P₁ and P₂. From O, P₁ and P₂ the block P₃ is computed.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "seed",
+                "label": "secret seed",
+                "role": "secret"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "SHAKE256",
+              "lines": [
+                "gives O and a public seed"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "cipher",
+              "label": "AES-128, counter mode",
+              "lines": [
+                "grows P₁ and P₂"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "xor",
+              "label": "compute P₃",
+              "lines": [
+                "with the secret O"
+              ]
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "lock",
+                "label": "public key",
+                "sub": "seed and P₃",
+                "role": "public"
+              }
+            ]
+          }
+        ]
+      },
+      "precise": [
+        "$S = SHAKE256(seed_{sk})$ gives $seed_{pk}$ and $O ∈ F_{16}^{(n−o)×o}$; $\\{P^{(1)}_i, P^{(2)}_i\\}$ is AES-128 in counter mode under $seed_{pk}$; $P^{(3)}_i = Upper(−O^T P^{(1)}_i O − O^T P^{(2)}_i)$. The public key is $seed_{pk}$ and the $m$ blocks $P^{(3)}_i$, the secret key is $seed_{sk}$."
+      ],
+      "specRef": "MAYO round 3 §2.1.5 (Algorithms 4 to 6)",
+      "goals": [
+        {
+          "id": "pk-size",
+          "text": "The public key has the size Table 2.1 lists.",
+          "check": "mayo-public-key-size",
+          "establishedBy": [
+            "mayo-sizes"
+          ]
+        },
+        {
+          "id": "kat",
+          "text": "Key generation reproduces the known-answer tests of all four parameter sets.",
+          "establishedBy": [
+            "mayo-keygen-kat"
+          ]
+        },
+        {
+          "id": "p3",
+          "text": "The computed blocks $P^{(3)}$ are those of the mathematical construction.",
+          "establishedBy": [
+            "mayo-keygen-model"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sign",
+      "title": "Signing",
+      "kind": "algorithm",
+      "lane": "algorithms",
+      "order": 2,
+      "status": "written",
+      "purpose": "Finds $k$ points at which the whipped-up formulas give the hash of the message.",
+      "icon": "pen",
+      "plain": [
+        "The signer hashes the message, derives a salt, and gets a target and a random linear part. It draws vinegar for all $k$ points and solves a linear system for the oil. If the system may have no solution, it keeps the salt and draws new vinegar, at most 256 times."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Signing, with its retry",
+        "description": "The message and a salt give a target and a linear part. Vinegar is drawn for all points. If the linear system can be solved, the points are mixed and sent. Otherwise new vinegar is drawn.",
+        "rows": [
+          {
+            "step": {
+              "icon": "hash",
+              "label": "target and linear part",
+              "lines": [
+                "from message and salt"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "dice",
+              "label": "vinegar for k points",
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "line",
+              "label": "solve A·x = y",
+              "lines": [
+                "if it fails: new vinegar"
+              ]
+            }
+          },
+          {
+            "step": {
+              "icon": "xor",
+              "label": "mix each point with O"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "envelope",
+                "label": "signature",
+                "sub": "k points and salt",
+                "role": "public"
+              }
+            ]
+          }
+        ]
+      },
+      "precise": [
+        "$M_{digest} = SHAKE256(M)$; $salt = SHAKE256(M_{digest} ‖ R ‖ seed_{sk})$ with $R$ random or zero; $SHAKE256(M_{digest} ‖ salt)$ gives $t$ and the key and nonce that expand to $Λ$. For $ctr = 0, …, 255$ the $v_i$ and a vector $r$ come from $SHAKE256(M_{digest} ‖ salt ‖ seed_{sk} ‖ ctr)$; the signer builds $A x = y$ and samples a solution with $r$. The signature is $s_i = (v_i + O x_i, x_i)$ for $i < k$, and the salt."
+      ],
+      "specRef": "MAYO round 3 §2.1.5 (Algorithm 7)",
+      "goals": [
+        {
+          "id": "sig-size",
+          "text": "The signature has the size Table 2.1 lists.",
+          "check": "mayo-signature-size",
+          "establishedBy": [
+            "mayo-sizes"
+          ]
+        },
+        {
+          "id": "kat",
+          "text": "Signing reproduces the known-answer tests of all four parameter sets.",
+          "establishedBy": [
+            "mayo-sign-kat"
+          ]
+        },
+        {
+          "id": "correct",
+          "text": "Every signature the signer returns is accepted.",
+          "establishedBy": [
+            "mayo-correct"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Verification",
+      "kind": "algorithm",
+      "lane": "algorithms",
+      "order": 3,
+      "status": "written",
+      "purpose": "Evaluates the whipped-up formulas at the $k$ points and compares with the hash.",
+      "icon": "check",
+      "plain": [
+        "The verifier grows the formulas from the public seed, evaluates them at the points and at pairs of points, combines the values, adds the linear part, and compares with the target."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Verification",
+        "description": "The whipped-up formulas and the linear part are evaluated at the points. The message is hashed with the salt. The two lists of values are compared.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "envelope-open",
+                "label": "k points",
+                "role": "public"
+              },
+              {
+                "icon": "dice",
+                "label": "salt",
+                "role": "hash"
+              },
+              {
+                "icon": "document",
+                "label": "message"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "target and linear part",
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "curve",
+              "label": "evaluate at the points",
+              "lines": [
+                "combine, add linear part"
+              ]
+            }
+          },
+          {
+            "step": {
+              "icon": "equal",
+              "label": "equal in all m places?",
+              "role": "proof"
+            }
+          }
+        ]
+      },
+      "precise": [
+        "With $t$ and $Λ$ from $SHAKE256(SHAKE256(M) ‖ salt)$, accept if and only if $P^*(s_0, …, s_{k−1}) + L(Λ, s) = t$."
+      ],
+      "specRef": "MAYO round 3 §2.1.5 (Algorithm 8)",
+      "goals": [
+        {
+          "id": "correct",
+          "text": "Every signature the signer returns is accepted, for every parameter set.",
+          "establishedBy": [
+            "mayo-correct"
+          ]
+        },
+        {
+          "id": "kat",
+          "text": "The known-answer signatures are accepted, and the altered ones in the tests are refused.",
+          "establishedBy": [
+            "mayo-verify-kat"
+          ]
+        },
+        {
+          "id": "map",
+          "text": "The code evaluates the whipped map plus the linear term.",
+          "establishedBy": [
+            "mayo-verify-model"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oil-space",
+      "title": "Small oil space",
+      "kind": "construction",
+      "lane": "trapdoor",
+      "order": 1,
+      "status": "written",
+      "concept": "oil-and-vinegar",
+      "purpose": "A secret subspace on which every public formula is zero, made very small.",
+      "icon": "key",
+      "plain": [
+        "In UOV the oil space needs as many dimensions as there are formulas. MAYO makes it several times smaller. Finding it becomes much harder, which leaves room to shrink everything else. The price is that it is too small to sign with directly."
+      ],
+      "figure": {
+        "type": "matrix",
+        "title": "The products in the signer’s view",
+        "description": "A table of products of unknowns, in the signer’s coordinates. The corner of oil with oil is zero in every formula. In MAYO this corner is small: here one unknown out of six.",
+        "rows": [
+          [
+            "✓",
+            "✓",
+            "✓",
+            "✓",
+            "✓",
+            "✓"
+          ],
+          [
+            "",
+            "✓",
+            "✓",
+            "✓",
+            "✓",
+            "✓"
+          ],
+          [
+            "",
+            "",
+            "✓",
+            "✓",
+            "✓",
+            "✓"
+          ],
+          [
+            "",
+            "",
+            "",
+            "✓",
+            "✓",
+            "✓"
+          ],
+          [
+            "",
+            "",
+            "",
+            "",
+            "✓",
+            "✓"
+          ],
+          [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "0"
+          ]
+        ],
+        "rowLabels": [
+          "v",
+          "v",
+          "v",
+          "v",
+          "v",
+          "o"
+        ],
+        "colLabels": [
+          "v",
+          "v",
+          "v",
+          "v",
+          "v",
+          "o"
+        ],
+        "regions": [
+          {
+            "rows": [
+              5,
+              5
+            ],
+            "cols": [
+              5,
+              5
+            ],
+            "role": "secret"
+          }
+        ],
+        "brackets": [
+          {
+            "cols": [
+              0,
+              4
+            ],
+            "label": "vinegar, n − o"
+          },
+          {
+            "cols": [
+              5,
+              5
+            ],
+            "label": "oil"
+          }
+        ]
+      },
+      "figureCaption": "A toy with five vinegar unknowns and one oil unknown. In MAYO_2 there are 73 and 13.",
+      "precise": [
+        "The oil space is $\\{(O x, x) : x ∈ F_{16}^o\\}$, of dimension $o < m$ in $F_{16}^n$. The *OV problem* asks to tell a random quadratic map that vanishes on a random such space from a random quadratic map. The specification calls it relatively well understood, as it has been studied since 1997. Its §5.4 covers the key-recovery attacks, except a new one that was not yet public; $n$ was raised to 86 in MAYO_2 because of it."
+      ],
+      "specRef": "MAYO round 3 Chapter 1; §5.1 (Definition 1), §5.4",
+      "goals": [
+        {
+          "id": "zero",
+          "text": "All public formulas are zero on the oil space.",
+          "establishedBy": [
+            "uov-public-vanishes"
+          ]
+        },
+        {
+          "id": "hidden",
+          "text": "Nobody can find the oil space from the public key."
+        }
+      ]
+    },
+    {
+      "id": "public-map",
+      "title": "Public formulas",
+      "kind": "construction",
+      "lane": "trapdoor",
+      "order": 2,
+      "status": "written",
+      "concept": "oil-and-vinegar",
+      "purpose": "$m$ quadratic formulas in $n$ unknowns: the public key, mostly grown from a seed.",
+      "icon": "curve",
+      "plain": [
+        "Each formula is a table of coefficients in three parts, as in UOV. Two parts come from the public seed. Only the third has to be sent, and its size depends on the oil space alone. With a small oil space it is short."
+      ],
+      "figure": {
+        "type": "matrix",
+        "title": "One formula in three blocks",
+        "description": "The upper-triangular table of one formula. The blocks P₁ and P₂ come from the public seed. Only the small block P₃ is stored in the public key.",
+        "rows": [
+          [
+            "P₁",
+            "P₁",
+            "P₁",
+            "P₁",
+            "P₁",
+            "P₂"
+          ],
+          [
+            "",
+            "P₁",
+            "P₁",
+            "P₁",
+            "P₁",
+            "P₂"
+          ],
+          [
+            "",
+            "",
+            "P₁",
+            "P₁",
+            "P₁",
+            "P₂"
+          ],
+          [
+            "",
+            "",
+            "",
+            "P₁",
+            "P₁",
+            "P₂"
+          ],
+          [
+            "",
+            "",
+            "",
+            "",
+            "P₁",
+            "P₂"
+          ],
+          [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "P₃"
+          ]
+        ],
+        "regions": [
+          {
+            "rows": [
+              0,
+              4
+            ],
+            "cols": [
+              0,
+              5
+            ],
+            "role": "hash"
+          },
+          {
+            "rows": [
+              5,
+              5
+            ],
+            "cols": [
+              5,
+              5
+            ],
+            "role": "public"
+          }
+        ],
+        "brackets": [
+          {
+            "cols": [
+              0,
+              4
+            ],
+            "label": "n − o"
+          },
+          {
+            "cols": [
+              5,
+              5
+            ],
+            "label": "o"
+          }
+        ]
+      },
+      "figureCaption": "Grown from the seed: $P_1$ and $P_2$. Sent: only the corner $P_3$.",
+      "precise": [
+        "$P_i$ has blocks $P^{(1)}_i$ of side $n − o$, $P^{(2)}_i$ of $(n − o) × o$ and $P^{(3)}_i$ of side $o$, upper triangular. The part sent has $m · o(o + 1)/2$ elements of $F_{16}$, two to a byte. The specification compares MAYO_2’s 2,928 bytes with 66 KB for compressed UOV at the same level."
+      ],
+      "specRef": "MAYO round 3 Chapter 1; §2.1.1, §2.1.5",
+      "goals": [
+        {
+          "id": "form",
+          "text": "Storing a formula as an upper-triangular table does not change it.",
+          "establishedBy": [
+            "upper-form"
+          ]
+        },
+        {
+          "id": "random",
+          "text": "The formulas look like random ones to everyone but the signer."
+        }
+      ]
+    },
+    {
+      "id": "whipped-map",
+      "title": "Whipped-up map",
+      "kind": "construction",
+      "lane": "trapdoor",
+      "order": 3,
+      "status": "written",
+      "purpose": "Combines the formulas at $k$ points into one map with a $k$ times larger oil space.",
+      "icon": "stack",
+      "plain": [
+        "The formulas are evaluated at each of the $k$ points, and their mixed products at each pair of points. Every one of these results is a list of $m$ values. Each list is scrambled by its own fixed public matrix, and all of them are added up.",
+        "If all $k$ points lie in the oil space, everything is zero. So the combined map has an oil space too, with $k$ times as many dimensions, and the oil-and-vinegar way of signing works again."
+      ],
+      "figure": {
+        "type": "matrix",
+        "title": "Every pair of points gets its own matrix",
+        "description": "A toy with four points. A cell on the diagonal stands for the formulas at one point, a cell above it for the products of a pair. Each cell is scrambled by its own public matrix E, and all ten results are added.",
+        "rows": [
+          [
+            "E₀₀",
+            "E₀₁",
+            "E₀₂",
+            "E₀₃"
+          ],
+          [
+            "",
+            "E₁₁",
+            "E₁₂",
+            "E₁₃"
+          ],
+          [
+            "",
+            "",
+            "E₂₂",
+            "E₂₃"
+          ],
+          [
+            "",
+            "",
+            "",
+            "E₃₃"
+          ]
+        ],
+        "rowLabels": [
+          "s₀",
+          "s₁",
+          "s₂",
+          "s₃"
+        ],
+        "colLabels": [
+          "s₀",
+          "s₁",
+          "s₂",
+          "s₃"
+        ],
+        "regions": [
+          {
+            "rows": [
+              0,
+              3
+            ],
+            "cols": [
+              0,
+              3
+            ],
+            "role": "public"
+          }
+        ]
+      },
+      "figureCaption": "A toy with $k = 4$ points, so ten results are added. MAYO_2 has $k = 5$ and MAYO_1 has $k = 10$.",
+      "precise": [
+        "$P^*(x_0, …, x_{k−1}) = Σ_i E_{ii} P(x_i) + Σ_{i<j} E_{ij} P′(x_i, x_j)$, a map from $F_{16}^{kn}$ to $F_{16}^m$ that vanishes on $O^k$, of dimension $k o$. The parameters satisfy $k o ≥ m$, $k < n − o$ and $k(k + 1)/2 ≤ m$."
+      ],
+      "specRef": "MAYO round 3 Chapter 1; §2.1.1",
+      "goals": [
+        {
+          "id": "shape",
+          "text": "The parameters satisfy the constraints of §2.1.1, so that the larger oil space suffices.",
+          "check": "mayo-shape"
+        },
+        {
+          "id": "model",
+          "text": "The code computes this map on the stored key.",
+          "establishedBy": [
+            "mayo-verify-model"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "whipping-matrices",
+      "title": "Whipping matrices",
+      "kind": "construction",
+      "lane": "trapdoor",
+      "order": 4,
+      "status": "written",
+      "purpose": "Fixed public matrices that scramble the results before they are added.",
+      "icon": "grid",
+      "plain": [
+        "Without scrambling, a forger could play the points against each other, for example make two contributions cancel. The matrices are chosen so that no combination of them loses information. They are fixed in the specification and cost nothing in the key."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "What a whipping matrix does",
+        "description": "A list of m values is read as a polynomial in z and multiplied by a power of z, modulo a fixed polynomial f. The result is again a list of m values.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "bits",
+                "label": "m values",
+                "sub": "as a polynomial"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "repeat",
+              "label": "times a power of z",
+              "lines": [
+                "modulo f(z)"
+              ]
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "bits",
+                "label": "m values",
+                "sub": "scrambled"
+              }
+            ]
+          }
+        ]
+      },
+      "precise": [
+        "$E_{ij}$ is multiplication by a power of $z$ in $F_{16}[z]/(f(z))$, where $f$ has degree $m$ and the power is the entry $Z[i, j]$ of a fixed *whipping schedule*. Every nontrivial linear combination of the matrices has rank $m$. In round 3 the schedules were changed to satisfy an MDS condition; they come from a public random search."
+      ],
+      "specRef": "MAYO round 3 Chapter 1 (rationale and change log); §2.1.7.1",
+      "goals": [
+        {
+          "id": "powers",
+          "text": "The code’s matrices are powers of multiplication by $z$, so they commute.",
+          "establishedBy": [
+            "mayo-whipping-model"
+          ]
+        },
+        {
+          "id": "rank",
+          "text": "No nontrivial combination of the matrices loses information."
+        }
+      ]
+    },
+    {
+      "id": "linear-term",
+      "title": "Linear term",
+      "kind": "construction",
+      "lane": "trapdoor",
+      "order": 5,
+      "status": "written",
+      "purpose": "Adds a random linear part that depends on the message and the salt.",
+      "icon": "line",
+      "plain": [
+        "Suppose the formulas were the same for every message. A forger could collect many points with their values in one pile, many hashed messages in another, and wait until one matches. With two piles, matches come much sooner than with one.",
+        "The linear part prevents this. It changes with every message and salt, so the value of a point is only known once the hash is."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Two piles that no longer match",
+        "description": "Without the linear part, a forger fills one pile with points and one with hashed messages, and looks for a match. With it, the value of a point depends on the hash, so the first pile cannot be prepared.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "curve",
+                "label": "pile of points",
+                "sub": "with values",
+                "role": "public"
+              },
+              {
+                "icon": "hash",
+                "label": "pile of hashes",
+                "sub": "of messages",
+                "role": "hash"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "equal",
+              "label": "wait for a match",
+              "lines": [
+                "two piles match early"
+              ]
+            }
+          },
+          {
+            "step": {
+              "icon": "line",
+              "label": "add Λ from the hash",
+              "lines": [
+                "no value without a hash"
+              ],
+              "role": "proof"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "cross",
+                "label": "first pile",
+                "sub": "useless"
+              }
+            ]
+          }
+        ]
+      },
+      "precise": [
+        "$L(Λ, s) = Σ_i E_{i0} Λ s_i$ with $Λ ∈ F_{16}^{m×n}$ expanded by AES-128 in counter mode from bits of the hash. For uniform $Λ$ and nonzero $s$ its value is uniform. Without it, claw finding forges at a cost of about $q^{m/2}$. The term is new in round 3; the idea is from the UOV paper of 1999, and the whipped form makes it nearly free."
+      ],
+      "specRef": "MAYO round 3 Chapter 1 (adding linear terms); §5.4 (claw finding attacks)",
+      "goals": [
+        {
+          "id": "model",
+          "text": "The verifier’s code adds exactly this term.",
+          "establishedBy": [
+            "mayo-verify-model"
+          ]
+        },
+        {
+          "id": "claws",
+          "text": "Points cannot be prepared before the message and the salt are fixed."
+        }
+      ]
+    },
+    {
+      "id": "linear-system",
+      "title": "Solving for the oil",
+      "kind": "construction",
+      "lane": "trapdoor",
+      "order": 6,
+      "status": "written",
+      "concept": "oil-and-vinegar",
+      "purpose": "Turns the target into $m$ linear equations in $k o$ unknowns and picks a solution.",
+      "icon": "check",
+      "plain": [
+        "With the vinegar of all points fixed, the combined formulas are linear in the oil. There are at least as many unknowns as equations. When there are more, there are many solutions, and the signer picks one at random so that the choice gives nothing away."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "From quadratic to linear",
+        "description": "With all vinegar known, the whipped-up formulas give m linear equations in k times o unknowns. If the matrix has full rank, one of the solutions is picked at random.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "dice",
+                "label": "vinegar",
+                "sub": "for k points",
+                "role": "hash"
+              },
+              {
+                "icon": "stamp",
+                "label": "target, Λ",
+                "role": "public"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "line",
+              "label": "A·x = y",
+              "lines": [
+                "m equations, k·o unknowns"
+              ]
+            }
+          },
+          {
+            "step": {
+              "icon": "dice",
+              "label": "pick a random solution",
+              "lines": [
+                "if A has full rank"
+              ],
+              "role": "proof"
+            }
+          }
+        ]
+      },
+      "precise": [
+        "$A x = y$ with $A ∈ F_{16}^{m×ko}$ collects $E_{ij} M_j$ and $E_{ij} M_i$, where $M_i$ has the rows $v_i^T L_a$; the linear term is folded into $M_0$. *SampleSolution* returns nothing if $A$ has rank below $m$, else a uniform one of the $q^{ko−m}$ solutions. The specification bounds the chance of a restart by about $2^{−12}$ for MAYO_3 and MAYO_5, $2^{−8}$ for MAYO_2 and $2^{−4}$ for MAYO_1. The model’s signer checks $A x = y$ before it uses a solution."
+      ],
+      "specRef": "MAYO round 3 §2.1.2 (Algorithm 2), §2.1.5 (Algorithm 7), §5.3",
+      "goals": [
+        {
+          "id": "preimage",
+          "text": "A solution of the linear equations gives points with the target values.",
+          "establishedBy": [
+            "mayo-signing-identity",
+            "mayo-sign-model"
+          ]
+        },
+        {
+          "id": "kat",
+          "text": "The solutions picked are those of the known-answer tests.",
+          "establishedBy": [
+            "mayo-sign-kat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "field",
+      "title": "Field with 16 elements",
+      "kind": "primitive",
+      "lane": "trapdoor",
+      "order": 7,
+      "status": "written",
+      "concept": "binary-fields",
+      "purpose": "Arithmetic on half-bytes, where results never overflow.",
+      "icon": "xor",
+      "plain": [
+        "Every number is half a byte. Addition is XOR, and multiplication is polynomial multiplication with a reduction. One field for all parameter sets keeps implementations small."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "One step of arithmetic",
+        "description": "Two half-bytes are multiplied in the field, giving a half-byte again. Adding is XOR.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "bits",
+                "label": "a"
+              },
+              {
+                "icon": "bits",
+                "label": "b"
+              },
+              {
+                "icon": "bits",
+                "label": "c"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "grid",
+              "label": "a · b",
+              "lines": [
+                "multiply, then reduce"
+              ]
+            }
+          },
+          {
+            "step": {
+              "icon": "xor",
+              "label": "a · b + c",
+              "lines": [
+                "adding is XOR"
+              ]
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "bits",
+                "label": "half a byte again"
+              }
+            ]
+          }
+        ]
+      },
+      "precise": [
+        "$F_{16} = F_2[x]/(x^4 + x + 1)$, two elements to a byte with the first in the low half."
+      ],
+      "specRef": "MAYO round 3 Chapter 1 (choice of finite field); §2.1.4",
+      "goals": [
+        {
+          "id": "irreducible",
+          "text": "The modulus is irreducible, so this is a field.",
+          "establishedBy": [
+            "binary-field-sixteen"
+          ]
+        },
+        {
+          "id": "tables",
+          "text": "The model’s table products are the products of the field.",
+          "establishedBy": [
+            "mayo-field"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "digest",
+      "title": "Message digest",
+      "kind": "primitive",
+      "lane": "hashing",
+      "order": 1,
+      "status": "written",
+      "purpose": "Shortens the message to a fixed length before everything else.",
+      "icon": "document",
+      "plain": [
+        "The message is hashed once, and only the short digest is used from then on. If two messages had the same digest, a signature on one would also be valid for the other. So finding two such messages must be infeasible."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "One digest, used everywhere",
+        "description": "The message is hashed to a digest. The digest goes into the salt, the target and the vinegar.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "document",
+                "label": "message",
+                "sub": "any length"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "SHAKE256",
+              "lines": [
+                "32 to 64 bytes"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "dice",
+                "label": "salt"
+              },
+              {
+                "icon": "stamp",
+                "label": "target"
+              },
+              {
+                "icon": "dice",
+                "label": "vinegar"
+              }
+            ]
+          }
+        ]
+      },
+      "precise": [
+        "$M_{digest} = SHAKE256(M)$ with 32, 48 or 64 bytes for categories 1, 3 and 5. In a bound this costs a term for a collision of SHAKE256 at that length."
+      ],
+      "specRef": "MAYO round 3 §2.1.3, §2.1.5; §5.4",
+      "goals": [
+        {
+          "id": "bind",
+          "text": "In the forgery bound, a digest collision counts as a term of its own.",
+          "establishedBy": [
+            "mayo-cma"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "target",
+      "title": "Target and salt",
+      "kind": "primitive",
+      "lane": "hashing",
+      "order": 2,
+      "status": "written",
+      "purpose": "Turns the digest and a salt into the target values and the linear part.",
+      "icon": "hash",
+      "plain": [
+        "Hashing makes the target unpredictable. The salt can be made different each time, even for the same message, which helps against attacks on devices that sign."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "From digest to target",
+        "description": "The digest and the salt are hashed. The first part of the result is the target; the rest is expanded with AES to the matrix Λ.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "document",
+                "label": "digest"
+              },
+              {
+                "icon": "dice",
+                "label": "salt",
+                "role": "hash"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "SHAKE256",
+              "role": "hash"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "stamp",
+                "label": "target t",
+                "sub": "m values",
+                "role": "public"
+              },
+              {
+                "icon": "seed",
+                "label": "key, nonce",
+                "sub": "for AES",
+                "role": "hash"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "cipher",
+              "label": "expand to Λ",
+              "role": "hash"
+            }
+          }
+        ]
+      },
+      "precise": [
+        "$SHAKE256(M_{digest} ‖ salt)$ has $m/2 + 32$ bytes: the first $m/2$ are $t ∈ F_{16}^m$, the rest a key and a nonce for the expansion of $Λ$. The salt has 24, 32 or 40 bytes and is $SHAKE256(M_{digest} ‖ R ‖ seed_{sk})$. According to the specification it is needed for the security argument only when signing is randomised, and protects against side channels and faults."
+      ],
+      "specRef": "MAYO round 3 Chapter 1 (the use of a salt); §2.1.3, §2.1.5",
+      "goals": [
+        {
+          "id": "target",
+          "text": "A forger cannot steer the target toward values it can already reach."
+        }
+      ]
+    },
+    {
+      "id": "vinegar",
+      "title": "Fresh vinegar",
+      "kind": "primitive",
+      "lane": "hashing",
+      "order": 3,
+      "status": "written",
+      "purpose": "Random-looking values for the vinegar of all points, derived from the secret seed.",
+      "icon": "dice",
+      "plain": [
+        "As in UOV, the vinegar must be unpredictable and must not repeat across different targets. It is derived from the digest, the salt and the secret seed, with a counter for new attempts. The same hash call gives the randomness for picking a solution."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Deriving the vinegar",
+        "description": "The digest, the salt, the secret seed and a counter are hashed. The result is cut into vinegar for each point and randomness for picking the solution.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "document",
+                "label": "digest"
+              },
+              {
+                "icon": "dice",
+                "label": "salt",
+                "role": "hash"
+              },
+              {
+                "icon": "seed",
+                "label": "secret seed",
+                "role": "secret"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "SHAKE256",
+              "lines": [
+                "with a counter"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "dice",
+                "label": "v₀"
+              },
+              {
+                "icon": "dice",
+                "label": "…"
+              },
+              {
+                "icon": "dice",
+                "label": "r",
+                "sub": "to solve"
+              }
+            ]
+          }
+        ]
+      },
+      "precise": [
+        "$SHAKE256(M_{digest} ‖ salt ‖ seed_{sk} ‖ ctr)$ is cut into $v_0, …, v_{k−1} ∈ F_{16}^{n−o}$ and $r ∈ F_{16}^{ko}$."
+      ],
+      "specRef": "MAYO round 3 §2.1.5 (Algorithm 7)",
+      "goals": [
+        {
+          "id": "fresh",
+          "text": "The vinegar looks random to everyone without the secret seed."
+        }
+      ]
+    },
+    {
+      "id": "seeds",
+      "title": "Seed expansion",
+      "kind": "primitive",
+      "lane": "hashing",
+      "order": 4,
+      "status": "written",
+      "purpose": "Grows the public coefficients from 16 bytes, and the secret matrix from the secret seed.",
+      "icon": "seed",
+      "plain": [
+        "The public coefficients are no secret; they only need to look patternless. A fast block cipher grows them from a short public seed. The secret matrix is grown with a hash function."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Two expansions",
+        "description": "The secret seed is expanded with SHAKE256. The public seed is expanded with AES-128 in counter mode.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "seed",
+                "label": "secret seed",
+                "role": "secret"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "SHAKE256",
+              "lines": [
+                "→ O and the public seed"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "seed",
+                "label": "public seed",
+                "role": "public"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "cipher",
+              "label": "AES-128 counter mode",
+              "lines": [
+                "→ P₁ and P₂"
+              ],
+              "role": "hash"
+            }
+          }
+        ]
+      },
+      "precise": [
+        "$P^{(1)}$ and $P^{(2)}$ are the AES-128 counter-mode stream under $seed_{pk}$. $SHAKE256(seed_{sk})$ gives $seed_{pk}$ and $O$."
+      ],
+      "specRef": "MAYO round 3 §2.1.3, §2.1.5 (Algorithms 4 to 6)",
+      "goals": [
+        {
+          "id": "kat",
+          "text": "The expansion reproduces the keys of the known-answer tests.",
+          "establishedBy": [
+            "mayo-keygen-kat"
+          ]
+        },
+        {
+          "id": "good",
+          "text": "Formulas grown from a seed are as hard to solve as truly random ones."
+        }
+      ]
+    },
+    {
+      "id": "forgery",
+      "title": "Forgery bound",
+      "kind": "property",
+      "lane": "security",
+      "order": 1,
+      "status": "written",
+      "purpose": "Bounds any forger by the chance of solving the whipped-up equations, if signatures leak nothing.",
+      "icon": "shield",
+      "plain": [
+        "A forger who sees no signatures must hit a random target, so its success is tied directly to solving the public equations. For a forger who sees signatures, the model’s bound assumes that a simulator without the secret key can imitate the signer.",
+        "The specification has its own proof. It becomes weaker with each signature the forger sees, and it says so: for MAYO_3 and MAYO_5 its guarantee is meaningful below $2^{11}$ signatures, for MAYO_1 and MAYO_2 only for very few. No attack that uses this gap is known."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "What a forgery would take",
+        "description": "A forger who succeeds has solved the public equations, found two messages with one digest, or learned something from the signatures. The bound adds the three chances.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "person",
+                "label": "a forger",
+                "sub": "sees signatures"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "stamp",
+              "label": "a new valid signature"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "curve",
+                "label": "solved",
+                "sub": "equations",
+                "role": "public"
+              },
+              {
+                "icon": "hash",
+                "label": "found",
+                "sub": "a collision",
+                "role": "hash"
+              },
+              {
+                "icon": "eye",
+                "label": "learned",
+                "sub": "a secret",
+                "role": "secret"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "sum",
+              "label": "the chances add up",
+              "role": "proof"
+            }
+          }
+        ]
+      },
+      "precise": [
+        "In the random-oracle model, for $q_H$ hash queries, the advantage of a forger is at most $(q_H + 1)$ times a named solver’s chance to invert the map $P^* + L$ of a generated key at a uniform hash value, plus the advantage of a named collision finder against SHAKE256 at the digest length, plus the simulator’s error $ε$. The specification’s Theorem 1 bounds forgery by the OV problem and the multi-target whipped MQ problem, with a factor $(1 − Q_s B)^{−1}$, where $B$ bounds the chance of a restart, and terms for salts, seeds and digests."
+      ],
+      "specRef": "MAYO round 3 §5.2 (Theorem 1), §5.3",
+      "goals": [
+        {
+          "id": "nma",
+          "text": "Without signing queries, forging is at most $q + 1$ times as likely as solving the public equations at a random target.",
+          "establishedBy": [
+            "mayo-nma"
+          ]
+        },
+        {
+          "id": "cma",
+          "text": "With signing queries, the bound gains the simulator’s error and a term for digest collisions.",
+          "establishedBy": [
+            "mayo-cma"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inversion",
+      "title": "Solving the whipped equations",
+      "kind": "problem",
+      "lane": "security",
+      "order": 2,
+      "status": "written",
+      "purpose": "Given a public key and a random target, find $k$ points whose combined values give it.",
+      "icon": "mountain",
+      "plain": [
+        "This is the assumption MAYO stands on. It combines an old question, whether the hidden subspace can be noticed, with a newer one made for MAYO: whether the whipped-up equations are as hard as they look. The second has been studied for a much shorter time than UOV’s."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "The problem",
+        "description": "Given public formulas and a random target, find k points whose combined values give the target.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "curve",
+                "label": "formulas",
+                "sub": "a public key",
+                "role": "public"
+              },
+              {
+                "icon": "dice",
+                "label": "target t, Λ",
+                "sub": "random",
+                "role": "hash"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "mountain",
+              "label": "find k points",
+              "lines": [
+                "with P*(s) + L(Λ, s) = t",
+                "assumed infeasible"
+              ]
+            }
+          }
+        ]
+      },
+      "figureCaption": "An assumption, not a result: nothing on this page shows that this is hard.",
+      "precise": [
+        "For a generated $P$ and a uniform $(t, Λ)$, find $s$ with $P^*(s) + L(Λ, s) = t$. The specification splits this into the OV problem (Definition 1) and the *multi-target whipped MQ problem* (Definition 2), which it calls tailored to MAYO and more recent. Table 5.1 estimates direct attacks, the cheapest listed, at $2^{145}$ to $2^{296}$ bit operations."
+      ],
+      "specRef": "MAYO round 3 §5.1 (Definitions 1 and 2), §5.4 (Table 5.1)",
+      "goals": [
+        {
+          "id": "hard",
+          "text": "Solving the whipped equations of a random key at a random target is infeasible."
+        }
+      ]
+    },
+    {
+      "id": "leakage",
+      "title": "Imitating the signer",
+      "kind": "problem",
+      "lane": "security",
+      "order": 3,
+      "status": "written",
+      "purpose": "Produce signatures that look like the signer’s, without the secret key.",
+      "icon": "eye",
+      "plain": [
+        "If someone without the secret can produce signatures that nobody can tell from real ones, then real ones give nothing away. The signer’s retries make this slightly inexact: some signatures are a little less likely than others, depending on the secret."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Which one is the signer?",
+        "description": "A simulator without the secret key draws random points and sets the hash value to match. The question is whether anyone can tell its signatures from real ones.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "pen",
+                "label": "signer",
+                "sub": "knows the secret",
+                "role": "secret"
+              },
+              {
+                "icon": "dice",
+                "label": "simulator",
+                "sub": "sets the hash",
+                "role": "hash"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "envelope",
+              "label": "signatures from one"
+            }
+          },
+          {
+            "step": {
+              "icon": "question",
+              "label": "from which one?",
+              "lines": [
+                "assumed impossible to tell"
+              ]
+            }
+          }
+        ]
+      },
+      "precise": [
+        "The simulator draws the points and the salt at random and sets the hash value to match. The assumption is that a given forger wins at most $ε$ more often against the real signer. The specification bounds the same effect with its factor $(1 − Q_s B)^{−1}$, by an argument that the model does not yet have."
+      ],
+      "specRef": "MAYO round 3 §5.2, §5.3",
+      "goals": [
+        {
+          "id": "close",
+          "text": "Signatures carry no usable information about the secret subspace."
+        }
+      ]
+    },
+    {
+      "id": "collision",
+      "title": "Digest collisions",
+      "kind": "problem",
+      "lane": "security",
+      "order": 4,
+      "status": "written",
+      "purpose": "Find two messages with the same SHAKE256 digest.",
+      "icon": "hash",
+      "plain": [
+        "Two messages with one digest would share their signatures. The digest is long enough that the best known generic search is out of reach."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "The problem",
+        "description": "Find two different messages with the same digest.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "document",
+                "label": "message 1"
+              },
+              {
+                "icon": "document",
+                "label": "message 2"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "SHAKE256",
+              "lines": [
+                "for both"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "equal",
+              "label": "the same digest?",
+              "lines": [
+                "assumed infeasible to find"
+              ]
+            }
+          }
+        ]
+      },
+      "precise": [
+        "A collision of SHAKE256 with 32, 48 or 64 bytes of output. A generic search takes about $2^{128}$, $2^{192}$ or $2^{256}$ hash calls."
+      ],
+      "specRef": "MAYO round 3 §5.2, §5.4",
+      "goals": [
+        {
+          "id": "hard",
+          "text": "Finding a collision at the digest length is infeasible."
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "keygen",
+      "to": "seeds",
+      "type": "uses"
+    },
+    {
+      "from": "keygen",
+      "to": "public-map",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "digest",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "target",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "vinegar",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "linear-system",
+      "type": "uses"
+    },
+    {
+      "from": "verify",
+      "to": "digest",
+      "type": "uses"
+    },
+    {
+      "from": "verify",
+      "to": "target",
+      "type": "uses"
+    },
+    {
+      "from": "verify",
+      "to": "whipped-map",
+      "type": "uses"
+    },
+    {
+      "from": "verify",
+      "to": "linear-term",
+      "type": "uses"
+    },
+    {
+      "from": "public-map",
+      "to": "oil-space",
+      "type": "uses"
+    },
+    {
+      "from": "public-map",
+      "to": "field",
+      "type": "uses"
+    },
+    {
+      "from": "whipped-map",
+      "to": "public-map",
+      "type": "uses"
+    },
+    {
+      "from": "whipped-map",
+      "to": "whipping-matrices",
+      "type": "uses"
+    },
+    {
+      "from": "linear-term",
+      "to": "whipping-matrices",
+      "type": "uses"
+    },
+    {
+      "from": "linear-system",
+      "to": "whipped-map",
+      "type": "uses"
+    },
+    {
+      "from": "linear-system",
+      "to": "linear-term",
+      "type": "uses"
+    },
+    {
+      "from": "linear-system",
+      "to": "oil-space",
+      "type": "uses"
+    },
+    {
+      "from": "forgery",
+      "to": "inversion",
+      "type": "reduces-to",
+      "basis": "mayo-nma",
+      "note": "Without signing queries, the bound is by this problem alone. No assumption is made that the problem is hard."
+    },
+    {
+      "from": "forgery",
+      "to": "collision",
+      "type": "reduces-to",
+      "basis": "mayo-cma",
+      "note": "With signing queries, the advantage of a named collision finder is a term of the bound."
+    },
+    {
+      "from": "forgery",
+      "to": "leakage",
+      "type": "assumes",
+      "basis": "mayo-cma",
+      "note": "The bound with signing queries takes the simulator’s error as a hypothesis."
+    }
+  ],
+  "limits": [
+    "The MAYO model’s theorems are on its own executable definitions, which reproduce the known-answer tests. The expansion by AES, the hash and the elimination routine are covered by tests.",
+    "The forgery bounds are in the random-oracle model and do not cover quantum queries. They become security statements only under the assumptions that the whipped equations are hard to solve, that SHAKE256 collisions are hard to find and that a simulator can imitate the signer.",
+    "The specification’s own Theorem 1, its estimates of attack costs and the rank property of the whipping matrices are not checked here, nor an implementation’s resistance to side channels.",
+    "The size columns are recomputed from the published formulas; they check the specification’s arithmetic, not an implementation."
+  ],
+  "sources": {
+    "mayo": {
+      "repository": "swva-technologies/assay-mayo",
+      "commit": "03c5856d77565dfa9f543afdbdbb9bafb0e6f913"
+    }
+  },
+  "claims": {
+    "mayo-sizes": {
+      "source": "mayo",
+      "status": "proved",
+      "module": "MAYO/Parameters.lean",
+      "declarations": [
+        "MAYO.sizes_eq_table"
+      ],
+      "statement": "For the four parameter sets, the key and signature sizes computed from the parameters are those of the specification’s Table 2.1.",
+      "surface": {
+        "MAYO.sizes_eq_table": "Proved"
+      },
+      "lines": {
+        "MAYO.sizes_eq_table": 129
+      }
+    },
+    "mayo-keygen-kat": {
+      "source": "mayo",
+      "status": "tested",
+      "module": "MAYO/KeyGen.lean",
+      "declarations": [
+        "MAYO.ParamSet.publicKeyOf"
+      ],
+      "statement": "The model’s key generation reproduces all 400 key pairs of the known-answer tests.",
+      "surface": {
+        "MAYO.ParamSet.publicKeyOf": "Tested: every KAT key pair (400)"
+      },
+      "lines": {
+        "MAYO.ParamSet.publicKeyOf": 105
+      }
+    },
+    "mayo-sign-kat": {
+      "source": "mayo",
+      "status": "tested",
+      "module": "MAYO/Sign.lean",
+      "declarations": [
+        "MAYO.ParamSet.sign",
+        "MAYO.sampleSolution"
+      ],
+      "statement": "The model’s signing, with its choice of a solution, reproduces all 400 signatures of the known-answer tests.",
+      "surface": {
+        "MAYO.ParamSet.sign": "Tested: every KAT signature (400)",
+        "MAYO.sampleSolution": "Tested: every KAT signature (400)"
+      },
+      "lines": {
+        "MAYO.ParamSet.sign": 225,
+        "MAYO.sampleSolution": 51
+      }
+    },
+    "mayo-verify-kat": {
+      "source": "mayo",
+      "status": "tested",
+      "module": "MAYO/Verify.lean",
+      "declarations": [
+        "MAYO.ParamSet.verify"
+      ],
+      "statement": "The model’s verification accepts all 400 known-answer signatures and refuses every rejection case.",
+      "surface": {
+        "MAYO.ParamSet.verify": "Tested: every KAT signature verifies (400), and every rejection case is refused"
+      },
+      "lines": {
+        "MAYO.ParamSet.verify": 66
+      }
+    },
+    "mayo-correct": {
+      "source": "mayo",
+      "status": "proved",
+      "module": "MAYO/Correctness.lean",
+      "declarations": [
+        "MAYO.verify_sign_of_mem"
+      ],
+      "statement": "For each of the four parameter sets, a signature that signing returns is accepted under the matching public key.",
+      "surface": {
+        "MAYO.verify_sign_of_mem": "Proved"
+      },
+      "lines": {
+        "MAYO.verify_sign_of_mem": 334
+      }
+    },
+    "mayo-keygen-model": {
+      "source": "mayo",
+      "status": "proved",
+      "module": "MAYO/KeyGenModel.lean",
+      "declarations": [
+        "MAYO.ParamSet.p3Mat_p3"
+      ],
+      "statement": "Key generation’s $P_3$ is the block of Assay’s oil-and-vinegar construction.",
+      "surface": {
+        "MAYO.ParamSet.p3Mat_p3": "Proved"
+      },
+      "lines": {
+        "MAYO.ParamSet.p3Mat_p3": 194
+      }
+    },
+    "mayo-verify-model": {
+      "source": "mayo",
+      "status": "proved",
+      "module": "MAYO/VerifyModel.lean",
+      "declarations": [
+        "MAYO.ParamSet.mvec_evalPublicMap"
+      ],
+      "statement": "The executable public map is Assay’s whipped map plus the linear term.",
+      "surface": {
+        "MAYO.ParamSet.mvec_evalPublicMap": "Proved"
+      },
+      "lines": {
+        "MAYO.ParamSet.mvec_evalPublicMap": 221
+      }
+    },
+    "mayo-whipping-model": {
+      "source": "mayo",
+      "status": "proved",
+      "module": "MAYO/Model.lean",
+      "declarations": [
+        "MAYO.ParamSet.mvec_mulE",
+        "MAYO.ParamSet.whipMap_comm"
+      ],
+      "statement": "The code’s matrix $E_{ij}$ is a power of multiplication by $z$ modulo $f$, and these maps commute.",
+      "surface": {
+        "MAYO.ParamSet.mvec_mulE": "Proved",
+        "MAYO.ParamSet.whipMap_comm": "Proved"
+      },
+      "lines": {
+        "MAYO.ParamSet.mvec_mulE": 315,
+        "MAYO.ParamSet.whipMap_comm": 294
+      }
+    },
+    "mayo-sign-model": {
+      "source": "mayo",
+      "status": "proved",
+      "module": "MAYO/SignModel.lean",
+      "declarations": [
+        "MAYO.ParamSet.whippedEval_signature_eq_of_dot_eq"
+      ],
+      "statement": "A solution of the signer’s linear system $A x = y$ gives signature points that the public map sends to $t$.",
+      "surface": {
+        "MAYO.ParamSet.whippedEval_signature_eq_of_dot_eq": "Proved"
+      },
+      "lines": {
+        "MAYO.ParamSet.whippedEval_signature_eq_of_dot_eq": 271
+      }
+    },
+    "mayo-field": {
+      "source": "mayo",
+      "status": "proved",
+      "module": "MAYO/FieldModel.lean",
+      "declarations": [
+        "MAYO.val_gmul"
+      ],
+      "statement": "The model’s table product of two elements is their product in the field with 16 elements.",
+      "surface": {
+        "MAYO.val_gmul": "Proved"
+      },
+      "lines": {
+        "MAYO.val_gmul": 112
+      }
+    },
+    "mayo-nma": {
+      "source": "mayo",
+      "status": "proved",
+      "module": "MAYO/Security.lean",
+      "declarations": [
+        "MAYO.ParamSet.prEvent_nmaExperiment_le"
+      ],
+      "statement": "With the hash of digest and salt a random oracle, a forger without signing queries and with at most $q$ hash queries succeeds with probability at most $q + 1$ times that of a named solver at inverting the public map, with its linear term, of a generated key at a uniform hash value. Nothing is assumed about inversion.",
+      "surface": {
+        "MAYO.ParamSet.prEvent_nmaExperiment_le": "Proved"
+      },
+      "lines": {
+        "MAYO.ParamSet.prEvent_nmaExperiment_le": 125
+      }
+    },
+    "mayo-cma": {
+      "source": "mayo",
+      "status": "assumption",
+      "module": "MAYO/Unforgeable.lean",
+      "declarations": [
+        "MAYO.ParamSet.unforgeableAdvantage_le"
+      ],
+      "statement": "EUF-CMA in the random-oracle model: the advantage is at most $q_H + 1$ times a named solver’s chance to invert the public map at a uniform hash value, plus the advantage of a named collision finder against SHAKE256 at the digest’s length, plus $ε$.",
+      "assumption": "the simulator assumption: the game with the scheme’s signer is won at most ε more often than with a simulator that programs the oracle and does not use the secret key",
+      "surface": {
+        "MAYO.ParamSet.unforgeableAdvantage_le": "Proved under assumption: `SimulatesSigner adv.main ε` (the game with the scheme's signer is won at most `ε` more often than the game with the programming simulator `simSign`)"
+      },
+      "lines": {
+        "MAYO.ParamSet.unforgeableAdvantage_le": 427
+      }
+    }
+  }
+}

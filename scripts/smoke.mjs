@@ -492,6 +492,8 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
       ['sdith', 'SDitH3-L1-gf2-short', ['70 bytes', '147 bytes', '3,721 bytes']],
       ['slh-dsa', '256f', ['64 bytes', '128 bytes', '49,856 bytes']],
       ['lms', 'N24-H20-W8', ['52 bytes', '1,144 bytes', '2,092 bytes']],
+      ['uov', 'uov-Is', ['66,576 bytes', '96 bytes']],
+      ['mayo', 'MAYO_2', ['2,928 bytes', '239 bytes']],
     ]) {
       await page.goto(`${BASE}/schemes/${id}.html`, { waitUntil: 'networkidle' });
       if ((await shown('.story-act')).join() !== 'story-keys') fail(`${id} story: the first act shows alone at the start (got ${await shown('.story-act')})`);

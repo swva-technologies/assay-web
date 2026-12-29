@@ -137,7 +137,7 @@ test('the page: a concise start, every block one step away, every layer one more
   assert.equal([...html.matchAll(/id="reading-level"/g)].length, 1);
 });
 
-for (const scheme of ['faest', 'sdith', 'slh-dsa', 'lms']) test(`${scheme}: a scheme page with a story and an anatomy: pictures first, one act and one set showing`, async () => {
+for (const scheme of ['faest', 'sdith', 'slh-dsa', 'lms', 'uov', 'mayo']) test(`${scheme}: a scheme page with a story and an anatomy: pictures first, one act and one set showing`, async () => {
   const faest = JSON.parse(await readFile(new URL(`../../content/maps/${scheme}.json`, import.meta.url), 'utf8'));
   const concepts = faest.blocks.map((b) => b.concept).filter(Boolean);
   const joined = joinMap(faest, { library, concepts });

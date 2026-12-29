@@ -4,7 +4,7 @@
   "order": 4,
   "title": "Binary fields",
   "icon": "xor",
-  "summary": "Bytes and longer bit strings can be added and multiplied so that every rule of ordinary arithmetic holds and every nonzero value can be divided by. AES lives in such a field, and so do FAEST and SDitH.",
+  "summary": "Bytes and longer bit strings can be added and multiplied so that every rule of ordinary arithmetic holds and every nonzero value can be divided by. AES lives in such a field, and so do FAEST, SDitH, UOV and MAYO.",
   "references": {
     "fips197": {
       "label": "FIPS 197",
@@ -229,14 +229,15 @@
       "plain": [
         "Every nonzero byte has an inverse (a byte it multiplies to 1) only if the modulus cannot be split into two smaller polynomials, just as every nonzero number has an inverse modulo a prime.",
         "AES's $x^8 + x^4 + x^3 + x + 1$ cannot be split, and AES's S-box is built on inversion in this field.",
-        "FAEST and SDitH work in larger fields of the same kind, with 128, 192 or 256 bits, and their moduli are irreducible too; Lean's kernel checks all four."
+        "FAEST and SDitH work in larger fields of the same kind, with 128, 192 or 256 bits, and their moduli are irreducible too. UOV and MAYO also use a smaller one, with 16 values of 4 bits each. Lean's kernel checks every one of these moduli."
       ],
       "precise": [
-        "With $m$ irreducible of degree $bits$, $F_2[x] / (m)$ is a field with $2^{bits}$ elements, the Galois field $GF(2^{bits})$. The moduli Assay checks are $x^8 + x^4 + x^3 + x + 1$; $x^{128} + x^7 + x^2 + x + 1$; $x^{192} + x^7 + x^2 + x + 1$; and $x^{256} + x^{10} + x^5 + x^2 + 1$, each proved irreducible by Rabin's test with certificates the kernel checks."
+        "With $m$ irreducible of degree $bits$, $F_2[x] / (m)$ is a field with $2^{bits}$ elements, the Galois field $GF(2^{bits})$. The moduli Assay checks are $x^4 + x + 1$; $x^8 + x^4 + x^3 + x + 1$; $x^{128} + x^7 + x^2 + x + 1$; $x^{192} + x^7 + x^2 + x + 1$; and $x^{256} + x^{10} + x^5 + x^2 + 1$, each proved irreducible by Rabin's test with certificates the kernel checks."
       ],
       "specRef": "[fips197] §4.2, for AES's modulus and inverses",
       "claims": [
         "binary-field-moduli",
+        "binary-field-sixteen",
         "binary-field-arith"
       ]
     }

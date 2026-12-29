@@ -2,7 +2,8 @@
    each headline declaration. The status cross-check compares every chip on
    this site with it, so no page states a result more strongly than Assay.
 
-   The table's rows are `| Declaration | Module | Status |`. A Declaration
+   The table's rows are `| Declaration | Module | Status |` (one section heads
+   the second column "File"). A Declaration
    cell lists backticked names, the later ones often relative to the first's
    namespace (`Assay.Kat.Hex.decode`, `encode`); backticks inside
    parentheses are commentary (a simulator's name, a formula), not
@@ -68,7 +69,7 @@ export function parseApiSurface(markdown) {
   let inTable = false;
   for (const line of markdown.split('\n')) {
     if (line.startsWith('## ')) { section = line.slice(3).trim(); inTable = false; continue; }
-    if (/^\|\s*Declaration\s*\|\s*Module\s*\|\s*Status\s*\|/.test(line)) { inTable = true; continue; }
+    if (/^\|\s*Declaration\s*\|\s*(?:Module|File)\s*\|\s*Status\s*\|/.test(line)) { inTable = true; continue; }
     if (!line.startsWith('|')) { inTable = false; continue; }
     if (!inTable || /^\|[\s|:-]+$/.test(line)) continue;
     const parts = cells(line);

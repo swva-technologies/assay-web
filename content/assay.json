@@ -1,7 +1,7 @@
 {
   "assay": {
     "repository": "swva-technologies/assay",
-    "commit": "c7177970860fec49499cc9cbac7764fad8b4331d",
+    "commit": "363a416b42ae7669f1e08332fc3cbe9135e230e7",
     "statusSource": "docs/API_SURFACE.md"
   },
   "claims": {
@@ -55,7 +55,7 @@
       ],
       "statement": "What a scheme model provides to the runner: sizes, randomness, key generation, signing, verification and rejection cases.",
       "lines": {
-        "Assay.Kat.SignatureScheme": 67
+        "Assay.Kat.SignatureScheme": 69
       },
       "surface": {
         "Assay.Kat.SignatureScheme": "Interface"
@@ -71,11 +71,11 @@
       "statement": "The runner: a toy scheme passes, and each injected fault (wrong key, wrong signature, accept-all verifier, wrong declared size, tampered seed) is reported.",
       "lines": {
         "Assay.Kat.Runner.checkScheme": 87,
-        "Assay.Kat.Runner.run": 138
+        "Assay.Kat.Runner.run": 139
       },
       "surface": {
-        "Assay.Kat.Runner.checkScheme": "Tested: a toy scheme passes, and each of the injected faults (wrong key, wrong signature, accept-all verifier, wrong declared size, tampered seed) is reported, and `first` skips the checks of earlier tests, in `lake exe kat_selftest`",
-        "Assay.Kat.Runner.run": "Tested: a toy scheme passes, and each of the injected faults (wrong key, wrong signature, accept-all verifier, wrong declared size, tampered seed) is reported, and `first` skips the checks of earlier tests, in `lake exe kat_selftest`"
+        "Assay.Kat.Runner.checkScheme": "Tested: a toy scheme passes, and each of the injected faults (wrong key, wrong signature, accept-all verifier, wrong declared size, tampered seed, a signed message in the other layout) is reported, and `first` skips the checks of earlier tests, and a toy declared signature first passes on such files, in `lake exe kat_selftest`",
+        "Assay.Kat.Runner.run": "Tested: a toy scheme passes, and each of the injected faults (wrong key, wrong signature, accept-all verifier, wrong declared size, tampered seed, a signed message in the other layout) is reported, and `first` skips the checks of earlier tests, and a toy declared signature first passes on such files, in `lake exe kat_selftest`"
       }
     },
     "kat-acvp": {
@@ -100,10 +100,10 @@
       ],
       "statement": "A model agrees with its C reference, run under AddressSanitizer and UBSan, and each injected fault is reported.",
       "lines": {
-        "Assay.Kat.Differential.checkScheme": 271
+        "Assay.Kat.Differential.checkScheme": 273
       },
       "surface": {
-        "Assay.Kat.Differential.checkScheme": "Tested: a toy model agrees with itself and with its C version through the driver, built with AddressSanitizer and UBSan, and each injected fault (wrong key, wrong signature, a model or a reference that accepts everything, a reference that crashes, an unknown parameter set) is reported, in `lake exe kat_selftest`"
+        "Assay.Kat.Differential.checkScheme": "Tested: a toy model agrees with itself (also declared signature first) and with its C version through the driver, built with AddressSanitizer and UBSan, and each injected fault (wrong key, wrong signature, a model or a reference that accepts everything, a reference in the other signed-message layout, a reference that crashes, an unknown parameter set) is reported, in `lake exe kat_selftest`"
       }
     },
     "security-level": {
@@ -267,7 +267,7 @@
       ],
       "statement": "EUF-CMA bound in the random-oracle model for multi-key signatures with canonical-form commitments and fixed-weight challenges, with challenge term 1 / (C(t, w) · n^w). It bounds forgery by the multi-target problem modulo the second action; security is under the assumption that this problem is hard for the key distribution.",
       "lines": {
-        "Assay.mkCanonSignatureSparse_euf_cma_bound": 621
+        "Assay.mkCanonSignatureSparse_euf_cma_bound": 862
       },
       "surface": {
         "Assay.mkCanonSignatureSparse_euf_cma_bound": "Proved (a bound on the multi-target problem modulo `H`)"
@@ -380,7 +380,7 @@
       ],
       "statement": "The generic VOLE-in-the-head proof of polynomial constraints is complete, in the ideal-VOLE model.",
       "lines": {
-        "Assay.Vole.accepts_honest": 191
+        "Assay.Vole.accepts_honest": 249
       },
       "surface": {
         "Assay.Vole.accepts_honest": "Proved"
@@ -479,10 +479,10 @@
       ],
       "statement": "The moduli of AES’s field F_{2^8} and of the F_{2^128}, F_{2^192}, F_{2^256} that FAEST and SDitH use are irreducible.",
       "lines": {
-        "Assay.BinaryField.irreducible_field8": 54,
-        "Assay.BinaryField.irreducible_field128": 86,
-        "Assay.BinaryField.irreducible_field192": 129,
-        "Assay.BinaryField.irreducible_field256": 189
+        "Assay.BinaryField.irreducible_field8": 89,
+        "Assay.BinaryField.irreducible_field128": 121,
+        "Assay.BinaryField.irreducible_field192": 164,
+        "Assay.BinaryField.irreducible_field256": 224
       },
       "surface": {
         "Assay.BinaryField.irreducible_field8": "Proved",
@@ -541,8 +541,8 @@
         "Assay.gaSignatureFixedWeight_euf_cma_bound": "Proved (a bound; see above)"
       },
       "lines": {
-        "Assay.gaSignature_euf_cma_bound": 119,
-        "Assay.gaSignatureFixedWeight_euf_cma_bound": 176
+        "Assay.gaSignature_euf_cma_bound": 163,
+        "Assay.gaSignatureFixedWeight_euf_cma_bound": 245
       }
     },
     "binary-field-arith": {
@@ -564,11 +564,227 @@
         "Assay.BinaryField.nonempty_algEquiv_galoisField": "Proved"
       },
       "lines": {
-        "Assay.toPoly_clmul": 179,
-        "Assay.BinaryField.toPoly_reduce": 318,
-        "Assay.BinaryField.toPoly_mul": 328,
-        "Assay.BinaryField.elem_mul": 411,
-        "Assay.BinaryField.nonempty_algEquiv_galoisField": 605
+        "Assay.toPoly_clmul": 196,
+        "Assay.BinaryField.toPoly_reduce": 341,
+        "Assay.BinaryField.toPoly_mul": 351,
+        "Assay.BinaryField.elem_mul": 571,
+        "Assay.BinaryField.nonempty_algEquiv_galoisField": 793
+      }
+    },
+    "mq-polar": {
+      "status": "proved",
+      "module": "Assay/Multivariate/Quadratic.lean",
+      "declarations": [
+        "Assay.Multivariate.QuadSystem.eval_add"
+      ],
+      "statement": "For a system $P$ of quadratic forms over a commutative ring, $P(x + y) = P(x) + P(y) + P′(x, y)$, where the polar form $P′$ is given by the matrices $A_k + A_k^T$.",
+      "surface": {
+        "Assay.Multivariate.QuadSystem.eval_add": "Proved"
+      },
+      "lines": {
+        "Assay.Multivariate.QuadSystem.eval_add": 60
+      }
+    },
+    "oil-space": {
+      "status": "proved",
+      "module": "Assay/Multivariate/Quadratic.lean",
+      "declarations": [
+        "Assay.Multivariate.QuadSystem.polar_eq_zero_of_mem",
+        "Assay.Multivariate.QuadSystem.eval_add_of_mem"
+      ],
+      "statement": "If $P$ vanishes on a subspace $O$, then $P′$ vanishes on pairs of vectors of $O$, and $P(x + o) = P(x) + P′(x, o)$ for every $x$ and every $o$ in $O$.",
+      "surface": {
+        "Assay.Multivariate.QuadSystem.polar_eq_zero_of_mem": "Proved",
+        "Assay.Multivariate.QuadSystem.eval_add_of_mem": "Proved"
+      },
+      "lines": {
+        "Assay.Multivariate.QuadSystem.polar_eq_zero_of_mem": 107,
+        "Assay.Multivariate.QuadSystem.eval_add_of_mem": 115
+      }
+    },
+    "ov-trapdoor": {
+      "status": "proved",
+      "module": "Assay/Multivariate/Quadratic.lean",
+      "declarations": [
+        "Assay.Multivariate.QuadSystem.eval_add_of_polar"
+      ],
+      "statement": "If $P$ vanishes on $O$ and $o$ in $O$ solves the linear equations $P′(v, o) = t − P(v)$, then $P(v + o) = t$.",
+      "surface": {
+        "Assay.Multivariate.QuadSystem.eval_add_of_polar": "Proved"
+      },
+      "lines": {
+        "Assay.Multivariate.QuadSystem.eval_add_of_polar": 121
+      }
+    },
+    "upper-form": {
+      "status": "proved",
+      "module": "Assay/Multivariate/Quadratic.lean",
+      "declarations": [
+        "Assay.Multivariate.dotProduct_upper_mulVec"
+      ],
+      "statement": "A square matrix and its upper-triangular form define the same quadratic form.",
+      "surface": {
+        "Assay.Multivariate.dotProduct_upper_mulVec": "Proved"
+      },
+      "lines": {
+        "Assay.Multivariate.dotProduct_upper_mulVec": 140
+      }
+    },
+    "uov-public-vanishes": {
+      "status": "proved",
+      "module": "Assay/Multivariate/OilVinegar.lean",
+      "declarations": [
+        "Assay.Multivariate.publicSystem_vanishesOn"
+      ],
+      "statement": "In characteristic two, the public system with blocks $P_1$, $P_2$ and $P_3 = Upper(O^T P_1 O + O^T P_2)$ vanishes on the oil space, the vectors $(O y, y)$, for all $O$, $P_1$ and $P_2$.",
+      "surface": {
+        "Assay.Multivariate.publicSystem_vanishesOn": "Proved"
+      },
+      "lines": {
+        "Assay.Multivariate.publicSystem_vanishesOn": 79
+      }
+    },
+    "uov-signing-identity": {
+      "status": "proved",
+      "module": "Assay/Multivariate/OilVinegar.lean",
+      "declarations": [
+        "Assay.Multivariate.eval_signature_eq"
+      ],
+      "statement": "In characteristic two, if $y$ solves $(x_v^T S_k) y = t_k − x_v^T P_{1,k} x_v$ for every $k$, then the public system maps $(x_v + O y, y)$ to $t$.",
+      "surface": {
+        "Assay.Multivariate.eval_signature_eq": "Proved"
+      },
+      "lines": {
+        "Assay.Multivariate.eval_signature_eq": 122
+      }
+    },
+    "mayo-signing-identity": {
+      "status": "proved",
+      "module": "Assay/Multivariate/Whipped.lean",
+      "declarations": [
+        "Assay.Multivariate.whippedEval_add_linearTerm_signature_eq"
+      ],
+      "statement": "In characteristic two, if the oil parts solve the linear system of the whipped map, then the whipped map plus its linear term sends the signature points $(v_i + O x_i, x_i)$ to $t$.",
+      "surface": {
+        "Assay.Multivariate.whippedEval_add_linearTerm_signature_eq": "Proved"
+      },
+      "lines": {
+        "Assay.Multivariate.whippedEval_add_linearTerm_signature_eq": 205
+      }
+    },
+    "binary-field-sixteen": {
+      "status": "proved",
+      "module": "Assay/BinaryField/Moduli.lean",
+      "declarations": [
+        "Assay.BinaryField.irreducible_field4"
+      ],
+      "statement": "The modulus $x^4 + x + 1$ of the 16-element field of UOV and MAYO is irreducible over $F_2$.",
+      "surface": {
+        "Assay.BinaryField.irreducible_field4": "Proved"
+      },
+      "lines": {
+        "Assay.BinaryField.irreducible_field4": 58
+      }
+    },
+    "lwe-decrypt": {
+      "status": "proved",
+      "module": "Assay/Lattice/Lwe.lean",
+      "declarations": [
+        "Assay.Lattice.decode_encode_add",
+        "Assay.Lattice.LweCiphertext.decrypt_encrypt"
+      ],
+      "statement": "An LWE encryption of $m < p$ with noise $e$ decrypts to $m$ when $p(|e| + 1) + (p − 1)(q mod p) ≤ p ⌊q / (2p)⌋$. The threshold is sufficient, not exact.",
+      "surface": {
+        "Assay.Lattice.decode_encode_add": "Proved (a sufficient threshold, not the exact one)",
+        "Assay.Lattice.LweCiphertext.decrypt_encrypt": "Proved (a sufficient threshold, not the exact one)"
+      },
+      "lines": {
+        "Assay.Lattice.decode_encode_add": 158,
+        "Assay.Lattice.LweCiphertext.decrypt_encrypt": 270
+      }
+    },
+    "blind-rotation": {
+      "status": "proved",
+      "module": "Assay/Lattice/BlindRotation.lean",
+      "declarations": [
+        "Assay.Lattice.decode_sampleExtract_blindRotate"
+      ],
+      "statement": "After blind rotation and sample extraction, the sample decrypts to $m$ when the test polynomial’s entry at the rotation encodes $m$ and the accumulated noise is within the decryption threshold.",
+      "surface": {
+        "Assay.Lattice.decode_sampleExtract_blindRotate": "Proved"
+      },
+      "lines": {
+        "Assay.Lattice.decode_sampleExtract_blindRotate": 332
+      }
+    },
+    "rom-guess": {
+      "status": "proved",
+      "module": "Assay/RandomOracle/Embed.lean",
+      "declarations": [
+        "Assay.RandomOracle.prEvent_romImpl_withFinal_eq"
+      ],
+      "statement": "For a forger making at most $q$ random-oracle queries, the chance that its output wins against the oracle’s value there is exactly $q + 1$ times the chance that the reduction guesses the query it uses and wins against a uniform target.",
+      "surface": {
+        "Assay.RandomOracle.prEvent_romImpl_withFinal_eq": "Proved"
+      },
+      "lines": {
+        "Assay.RandomOracle.prEvent_romImpl_withFinal_eq": 324
+      }
+    },
+    "rom-programming": {
+      "status": "proved",
+      "module": "Assay/RandomOracle/Overlay.lean",
+      "declarations": [
+        "Assay.RandomOracle.signerGame_progSigner_le"
+      ],
+      "statement": "The chosen-message game with a signer that programs the random oracle is won at most as often as a no-message forger’s game, plus the chance that the forgery is accepted at a programmed input.",
+      "surface": {
+        "Assay.RandomOracle.signerGame_progSigner_le": "Proved"
+      },
+      "lines": {
+        "Assay.RandomOracle.signerGame_progSigner_le": 553
+      }
+    },
+    "rom-retry-salt": {
+      "status": "proved",
+      "module": "Assay/RandomOracle/RetrySalt.lean",
+      "declarations": [
+        "Assay.RandomOracle.cmaExperiment_retrySign_le"
+      ],
+      "statement": "For a signer that retries fresh salts, the chosen-message experiment is won at most as often as with the programming simulator, plus explicit salt-collision terms and $q_S$ times the distance $δ$ of one signature from the simulator’s.",
+      "surface": {
+        "Assay.RandomOracle.cmaExperiment_retrySign_le": "Proved"
+      },
+      "lines": {
+        "Assay.RandomOracle.cmaExperiment_retrySign_le": 1292
+      }
+    },
+    "sync-encoding": {
+      "status": "proved",
+      "module": "Assay/SyncEncoding.lean",
+      "declarations": [
+        "Assay.SyncEncoding.strongUnforgeableAdvantage_le_reduce"
+      ],
+      "statement": "If a stateful scheme’s keys and signatures encode another’s, and every signature it accepts encodes one the other accepts, then its strong-forgery advantage is at most a named adversary’s against the other.",
+      "surface": {
+        "Assay.SyncEncoding.strongUnforgeableAdvantage_le_reduce": "Proved"
+      },
+      "lines": {
+        "Assay.SyncEncoding.strongUnforgeableAdvantage_le_reduce": 171
+      }
+    },
+    "sync-hierarchy": {
+      "status": "proved",
+      "module": "Assay/SyncHierarchy.lean",
+      "declarations": [
+        "Assay.SyncHierarchy.strongUnforgeableAdvantage_le"
+      ],
+      "statement": "For a two-level stateful scheme with a deterministic outer signer and inner keys derived from uniform seeds, the strong-forgery advantage is at most the outer scheme’s plus, summed over the outer epochs, the inner scheme’s, each for a named reduction.",
+      "surface": {
+        "Assay.SyncHierarchy.strongUnforgeableAdvantage_le": "Proved"
+      },
+      "lines": {
+        "Assay.SyncHierarchy.strongUnforgeableAdvantage_le": 646
       }
     }
   }
