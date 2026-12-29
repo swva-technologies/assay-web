@@ -107,3 +107,11 @@ test('a source repository\'s table names modules by their full path', () => {
   const c = { status: 'proved', module: 'Ex/A.lean', declarations: ['Ex.a'], statement: 's' };
   assert.deepEqual(crossCheck(c, rows), { problems: [], surface: { 'Ex.a': 'Proved' } });
 });
+
+test('a table may head its second column File instead of Module', () => {
+  const files = parseApiSurface('| Declaration | File | Status |\n|---|---|---|\n| `polar_add` | `Assay/Multivariate/Quadratic.lean` | Proved |\n');
+  assert.equal(files.length, 1);
+  assert.deepEqual(files[0].names, ['polar_add']);
+  assert.equal(files[0].status, 'Proved');
+  assert.equal(parseApiSurface('| Functions | Module | What they compute | Status |\n|---|---|---|---|\n| `f` | `A.lean` | a sum | Proved |\n').length, 0, 'a table of another shape is not read');
+});

@@ -70,13 +70,14 @@ The how-it-works page is a map of Assay itself: each part with its goals and
 the verdict their evidence supports, its edges and layering checks read from
 Assay's source and CI at the pinned commit. SDitH and FAEST are maps of their
 building blocks, each following its version 3.0 specification; SLH-DSA follows
-FIPS 205, and LMS (with HSS) RFC 8554 and RFC 9858. All four pages are
+FIPS 205, LMS (with HSS) RFC 8554 and RFC 9858, UOV its version 3.0 and MAYO its
+round-3 specification. All six pages are
 picture-led throughout: the scheme as a story in a few acts, its keys and a
 signature drawn to scale for any parameter set, and a figure
 for every block. The page of Assay tells how a scheme is checked in pictures
 and has a figure for every part. "Start here" explains signatures for a
 reader with no background. Shared concepts (group actions, Fiat–Shamir, seed
-trees, hash chains, Merkle trees and more) have pages with a one-sentence lead and a
+trees, hash chains, Merkle trees, oil and vinegar and more) have pages with a one-sentence lead and a
 picture for every section, some with figures to try. The plan for the full app is
 [`docs/planning/PLAN_2026-12_ASSAY_WEB.md`](docs/planning/PLAN_2026-12_ASSAY_WEB.md).
 

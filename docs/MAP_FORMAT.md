@@ -259,6 +259,13 @@ by verdict, such as "1 proved, 1 checked". It never gets a single mark.
 | `slhdsa-secret-key-size` | FIPS 205 §9.1: 4n bytes; equal to `sk` | `set`, `n`, `sk` |
 | `slhdsa-signature-size` | FIPS 205 §7, §8, §9.2: n(1 + k(1 + a) + h + d(2n + 3)) bytes; equal to `sig` | `set`, `n`, `h`, `d`, `a`, `k`, `sig` |
 | `slhdsa-digest-size` | FIPS 205 §9.2: ⌈ka/8⌉ + ⌈(h − h/d)/8⌉ + ⌈h/(8d)⌉ bytes; equal to `m` | `set`, `h`, `d`, `a`, `k`, `m` |
+| `uov-public-key-size` | UOV v3.0 §3.3: 16 + m · m(m + 1)/2 · log₂(q)/8 bytes (the compressed key); equal to `cpk` | `set`, `n`, `m`, `q`, `cpk` |
+| `uov-expanded-public-key-size` | UOV v3.0 §3.3: m · n(n + 1)/2 · log₂(q)/8 bytes; equal to `epk` | `set`, `n`, `m`, `q`, `epk` |
+| `uov-expanded-secret-key-size` | UOV v3.0 §3.3: 32 + (vm + m · v(v + 1)/2 + m²v) · log₂(q)/8 bytes, v = n − m; equal to `esk` | `set`, `n`, `m`, `q`, `esk` |
+| `uov-signature-size` | UOV v3.0 §3.3: n · log₂(q)/8 + 16 bytes; equal to `sig` | `set`, `n`, `m`, `q`, `sig` |
+| `mayo-public-key-size` | MAYO round 3 §2.1.1: 16 + m · o(o + 1)/4 bytes; equal to `pk` | `set`, `n`, `m`, `o`, `k`, `salt`, `pk` |
+| `mayo-signature-size` | MAYO round 3 §2.1.1: ⌈nk/2⌉ + `salt` bytes; equal to `sig` | `set`, `n`, `m`, `o`, `k`, `salt`, `sig` |
+| `mayo-shape` | MAYO round 3 §2.1.1: ko ≥ m, k(k + 1)/2 ≤ m, n − o ≥ m and k < n − o | `set`, `n`, `m`, `o`, `k`, `salt` |
 
 A size check may also give `parts(row)`: the pieces its size is the sum of,
 each `{ key, bits }`, in the order they are encoded. The anatomy draws them.

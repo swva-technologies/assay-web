@@ -1,0 +1,471 @@
+{
+  "schema": "assay-web/concept@1",
+  "id": "oil-and-vinegar",
+  "order": 10,
+  "title": "Oil and vinegar",
+  "icon": "curve",
+  "summary": "Quadratic equations are hard to solve in general. Split the unknowns into two kinds in secret, and they become easy for whoever knows the split.",
+  "references": {
+    "uov": {
+      "label": "UOV v3.0",
+      "title": "UOV: Unbalanced Oil and Vinegar, specification (round 3)",
+      "version": "3.0",
+      "date": "2026-08-30",
+      "url": "https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/UOV_Specification_R3.pdf"
+    },
+    "mayo": {
+      "label": "MAYO round 3",
+      "title": "MAYO, specification (round 3)",
+      "version": "round 3",
+      "date": "2026-08-31",
+      "url": "https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/mayo_specification.pdf"
+    },
+    "ks": {
+      "label": "Kipnis–Shamir, 1998",
+      "title": "Cryptanalysis of the Oil and Vinegar Signature Scheme (CRYPTO ’98)",
+      "date": "1998",
+      "url": "https://doi.org/10.1007/BFb0055733"
+    },
+    "kpg": {
+      "label": "Kipnis–Patarin–Goubin, 1999",
+      "title": "Unbalanced Oil and Vinegar Signature Schemes (EUROCRYPT ’99)",
+      "date": "1999",
+      "url": "https://doi.org/10.1007/3-540-48910-X_15"
+    }
+  },
+  "intro": "UOV and MAYO share one trapdoor. This page builds it from two small formulas, with numbers you can check by hand, and ends with the short public keys both schemes use.",
+  "sections": [
+    {
+      "id": "equations",
+      "title": "Systems of quadratic equations",
+      "status": "written",
+      "lead": "Putting numbers into quadratic formulas is easy. Finding numbers that give chosen results is believed to be hard.",
+      "figure": {
+        "type": "scene",
+        "title": "Easy one way, believed hard the other",
+        "description": "Numbers go into quadratic formulas and results come out, which is easy. Going from chosen results back to numbers is believed to be hard when there are many formulas and unknowns.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "grid",
+                "label": "numbers",
+                "sub": "x₁, …, xₙ"
+              }
+            ],
+            "flow": false
+          },
+          {
+            "step": {
+              "icon": "curve",
+              "label": "↓ easy: compute",
+              "lines": [
+                "m quadratic formulas"
+              ]
+            },
+            "flow": false
+          },
+          {
+            "items": [
+              {
+                "icon": "stamp",
+                "label": "results",
+                "sub": "t₁, …, tₘ",
+                "role": "public"
+              }
+            ],
+            "flow": false
+          },
+          {
+            "step": {
+              "icon": "mountain",
+              "label": "↑ believed hard",
+              "lines": [
+                "for large n and m"
+              ]
+            },
+            "flow": false
+          }
+        ]
+      },
+      "figureCaption": "A signature scheme can use this: the message fixes the results, and the signature is a list of numbers that gives them.",
+      "plain": [
+        "A quadratic formula adds up products of two unknowns, such as $x_1^2 + 3 x_1 x_2 + 2 x_2 x_4$. Given the unknowns, a computer evaluates many such formulas at once. All arithmetic is in a small finite field, where numbers wrap around, so there is no “getting closer” to a solution.",
+        "Linear equations, with no products, are easy: school algebra solves them, however many there are. The products are what makes the difference."
+      ],
+      "precise": [
+        "Over a field with $q$ elements, the map is $P : F_q^n → F_q^m$ with $P(x)_k = x^T A_k x$. The *MQ problem* asks for an $x$ with a given value of $P$. It is NP-complete, which is a statement about the worst case; for keys, what matters is random instances, and that those are hard is an assumption.",
+        "Two points interact through the *polar form* $P′(x, y) = P(x + y) − P(x) − P(y)$, which is linear in $x$ and in $y$ and has the matrices $A_k + A_k^T$."
+      ],
+      "specRef": "[uov] §2.2; [mayo] §1",
+      "claims": [
+        "mq-polar"
+      ]
+    },
+    {
+      "id": "split",
+      "title": "Two kinds of unknowns",
+      "status": "written",
+      "lead": "Call some unknowns *vinegar* and the others *oil*, and never multiply oil by oil.",
+      "figure": {
+        "type": "matrix",
+        "title": "Which products may appear",
+        "description": "A table of products of two vinegar unknowns v₁, v₂ and two oil unknowns o₁, o₂. Vinegar times vinegar and vinegar times oil may appear. The oil times oil corner is empty.",
+        "rows": [
+          [
+            "✓",
+            "✓",
+            "✓",
+            "✓"
+          ],
+          [
+            "",
+            "✓",
+            "✓",
+            "✓"
+          ],
+          [
+            "",
+            "",
+            "0",
+            "0"
+          ],
+          [
+            "",
+            "",
+            "",
+            "0"
+          ]
+        ],
+        "rowLabels": [
+          "v₁",
+          "v₂",
+          "o₁",
+          "o₂"
+        ],
+        "colLabels": [
+          "v₁",
+          "v₂",
+          "o₁",
+          "o₂"
+        ],
+        "regions": [
+          {
+            "rows": [
+              2,
+              3
+            ],
+            "cols": [
+              2,
+              3
+            ],
+            "role": "secret"
+          }
+        ],
+        "brackets": [
+          {
+            "cols": [
+              0,
+              1
+            ],
+            "label": "vinegar"
+          },
+          {
+            "cols": [
+              2,
+              3
+            ],
+            "label": "oil"
+          }
+        ]
+      },
+      "figureCaption": "✓ marks a product a formula may use. The oil corner is always zero: like salad dressing, the oil does not mix with itself here.",
+      "plain": [
+        "Here are two formulas of this shape, with all arithmetic modulo 7: $A = v_1^2 + 3 v_1 v_2 + v_1 o_1 + 2 v_2 o_2$ and $B = v_2^2 + v_2 o_1 + v_1 o_2$.",
+        "Every product with an oil unknown also has a vinegar unknown in it. So once the vinegar unknowns are numbers, no product of unknowns is left."
+      ],
+      "precise": [
+        "With $v$ vinegar and $o$ oil variables, $n = v + o$, and each matrix $A_k$ has a zero $o × o$ block for the oil variables. In UOV $o = m$, one oil variable per equation; in MAYO $o$ is smaller than $m$."
+      ],
+      "specRef": "[uov] §2.3; [kpg]"
+    },
+    {
+      "id": "solve",
+      "title": "Fix the vinegar, solve for the oil",
+      "status": "written",
+      "lead": "Choose the vinegar at random. What remains is a linear system for the oil.",
+      "figure": {
+        "type": "scene",
+        "title": "Hitting the target 3, 5",
+        "description": "The target is 3 for the first formula and 5 for the second, modulo 7. With both vinegar unknowns set to 1, the formulas become 4 plus o₁ plus 2 o₂ and 1 plus o₁ plus o₂. The solution is o₁ equal to 2 and o₂ equal to 2.",
+        "rows": [
+          {
+            "items": [
+              {
+                "glyph": "t",
+                "label": "target",
+                "sub": "A = 3, B = 5",
+                "role": "public"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "dice",
+              "label": "set v₁ = 1, v₂ = 1",
+              "lines": [
+                "at random"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "line",
+              "label": "two linear equations",
+              "lines": [
+                "4 + o₁ + 2o₂ = 3",
+                "1 + o₁ + o₂ = 5"
+              ]
+            }
+          },
+          {
+            "step": {
+              "icon": "check",
+              "label": "o₁ = 2, o₂ = 2",
+              "lines": [
+                "A = 10 = 3, B = 5 (mod 7)"
+              ],
+              "role": "proof"
+            }
+          }
+        ]
+      },
+      "figureCaption": "The toy formulas above, solved for the target $A = 3$, $B = 5$. All numbers are modulo 7, so 10 counts as 3.",
+      "plain": [
+        "To reach the target $A = 3$, $B = 5$, set $v_1 = v_2 = 1$. The formulas turn into $4 + o_1 + 2 o_2 = 3$ and $1 + o_1 + o_2 = 5$, which give $o_1 = 2$ and $o_2 = 2$.",
+        "Now and then the linear equations have no solution. With $v_1 = 1$, $v_2 = 2$ they read $o_1 + 4 o_2 = 3$ and $2 o_1 + o_2 = 1$, and twice the first contradicts the second. Then the signer draws new vinegar and tries again."
+      ],
+      "precise": [
+        "If $P$ vanishes on a subspace $O$, then $P(v + o) = P(v) + P′(v, o)$ for $o$ in $O$. For a target $t$, fix $v$ and solve $P′(v, o) = t − P(v)$, which is linear in $o$; any solution gives $P(v + o) = t$. With $m$ equations and $m$ oil variables, a random square system is solvable for every target with probability about $1 − 1/q$."
+      ],
+      "specRef": "[uov] §2.3, §3.1; [mayo] §1",
+      "claims": [
+        "oil-space",
+        "ov-trapdoor"
+      ]
+    },
+    {
+      "id": "hide",
+      "title": "Hide the split",
+      "status": "written",
+      "lead": "Mix the unknowns before publishing. The formulas still have the split, but it no longer shows.",
+      "figure": {
+        "type": "scene",
+        "title": "The same formulas, mixed",
+        "description": "The signer knows formulas whose oil corner is zero. A secret change of the unknowns mixes oil into vinegar and gives the public formulas, in which every product appears to be possible. The secret subspace, on which the formulas are zero, stays with the signer.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "curve",
+                "label": "formulas",
+                "sub": "oil corner 0",
+                "role": "secret"
+              },
+              {
+                "icon": "key",
+                "label": "mixing",
+                "sub": "a matrix O",
+                "role": "secret"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "repeat",
+              "label": "mix the unknowns",
+              "lines": [
+                "x = (v + O·o, o)"
+              ]
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "curve",
+                "label": "public formulas",
+                "sub": "split not visible",
+                "role": "public"
+              }
+            ]
+          }
+        ]
+      },
+      "figureCaption": "Knowing the matrix $O$ is knowing where the public formulas are zero: at all points $(O y, y)$.",
+      "plain": [
+        "The public key is the formulas written in new unknowns: $x_1 = v_1 + o_1$, $x_2 = v_2 + o_2$, $x_3 = o_1$, $x_4 = o_2$. The second toy formula becomes $x_2^2 + x_1 x_4 + x_2 x_3 + 5 x_2 x_4 + 5 x_3 x_4 + x_4^2$, and now a product of $x_3$ and $x_4$ is there.",
+        "The solution above becomes the point $(3, 3, 2, 2)$. Anyone can put it into the public formulas and get 3 and 5 modulo 7. Finding such a point without knowing the split means solving quadratic equations."
+      ],
+      "precise": [
+        "The trapdoor is the *oil space* $\\{(O y, y)\\}$, the column space of the matrix $O$ stacked on the identity, on which every public form is zero. It is a subspace of dimension $o$ in a space of dimension $n$. In the toy, $O$ is the $2 × 2$ identity matrix."
+      ],
+      "specRef": "[uov] §3.1; [mayo] §2.1.5"
+    },
+    {
+      "id": "compact",
+      "title": "A short public key",
+      "status": "written",
+      "lead": "Most of the public formulas can be grown from a short seed. Only the oil corner has to be stored.",
+      "figure": {
+        "type": "matrix",
+        "title": "One public formula in three blocks",
+        "description": "The upper-triangular matrix of one public formula. The vinegar block P₁ and the mixed block P₂ come from a public seed. Only the oil block P₃ is stored in the public key.",
+        "rows": [
+          [
+            "P₁",
+            "P₁",
+            "P₁",
+            "P₂",
+            "P₂"
+          ],
+          [
+            "",
+            "P₁",
+            "P₁",
+            "P₂",
+            "P₂"
+          ],
+          [
+            "",
+            "",
+            "P₁",
+            "P₂",
+            "P₂"
+          ],
+          [
+            "",
+            "",
+            "",
+            "P₃",
+            "P₃"
+          ],
+          [
+            "",
+            "",
+            "",
+            "",
+            "P₃"
+          ]
+        ],
+        "regions": [
+          {
+            "rows": [
+              0,
+              2
+            ],
+            "cols": [
+              0,
+              4
+            ],
+            "role": "hash"
+          },
+          {
+            "rows": [
+              3,
+              4
+            ],
+            "cols": [
+              3,
+              4
+            ],
+            "role": "public"
+          }
+        ],
+        "brackets": [
+          {
+            "cols": [
+              0,
+              2
+            ],
+            "label": "vinegar"
+          },
+          {
+            "cols": [
+              3,
+              4
+            ],
+            "label": "oil"
+          }
+        ]
+      },
+      "figureCaption": "$P_1$ and $P_2$ are expanded from a public seed; $P_3$ is computed from them and the secret matrix $O$, and stored.",
+      "plain": [
+        "Key generation can go backwards. Draw the vinegar part and the mixed part of each formula from a public seed, then choose the oil corner so that the formula is zero on the secret subspace. There is exactly one way to do that.",
+        "So the public key is a seed and the oil corners. The fewer oil unknowns, the smaller the corners, and that is what MAYO exploits."
+      ],
+      "precise": [
+        "Each form has the upper-triangular matrix with blocks $P_1$, $P_2$ and $P_3 = Upper(−O^T P_1 O − O^T P_2)$; in characteristic two the signs vanish. The stored part is $m · o(o + 1)/2$ field elements. Signing uses $S = (P_1 + P_1^T) O + P_2$: the linear system for $x$ has the rows $v^T S_k$."
+      ],
+      "specRef": "[uov] §3.1, §3.2.3; [mayo] §2.1.5",
+      "claims": [
+        "upper-form",
+        "uov-public-vanishes",
+        "uov-signing-identity"
+      ]
+    },
+    {
+      "id": "unbalanced",
+      "title": "Why unbalanced",
+      "status": "written",
+      "lead": "With as many vinegar as oil unknowns the secret split can be found fast. More vinegar keeps it hidden from the known attacks.",
+      "figure": {
+        "type": "scene",
+        "title": "Balanced and unbalanced",
+        "description": "With equally many oil and vinegar unknowns, a 1998 attack finds the secret subspace quickly. With clearly more vinegar than oil, the cost of that attack grows exponentially.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "cross",
+                "label": "n = 2m",
+                "sub": "found quickly"
+              },
+              {
+                "icon": "lock",
+                "label": "n > 2m",
+                "sub": "cost qⁿ⁻²ᵐ",
+                "role": "public"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "people",
+              "label": "decades of attacks",
+              "lines": [
+                "parameters chosen against them"
+              ]
+            }
+          }
+        ]
+      },
+      "figureCaption": "The cost of the Kipnis–Shamir attack is about $q^{n − 2m}$ steps. Other attacks set the parameters today.",
+      "plain": [
+        "The first version, from 1997, had equal numbers of oil and vinegar unknowns. A year later Kipnis and Shamir showed how to find the oil space efficiently. The repair, *unbalanced* oil and vinegar, uses more vinegar and has stood since 1999.",
+        "Attacks kept improving: the round-3 parameters of UOV and MAYO were changed after the *wedge attack*, published in 2025. That the public formulas are hard to invert is an assumption, supported by the failure of these attacks and not by a theorem."
+      ],
+      "precise": [
+        "For $n = 2m$ the oil space is found in polynomial time; for $n > 2m$ the attack takes about $q^{n−2m}$ times a polynomial factor. The specifications also estimate direct system solving, collision, intersection, MinRank, reconciliation and wedge attacks, and take the cheapest."
+      ],
+      "specRef": "[ks]; [kpg]; [uov] §2.3, §4; [mayo] §5.4"
+    }
+  ],
+  "limits": [
+    "The toy formulas are far too small to hide anything: real parameter sets have between 86 and 259 unknowns.",
+    "The cited theorems are identities about the trapdoor. They say that the signer’s method works, not that finding the oil space or a preimage is hard."
+  ],
+  "provenance": {
+    "author": "Assay web app maintainers (first draft, for review)"
+  }
+}

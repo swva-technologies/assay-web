@@ -139,14 +139,14 @@
 </svg>
             </div>
             <ul class="legend" aria-label="Colours in this figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-hash"></span>hashing and randomness</li></ul>
-            <figcaption>The schemes on this site rest on error-correcting codes, on block ciphers such as AES, and on hash functions.</figcaption>
+            <figcaption>The schemes on this site rest on error-correcting codes, on block ciphers such as AES, on hash functions, and on systems of quadratic equations.</figcaption>
           </figure>
         </div>
       </section>
 
       <section id="ideas" aria-labelledby="ideas-heading">
         <h2 id="ideas-heading"><span class="step-n">3</span> Three ideas behind these schemes</h2>
-        <p>Three ideas carry the schemes on this site: a hash, a commitment and a challenge. How they are put together makes two families.</p>
+        <p>Three ideas carry the schemes on this site: a hash, a commitment and a challenge. How they are put together, with one more ingredient, makes three families.</p>
         <div class="grid grid-3 primer-ideas">
           <div class="card">
             <h3><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-hash"/></svg> A hash</h3>
@@ -247,6 +247,7 @@
         <ul>
           <li><strong>Proofs of knowledge.</strong> The signer proves that it knows the secret key without showing it: it commits, the hash asks, and it answers. <a href="schemes/sdith.html">SDitH</a> and <a href="schemes/faest.html">FAEST</a> work this way.</li>
           <li><strong>Hash-based signatures.</strong> The public key is a commitment, by hashing, to a large store of secrets. The hash of the message says which of them to reveal. <a href="schemes/slh-dsa.html">SLH-DSA</a> and <a href="schemes/lms.html">LMS</a> work this way, from <a href="concepts/hash-chains.html">hash chains</a> and <a href="concepts/merkle-trees.html">Merkle trees</a>.</li>
+          <li><strong>Trapdoor signatures.</strong> The extra ingredient is a <em>trapdoor</em>: equations that anyone can check, but that only the person who built them can solve. The hash of the message says which values to reach, and a solution is the signature. <a href="schemes/uov.html">UOV</a> and <a href="schemes/mayo.html">MAYO</a> work this way, from <a href="concepts/oil-and-vinegar.html">oil and vinegar</a>.</li>
         </ul>
       </section>
 
@@ -287,7 +288,7 @@
   </main>
   <footer class="site-footer">
     <div class="container">
-      <p>An explainer for <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="https://github.com/swva-technologies/assay/tree/c7177970860fec49499cc9cbac7764fad8b4331d" rel="noopener noreferrer"><code>c717797</code></a>, from published sources only.</p>
+      <p>An explainer for <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a>, from published sources only.</p>
       <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
     </div>
   </footer>

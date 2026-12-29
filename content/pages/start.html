@@ -27,13 +27,13 @@
           <p>A <em>post-quantum</em> scheme rests on a different kind of problem, for which no fast algorithm is known, quantum or not. That is a statement about what is known. No scheme on this site, and no scheme in use anywhere, comes with a proof that its problem is hard.</p>
         </div>
         <div class="primer-picture">
-          <!-- figure:start/quantum The schemes on this site rest on error-correcting codes, on block ciphers such as AES, and on hash functions. -->
+          <!-- figure:start/quantum The schemes on this site rest on error-correcting codes, on block ciphers such as AES, on hash functions, and on systems of quadratic equations. -->
         </div>
       </section>
 
       <section id="ideas" aria-labelledby="ideas-heading">
         <h2 id="ideas-heading"><span class="step-n">3</span> Three ideas behind these schemes</h2>
-        <p>Three ideas carry the schemes on this site: a hash, a commitment and a challenge. How they are put together makes two families.</p>
+        <p>Three ideas carry the schemes on this site: a hash, a commitment and a challenge. How they are put together, with one more ingredient, makes three families.</p>
         <div class="grid grid-3 primer-ideas">
           <div class="card">
             <h3><!-- icon:hash --> A hash</h3>
@@ -56,6 +56,7 @@
         <ul>
           <li><strong>Proofs of knowledge.</strong> The signer proves that it knows the secret key without showing it: it commits, the hash asks, and it answers. <a href="schemes/sdith.html">SDitH</a> and <a href="schemes/faest.html">FAEST</a> work this way.</li>
           <li><strong>Hash-based signatures.</strong> The public key is a commitment, by hashing, to a large store of secrets. The hash of the message says which of them to reveal. <a href="schemes/slh-dsa.html">SLH-DSA</a> and <a href="schemes/lms.html">LMS</a> work this way, from <a href="concepts/hash-chains.html">hash chains</a> and <a href="concepts/merkle-trees.html">Merkle trees</a>.</li>
+          <li><strong>Trapdoor signatures.</strong> The extra ingredient is a <em>trapdoor</em>: equations that anyone can check, but that only the person who built them can solve. The hash of the message says which values to reach, and a solution is the signature. <a href="schemes/uov.html">UOV</a> and <a href="schemes/mayo.html">MAYO</a> work this way, from <a href="concepts/oil-and-vinegar.html">oil and vinegar</a>.</li>
         </ul>
       </section>
 

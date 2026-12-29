@@ -179,3 +179,44 @@ test('SLH-DSA: Table 2 of FIPS 205, and hand counts', async () => {
   assert.equal(runCheck('slhdsa-digest-size', change({ m: 31 })).meets, false);
   assert.throws(() => runCheck('slhdsa-signature-size', change({ d: 8 })), /divide/);
 });
+
+test('UOV: Table 4 of the specification, and hand counts', async () => {
+  const uov = JSON.parse(await readFile(new URL('../../content/maps/uov.json', import.meta.url), 'utf8'));
+  for (const id of ['uov-public-key-size', 'uov-expanded-public-key-size', 'uov-expanded-secret-key-size', 'uov-signature-size']) {
+    const r = runCheck(id, uov.parameters);
+    assert.equal(r.meets, true, id);
+    assert.equal(r.rows.length, 4, id);
+  }
+  const inBytes = (id, i) => Object.fromEntries(checkParts(id, uov.parameters)[i].parts.map((p) => [p.key, Number(p.bits) / 8]));
+  // uov-Ip by hand, one byte per element: 45 formulas; 74 vinegar unknowns,
+  // so P1 has 74 · 75 / 2 = 2775 entries, P2 has 74 · 45, P3 has 45 · 46 / 2.
+  assert.deepEqual(inBytes('uov-public-key-size', 0), { seed: 16, p3: 45 * 1035 });
+  assert.deepEqual(inBytes('uov-expanded-public-key-size', 0), { p1: 45 * 2775, p2: 45 * 3330, p3: 45 * 1035 });
+  assert.deepEqual(inBytes('uov-expanded-secret-key-size', 0), { seed: 32, oil: 3330, p1: 45 * 2775, s: 45 * 3330 });
+  assert.deepEqual(inBytes('uov-signature-size', 0), { vinegar: 74, oil: 45, salt: 16 });
+  // uov-Is packs two elements to a byte.
+  assert.deepEqual(inBytes('uov-signature-size', 1), { vinegar: 48, oil: 32, salt: 16 });
+  const change = (over) => ({ ...uov.parameters, rows: [{ ...uov.parameters.rows[0], ...over }] });
+  assert.equal(runCheck('uov-public-key-size', change({ cpk: 46592 })).meets, false);
+  assert.equal(runCheck('uov-signature-size', change({ sig: 134 })).meets, false);
+});
+
+test('MAYO: Table 2.1 of the specification, hand counts and the constraints of §2.1.1', async () => {
+  const mayo = JSON.parse(await readFile(new URL('../../content/maps/mayo.json', import.meta.url), 'utf8'));
+  for (const id of ['mayo-public-key-size', 'mayo-signature-size', 'mayo-shape']) {
+    const r = runCheck(id, mayo.parameters);
+    assert.equal(r.meets, true, id);
+    assert.equal(r.rows.length, 4, id);
+  }
+  const inBytes = (id, i) => Object.fromEntries(checkParts(id, mayo.parameters)[i].parts.map((p) => [p.key, Number(p.bits) / 8]));
+  // MAYO_2 by hand: 64 formulas of 13 · 14 / 2 = 91 half-bytes; five points
+  // of 86 half-bytes.
+  assert.deepEqual(inBytes('mayo-public-key-size', 1), { seed: 16, p3: 64 * 91 / 2 });
+  assert.deepEqual(inBytes('mayo-signature-size', 1), { points: 215, salt: 24 });
+  const change = (over) => ({ ...mayo.parameters, rows: [{ ...mayo.parameters.rows[1], ...over }] });
+  assert.equal(runCheck('mayo-public-key-size', change({ pk: 2929 })).meets, false);
+  assert.equal(runCheck('mayo-signature-size', change({ sig: 240 })).meets, false);
+  // Four points give 52 unknowns for 64 equations; 11 points need 66 matrices.
+  assert.equal(runCheck('mayo-shape', change({ k: 4 })).meets, false);
+  assert.equal(runCheck('mayo-shape', change({ k: 11 })).meets, false);
+});

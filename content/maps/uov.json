@@ -1,0 +1,2142 @@
+{
+  "schema": "assay-web/map@1",
+  "id": "uov",
+  "order": 6,
+  "title": "UOV",
+  "icon": "curve",
+  "subject": "scheme",
+  "family": "Multivariate signature with a trapdoor",
+  "summary": "A signature is a solution of quadratic equations. The signer built the equations with a secret weak spot, so for the signer they become linear.",
+  "scope": "Cited: the UOV model at a pinned commit, on all twelve instances, and Assay’s generic results. Known attacks are not checked.",
+  "standardisation": "Third-round candidate in NIST’s additional signatures process. This page follows the version 3.0 specification.",
+  "contentStatus": "complete",
+  "specification": {
+    "title": "UOV: Unbalanced Oil and Vinegar",
+    "version": "3.0",
+    "date": "2026-08-30",
+    "url": "https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/UOV_Specification_R3.pdf"
+  },
+  "provenance": {
+    "author": "Assay web app maintainers (first draft, for review)"
+  },
+  "overview": {
+    "text": [
+      "UOV signs by solving equations. The public key is a list of $m$ quadratic formulas in $n$ unknowns. A message is hashed to $m$ target values, and a signature is a list of $n$ numbers that gives those values. Checking takes only arithmetic; finding such numbers is believed to be hard.",
+      "The signer has an advantage: the formulas were built to be zero on a secret subspace. Knowing it, the signer turns the quadratic equations into linear ones, by the [oil-and-vinegar](../concepts/oil-and-vinegar.html) trapdoor of 1997 and 1999. Signatures are very short, 96 to 275 bytes, and public keys are large. [MAYO](mayo.html) is a variant with much smaller keys.",
+      "A Lean model of UOV, written on Assay, reproduces the 1,200 known-answer tests of the round-3 package, and its theorems are on the same definitions. Each block cites what that model proves or tests about it."
+    ]
+  },
+  "parameters": {
+    "caption": "From Table 4 of the specification. Each row is three variants with the same security: *classic* uses both expanded keys, *pkc* the compressed public key, and *pkc+skc* both compressed keys. Every salt has 16 bytes. The size columns, except the 32-byte seed, are recomputed on this page.",
+    "columns": [
+      {
+        "key": "set",
+        "label": "Parameter set"
+      },
+      {
+        "key": "category",
+        "label": "NIST category"
+      },
+      {
+        "key": "n",
+        "label": "n"
+      },
+      {
+        "key": "m",
+        "label": "m"
+      },
+      {
+        "key": "q",
+        "label": "q"
+      },
+      {
+        "key": "cpk",
+        "label": "Public key, compressed (bytes)"
+      },
+      {
+        "key": "epk",
+        "label": "Public key, expanded (bytes)"
+      },
+      {
+        "key": "csk",
+        "label": "Secret key, seed (bytes)"
+      },
+      {
+        "key": "esk",
+        "label": "Secret key, expanded (bytes)"
+      },
+      {
+        "key": "sig",
+        "label": "Signature (bytes)"
+      }
+    ],
+    "rows": [
+      {
+        "set": "uov-Ip",
+        "category": 1,
+        "n": 119,
+        "m": 45,
+        "q": 256,
+        "cpk": 46591,
+        "epk": 321300,
+        "csk": 32,
+        "esk": 278087,
+        "sig": 135
+      },
+      {
+        "set": "uov-Is",
+        "category": 1,
+        "n": 160,
+        "m": 64,
+        "q": 16,
+        "cpk": 66576,
+        "epk": 412160,
+        "csk": 32,
+        "esk": 348704,
+        "sig": 96
+      },
+      {
+        "set": "uov-III",
+        "category": 3,
+        "n": 193,
+        "m": 72,
+        "q": 256,
+        "cpk": 189232,
+        "epk": 1347912,
+        "csk": 32,
+        "esk": 1167440,
+        "sig": 209
+      },
+      {
+        "set": "uov-V",
+        "category": 5,
+        "n": 259,
+        "m": 96,
+        "q": 256,
+        "cpk": 446992,
+        "epk": 3232320,
+        "csk": 32,
+        "esk": 2801024,
+        "sig": 275
+      }
+    ]
+  },
+  "story": {
+    "intro": "UOV in four acts. Each step is one picture; the blocks named under a step are explained further down the page.",
+    "acts": [
+      {
+        "id": "keys",
+        "title": "Make keys",
+        "summary": "A short seed grows into a list of quadratic formulas that are all zero on one secret subspace.",
+        "steps": [
+          {
+            "title": "Draw one seed",
+            "text": "The signer draws 32 random bytes. They are the whole secret key in its short form; everything else is grown from them.",
+            "figure": {
+              "type": "scene",
+              "title": "What the seed grows into",
+              "description": "A 32-byte secret seed is expanded into a secret matrix O and a public seed.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "seed",
+                      "label": "secret seed",
+                      "sub": "32 bytes",
+                      "role": "secret"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "hash",
+                    "label": "expand it",
+                    "role": "hash"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "grid",
+                      "label": "matrix O",
+                      "sub": "the secret split",
+                      "role": "secret"
+                    },
+                    {
+                      "icon": "seed",
+                      "label": "public seed",
+                      "sub": "16 bytes",
+                      "role": "public"
+                    }
+                  ]
+                }
+              ]
+            },
+            "blocks": [
+              "keygen",
+              "seeds"
+            ]
+          },
+          {
+            "title": "Build formulas with a weak spot",
+            "text": "The public seed fixes most of each formula. The signer computes the rest so that every formula is zero on the secret subspace that $O$ describes. To everyone else the formulas look random.",
+            "analogy": "A lock cut with a hidden second keyhole. From the outside it looks like every other lock; only its maker knows where to push.",
+            "figure": {
+              "type": "scene",
+              "title": "One formula, completed",
+              "description": "The public seed gives the parts P₁ and P₂ of a formula. The secret matrix O and these parts give the last part, P₃, chosen so that the formula is zero on the secret subspace.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "dice",
+                      "label": "P₁ and P₂",
+                      "sub": "from the seed",
+                      "role": "hash"
+                    },
+                    {
+                      "icon": "grid",
+                      "label": "matrix O",
+                      "role": "secret"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "xor",
+                    "label": "compute P₃",
+                    "lines": [
+                      "zero on the secret subspace"
+                    ]
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "curve",
+                      "label": "a formula",
+                      "sub": "P₁, P₂, P₃",
+                      "role": "public"
+                    }
+                  ]
+                }
+              ]
+            },
+            "exact": [
+              "For uov-Ip there are $m = 45$ formulas in $n = 119$ unknowns over the field with 256 elements."
+            ],
+            "blocks": [
+              "public-map",
+              "oil-space"
+            ]
+          },
+          {
+            "title": "Publish the formulas",
+            "text": "The public key is the public seed and the parts $P_3$. Whoever has it can grow the rest of the formulas again.",
+            "figure": {
+              "type": "scene",
+              "title": "Who holds what after key generation",
+              "description": "The signer keeps the secret seed and sends the public seed and the parts P₃ to everyone.",
+              "columns": [
+                {
+                  "id": "signer",
+                  "label": "Signer",
+                  "role": "secret"
+                },
+                {
+                  "id": "anyone",
+                  "label": "Anyone",
+                  "role": "public"
+                }
+              ],
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "at": "signer",
+                      "icon": "seed",
+                      "label": "secret seed",
+                      "role": "secret"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "at": "signer",
+                    "label": "grow formulas",
+                    "lines": [
+                      "from the seed"
+                    ]
+                  }
+                },
+                {
+                  "send": {
+                    "from": "signer",
+                    "to": "anyone",
+                    "icon": "curve",
+                    "label": "public key",
+                    "sub": "seed and P₃",
+                    "role": "public"
+                  }
+                }
+              ]
+            },
+            "blocks": [
+              "keygen",
+              "public-map"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sign",
+        "title": "Sign",
+        "summary": "The message becomes a target. The signer fixes one part of the answer at random and solves linear equations for the rest.",
+        "steps": [
+          {
+            "title": "Hash the message to a target",
+            "text": "The message and a random salt are hashed to $m$ numbers. A valid signature must make the $m$ public formulas give exactly these.",
+            "figure": {
+              "type": "scene",
+              "title": "From a message to a target",
+              "description": "The message and a fresh random salt are hashed. The result is a list of target values, one for each public formula.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "document",
+                      "label": "message"
+                    },
+                    {
+                      "icon": "dice",
+                      "label": "salt",
+                      "sub": "16 bytes",
+                      "role": "hash"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "hash",
+                    "label": "hash",
+                    "role": "hash"
+                  }
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "stamp",
+                      "label": "target t",
+                      "sub": "one value each",
+                      "role": "public"
+                    }
+                  ]
+                }
+              ]
+            },
+            "blocks": [
+              "target"
+            ]
+          },
+          {
+            "title": "Fix the vinegar",
+            "text": "In the signer’s view the unknowns split into *vinegar* and *oil*, and no formula multiplies oil by oil. The signer picks values for all the vinegar. In every product, at least one factor is now a known number.",
+            "figure": {
+              "type": "scene",
+              "title": "Fixing part of the unknowns",
+              "description": "The unknowns are split into vinegar and oil. The vinegar unknowns get random values. What is left in the formulas is linear in the oil unknowns.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "dice",
+                      "label": "vinegar",
+                      "sub": "picked",
+                      "role": "hash"
+                    },
+                    {
+                      "icon": "question",
+                      "label": "oil",
+                      "sub": "unknown",
+                      "role": "secret"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "curve",
+                    "label": "the formulas",
+                    "lines": [
+                      "no oil × oil in them"
+                    ]
+                  }
+                },
+                {
+                  "step": {
+                    "icon": "line",
+                    "label": "linear in the oil"
+                  }
+                }
+              ]
+            },
+            "exact": [
+              "There are $v = n − m$ vinegar unknowns, 74 for uov-Ip, and $m$ oil unknowns."
+            ],
+            "blocks": [
+              "vinegar",
+              "oil-space"
+            ]
+          },
+          {
+            "title": "Solve for the oil",
+            "text": "What remains is $m$ linear equations in $m$ unknowns, which are easy to solve. If they happen to have no unique solution, the signer picks new vinegar and tries again.",
+            "figure": {
+              "type": "scene",
+              "title": "A toy with two equations",
+              "description": "A toy with two formulas, modulo 7. The target is 3 and 5. After fixing the vinegar, the equations are 4 plus o₁ plus 2 o₂ equals 3, and 1 plus o₁ plus o₂ equals 5. The solution is o₁ equal to 2 and o₂ equal to 2.",
+              "rows": [
+                {
+                  "step": {
+                    "icon": "line",
+                    "label": "two linear equations",
+                    "lines": [
+                      "4 + o₁ + 2o₂ = 3",
+                      "1 + o₁ + o₂ = 5"
+                    ]
+                  }
+                },
+                {
+                  "step": {
+                    "icon": "check",
+                    "label": "o₁ = 2, o₂ = 2",
+                    "lines": [
+                      "all numbers modulo 7"
+                    ],
+                    "role": "proof"
+                  }
+                }
+              ]
+            },
+            "exact": [
+              "A random choice fails with probability about $1/q$: 1 in 256, or 1 in 16 for uov-Is. The toy is worked out on the page on [oil and vinegar](../concepts/oil-and-vinegar.html)."
+            ],
+            "blocks": [
+              "linear-system"
+            ]
+          },
+          {
+            "title": "Mix and send",
+            "text": "The signer mixes oil into vinegar with the secret matrix, so that the split does not show, and sends the $n$ numbers with the salt.",
+            "figure": {
+              "type": "scene",
+              "title": "What the signature is",
+              "description": "The signer adds O times the oil to the vinegar, and sends the resulting numbers and the salt.",
+              "columns": [
+                {
+                  "id": "signer",
+                  "label": "Signer",
+                  "role": "secret"
+                },
+                {
+                  "id": "anyone",
+                  "label": "Anyone",
+                  "role": "public"
+                }
+              ],
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "at": "signer",
+                      "icon": "grid",
+                      "label": "v and x",
+                      "sub": "vinegar, oil",
+                      "role": "secret"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "at": "signer",
+                    "label": "mix with O",
+                    "lines": [
+                      "(v + O·x, x)"
+                    ]
+                  }
+                },
+                {
+                  "send": {
+                    "from": "signer",
+                    "to": "anyone",
+                    "icon": "envelope",
+                    "label": "signature",
+                    "sub": "numbers, salt",
+                    "role": "public"
+                  }
+                }
+              ]
+            },
+            "blocks": [
+              "sign",
+              "oil-space"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "verify",
+        "title": "Verify",
+        "summary": "The verifier puts the signature into the public formulas and compares the results with the hash of the message.",
+        "steps": [
+          {
+            "title": "Compute both sides and compare",
+            "text": "The verifier evaluates the public formulas at the numbers in the signature. Separately it hashes the message with the salt. The signature is accepted if the two lists are equal.",
+            "figure": {
+              "type": "scene",
+              "title": "The two sides of the check",
+              "description": "On one side, the signature’s numbers go into the public formulas. On the other, the message and the salt are hashed to the target. The two results must be equal.",
+              "rows": [
+                {
+                  "items": [
+                    {
+                      "icon": "envelope-open",
+                      "label": "signature",
+                      "role": "public"
+                    },
+                    {
+                      "icon": "document",
+                      "label": "message"
+                    }
+                  ]
+                },
+                {
+                  "items": [
+                    {
+                      "icon": "curve",
+                      "label": "formulas",
+                      "sub": "evaluate"
+                    },
+                    {
+                      "icon": "hash",
+                      "label": "hash",
+                      "sub": "with the salt",
+                      "role": "hash"
+                    }
+                  ]
+                },
+                {
+                  "step": {
+                    "icon": "equal",
+                    "label": "all m values equal?",
+                    "role": "proof"
+                  }
+                }
+              ]
+            },
+            "exact": [
+              "No secret is involved, and one evaluation is enough: there is no protocol to replay."
+            ],
+            "blocks": [
+              "verify",
+              "public-map",
+              "target"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "price",
+        "title": "The trade",
+        "summary": "Very short signatures for very long public keys. Three variants choose where the length is stored.",
+        "steps": [
+          {
+            "title": "Short signatures",
+            "text": "A signature is $n$ small numbers and a salt: 96 bytes in the shortest set, 275 in the largest.",
+            "figure": {
+              "type": "tape",
+              "title": "The four signature sizes",
+              "description": "Four signatures drawn to one scale: 135 bytes for uov-Ip, 96 for uov-Is, 209 for uov-III and 275 for uov-V. Each is the solution and a salt of 16 bytes.",
+              "unit": "byte",
+              "perRow": 64,
+              "strings": [
+                {
+                  "label": "uov-Ip",
+                  "parts": [
+                    {
+                      "label": "solution",
+                      "length": 119,
+                      "role": "public"
+                    },
+                    {
+                      "label": "salt",
+                      "length": 16,
+                      "role": "hash"
+                    }
+                  ]
+                },
+                {
+                  "label": "uov-Is",
+                  "parts": [
+                    {
+                      "label": "solution",
+                      "length": 80,
+                      "role": "public"
+                    },
+                    {
+                      "label": "salt",
+                      "length": 16,
+                      "role": "hash"
+                    }
+                  ]
+                },
+                {
+                  "label": "uov-III",
+                  "parts": [
+                    {
+                      "label": "solution",
+                      "length": 193,
+                      "role": "public"
+                    },
+                    {
+                      "label": "salt",
+                      "length": 16,
+                      "role": "hash"
+                    }
+                  ]
+                },
+                {
+                  "label": "uov-V",
+                  "parts": [
+                    {
+                      "label": "solution",
+                      "length": 259,
+                      "role": "public"
+                    },
+                    {
+                      "label": "salt",
+                      "length": 16,
+                      "role": "hash"
+                    }
+                  ]
+                }
+              ]
+            },
+            "blocks": [
+              "sign"
+            ]
+          },
+          {
+            "title": "Long public keys, in two forms",
+            "text": "The public key is long because it lists formulas. Kept in full it makes checking fast. Kept as a seed and the parts $P_3$ it is about seven times shorter, but the verifier must grow the rest first.",
+            "figure": {
+              "type": "tape",
+              "title": "One public key in its two forms",
+              "description": "The public key of uov-Ip, drawn to one scale: 46,591 bytes compressed, and 321,300 bytes expanded.",
+              "unit": "byte",
+              "perRow": 8192,
+              "strings": [
+                {
+                  "label": "Compressed",
+                  "parts": [
+                    {
+                      "label": "seed and P₃",
+                      "length": 46591,
+                      "role": "public"
+                    }
+                  ]
+                },
+                {
+                  "label": "Expanded",
+                  "parts": [
+                    {
+                      "label": "P₁, P₂ and P₃",
+                      "length": 321300,
+                      "role": "public"
+                    }
+                  ]
+                }
+              ]
+            },
+            "exact": [
+              "The variants *classic*, *pkc* and *pkc+skc* differ only in which keys are stored expanded. A signature made with one can be checked with another."
+            ],
+            "blocks": [
+              "public-map",
+              "seeds"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "anatomy": {
+    "intro": "Drawn to one scale: 8 KiB to a row. The public key is thousands of coefficients of formulas; next to it the signature is a dot at the end.",
+    "unit": "byte",
+    "perRow": 8192,
+    "strings": [
+      {
+        "id": "public-key",
+        "label": "Public key",
+        "check": "uov-public-key-size",
+        "parts": [
+          {
+            "key": "seed",
+            "label": "Public seed",
+            "text": "16 bytes that grow $P_1$ and $P_2$ of every formula",
+            "role": "hash",
+            "block": "seeds"
+          },
+          {
+            "key": "p3",
+            "label": "Oil blocks P₃",
+            "text": "$m(m + 1)/2$ coefficients for each of the $m$ formulas",
+            "role": "public",
+            "block": "public-map"
+          }
+        ]
+      },
+      {
+        "id": "signature",
+        "label": "Signature",
+        "check": "uov-signature-size",
+        "parts": [
+          {
+            "key": "vinegar",
+            "label": "Mixed vinegar",
+            "text": "$v + O x$, which is $n − m$ field elements",
+            "role": "public",
+            "block": "oil-space"
+          },
+          {
+            "key": "oil",
+            "label": "Oil",
+            "text": "the solution $x$ of the linear equations, $m$ field elements",
+            "role": "public",
+            "block": "linear-system"
+          },
+          {
+            "key": "salt",
+            "label": "Salt",
+            "text": "hashed with the message",
+            "role": "hash",
+            "block": "target"
+          }
+        ]
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "algorithms",
+      "title": "Algorithms"
+    },
+    {
+      "id": "trapdoor",
+      "title": "The trapdoor"
+    },
+    {
+      "id": "hashing",
+      "title": "Hashing and seeds"
+    },
+    {
+      "id": "security",
+      "title": "Security"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "keygen",
+      "title": "Key generation",
+      "kind": "algorithm",
+      "lane": "algorithms",
+      "order": 1,
+      "status": "written",
+      "purpose": "Grows a public list of quadratic formulas and the secret split from one 32-byte seed.",
+      "icon": "key",
+      "plain": [
+        "The secret seed gives a matrix $O$, which describes the secret subspace, and a public seed. The public seed gives most coefficients of the formulas. The remaining ones are computed so that every formula is zero on the secret subspace.",
+        "The secret key can be stored as the seed alone, or expanded so that signing is faster."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "From one seed to a key pair",
+        "description": "A 32-byte seed is expanded to the secret matrix O and a public seed. The public seed gives P₁ and P₂. From O, P₁ and P₂ the block P₃ is computed.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "seed",
+                "label": "secret seed",
+                "role": "secret"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "SHAKE256",
+              "lines": [
+                "gives O and a public seed"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "cipher",
+              "label": "AES-128, counter mode",
+              "lines": [
+                "grows P₁ and P₂"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "xor",
+              "label": "compute P₃",
+              "lines": [
+                "with the secret O"
+              ]
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "lock",
+                "label": "public key",
+                "sub": "seed and P₃",
+                "role": "public"
+              }
+            ]
+          }
+        ]
+      },
+      "precise": [
+        "$(seed_{pk}, O) = SHAKE256(seed_{sk})$ with $O ∈ F_q^{v×m}$; $\\{P^{(1)}_i, P^{(2)}_i\\}$ is AES-128 in counter mode under $seed_{pk}$; $P^{(3)}_i = Upper(−O^T P^{(1)}_i O − O^T P^{(2)}_i)$. The compressed keys are $cpk = (seed_{pk}, \\{P^{(3)}_i\\})$ and $csk = seed_{sk}$; the expanded secret key adds $O$, $P^{(1)}_i$ and $S_i = (P^{(1)}_i + P^{(1)T}_i) O + P^{(2)}_i$."
+      ],
+      "specRef": "UOV v3.0 §3.2.3 (Figure 2), §3.3",
+      "goals": [
+        {
+          "id": "pk-size",
+          "text": "The compressed public key has the size Table 4 lists.",
+          "check": "uov-public-key-size",
+          "establishedBy": [
+            "uov-sizes"
+          ]
+        },
+        {
+          "id": "sk-size",
+          "text": "The expanded secret key has the size Table 4 lists.",
+          "check": "uov-expanded-secret-key-size",
+          "establishedBy": [
+            "uov-sizes"
+          ]
+        },
+        {
+          "id": "kat",
+          "text": "Key generation reproduces the known-answer tests of all twelve instances.",
+          "establishedBy": [
+            "uov-keygen-kat"
+          ]
+        },
+        {
+          "id": "p3",
+          "text": "The computed blocks $P^{(3)}$ and $S$ are those of the mathematical construction.",
+          "establishedBy": [
+            "uov-keygen-model"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sign",
+      "title": "Signing",
+      "kind": "algorithm",
+      "lane": "algorithms",
+      "order": 2,
+      "status": "written",
+      "purpose": "Finds numbers at which the public formulas give the hash of the message.",
+      "icon": "pen",
+      "plain": [
+        "The signer hashes the message with a fresh salt to get the target, picks the vinegar, and solves linear equations for the oil. If the equations have no unique solution, it keeps the salt and draws new vinegar, at most 256 times. The answer is mixed with the secret matrix and sent with the salt."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Signing, with its retry",
+        "description": "The message and a salt give a target. Vinegar is drawn. If the linear equations have a unique solution, it is mixed and sent. Otherwise new vinegar is drawn.",
+        "rows": [
+          {
+            "step": {
+              "icon": "hash",
+              "label": "target from the message",
+              "lines": [
+                "with a fresh salt"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "dice",
+              "label": "draw vinegar",
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "line",
+              "label": "solve for the oil",
+              "lines": [
+                "if it fails: new vinegar"
+              ]
+            }
+          },
+          {
+            "step": {
+              "icon": "xor",
+              "label": "mix with O"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "envelope",
+                "label": "signature",
+                "sub": "s and salt",
+                "role": "public"
+              }
+            ]
+          }
+        ]
+      },
+      "precise": [
+        "With $t = SHAKE256(µ ‖ salt)$ and, for $ctr = 0, 1, …, 255$, $v = SHAKE256(µ ‖ salt ‖ seed_{sk} ‖ ctr)$: let $L$ have rows $v^T S_i$ and $y_i = v^T P^{(1)}_i v$. If $L$ is invertible, solve $L x = t − y$ and output $σ = (s, salt)$ with $s = (v + O x, x)$. In the known-answer tests the salt comes from the test’s random generator."
+      ],
+      "specRef": "UOV v3.0 §3.2.3 (Figure 2), §3.3",
+      "goals": [
+        {
+          "id": "sig-size",
+          "text": "The signature has the size Table 4 lists.",
+          "check": "uov-signature-size",
+          "establishedBy": [
+            "uov-sizes"
+          ]
+        },
+        {
+          "id": "kat",
+          "text": "Signing reproduces the known-answer tests of all twelve instances.",
+          "establishedBy": [
+            "uov-sign-kat"
+          ]
+        },
+        {
+          "id": "correct",
+          "text": "Every signature the signer returns is accepted, with every key format.",
+          "establishedBy": [
+            "uov-correct"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Verification",
+      "kind": "algorithm",
+      "lane": "algorithms",
+      "order": 3,
+      "status": "written",
+      "purpose": "Evaluates the public formulas at the signature and compares with the hash.",
+      "icon": "check",
+      "plain": [
+        "The verifier computes $m$ values from the signature and $m$ values from the message and the salt, and accepts if they agree. With a compressed public key it first grows the formulas from the seed."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Verification",
+        "description": "The formulas are evaluated at the signature, the message is hashed with the salt, and the two lists of values are compared.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "envelope-open",
+                "label": "s",
+                "role": "public"
+              },
+              {
+                "icon": "dice",
+                "label": "salt",
+                "role": "hash"
+              },
+              {
+                "icon": "document",
+                "label": "message"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "curve",
+              "label": "evaluate the formulas at s"
+            }
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "hash message and salt",
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "equal",
+              "label": "equal in all m places?",
+              "role": "proof"
+            }
+          }
+        ]
+      },
+      "precise": [
+        "Accept if and only if $SHAKE256(µ ‖ salt) = (s^T P_i s)_i$, where $P_i$ has the blocks $P^{(1)}_i$, $P^{(2)}_i$ and $P^{(3)}_i$ of the public key."
+      ],
+      "specRef": "UOV v3.0 §3.2.3 (Figure 2)",
+      "goals": [
+        {
+          "id": "correct",
+          "text": "Every signature the signer returns is accepted, for every seed, message and salt.",
+          "establishedBy": [
+            "uov-correct"
+          ]
+        },
+        {
+          "id": "kat",
+          "text": "The known-answer signatures are accepted, and the altered ones in the tests are refused.",
+          "establishedBy": [
+            "uov-verify-kat"
+          ]
+        },
+        {
+          "id": "map",
+          "text": "The code evaluates the public quadratic map, coordinate by coordinate.",
+          "establishedBy": [
+            "uov-public-map-model"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oil-space",
+      "title": "Oil space",
+      "kind": "construction",
+      "lane": "trapdoor",
+      "order": 1,
+      "status": "written",
+      "concept": "oil-and-vinegar",
+      "purpose": "The secret subspace on which every public formula is zero.",
+      "icon": "key",
+      "plain": [
+        "Think of all lists of $n$ numbers as a large space. The signer knows a small flat piece of it, the *oil space*, on which all formulas give zero. Adding a point of the oil space to any other point changes the formulas in a linear way. That is the whole trapdoor."
+      ],
+      "figure": {
+        "type": "matrix",
+        "title": "The products in the signer’s view",
+        "description": "A table of products of unknowns, in the signer’s coordinates. Vinegar with vinegar and vinegar with oil may appear. The oil with oil corner is zero in every formula.",
+        "rows": [
+          [
+            "✓",
+            "✓",
+            "✓",
+            "✓",
+            "✓"
+          ],
+          [
+            "",
+            "✓",
+            "✓",
+            "✓",
+            "✓"
+          ],
+          [
+            "",
+            "",
+            "✓",
+            "✓",
+            "✓"
+          ],
+          [
+            "",
+            "",
+            "",
+            "0",
+            "0"
+          ],
+          [
+            "",
+            "",
+            "",
+            "",
+            "0"
+          ]
+        ],
+        "rowLabels": [
+          "v",
+          "v",
+          "v",
+          "o",
+          "o"
+        ],
+        "colLabels": [
+          "v",
+          "v",
+          "v",
+          "o",
+          "o"
+        ],
+        "regions": [
+          {
+            "rows": [
+              3,
+              4
+            ],
+            "cols": [
+              3,
+              4
+            ],
+            "role": "secret"
+          }
+        ],
+        "brackets": [
+          {
+            "cols": [
+              0,
+              2
+            ],
+            "label": "vinegar"
+          },
+          {
+            "cols": [
+              3,
+              4
+            ],
+            "label": "oil"
+          }
+        ]
+      },
+      "figureCaption": "A toy with three vinegar and two oil unknowns. The zero corner is only visible in the signer’s coordinates.",
+      "precise": [
+        "The oil space is $\\{(O x, x) : x ∈ F_q^m\\}$, of dimension $m$ in $F_q^n$. If $P$ vanishes on it, then for $o$ in it $P(v + o) = P(v) + P′(v, o)$, with $P′$ the polar form. Finding the oil space from $P$ is the key-recovery problem; the Kipnis–Shamir, intersection, MinRank and wedge attacks aim at it."
+      ],
+      "specRef": "UOV v3.0 §3.1, §4.3 to §4.6",
+      "goals": [
+        {
+          "id": "zero",
+          "text": "All public formulas are zero on the oil space.",
+          "establishedBy": [
+            "uov-public-vanishes"
+          ]
+        },
+        {
+          "id": "linear",
+          "text": "Moving a point by an oil vector changes the formulas linearly.",
+          "establishedBy": [
+            "oil-space"
+          ]
+        },
+        {
+          "id": "hidden",
+          "text": "Nobody can find the oil space from the public key."
+        }
+      ]
+    },
+    {
+      "id": "public-map",
+      "title": "Public formulas",
+      "kind": "construction",
+      "lane": "trapdoor",
+      "order": 2,
+      "status": "written",
+      "concept": "oil-and-vinegar",
+      "purpose": "$m$ quadratic formulas in $n$ unknowns: the public key.",
+      "icon": "curve",
+      "plain": [
+        "Each formula is a table of coefficients, one for each product of two unknowns. The table has three parts. Two of them come from the public seed, and only the third has to be sent. That makes the key about seven times shorter than the full list."
+      ],
+      "figure": {
+        "type": "matrix",
+        "title": "One formula in three blocks",
+        "description": "The upper-triangular table of one formula. The blocks P₁ and P₂ come from the public seed. The block P₃ is stored in the public key.",
+        "rows": [
+          [
+            "P₁",
+            "P₁",
+            "P₁",
+            "P₂",
+            "P₂"
+          ],
+          [
+            "",
+            "P₁",
+            "P₁",
+            "P₂",
+            "P₂"
+          ],
+          [
+            "",
+            "",
+            "P₁",
+            "P₂",
+            "P₂"
+          ],
+          [
+            "",
+            "",
+            "",
+            "P₃",
+            "P₃"
+          ],
+          [
+            "",
+            "",
+            "",
+            "",
+            "P₃"
+          ]
+        ],
+        "regions": [
+          {
+            "rows": [
+              0,
+              2
+            ],
+            "cols": [
+              0,
+              4
+            ],
+            "role": "hash"
+          },
+          {
+            "rows": [
+              3,
+              4
+            ],
+            "cols": [
+              3,
+              4
+            ],
+            "role": "public"
+          }
+        ],
+        "brackets": [
+          {
+            "cols": [
+              0,
+              2
+            ],
+            "label": "n − m"
+          },
+          {
+            "cols": [
+              3,
+              4
+            ],
+            "label": "m"
+          }
+        ]
+      },
+      "figureCaption": "Grown from the seed: $P_1$ and $P_2$. Sent: $P_3$.",
+      "precise": [
+        "$P_i$ is upper triangular with blocks $P^{(1)}_i$ ($v × v$), $P^{(2)}_i$ ($v × m$) and $P^{(3)}_i$ ($m × m$). In characteristic two, $P^{(3)}_i = Upper(O^T P^{(1)}_i O + O^T P^{(2)}_i)$ makes $P_i$ vanish on the oil space. The expanded key has $m · n(n + 1)/2$ field elements, the compressed one $m · m(m + 1)/2$ and a seed."
+      ],
+      "specRef": "UOV v3.0 §3.1, §3.3",
+      "goals": [
+        {
+          "id": "epk-size",
+          "text": "The expanded public key has the size Table 4 lists.",
+          "check": "uov-expanded-public-key-size",
+          "establishedBy": [
+            "uov-sizes"
+          ]
+        },
+        {
+          "id": "form",
+          "text": "Storing a formula as an upper-triangular table does not change it.",
+          "establishedBy": [
+            "upper-form"
+          ]
+        },
+        {
+          "id": "random",
+          "text": "The formulas are as hard to solve as random ones, for everyone but the signer."
+        }
+      ]
+    },
+    {
+      "id": "linear-system",
+      "title": "Solving for the oil",
+      "kind": "construction",
+      "lane": "trapdoor",
+      "order": 3,
+      "status": "written",
+      "concept": "oil-and-vinegar",
+      "purpose": "Turns the target into $m$ linear equations in $m$ unknowns and solves them.",
+      "icon": "line",
+      "plain": [
+        "With the vinegar fixed, each formula is a constant plus a linear expression in the oil. Setting it equal to its target gives one linear equation. There are as many equations as unknowns, so there is nearly always exactly one solution, found by elimination as in school algebra."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "From quadratic to linear",
+        "description": "With the vinegar known, each formula is a constant plus a linear expression in the oil. Setting it equal to the target gives a square linear system, which elimination solves.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "dice",
+                "label": "vinegar v",
+                "sub": "known",
+                "role": "hash"
+              },
+              {
+                "icon": "stamp",
+                "label": "target t",
+                "role": "public"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "line",
+              "label": "L·x = t − y",
+              "lines": [
+                "m equations, m unknowns"
+              ]
+            }
+          },
+          {
+            "step": {
+              "icon": "check",
+              "label": "elimination finds x",
+              "lines": [
+                "fails about 1 time in q"
+              ],
+              "role": "proof"
+            }
+          }
+        ]
+      },
+      "precise": [
+        "The matrix $L ∈ F_q^{m×m}$ has the rows $v^T S_i$, and $P(s) = t$ for $s = (v + O x, x)$ if and only if $L x = t − y$. A random $L$ is invertible with probability about $1 − 1/q$. The model’s elimination routine is covered by tests; the signer checks $L x = t − y$ before it uses a solution, so correctness does not depend on the routine."
+      ],
+      "specRef": "UOV v3.0 §3.1, §5.1.1",
+      "goals": [
+        {
+          "id": "preimage",
+          "text": "A solution of the linear equations gives a point with the target values.",
+          "establishedBy": [
+            "uov-signing-identity"
+          ]
+        },
+        {
+          "id": "system",
+          "text": "The code computes exactly these equations.",
+          "establishedBy": [
+            "uov-linear-model"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "field",
+      "title": "Small fields",
+      "kind": "primitive",
+      "lane": "trapdoor",
+      "order": 4,
+      "status": "written",
+      "concept": "binary-fields",
+      "purpose": "Arithmetic on bytes or half-bytes, where results never overflow.",
+      "icon": "xor",
+      "plain": [
+        "All numbers are elements of a field with 256 or 16 elements, one byte or half a byte. Addition is XOR. Multiplication is polynomial multiplication with a reduction. Every nonzero element can be divided by, which elimination needs."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "One step of arithmetic",
+        "description": "Two bytes are multiplied in the field, giving a byte again. Adding is XOR.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "bits",
+                "label": "a"
+              },
+              {
+                "icon": "bits",
+                "label": "b"
+              },
+              {
+                "icon": "bits",
+                "label": "c"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "grid",
+              "label": "a · b",
+              "lines": [
+                "multiply, then reduce"
+              ]
+            }
+          },
+          {
+            "step": {
+              "icon": "xor",
+              "label": "a · b + c",
+              "lines": [
+                "adding is XOR"
+              ]
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "bits",
+                "label": "one byte again"
+              }
+            ]
+          }
+        ]
+      },
+      "precise": [
+        "$F_{256} = F_2[x]/(x^8 + x^4 + x^3 + x + 1)$, the field of AES, for uov-Ip, uov-III and uov-V; $F_{16} = F_2[x]/(x^4 + x + 1)$ for uov-Is, two elements to a byte with the first in the low half."
+      ],
+      "specRef": "UOV v3.0 §3.3",
+      "goals": [
+        {
+          "id": "irreducible",
+          "text": "Both moduli are irreducible, so these are fields.",
+          "establishedBy": [
+            "binary-field-moduli",
+            "binary-field-sixteen"
+          ]
+        },
+        {
+          "id": "tables",
+          "text": "The model evaluates the public formulas in this field.",
+          "establishedBy": [
+            "uov-public-map-model"
+          ]
+        },
+        {
+          "id": "packing",
+          "text": "Packing two elements into a byte loses nothing.",
+          "establishedBy": [
+            "uov-packing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "target",
+      "title": "Hash and salt",
+      "kind": "primitive",
+      "lane": "hashing",
+      "order": 1,
+      "status": "written",
+      "purpose": "Turns the message and a random salt into the values the formulas must give.",
+      "icon": "hash",
+      "plain": [
+        "Hashing makes the target unpredictable: a forger cannot choose a signature first and then find a message for it, except by trying. The salt makes the target different each time, even for the same message."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "From message to target",
+        "description": "The message and the salt are hashed to a list of field elements, one for each formula.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "document",
+                "label": "message"
+              },
+              {
+                "icon": "dice",
+                "label": "salt",
+                "sub": "16 bytes",
+                "role": "hash"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "SHAKE256",
+              "role": "hash"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "stamp",
+                "label": "t₁"
+              },
+              {
+                "icon": "stamp",
+                "label": "t₂"
+              },
+              {
+                "icon": "stamp",
+                "label": "… tₘ"
+              }
+            ]
+          }
+        ]
+      },
+      "precise": [
+        "$t = SHAKE256(µ ‖ salt) ∈ F_q^m$ with a 16-byte salt. A generic *collision attack* tries many signatures and many salts for one message; it needs about $q^{m/2}$ of each, and the specification’s estimate for it is $2^{143}$ bit operations or more in every set."
+      ],
+      "specRef": "UOV v3.0 §3.2.2, §4.1",
+      "goals": [
+        {
+          "id": "target",
+          "text": "A forger cannot steer the target toward values it can already reach."
+        }
+      ]
+    },
+    {
+      "id": "vinegar",
+      "title": "Fresh vinegar",
+      "kind": "primitive",
+      "lane": "hashing",
+      "order": 2,
+      "status": "written",
+      "purpose": "Random-looking values for the vinegar, derived from the message and the secret seed.",
+      "icon": "dice",
+      "plain": [
+        "The vinegar must be unpredictable and must not repeat across different targets, since two signatures with the same vinegar would give away oil vectors. Deriving it from the secret seed, the message and the salt gives both. A counter gives new vinegar when the equations have no unique solution."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Why vinegar must not repeat",
+        "description": "Two signatures made with the same vinegar differ by a vector of the oil space. That would reveal a piece of the secret.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "envelope",
+                "label": "signature 1",
+                "sub": "v + O·x, x"
+              },
+              {
+                "icon": "envelope",
+                "label": "signature 2",
+                "sub": "v + O·x′, x′"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "xor",
+              "label": "subtract: v cancels"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "key",
+                "label": "an oil vector",
+                "sub": "secret leaks",
+                "role": "secret"
+              }
+            ]
+          }
+        ]
+      },
+      "figureCaption": "What would happen with repeated vinegar. The signer’s derivation avoids it.",
+      "precise": [
+        "$v = SHAKE256(µ ‖ salt ‖ seed_{sk} ‖ ctr) ∈ F_q^{n−m}$, with a one-byte counter. If two signatures used one $v$ and different $x$, $x′$, their difference $(O(x − x′), x − x′)$ would be a vector of the oil space."
+      ],
+      "specRef": "UOV v3.0 §3.2.2, §3.2.3",
+      "goals": [
+        {
+          "id": "fresh",
+          "text": "The vinegar looks random to everyone without the secret seed."
+        }
+      ]
+    },
+    {
+      "id": "seeds",
+      "title": "Seed expansion",
+      "kind": "primitive",
+      "lane": "hashing",
+      "order": 3,
+      "status": "written",
+      "purpose": "Grows the public coefficients from 16 bytes, and the secret matrix from 32.",
+      "icon": "seed",
+      "plain": [
+        "The public coefficients only need to look patternless; they are no secret. So a fast block cipher grows them from a short public seed. The secret matrix is grown with a hash function from the secret seed."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Two expansions",
+        "description": "The secret seed is expanded with SHAKE256. The public seed is expanded with AES-128 in counter mode.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "seed",
+                "label": "secret seed",
+                "role": "secret"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "SHAKE256",
+              "lines": [
+                "→ O and the public seed"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "seed",
+                "label": "public seed",
+                "role": "public"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "cipher",
+              "label": "AES-128 counter mode",
+              "lines": [
+                "→ P₁ and P₂"
+              ],
+              "role": "hash"
+            }
+          }
+        ]
+      },
+      "precise": [
+        "$Expand_P$ is AES-128 in counter mode with the public seed as key and a zero nonce; the specification notes that it need not be a secure stream cipher, and offers a 4-round version as an option. $Expand_{sk}$ is SHAKE256."
+      ],
+      "specRef": "UOV v3.0 §3.1, §3.2.2",
+      "goals": [
+        {
+          "id": "kat",
+          "text": "The expansion reproduces the keys of the known-answer tests.",
+          "establishedBy": [
+            "uov-keygen-kat"
+          ]
+        },
+        {
+          "id": "good",
+          "text": "Formulas grown from a seed are as hard to solve as truly random ones."
+        }
+      ]
+    },
+    {
+      "id": "forgery",
+      "title": "Forgery bound",
+      "kind": "property",
+      "lane": "security",
+      "order": 1,
+      "status": "written",
+      "purpose": "Bounds any forger by the chance of solving the public equations, plus what signatures might leak.",
+      "icon": "shield",
+      "plain": [
+        "A forger who sees no signatures must hit a random target, so its success is tied directly to solving the public equations. With signatures to look at, a second question comes in: do they give anything away? The bound keeps the two apart, as two terms.",
+        "The specification itself gives no such reduction for the round-3 signer and rests on the study of known attacks. It gives one for a variant that redraws the salt instead of the vinegar."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "The two ways a forger can win",
+        "description": "A forger who succeeds has either solved the public equations at a random target or learned something from the signatures it saw. The bound adds the chances of the two.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "person",
+                "label": "a forger",
+                "sub": "sees signatures"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "stamp",
+              "label": "a new valid signature"
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "curve",
+                "label": "it solved",
+                "sub": "the equations",
+                "role": "public"
+              },
+              {
+                "icon": "eye",
+                "label": "it learned",
+                "sub": "from signatures",
+                "role": "secret"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "sum",
+              "label": "the two chances add up",
+              "lines": [
+                "with a salt term"
+              ],
+              "role": "proof"
+            }
+          }
+        ]
+      },
+      "precise": [
+        "In the random-oracle model, for $q_S$ signing and $q_H$ hash queries, the advantage of a forger is at most $(q_H + 1)$ times a named solver’s chance to invert the public map at a uniform digest, plus the advantage of a named distinguisher between the signer’s output and random points, plus $(q_S q_H + C(q_S, 2)) / 2^{128}$. For the salted variant of Appendix A the distinguisher’s term is replaced by explicit ones."
+      ],
+      "specRef": "UOV v3.0 §4, Appendix A",
+      "goals": [
+        {
+          "id": "nma",
+          "text": "Without signing queries, forging is at most $q + 1$ times as likely as solving the public equations at a random target.",
+          "establishedBy": [
+            "uov-nma"
+          ]
+        },
+        {
+          "id": "cma",
+          "text": "With signing queries, the bound gains the advantage of telling signatures from random points, and a salt term.",
+          "establishedBy": [
+            "uov-cma-signing"
+          ]
+        },
+        {
+          "id": "simulator",
+          "text": "If a simulator that does not know the secret matches the signer, the bound needs only solving the equations.",
+          "establishedBy": [
+            "uov-cma"
+          ]
+        },
+        {
+          "id": "salted",
+          "text": "For the variant that redraws the salt, no assumption about the signer is needed.",
+          "establishedBy": [
+            "uov-salted"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inversion",
+      "title": "Solving the public equations",
+      "kind": "problem",
+      "lane": "security",
+      "order": 2,
+      "status": "written",
+      "concept": "oil-and-vinegar",
+      "purpose": "Given a public key and random target values, find numbers that give them.",
+      "icon": "mountain",
+      "plain": [
+        "This is the assumption UOV stands on. The equations are not random: they have a hidden subspace. The assumption is that this does not help anyone who does not know it. More than twenty years of attacks have not found a fast way at suitable sizes, and the parameters are chosen above the cheapest known attack."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "The problem",
+        "description": "Given public formulas and random target values, find numbers that give those values.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "curve",
+                "label": "formulas",
+                "sub": "a public key",
+                "role": "public"
+              },
+              {
+                "icon": "dice",
+                "label": "target t",
+                "sub": "random",
+                "role": "hash"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "mountain",
+              "label": "find s with P(s) = t",
+              "lines": [
+                "assumed infeasible"
+              ]
+            }
+          }
+        ]
+      },
+      "figureCaption": "An assumption, not a result: nothing on this page shows that this is hard.",
+      "precise": [
+        "The *UOV problem*: for a generated public map $P$ and uniform $t ∈ F_q^m$, find $s$ with $P(s) = t$. The instances are structured, not random. That solving quadratic systems is NP-complete speaks about the worst case and gives no assurance for these instances. Table 5 of the specification estimates the cheapest known attacks at $2^{143}$ to $2^{272}$ bit operations."
+      ],
+      "specRef": "UOV v3.0 §2.2, §4 (Table 5), Appendix A (Definition 2)",
+      "goals": [
+        {
+          "id": "hard",
+          "text": "Solving the public equations of a random key at a random target is infeasible."
+        }
+      ]
+    },
+    {
+      "id": "leakage",
+      "title": "Telling signatures apart",
+      "kind": "problem",
+      "lane": "security",
+      "order": 3,
+      "status": "written",
+      "purpose": "Given a public key, tell the signer’s signatures from random points with their values.",
+      "icon": "eye",
+      "plain": [
+        "The signer redraws vinegar until the equations have a unique solution. That makes some signatures slightly less likely than others, in a way that depends on the secret. The assumption is that nobody can notice, however many signatures they collect."
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Which one is the signer?",
+        "description": "The distinguisher sees a list of points with their values. Either the signer made them, or the points were drawn at random. The task is to say which.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "pen",
+                "label": "signatures",
+                "sub": "by the signer",
+                "role": "secret"
+              },
+              {
+                "icon": "dice",
+                "label": "random points",
+                "sub": "with values",
+                "role": "hash"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "question",
+              "label": "which list is this?",
+              "lines": [
+                "assumed impossible to tell"
+              ]
+            }
+          }
+        ]
+      },
+      "figureCaption": "An assumption about round-3 UOV’s signer; the variant of Appendix A does without it.",
+      "precise": [
+        "The distinguisher gets a public key and many pairs: either honest signatures on uniform digests with fresh salts, or uniform vectors with their images under the public map. No attack that uses the difference is known; the specification prefers this signer to the salted variant because it is faster and the known attacks apply equally to both."
+      ],
+      "specRef": "UOV v3.0 §3.1, §4, Appendix A",
+      "goals": [
+        {
+          "id": "close",
+          "text": "Signatures carry no usable information about the secret split."
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "keygen",
+      "to": "seeds",
+      "type": "uses"
+    },
+    {
+      "from": "keygen",
+      "to": "public-map",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "target",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "vinegar",
+      "type": "uses"
+    },
+    {
+      "from": "sign",
+      "to": "linear-system",
+      "type": "uses"
+    },
+    {
+      "from": "verify",
+      "to": "target",
+      "type": "uses"
+    },
+    {
+      "from": "verify",
+      "to": "public-map",
+      "type": "uses"
+    },
+    {
+      "from": "public-map",
+      "to": "oil-space",
+      "type": "uses"
+    },
+    {
+      "from": "public-map",
+      "to": "field",
+      "type": "uses"
+    },
+    {
+      "from": "linear-system",
+      "to": "oil-space",
+      "type": "uses"
+    },
+    {
+      "from": "linear-system",
+      "to": "field",
+      "type": "uses"
+    },
+    {
+      "from": "forgery",
+      "to": "inversion",
+      "type": "reduces-to",
+      "basis": "uov-nma",
+      "note": "Without signing queries, the bound is by this problem alone. No assumption is made that the problem is hard."
+    },
+    {
+      "from": "forgery",
+      "to": "leakage",
+      "type": "reduces-to",
+      "basis": "uov-cma-signing",
+      "note": "With signing queries, the advantage of a named distinguisher is a term of the bound."
+    }
+  ],
+  "limits": [
+    "The UOV model’s theorems are on its own executable definitions, which reproduce the known-answer tests. The expansion by AES, the hash and the elimination routine are covered by tests.",
+    "The forgery bounds are in the random-oracle model and do not cover quantum queries. They become security statements only under the assumptions that the public equations are hard to solve and, for the round-3 signer, that signatures leak nothing.",
+    "Nothing here checks the specification’s estimates of attack costs, or an implementation’s resistance to side channels.",
+    "The size columns are recomputed from the published formulas; they check the specification’s arithmetic, not an implementation."
+  ],
+  "sources": {
+    "uov": {
+      "repository": "swva-technologies/assay-uov",
+      "commit": "7495300200f4db2ce818bfc0ed1100b98963c436"
+    }
+  },
+  "claims": {
+    "uov-sizes": {
+      "source": "uov",
+      "status": "proved",
+      "module": "UOV/Parameters.lean",
+      "declarations": [
+        "UOV.sizes_eq_table"
+      ],
+      "statement": "For the four parameter sets, the key and signature sizes computed from the parameters are those of the specification’s Table 4.",
+      "surface": {
+        "UOV.sizes_eq_table": "Proved"
+      },
+      "lines": {
+        "UOV.sizes_eq_table": 151
+      }
+    },
+    "uov-keygen-kat": {
+      "source": "uov",
+      "status": "tested",
+      "module": "UOV/KeyGen.lean",
+      "declarations": [
+        "UOV.ParamSet.keygenFromSeed"
+      ],
+      "statement": "The model’s key generation reproduces all 1,200 key pairs of the known-answer tests, in all three key formats, and agrees with the reference implementation in differential tests.",
+      "surface": {
+        "UOV.ParamSet.keygenFromSeed": "Tested (all 1,200 KAT key pairs; differential tests)"
+      },
+      "lines": {
+        "UOV.ParamSet.keygenFromSeed": 127
+      }
+    },
+    "uov-sign-kat": {
+      "source": "uov",
+      "status": "tested",
+      "module": "UOV/Sign.lean",
+      "declarations": [
+        "UOV.ParamSet.sign"
+      ],
+      "statement": "The model’s signing reproduces all 1,200 signed messages of the known-answer tests, and agrees with the reference implementation in differential tests.",
+      "surface": {
+        "UOV.ParamSet.sign": "Tested (all 1,200 KAT signed messages; differential tests)"
+      },
+      "lines": {
+        "UOV.ParamSet.sign": 156
+      }
+    },
+    "uov-verify-kat": {
+      "source": "uov",
+      "status": "tested",
+      "module": "UOV/Verify.lean",
+      "declarations": [
+        "UOV.ParamSet.verify"
+      ],
+      "statement": "The model’s verification accepts all 1,200 known-answer signatures, refuses the rejection cases, and agrees with the reference implementation on modified inputs.",
+      "surface": {
+        "UOV.ParamSet.verify": "Tested (all 1,200 KAT signatures verify; rejection cases; differential tests on modified inputs)"
+      },
+      "lines": {
+        "UOV.ParamSet.verify": 64
+      }
+    },
+    "uov-correct": {
+      "source": "uov",
+      "status": "proved",
+      "module": "UOV/Correctness.lean",
+      "declarations": [
+        "UOV.ParamSet.verify_sign"
+      ],
+      "statement": "For every parameter set and key format, a signature that signing returns under the secret key of a 32-byte seed is accepted under its public key, for every message and 16-byte salt.",
+      "surface": {
+        "UOV.ParamSet.verify_sign": "Proved"
+      },
+      "lines": {
+        "UOV.ParamSet.verify_sign": 337
+      }
+    },
+    "uov-public-map-model": {
+      "source": "uov",
+      "status": "proved",
+      "module": "UOV/Model.lean",
+      "declarations": [
+        "UOV.Shape.val_publicMap"
+      ],
+      "statement": "Coordinate $k$ of the executable public map is $x_v^T P_{1,k} x_v + x_v^T P_{2,k} x_o + x_o^T P_{3,k} x_o$ on the stored matrices.",
+      "surface": {
+        "UOV.Shape.val_publicMap": "Proved"
+      },
+      "lines": {
+        "UOV.Shape.val_publicMap": 194
+      }
+    },
+    "uov-linear-model": {
+      "source": "uov",
+      "status": "proved",
+      "module": "UOV/Model.lean",
+      "declarations": [
+        "UOV.Shape.val_evalP1",
+        "UOV.Shape.val_linearSystem"
+      ],
+      "statement": "The signer’s code computes the constants $x_v^T P_{1,k} x_v$ and the rows $x_v^T S_k$ of its linear equations.",
+      "surface": {
+        "UOV.Shape.val_evalP1": "Proved",
+        "UOV.Shape.val_linearSystem": "Proved"
+      },
+      "lines": {
+        "UOV.Shape.val_evalP1": 80,
+        "UOV.Shape.val_linearSystem": 120
+      }
+    },
+    "uov-keygen-model": {
+      "source": "uov",
+      "status": "proved",
+      "module": "UOV/KeyGenModel.lean",
+      "declarations": [
+        "UOV.Shape.rectMat_sMat",
+        "UOV.Shape.p3Mat_p3"
+      ],
+      "statement": "Key generation’s $S$ and $P_3$ are the matrices of Assay’s construction.",
+      "surface": {
+        "UOV.Shape.rectMat_sMat": "Proved",
+        "UOV.Shape.p3Mat_p3": "Proved"
+      },
+      "lines": {
+        "UOV.Shape.rectMat_sMat": 187,
+        "UOV.Shape.p3Mat_p3": 312
+      }
+    },
+    "uov-packing": {
+      "source": "uov",
+      "status": "proved",
+      "module": "UOV/Packing.lean",
+      "declarations": [
+        "UOV.Field.pack_unpack",
+        "UOV.Field.unpack_pack"
+      ],
+      "statement": "Packing and unpacking field elements are inverse to each other.",
+      "surface": {
+        "UOV.Field.pack_unpack": "Proved",
+        "UOV.Field.unpack_pack": "Proved"
+      },
+      "lines": {
+        "UOV.Field.pack_unpack": 117,
+        "UOV.Field.unpack_pack": 139
+      }
+    },
+    "uov-nma": {
+      "source": "uov",
+      "status": "proved",
+      "module": "UOV/Security.lean",
+      "declarations": [
+        "UOV.ParamSet.prEvent_nmaExperiment_le"
+      ],
+      "statement": "With the digest a random oracle, a forger without signing queries and with at most $q$ hash queries succeeds with probability at most $q + 1$ times that of a named solver at inverting the public map of a generated key at a uniform digest. Nothing is assumed about inversion.",
+      "surface": {
+        "UOV.ParamSet.prEvent_nmaExperiment_le": "Proved"
+      },
+      "lines": {
+        "UOV.ParamSet.prEvent_nmaExperiment_le": 140
+      }
+    },
+    "uov-cma-signing": {
+      "source": "uov",
+      "status": "proved",
+      "module": "UOV/SigningSwap.lean",
+      "declarations": [
+        "UOV.ParamSet.unforgeableAdvantage_le_signingAdvantage"
+      ],
+      "statement": "EUF-CMA of the round-3 signer in the random-oracle model: the advantage is at most $q_H + 1$ times a named solver’s chance to invert the public map at a uniform digest, plus the advantage of a named distinguisher between honest signatures and uniform vectors with their images, plus $(q_S q_H + C(q_S, 2))$ over the number of salts. It reads as security under the assumptions that both chances are small.",
+      "surface": {
+        "UOV.ParamSet.unforgeableAdvantage_le_signingAdvantage": "Proved; the signing-advantage term is small under the many-sample assumption that, given the public key, honest signatures on uniform digests with fresh salts (`honestDraw`) look like uniform signature vectors with their images (`simDraw`)"
+      },
+      "lines": {
+        "UOV.ParamSet.unforgeableAdvantage_le_signingAdvantage": 171
+      }
+    },
+    "uov-cma": {
+      "source": "uov",
+      "status": "assumption",
+      "module": "UOV/Unforgeable.lean",
+      "declarations": [
+        "UOV.ParamSet.unforgeableAdvantage_le"
+      ],
+      "statement": "EUF-CMA in the random-oracle model: the advantage is at most $q_H + 1$ times a named solver’s chance to invert the public map at a uniform digest, plus $ε$.",
+      "assumption": "the simulator assumption: the game with the scheme’s signer is won at most ε more often than with a simulator that programs the oracle and does not use the secret key",
+      "surface": {
+        "UOV.ParamSet.unforgeableAdvantage_le": "Proved under assumption: `SimulatesSigner adv.main ε` (the game with the scheme's signer is won at most `ε` more often than the game with the programming simulator `simSign`)"
+      },
+      "lines": {
+        "UOV.ParamSet.unforgeableAdvantage_le": 405
+      }
+    },
+    "uov-salted": {
+      "source": "uov",
+      "status": "proved",
+      "module": "UOV/SaltSign.lean",
+      "declarations": [
+        "UOV.ParamSet.unforgeableAdvantage_saltSigAlg_le"
+      ],
+      "statement": "EUF-CMA of the salted signer of the specification’s Appendix A in the random-oracle model: the advantage is at most $q_H + 1$ times a named solver’s chance to invert the public map at a uniform digest, plus salt-collision terms and a term for running out of salts. This is the variant, not the round-3 signer that the known-answer tests check.",
+      "surface": {
+        "UOV.ParamSet.unforgeableAdvantage_saltSigAlg_le": "Proved (no simulator assumption; the salted variant, not the round-3 signer the KATs check)"
+      },
+      "lines": {
+        "UOV.ParamSet.unforgeableAdvantage_saltSigAlg_le": 536
+      }
+    }
+  }
+}

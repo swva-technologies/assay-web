@@ -49,10 +49,11 @@ export const BUDGETS = {
 /* A built page's HTML, by kind: [bytes as served, bytes compressed]. A map
    page (a scheme, or Assay) holds a story, every block's picture and text
    and three layouts of its map; it holds one drawing of its anatomy and
-   each icon's drawing once (the tests below), which is what keeps it here. */
+   each icon's drawing once (the tests below), which is what keeps it here. The page of Assay is the largest: fifteen
+   parts, each with the modules it covers. */
 export const PAGE_BUDGETS = {
-  map: [272 * KiB, 46 * KiB],
-  concept: [40 * KiB, 9 * KiB],
+  map: [304 * KiB, 46 * KiB],
+  concept: [44 * KiB, 9.5 * KiB],
   gallery: [80 * KiB, 14 * KiB],
   other: [36 * KiB, 8 * KiB],
 };

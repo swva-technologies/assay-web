@@ -81,6 +81,26 @@ function slhdsaRow(r) {
   if (r.d < 1 || r.h % r.d !== 0) throw new Error(`${r.set}: the d layers divide the height h`);
 }
 
+/* UOV and MAYO store m quadratic forms as upper-triangular matrices in three
+   blocks: P1 (vinegar), P2 (vinegar by oil) and P3 (oil). An r-by-r upper
+   triangle has r(r + 1)/2 entries. */
+const triangle = (r) => (r * (r + 1)) / 2;
+
+/* UOV: as many oil variables as equations, v = n - m, and field elements of
+   log₂ q bits, packed. `fieldParts` takes [key, bits] pairs. */
+function uovRow(r) {
+  wholeNumbers(r, ['n', 'm', 'q']);
+  if (![16, 256].includes(r.q)) throw new Error(`${r.set}: q is 16 or 256`);
+  if (r.m < 1 || r.n <= r.m) throw new Error(`${r.set}: n is larger than m`);
+  return { v: r.n - r.m, e: Math.log2(r.q) };
+}
+const fieldParts = (list) => list.map(([key, bits]) => ({ key, bits: BigInt(bits) }));
+
+function mayoRow(r) {
+  wholeNumbers(r, ['n', 'm', 'o', 'k', 'salt']);
+  if (r.m % 2 !== 0 || r.o < 1 || r.k < 1 || r.o >= r.n) throw new Error(`${r.set}: m is even, k ≥ 1 and 1 ≤ o < n`);
+}
+
 export const CHECKS = {
   'challenge-space': {
     title: 'The challenge space reaches 2^λ',
@@ -355,6 +375,79 @@ export const CHECKS = {
         wholeNumbers(r, ['m']);
         const m = Math.ceil((r.k * r.a) / 8) + Math.ceil((r.h - r.h / r.d) / 8) + Math.ceil(r.h / (8 * r.d));
         return { set: String(r.set), value: `${m} B`, target: `${r.m} B`, meets: m === r.m };
+      });
+    },
+  },
+  'uov-public-key-size': {
+    title: 'The compressed public key size follows from the parameters',
+    formula: 'bytes = 16 + m · m(m + 1)/2 · log₂(q) / 8: the public seed and the oil blocks of m equations (UOV v3.0, §3.3)',
+    columns: ['set', 'n', 'm', 'q', 'cpk'],
+    parts(r) {
+      const { e } = uovRow(r);
+      return fieldParts([['seed', 128], ['p3', r.m * triangle(r.m) * e]]);
+    },
+    run(rows) { return sizeRows(this, rows, 'cpk'); },
+  },
+  'uov-expanded-public-key-size': {
+    title: 'The expanded public key size follows from the parameters',
+    formula: 'bytes = m · n(n + 1)/2 · log₂(q) / 8: m upper-triangular matrices (UOV v3.0, §3.3)',
+    columns: ['set', 'n', 'm', 'q', 'epk'],
+    parts(r) {
+      const { v, e } = uovRow(r);
+      return fieldParts([['p1', r.m * triangle(v) * e], ['p2', r.m * v * r.m * e], ['p3', r.m * triangle(r.m) * e]]);
+    },
+    run(rows) { return sizeRows(this, rows, 'epk'); },
+  },
+  'uov-expanded-secret-key-size': {
+    title: 'The expanded secret key size follows from the parameters',
+    formula: 'bytes = 32 + (v·m + m · v(v + 1)/2 + m · v·m) · log₂(q) / 8 with v = n − m: the seed, O, P1 and S (UOV v3.0, §3.3)',
+    columns: ['set', 'n', 'm', 'q', 'esk'],
+    parts(r) {
+      const { v, e } = uovRow(r);
+      return fieldParts([['seed', 256], ['oil', v * r.m * e], ['p1', r.m * triangle(v) * e], ['s', r.m * v * r.m * e]]);
+    },
+    run(rows) { return sizeRows(this, rows, 'esk'); },
+  },
+  'uov-signature-size': {
+    title: 'The signature size follows from the parameters',
+    formula: 'bytes = n · log₂(q) / 8 + 16: the preimage and the salt (UOV v3.0, §3.3)',
+    columns: ['set', 'n', 'm', 'q', 'sig'],
+    /* s = (v + O x, x): the first v = n - m elements, then the last m. */
+    parts(r) {
+      const { v, e } = uovRow(r);
+      return fieldParts([['vinegar', v * e], ['oil', r.m * e], ['salt', 128]]);
+    },
+    run(rows) { return sizeRows(this, rows, 'sig'); },
+  },
+  'mayo-public-key-size': {
+    title: 'The public key size follows from the parameters',
+    formula: 'bytes = 16 + m · o(o + 1)/2 / 2: the public seed and the oil blocks of m equations, two field elements to a byte (MAYO round 3, §2.1.1)',
+    columns: ['set', 'n', 'm', 'o', 'k', 'salt', 'pk'],
+    parts(r) {
+      mayoRow(r);
+      return fieldParts([['seed', 128], ['p3', r.m * triangle(r.o) * 4]]);
+    },
+    run(rows) { return sizeRows(this, rows, 'pk'); },
+  },
+  'mayo-signature-size': {
+    title: 'The signature size follows from the parameters',
+    formula: 'bytes = ⌈n · k / 2⌉ + salt bytes: k points of n field elements, two to a byte, and the salt (MAYO round 3, §2.1.1)',
+    columns: ['set', 'n', 'm', 'o', 'k', 'salt', 'sig'],
+    parts(r) {
+      mayoRow(r);
+      return byteParts([['points', Math.ceil((r.n * r.k) / 2)], ['salt', r.salt]]);
+    },
+    run(rows) { return sizeRows(this, rows, 'sig'); },
+  },
+  'mayo-shape': {
+    title: 'The parameters satisfy the four conditions of the construction',
+    formula: 'k · o ≥ m, k(k + 1)/2 ≤ m, n − o ≥ m and k < n − o (MAYO round 3, §2.1.1); the first is shown',
+    columns: ['set', 'n', 'm', 'o', 'k', 'salt'],
+    run(rows) {
+      return rows.map((r) => {
+        mayoRow(r);
+        const meets = r.k * r.o >= r.m && triangle(r.k) <= r.m && r.n - r.o >= r.m && r.k < r.n - r.o;
+        return { set: String(r.set), value: `k · o = ${r.k * r.o}`, target: `m = ${r.m}`, meets };
       });
     },
   },

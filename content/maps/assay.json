@@ -374,7 +374,7 @@
           },
           {
             "title": "Build on theory the schemes share",
-            "text": "What several schemes need is stated once, in Assay: VOLE in the head, multi-round Fiat–Shamir, group-action signatures, binary fields and the problems that bounds are stated on. A scheme’s repository pins a commit of Assay and builds on them.",
+            "text": "What several schemes need is stated once, in Assay: VOLE in the head, Fiat–Shamir, group actions, quadratic systems, lattices, random oracles, binary fields and the problems that bounds are stated on. A scheme’s repository pins a commit of Assay and builds on them.",
             "figure": {
               "type": "scene",
               "title": "A scheme repository on top of Assay’s library",
@@ -423,6 +423,10 @@
               "vole",
               "multiround",
               "signatures",
+              "multivariate",
+              "lattice",
+              "random-oracle",
+              "stateful",
               "binary-fields",
               "problems",
               "reductions"
@@ -1400,10 +1404,10 @@
       "status": "written",
       "specRef": "Assay `docs/DEVELOPMENT.md` §6",
       "plain": [
-        "AES, FAEST and SDitH compute in fields of $2^k$ elements. A model computes there on machine words, with carry-less multiplication and reduction modulo a fixed polynomial; theorems tie that arithmetic to the field Mathlib defines, so a proof about the field holds for the code that runs."
+        "AES, FAEST, SDitH, UOV and MAYO compute in fields of $2^k$ elements. A model computes there on machine words, with carry-less multiplication and reduction modulo a fixed polynomial; theorems tie that arithmetic to the field Mathlib defines, so a proof about the field holds for the code that runs."
       ],
       "precise": [
-        "`Assay.BinaryField.Basic` is the executable arithmetic and imports only Lean's core; `Assay.BinaryField.Algebra` proves it is polynomial arithmetic and, for an irreducible modulus, `GaloisField 2 bits`; `Assay.BinaryField.Moduli` proves the moduli of AES, FAEST and SDitH irreducible by Rabin's test, with certificates the kernel checks."
+        "`Assay.BinaryField.Basic` is the executable arithmetic and imports only Lean's core; `Assay.BinaryField.Algebra` proves it is polynomial arithmetic and, for an irreducible modulus, `GaloisField 2 bits`; `Assay.BinaryField.Moduli` proves the moduli of AES, FAEST, SDitH, UOV and MAYO irreducible by Rabin's test, with certificates the kernel checks."
       ],
       "goals": [
         {
@@ -1415,9 +1419,10 @@
         },
         {
           "id": "moduli",
-          "text": "The moduli of $F_{2^8}$ (AES) and of $F_{2^{128}}$, $F_{2^{192}}$ and $F_{2^{256}}$ are irreducible.",
+          "text": "The moduli of $F_{2^4}$ (UOV, MAYO), $F_{2^8}$ (AES, UOV) and of $F_{2^{128}}$, $F_{2^{192}}$ and $F_{2^{256}}$ are irreducible.",
           "establishedBy": [
-            "binary-field-moduli"
+            "binary-field-moduli",
+            "binary-field-sixteen"
           ]
         },
         {
@@ -1724,6 +1729,366 @@
               "label": "at most 2^−λ?",
               "lines": [
                 "decided by Lean’s kernel"
+              ],
+              "role": "proof"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "multivariate",
+      "lane": "prove",
+      "order": 8,
+      "kind": "library",
+      "title": "Quadratic systems",
+      "purpose": "Systems of quadratic equations with a hidden subspace that makes them solvable: the algebra of UOV and MAYO.",
+      "icon": "curve",
+      "owns": [
+        "Assay.Multivariate",
+        "Assay.Multivariate.*"
+      ],
+      "concept": "oil-and-vinegar",
+      "status": "written",
+      "specRef": "Assay `docs/DEVELOPMENT.md` §6b",
+      "plain": [
+        "Oil-and-vinegar signatures publish quadratic equations that vanish on a secret subspace. Moving a point by a vector of that subspace changes the values in a linear way, so whoever knows the subspace can hit any target by solving linear equations.",
+        "The library states this once, for any scheme of the family, and adds how the compact public keys of UOV are built and how MAYO combines several copies of a system."
+      ],
+      "precise": [
+        "`Assay.Multivariate.QuadSystem` is one matrix per output, with its polar form; `publicSystem` is the block matrix with $P_3 = Upper(O^T P_1 O + O^T P_2)$, in characteristic two; `whippedEval` and `linearTerm` are MAYO’s map. These are identities, not hardness statements: nothing here says the equations are hard to solve without the subspace."
+      ],
+      "goals": [
+        {
+          "id": "trapdoor",
+          "text": "A solution of the linear equations over the secret subspace gives a preimage of any target.",
+          "establishedBy": [
+            "ov-trapdoor"
+          ]
+        },
+        {
+          "id": "keys",
+          "text": "UOV’s compact public system vanishes on the secret subspace, and its signing equations give a preimage.",
+          "establishedBy": [
+            "uov-public-vanishes",
+            "uov-signing-identity"
+          ]
+        },
+        {
+          "id": "whipped",
+          "text": "MAYO’s linear system gives a preimage under its larger map.",
+          "establishedBy": [
+            "mayo-signing-identity"
+          ]
+        },
+        {
+          "id": "layer",
+          "text": "It imports only Mathlib, so it builds without VCVio.",
+          "layer": "the multivariate layer"
+        }
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "From quadratic to linear",
+        "description": "A quadratic system and a secret subspace on which it is zero. Fixing one part of the point leaves linear equations, and their solution hits the target.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "curve",
+                "label": "quadratic",
+                "sub": "equations",
+                "role": "public"
+              },
+              {
+                "icon": "key",
+                "label": "subspace",
+                "sub": "where they are 0",
+                "role": "secret"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "pen",
+              "label": "fix one part of the point"
+            }
+          },
+          {
+            "step": {
+              "icon": "line",
+              "label": "linear equations are left",
+              "lines": [
+                "solve them for the rest"
+              ]
+            }
+          },
+          {
+            "step": {
+              "icon": "equal",
+              "label": "the point hits the target",
+              "role": "proof"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "lattice",
+      "lane": "prove",
+      "order": 9,
+      "kind": "library",
+      "title": "Lattice encryption",
+      "purpose": "The noise theory that LWE-based homomorphic encryption schemes share, from decryption to bootstrapping.",
+      "icon": "grid",
+      "owns": [
+        "Assay.Lattice",
+        "Assay.Lattice.*"
+      ],
+      "status": "written",
+      "specRef": "Assay `docs/DEVELOPMENT.md` §6a",
+      "plain": [
+        "Lattice-based ciphertexts hide a message under a little noise, and decryption works as long as the noise stays small. Computing on ciphertexts makes the noise grow. The library follows it exactly through each operation, so that correctness becomes a condition on numbers.",
+        "It covers the pieces that the FHEW, TFHE, BGV, BFV and CKKS schemes are built from. This is a theory of correctness, not a claim that any of them is secure."
+      ],
+      "precise": [
+        "`Assay.Lattice.Lwe` has the phase and the decryption threshold; `Switching`, `Gadget`, `Rlwe` and `Rgsw` the operations; `BlindRotation` the bootstrapping step; `Rns`, `Bgv`, `Bfv` and `Ckks` residue arithmetic and three schemes’ decodings; `CoeffBound` bounds on the noise."
+      ],
+      "goals": [
+        {
+          "id": "decrypt",
+          "text": "An encryption decrypts to its message when the noise is under a stated threshold.",
+          "establishedBy": [
+            "lwe-decrypt"
+          ]
+        },
+        {
+          "id": "bootstrap",
+          "text": "A bootstrapped sample decrypts correctly when its noise expression is under that threshold.",
+          "establishedBy": [
+            "blind-rotation"
+          ]
+        },
+        {
+          "id": "layer",
+          "text": "It imports only Mathlib, so it builds without VCVio.",
+          "layer": "the lattice layer"
+        }
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Noise and its threshold",
+        "description": "A message is encoded and a small noise is added. Operations on ciphertexts make the noise grow. If it stays under the threshold, decryption rounds it away and gives the message.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "envelope",
+                "label": "a ciphertext",
+                "sub": "message + noise"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "repeat",
+              "label": "compute on it",
+              "lines": [
+                "the noise grows"
+              ]
+            }
+          },
+          {
+            "step": {
+              "icon": "question",
+              "label": "noise under the threshold?"
+            }
+          },
+          {
+            "step": {
+              "icon": "envelope-open",
+              "label": "rounding gives the message",
+              "role": "proof"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "random-oracle",
+      "lane": "prove",
+      "order": 10,
+      "kind": "library",
+      "title": "Random-oracle games",
+      "purpose": "Reusable steps for signature proofs that treat a hash function as a random function.",
+      "icon": "dice",
+      "owns": [
+        "Assay.RandomOracle.*"
+      ],
+      "status": "written",
+      "specRef": "Assay `docs/DEVELOPMENT.md` §5",
+      "plain": [
+        "Many signature proofs replace the hash function by a *random oracle*: a table that is filled with random values as it is asked. The proof then plants a problem in the table, or answers signing requests without the secret key by choosing table entries.",
+        "Each such step costs some probability. The library states the steps once, with their exact costs, so that a scheme’s bound is put together from them. All of it is about the idealized hash, not about SHAKE256 or SHA-256."
+      ],
+      "precise": [
+        "`Embed` is the $q + 1$ guess of the query a forgery uses; `Overlay` swaps a signer for a simulator that programs the oracle; `RetrySalt` and `RetryAccept` treat signers that retry; `ChallengeOracle` charges a change of signer to a named distinguisher; the `KeyedTree` and `IdealCipher` modules serve seed trees and block ciphers."
+      ],
+      "goals": [
+        {
+          "id": "guess",
+          "text": "Guessing the query that a forgery uses costs a factor $q + 1$ for $q$ queries.",
+          "establishedBy": [
+            "rom-guess"
+          ]
+        },
+        {
+          "id": "program",
+          "text": "A signer that programs the oracle can be replaced by a no-message forger, at an explicit cost.",
+          "establishedBy": [
+            "rom-programming"
+          ]
+        },
+        {
+          "id": "retry",
+          "text": "The same holds for a signer that retries fresh salts, with its extra terms.",
+          "establishedBy": [
+            "rom-retry-salt"
+          ]
+        }
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "Planting a target in the oracle",
+        "description": "A forger asks a random oracle several questions. The reduction answers one of them, chosen by a guess, with the target it wants to invert. If the forgery uses that answer, it inverts the target.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "person",
+                "label": "a forger",
+                "sub": "asks q times"
+              },
+              {
+                "icon": "dice",
+                "label": "the oracle",
+                "sub": "random answers",
+                "role": "hash"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "hash",
+              "label": "one answer is the target",
+              "lines": [
+                "chosen by a guess"
+              ],
+              "role": "hash"
+            }
+          },
+          {
+            "step": {
+              "icon": "stamp",
+              "label": "the forgery uses one answer"
+            }
+          },
+          {
+            "step": {
+              "icon": "shield",
+              "label": "right guess: target solved",
+              "lines": [
+                "costs a factor q + 1"
+              ],
+              "role": "proof"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "stateful",
+      "lane": "prove",
+      "order": 11,
+      "kind": "library",
+      "title": "Stateful signatures",
+      "purpose": "Bounds for signatures that use numbered one-time keys, carried to encodings and to two levels of keys.",
+      "icon": "stack",
+      "owns": [
+        "Assay.SyncEncoding",
+        "Assay.SyncHierarchy"
+      ],
+      "concept": "merkle-trees",
+      "status": "written",
+      "specRef": "Assay `docs/DEVELOPMENT.md` §1",
+      "plain": [
+        "A stateful scheme numbers its keys and uses each number once. Two questions come back in every such scheme: does the byte format change the security, and what happens when one key signs the keys below it?",
+        "Both have a general answer. Bounds carry over to a format that only encodes, and a two-level scheme can be forged at most as often as its upper level plus all of its lower keys."
+      ],
+      "precise": [
+        "`Assay.SyncEncoding` relates a scheme on bytes to one on structured values through VCVio’s synchronized-signature game. `Assay.SyncHierarchy` gives the two-level composition; its keys are again derived from a seed, so it can be applied repeatedly."
+      ],
+      "goals": [
+        {
+          "id": "encoding",
+          "text": "A byte format that only encodes keys and signatures does not help a forger.",
+          "establishedBy": [
+            "sync-encoding"
+          ]
+        },
+        {
+          "id": "levels",
+          "text": "Forging a two-level scheme is at most as likely as forging its outer level or one of its inner keys.",
+          "establishedBy": [
+            "sync-hierarchy"
+          ]
+        }
+      ],
+      "figure": {
+        "type": "scene",
+        "title": "One level signs the keys of the next",
+        "description": "An outer key signs the public keys of numbered inner keys, and the inner keys sign messages. The bound adds the outer key’s forgery chance and those of all inner keys.",
+        "rows": [
+          {
+            "items": [
+              {
+                "icon": "key",
+                "label": "outer key",
+                "role": "secret"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "stamp",
+              "label": "signs the inner keys",
+              "lines": [
+                "each number once"
+              ]
+            }
+          },
+          {
+            "items": [
+              {
+                "icon": "key",
+                "label": "inner 1"
+              },
+              {
+                "icon": "key",
+                "label": "inner 2"
+              },
+              {
+                "icon": "key",
+                "label": "inner 3"
+              }
+            ]
+          },
+          {
+            "step": {
+              "icon": "sum",
+              "label": "the chances add up",
+              "lines": [
+                "outer key + inner keys"
               ],
               "role": "proof"
             }

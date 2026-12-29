@@ -1,7 +1,7 @@
 {
   "schema": "assay-web/derived@1",
   "repository": "swva-technologies/assay",
-  "commit": "c7177970860fec49499cc9cbac7764fad8b4331d",
+  "commit": "363a416b42ae7669f1e08332fc3cbe9135e230e7",
   "sources": {
     "layering": "scripts/check_layering.sh",
     "gates": ".github/workflows/assay-gates.yml",
@@ -18,10 +18,12 @@
         "Assay.Kat",
         "Assay.Vole",
         "Assay.BinaryField",
+        "Assay.Multivariate",
+        "Assay.Lattice",
         "Assay.SecurityLevel"
       ],
       "title": "Assay",
-      "summary": "Root import file. Assay is a framework for machine-checking cryptographic reference specifications: executable models of schemes checked against their known-answer tests, with theorems on the same definitions. The library has seven parts so far:",
+      "summary": "Root import file. Assay is a framework for machine-checking cryptographic reference specifications: executable models of schemes checked against their known-answer tests, with theorems on the same definitions. The library has these parts so far:",
       "declarations": 0
     },
     {
@@ -31,10 +33,12 @@
         "Assay.BinaryField.Basic",
         "Assay.BinaryField.Algebra",
         "Assay.BinaryField.Moduli",
-        "Assay.BinaryField.Words"
+        "Assay.BinaryField.Words",
+        "Assay.BinaryField.Horner",
+        "Assay.BinaryField.Bytes"
       ],
       "title": "Binary fields",
-      "summary": "Import file of the binary-field layer: executable arithmetic in `F_2[x] / (modulus)` on natural numbers (`Assay.BinaryField.Basic`, no Mathlib), its identification with polynomial arithmetic and with `GaloisField 2 bits` (`Assay.BinaryField.Algebra`), and the fields in use with their moduli proved irreducible (`Assay.BinaryField.Moduli`), and lemmas about the words and arrays of executable bit code (`Assay.BinaryField.Words`).",
+      "summary": "Import file of the binary-field layer: executable arithmetic in `F_2[x] / (modulus)` on natural numbers (`Assay.BinaryField.Basic`, no Mathlib), its identification with polynomial arithmetic and with `GaloisField 2 bits` (`Assay.BinaryField.Algebra`), and the fields in use with their moduli proved irreducible (`Assay.BinaryField.Moduli`), lemmas about the words and arrays of executable bit code (`Assay.BinaryField.Words`), Horner's rule in several lanes (`Assay.BinaryField.Horner`), and what the little-endian byte encodings compute (`Assay.BinaryField.Bytes`).",
       "declarations": 0
     },
     {
@@ -47,11 +51,12 @@
         "Mathlib.RingTheory.AdjoinRoot",
         "Mathlib.FieldTheory.Finite.Extension",
         "Mathlib.FieldTheory.Finite.GaloisField",
+        "Mathlib.Tactic.FinCases",
         "Mathlib.Tactic.Ring"
       ],
       "title": "The executable field arithmetic is polynomial arithmetic over `F₂`",
       "summary": "A natural number `a` stands for the polynomial `toPoly a` over `F₂` whose coefficient of `x^i` is bit `i` of `a`. Under this reading XOR is addition, a left shift by `k` is multiplication by `x^k`, `Assay.clmul` is the product of polynomials, and `Assay.BinaryField.reduce` is the remainder modulo the field's modulus, so `Assay.BinaryField.mul` is the product in `F₂[x] / (modulus)`.",
-      "declarations": 60
+      "declarations": 84
     },
     {
       "name": "Assay.BinaryField.Basic",
@@ -62,25 +67,56 @@
       "declarations": 16
     },
     {
+      "name": "Assay.BinaryField.Bytes",
+      "path": "Assay/BinaryField/Bytes.lean",
+      "imports": [
+        "Assay.BinaryField.Basic",
+        "Mathlib.Data.Nat.Bitwise",
+        "Mathlib.Data.Fintype.Card",
+        "Mathlib.Data.Fintype.Prod",
+        "Mathlib.Tactic.Ring"
+      ],
+      "title": "Little-endian byte encodings",
+      "summary": "What `ofLE` and `toLE` compute: bit `i` of `ofLE b` is bit `i % 8` of byte `i / 8`, so the value is below `2^(8 · size)`, and on strings of a fixed length the two maps are inverse bijections between strings and the numbers below `2^(8 · len)`. Scheme models use them to read field elements and challenges from bytes.",
+      "declarations": 17
+    },
+    {
+      "name": "Assay.BinaryField.Horner",
+      "path": "Assay/BinaryField/Horner.lean",
+      "imports": [
+        "Assay.BinaryField.Algebra"
+      ],
+      "title": "Horner's rule in several lanes",
+      "summary": "Executable polynomial evaluation in a binary field at several points at once, as universal hashes compute it: lane `j` keeps `y_j` and each step replaces it with `y_j · s_j + x_i`. `hornerFold_spec` says what the loop computes: the polynomial with coefficients `x_0, …, x_k`, leading first, at the lane's point.",
+      "declarations": 5
+    },
+    {
       "name": "Assay.BinaryField.Moduli",
       "path": "Assay/BinaryField/Moduli.lean",
       "imports": [
         "Assay.BinaryField.Algebra"
       ],
       "title": "The binary fields in use",
-      "summary": "`F_{2^8}` (AES) and `F_{2^128}`, `F_{2^192}`, `F_{2^256}` (FAEST, SDitH), each with its modulus proved irreducible, so that `Assay.BinaryField.nonempty_algEquiv_galoisField` identifies the executable arithmetic with `GaloisField 2 bits`.",
-      "declarations": 17
+      "summary": "`F_{2^4}` (UOV and MAYO), `F_{2^8}` (AES, UOV), `F_{2^128}`, `F_{2^192}`, `F_{2^256}` (FAEST, SDitH) and `F_{2^384}`, `F_{2^576}`, `F_{2^768}` (FAEST's leaf commitments), each with its modulus proved irreducible, so that `Assay.BinaryField.nonempty_algEquiv_galoisField` identifies the executable arithmetic with `GaloisField 2 bits`.",
+      "declarations": 62
     },
     {
       "name": "Assay.BinaryField.Words",
       "path": "Assay/BinaryField/Words.lean",
       "imports": [
         "Mathlib.Algebra.BigOperators.Group.Finset.Basic",
-        "Mathlib.Algebra.Order.BigOperators.Group.Finset"
+        "Mathlib.Data.Fintype.Basic",
+        "Mathlib.Algebra.BigOperators.Intervals",
+        "Mathlib.Algebra.BigOperators.Fin",
+        "Mathlib.Algebra.Order.BigOperators.Group.Finset",
+        "Mathlib.Algebra.BigOperators.Group.Finset.Piecewise",
+        "Mathlib.Algebra.BigOperators.Ring.Finset",
+        "Mathlib.Tactic.IntervalCases",
+        "Mathlib.Tactic.Linarith"
       ],
       "title": "Words and arrays in executable bit code",
-      "summary": "Lemmas about the core data that executable models of bit-oriented references use: XOR and shifts of `UInt64` words, reading the low bit of a word, and arrays built by folds (appending one array per step, pushing one value per step) or changed by `Array.modify`. Scheme models use them to prove what their word-level helpers compute.",
-      "declarations": 10
+      "summary": "Lemmas about the core data that executable models of bit-oriented references use: XOR and shifts of `UInt64` words and of bytes, reading the low bit of a word, loops in `Id`, folds over lists, arrays read by index, and arrays built by folds (appending one array per step, pushing one value per step), changed by `Array.modify` or concatenated from equal-length blocks. Scheme models use them to prove what their word-level helpers compute.",
+      "declarations": 94
     },
     {
       "name": "Assay.GroupAction.Basic",
@@ -558,15 +594,17 @@
       "path": "Assay/Kat.lean",
       "imports": [
         "Assay.Kat.Hex",
+        "Assay.Kat.Bytes",
         "Assay.Kat.Rsp",
         "Assay.Kat.Harness",
         "Assay.Kat.Scheme",
         "Assay.Kat.Runner",
         "Assay.Kat.Acvp",
-        "Assay.Kat.Differential"
+        "Assay.Kat.Differential",
+        "Assay.Kat.Lines"
       ],
       "title": "The known-answer-test harness",
-      "summary": "Checks an executable signature scheme against the `.rsp` files of the NIST `PQCgenKAT_sign` harness: hexadecimal and `.rsp` parsing (`Assay.Kat.Hex`, `Assay.Kat.Rsp`), the harness's AES-256 counter-mode generator and per-test randomness (`Assay.Kat.Harness`), the interface a scheme implements (`Assay.Kat.SignatureScheme`), and the runner that replays key generation, signing, verification and rejection cases (`Assay.Kat.Runner`), and the runner of NIST ACVP vector sets (`Assay.Kat.Acvp`), and the differential runner that compares the scheme with its C reference on fresh and modified inputs (`Assay.Kat.Differential`). It imports no Mathlib, so a scheme's test executable stays small; `lake build Assay.Kat` builds it alone.",
+      "summary": "Checks an executable signature scheme against the `.rsp` files of the NIST `PQCgenKAT_sign` harness: hexadecimal and `.rsp` parsing (`Assay.Kat.Hex`, `Assay.Kat.Rsp`), lemmas for reading fields back out of byte encodings (`Assay.Kat.Bytes`), the harness's AES-256 counter-mode generator and per-test randomness (`Assay.Kat.Harness`), the interface a scheme implements (`Assay.Kat.SignatureScheme`), and the runner that replays key generation, signing, verification and rejection cases (`Assay.Kat.Runner`), and the runner of NIST ACVP vector sets (`Assay.Kat.Acvp`), and the differential runner that compares the scheme with its C reference on fresh and modified inputs (`Assay.Kat.Differential`), and the line runner that compares deterministic operations of a library with the model, line by line, on inputs both draw from one counter stream (`Assay.Kat.Lines`). It imports no Mathlib, so a scheme's test executable stays small; `lake build Assay.Kat` builds it alone.",
       "declarations": 0
     },
     {
@@ -580,6 +618,14 @@
       "title": "NIST ACVP test vectors",
       "summary": "The NIST Automated Cryptographic Validation Protocol publishes, for each algorithm and mode, a vector set in `gen-val/json-files/<name>/` of the ACVP-Server repository. Its `internalProjection.json` holds the header (`algorithm`, `mode`, `revision`) and the test groups; each group carries attributes shared by its tests (a parameter set, an interface, a public key) and a list of tests, each with a `tcId` and the inputs and expected outputs as fields. Byte strings are upper-case hexadecimal.",
       "declarations": 21
+    },
+    {
+      "name": "Assay.Kat.Bytes",
+      "path": "Assay/Kat/Bytes.lean",
+      "imports": [],
+      "title": "Byte-array lemmas",
+      "summary": "Facts about `ByteArray` concatenation that Lean's core library does not state, for proofs that read fields back out of a scheme's byte encodings: folding `++` from an accumulator, reading a byte (`get!`) inside or after a prefix, the prefix or suffix of a concatenation, a slice of equal-length blocks as the concatenation of its blocks, cancelling a prefix or a suffix of known length, entries of concatenations and of built arrays, folds of steps that keep the size or an invariant, nibbles of a byte, the blocks of a row-by-row layout, slice updates (`pointwise`), and the offsets of an upper-triangular layout stored row by row (`triIndex`).",
+      "declarations": 43
     },
     {
       "name": "Assay.Kat.Differential",
@@ -611,14 +657,23 @@
       "declarations": 11
     },
     {
+      "name": "Assay.Kat.Lines",
+      "path": "Assay/Kat/Lines.lean",
+      "imports": [],
+      "title": "Line-by-line differential tests of deterministic operations",
+      "summary": "Some references have no fixed API to talk to, only their own functions: a library whose deterministic operations (modulus switching, key switching, a bootstrap with given keys) a model recomputes. This module runs such comparisons. A driver, written against the reference, draws its inputs from a counter stream, runs the operations and prints one line per output; the model draws the same inputs from the same stream, renders the line it expects, and the runner compares the two lists line by line.",
+      "declarations": 10
+    },
+    {
       "name": "Assay.Kat.Rsp",
       "path": "Assay/Kat/Rsp.lean",
       "imports": [
-        "Assay.Kat.Hex"
+        "Assay.Kat.Hex",
+        "Assay.Kat.Bytes"
       ],
       "title": "Known-answer-test files",
-      "summary": "The NIST harnesses (`PQCgenKAT_sign`, `PQCgenKAT_kem`) write their known-answer tests as `.rsp` files: a header line naming the scheme, then one record per test, each record a run of `key = value` lines that begins with `count = <i>`. Signature files carry the fields `count`, `seed`, `mlen`, `msg`, `pk`, `sk`, `smlen` and `sm`, where `sm` is the message followed by its signature; key-encapsulation files carry `count`, `seed`, `pk`, `sk`, `ct` and `ss`.",
-      "declarations": 13
+      "summary": "The NIST harnesses (`PQCgenKAT_sign`, `PQCgenKAT_kem`) write their known-answer tests as `.rsp` files: a header line naming the scheme, then one record per test, each record a run of `key = value` lines that begins with `count = <i>`. Signature files carry the fields `count`, `seed`, `mlen`, `msg`, `pk`, `sk`, `smlen` and `sm`, where `sm` is the message followed by its signature, or for some schemes the signature followed by the message (`Assay.Kat.Rsp.SignedLayout`); key-encapsulation files carry `count`, `seed`, `pk`, `sk`, `ct` and `ss`.",
+      "declarations": 19
     },
     {
       "name": "Assay.Kat.Runner",
@@ -635,11 +690,214 @@
       "name": "Assay.Kat.Scheme",
       "path": "Assay/Kat/Scheme.lean",
       "imports": [
-        "Assay.Kat.Harness"
+        "Assay.Kat.Harness",
+        "Assay.Kat.Rsp"
       ],
       "title": "The signature-scheme interface",
       "summary": "A scheme repository describes each parameter set of its executable model as an `Assay.SignatureScheme`: where its known-answer tests live, its key and signature sizes, the `randombytes` stream its harness used, and its key generation, signing and verification on byte strings. `Assay.Kat.Runner` checks such a description against the reference's known-answer tests.",
       "declarations": 6
+    },
+    {
+      "name": "Assay.Lattice",
+      "path": "Assay/Lattice.lean",
+      "imports": [
+        "Assay.Lattice.Automorphism",
+        "Assay.Lattice.Bfv",
+        "Assay.Lattice.Bgv",
+        "Assay.Lattice.BlindRotation",
+        "Assay.Lattice.Ckks",
+        "Assay.Lattice.CoeffBound",
+        "Assay.Lattice.Gadget",
+        "Assay.Lattice.Lwe",
+        "Assay.Lattice.Modulus",
+        "Assay.Lattice.Rgsw",
+        "Assay.Lattice.Rlwe",
+        "Assay.Lattice.Rns",
+        "Assay.Lattice.Switching"
+      ],
+      "title": "Lattice-based encryption",
+      "summary": "Import file of the generic layer for LWE-based encryption, the noise theory that FHEW/TFHE, BGV, BFV and CKKS share. It imports only Mathlib.",
+      "declarations": 0
+    },
+    {
+      "name": "Assay.Lattice.Automorphism",
+      "path": "Assay/Lattice/Automorphism.lean",
+      "imports": [
+        "Assay.Lattice.CoeffBound",
+        "Mathlib.RingTheory.ZMod.UnitsCyclic",
+        "Mathlib.FieldTheory.Finite.Basic",
+        "Mathlib.Tactic.Ring"
+      ],
+      "title": "Automorphisms of the negacyclic ring and their key switching",
+      "summary": "For odd `g`, `X ↦ X^g` extends to an `R`-algebra endomorphism of `R[X]/(X^n + 1)` (`Negacyclic.aut`), since `(X^g)^n = (X^n)^g = (-1)^g = -1`; it is an automorphism when `g` is coprime to `n` (for `n` a power of two, every odd `g`), and the bound results below assume that. Bootstrapping with automorphisms (the LMKCDEY accumulator, and the rotations of packed schemes) applies it to a ciphertext and switches the key back.",
+      "declarations": 24
+    },
+    {
+      "name": "Assay.Lattice.Bfv",
+      "path": "Assay/Lattice/Bfv.lean",
+      "imports": [
+        "Assay.Lattice.Rns",
+        "Mathlib.Data.Rat.Floor",
+        "Mathlib.Algebra.BigOperators.Fin",
+        "Mathlib.Tactic.FieldSimp",
+        "Mathlib.Tactic.LinearCombination",
+        "Mathlib.Tactic.Linarith",
+        "Mathlib.Tactic.Ring"
+      ],
+      "title": "BFV decryption: scale and round, and its RNS form",
+      "summary": "BFV keeps a message `m` modulo `t` in the phase `⌊Q m / t⌋ + e` modulo `Q`, and decrypts by rounding `t x / Q` and reducing modulo `t`.",
+      "declarations": 13
+    },
+    {
+      "name": "Assay.Lattice.Bgv",
+      "path": "Assay/Lattice/Bgv.lean",
+      "imports": [
+        "Assay.Lattice.Automorphism",
+        "Mathlib.Data.ZMod.ValMinAbs",
+        "Mathlib.Tactic.Ring",
+        "Mathlib.Tactic.Linarith"
+      ],
+      "title": "BGV ciphertexts: decryption, the tensor product, relinearization",
+      "summary": "BGV keeps a message `m` modulo the plaintext modulus `t` in the phase `m + t e` of an RLWE ciphertext modulo `Q`: decryption lifts each coefficient of the phase to its centred representative and reduces it modulo `t`.",
+      "declarations": 6
+    },
+    {
+      "name": "Assay.Lattice.BlindRotation",
+      "path": "Assay/Lattice/BlindRotation.lean",
+      "imports": [
+        "Assay.Lattice.Rgsw",
+        "Mathlib.Tactic.Ring"
+      ],
+      "title": "Blind rotation",
+      "summary": "CGGI bootstrapping rotates an RLWE accumulator by `X^(∑ x_i s_i)`, one LWE coefficient at a time, without knowing the secret `s`. With a ternary secret each step is a two-key CMUX (`ternaryStep`): the RGSW keys encrypt `[s_i = 1]` and `[s_i = -1]`, and the accumulator gains `(X^(x_i) - 1)` times the external product with the first and `(X^(-x_i) - 1)` times the one with the second.",
+      "declarations": 22
+    },
+    {
+      "name": "Assay.Lattice.Ckks",
+      "path": "Assay/Lattice/Ckks.lean",
+      "imports": [
+        "Assay.Lattice.Rlwe",
+        "Assay.Lattice.Rns",
+        "Assay.Lattice.Switching",
+        "Mathlib.Analysis.Complex.Basic",
+        "Mathlib.Tactic.Linarith"
+      ],
+      "title": "CKKS: slots, encoding error, rescaling",
+      "summary": "CKKS keeps a vector of complex numbers in the slots of a plaintext `m ∈ ℤ[X]/(X^n + 1)`: slot `j` is `m(ζⱼ) / Δ` for the scaling factor `Δ` and roots `ζⱼ` of `X^n + 1` in `ℂ`. Encoding rounds the coefficients of `Δ` times the inverse embedding; decryption returns the phase `Δ m + e`, whose slots are off by `e(ζⱼ) / Δ`; rescaling divides a ciphertext by the last modulus, rounding each coefficient.",
+      "declarations": 8
+    },
+    {
+      "name": "Assay.Lattice.CoeffBound",
+      "path": "Assay/Lattice/CoeffBound.lean",
+      "imports": [
+        "Assay.Lattice.BlindRotation",
+        "Mathlib.Data.ZMod.ValMinAbs"
+      ],
+      "title": "Coefficient bounds in the negacyclic ring",
+      "summary": "Noise in RLWE and RGSW ciphertexts over `ZMod q` is measured coefficient by coefficient, by the centred representative `ZMod.valMinAbs` in `(-q/2, q/2]`. `Negacyclic.CoeffBound f B` says that every coefficient of `f` has centred absolute value at most `B`.",
+      "declarations": 23
+    },
+    {
+      "name": "Assay.Lattice.Gadget",
+      "path": "Assay/Lattice/Gadget.lean",
+      "imports": [
+        "Mathlib.Algebra.BigOperators.Intervals",
+        "Mathlib.Algebra.BigOperators.Ring.Finset",
+        "Mathlib.Data.ZMod.Basic",
+        "Mathlib.Tactic.Ring",
+        "Mathlib.Tactic.Linarith"
+      ],
+      "title": "Signed gadget decomposition",
+      "summary": "RGSW-based bootstrapping multiplies a ring element by a key through its digits in a gadget base `g`: `x = ∑ d_k g^k` with small digits `d_k`. Signed digits in `[-g/2, g/2)` halve the noise of unsigned ones. The excess-`H` construction computes them without carries: add the bias `H = ∑_{k<D} (g/2) g^k` to a representative `t` of `x`, read the base-`g` windows of `w = t + H`, and subtract `g/2` from each (`signedDigit`). The top window keeps every higher digit, so no carry is lost.",
+      "declarations": 8
+    },
+    {
+      "name": "Assay.Lattice.Lwe",
+      "path": "Assay/Lattice/Lwe.lean",
+      "imports": [
+        "Mathlib.Algebra.BigOperators.Fin",
+        "Mathlib.Algebra.Module.LinearMap.Defs",
+        "Mathlib.Algebra.Module.Pi",
+        "Mathlib.Algebra.Module.Prod",
+        "Mathlib.Data.ZMod.Basic",
+        "Mathlib.Tactic.Abel",
+        "Mathlib.Tactic.Linarith",
+        "Mathlib.Tactic.LinearCombination",
+        "Mathlib.Tactic.Ring",
+        "Mathlib.Tactic.Positivity"
+      ],
+      "title": "LWE ciphertexts and their noise",
+      "summary": "An LWE ciphertext of dimension `n` modulo `q` is a pair `(a, b)` of a mask `a : (ZMod q)^n` and a body `b : ZMod q`. Under the secret `s` its *phase* is `b - ⟨a, s⟩`; a ciphertext encrypts a message `m` with noise `e` when its phase is the message's encoding plus `e`. Everything an LWE-based scheme computes on ciphertexts is linear in them, so the phase is all a correctness argument needs.",
+      "declarations": 21
+    },
+    {
+      "name": "Assay.Lattice.Modulus",
+      "path": "Assay/Lattice/Modulus.lean",
+      "imports": [
+        "Mathlib.Data.Nat.Digits.Lemmas",
+        "Mathlib.Data.Nat.Prime.Defs"
+      ],
+      "title": "Prime moduli and digit counts",
+      "summary": "Two pieces of arithmetic that every lattice library's parameter setup performs.",
+      "declarations": 4
+    },
+    {
+      "name": "Assay.Lattice.Rgsw",
+      "path": "Assay/Lattice/Rgsw.lean",
+      "imports": [
+        "Assay.Lattice.Rlwe",
+        "Mathlib.Tactic.Ring"
+      ],
+      "title": "RGSW ciphertexts and the external product",
+      "summary": "An RGSW encryption of `m` with gadget `g_k` holds, for every digit position `k`, two RLWE ciphertexts: one whose phase is `e_(0,k) - m g_k s` (the gadget multiple added to the mask) and one whose phase is `e_(1,k) + m g_k` (added to the body), as OpenFHE's `RGSWEncrypt` builds them. The external product decomposes an RLWE ciphertext `(a, b)` into digits `a_k`, `b_k` with `∑ a_k g_k = a - δ_a` and `∑ b_k g_k = b - δ_b` and sums the rows weighted by the digits.",
+      "declarations": 13
+    },
+    {
+      "name": "Assay.Lattice.Rlwe",
+      "path": "Assay/Lattice/Rlwe.lean",
+      "imports": [
+        "Assay.Lattice.Lwe",
+        "Mathlib.RingTheory.AdjoinRoot",
+        "Mathlib.Tactic.Ring"
+      ],
+      "title": "RLWE ciphertexts in the negacyclic ring",
+      "summary": "Ring-LWE works in `R[X]/(X^n + 1)`. Here it is `AdjoinRoot (X^n + 1)` (`Negacyclic R n`), which is definitionally VCVio's `NegacyclicQuotient R n`, so results transfer to its executable ring without conversion; this file imports only Mathlib.",
+      "declarations": 28
+    },
+    {
+      "name": "Assay.Lattice.Rns",
+      "path": "Assay/Lattice/Rns.lean",
+      "imports": [
+        "Mathlib.Data.ZMod.Basic",
+        "Mathlib.Data.ZMod.ValMinAbs",
+        "Mathlib.RingTheory.Coprime.Lemmas",
+        "Mathlib.Data.Nat.GCD.BigOperators",
+        "Mathlib.Algebra.Order.BigOperators.Ring.Finset",
+        "Mathlib.Data.Rat.Floor",
+        "Mathlib.Tactic.FieldSimp",
+        "Mathlib.Tactic.LinearCombination",
+        "Mathlib.Tactic.Linarith",
+        "Mathlib.Tactic.Ring"
+      ],
+      "title": "Residue number systems",
+      "summary": "BGV, BFV and CKKS libraries store an integer modulo `Q = q₀ ⋯ q_{k-1}`, for pairwise coprime word-sized `qᵢ`, as its residues `xᵢ = x mod qᵢ` (the RNS or double-CRT representation), and never form `x` itself. This file proves the three RNS algorithms those libraries share.",
+      "declarations": 37
+    },
+    {
+      "name": "Assay.Lattice.Switching",
+      "path": "Assay/Lattice/Switching.lean",
+      "imports": [
+        "Assay.Lattice.Lwe",
+        "Mathlib.Algebra.Order.BigOperators.Group.Finset",
+        "Mathlib.Tactic.Linarith",
+        "Mathlib.Tactic.LinearCombination",
+        "Mathlib.Tactic.Ring",
+        "Mathlib.Tactic.Positivity",
+        "Mathlib.Tactic.Push"
+      ],
+      "title": "Modulus switching and key switching of LWE ciphertexts",
+      "summary": "FHEW-style bootstrapping ends by moving an LWE ciphertext to a small modulus and to the short secret: from modulus `Q` to `q` by rounding every coordinate, and from the secret `z` to `s` by a key-switching key. Both change the phase by a controlled amount.",
+      "declarations": 12
     },
     {
       "name": "Assay.MultiRound",
@@ -653,6 +911,37 @@
       "title": "Multi-round Fiat–Shamir signatures without signing queries",
       "summary": "A multi-round public-coin protocol, given as VCVio's `RoundByRound.KnowledgeExtractionFamily`, becomes a signature scheme by Fiat–Shamir: the statement proved is the public key together with the message, and every challenge is the random oracle's answer at the round, the context before it (which contains the statement) and the prover's message. This is the shape of VOLE-in-the-head and MPC-in-the-head signatures.",
       "declarations": 10
+    },
+    {
+      "name": "Assay.MultiRound.Padding",
+      "path": "Assay/MultiRound/Padding.lean",
+      "imports": [
+        "VCVio.CryptoFoundations.RoundByRound"
+      ],
+      "title": "Padding the prover's messages of a multi-round protocol",
+      "summary": "A Fiat–Shamir signature hashes encodings of the prover's messages, and an encoding can carry more than the protocol's message: the bytes of a commitment rather than the response it binds, a counter for grinding, or a field the verifier recomputes. To reduce a forger against the real hash functions to one against the protocol's random oracle, each hash query has to be sent to a distinct query of the protocol's oracle, so that their answers stay independent. When two encodings carry the same message, the protocol's own queries cannot keep them apart.",
+      "declarations": 7
+    },
+    {
+      "name": "Assay.MultiRound.Reparse",
+      "path": "Assay/MultiRound/Reparse.lean",
+      "imports": [
+        "VCVio.CryptoFoundations.RoundByRound"
+      ],
+      "title": "Raw challenges and a coarser statement",
+      "summary": "A Fiat–Shamir signature reads each challenge out of a hash output: the output has a fixed number of bytes, and the protocol's challenge is what the verifier parses from them (some bits of it, a matrix, field elements). It may also hash less than the protocol's statement into its first challenge: a scheme that hashes the message only at the last round fixes its first challenges from the public key alone.",
+      "declarations": 4
+    },
+    {
+      "name": "Assay.MultiRound.ResponseVole",
+      "path": "Assay/MultiRound/ResponseVole.lean",
+      "imports": [
+        "Assay.MultiRound.Vole",
+        "Assay.Vole.ResponseProtocol"
+      ],
+      "title": "Round-by-round knowledge of the VOLE-in-the-head proof on a committed response",
+      "summary": "`Assay.MultiRound.Vole` packages the proof in the ideal-VOLE model. Here the commitment is a partial response function `R : X → Option (Fin L → F)` (`Assay.Vole.ResponseProtocol`): the opening a binding commitment can be made to at each verifier key `x`, with `Δ = ι x`. The committed values need not be bits, nor the openings affine in `Δ`: the hash check makes them so.",
+      "declarations": 16
     },
     {
       "name": "Assay.MultiRound.Vole",
@@ -676,7 +965,69 @@
       ],
       "title": "From the two-key problem to the multi-target problem",
       "summary": "The multi-key signatures (`mkSignature_euf_cma_bound`) bound forgery by the multi-target problem: given `s` keys `x_i = g_i • x₀`, find `i ≠ j` and an element carrying `x_i` to `x_j` (`mkCollision`). This file reduces the two-key problem of `gaGenerable` (given `(x₀, g • x₀)`, find `g'` with `g' • x₀ = g • x₀`) to it, losing a factor `2`.",
-      "declarations": 18
+      "declarations": 20
+    },
+    {
+      "name": "Assay.Multivariate",
+      "path": "Assay/Multivariate.lean",
+      "imports": [
+        "Assay.Multivariate.Quadratic",
+        "Assay.Multivariate.OilVinegar",
+        "Assay.Multivariate.Whipped"
+      ],
+      "title": "Multivariate quadratic signatures",
+      "summary": "Import file of the oil-and-vinegar layer, shared by the models of UOV and MAYO. It imports only Mathlib.",
+      "declarations": 0
+    },
+    {
+      "name": "Assay.Multivariate.OilVinegar",
+      "path": "Assay/Multivariate/OilVinegar.lean",
+      "imports": [
+        "Assay.Multivariate.Quadratic",
+        "Mathlib.Data.Matrix.Block",
+        "Mathlib.Tactic.Ring",
+        "Mathlib.Tactic.LinearCombination",
+        "Mathlib.Algebra.CharP.Two"
+      ],
+      "title": "Oil-and-vinegar keys",
+      "summary": "The keys of UOV in the compact form the references use. The variables split into `v` vinegar and `o` oil variables. The secret is a matrix `O : Matrix v o F`, whose oil space is `{(O y, y)}` (`oilSpace`). The public key is, for each output coordinate, a block matrix `[[P₁, P₂], [0, P₃]]` (`publicSystem`) with `P₁` and `P₂` free and `P₃ = upper(Oᵀ P₁ O + Oᵀ P₂)`; in characteristic two this makes the public system vanish on the oil space (`publicSystem_vanishesOn`), so it has a trapdoor.",
+      "declarations": 12
+    },
+    {
+      "name": "Assay.Multivariate.Quadratic",
+      "path": "Assay/Multivariate/Quadratic.lean",
+      "imports": [
+        "Mathlib.Data.Matrix.Mul",
+        "Mathlib.LinearAlgebra.Span.Defs",
+        "Mathlib.Algebra.CharP.Two",
+        "Mathlib.Tactic.Ring"
+      ],
+      "title": "Quadratic systems and oil spaces",
+      "summary": "A multivariate quadratic map `P : Fⁿ → Fᵐ` is given by one matrix per output coordinate, `P(x)ₖ = xᵀ Aₖ x` (`QuadSystem`, `QuadSystem.eval`). Its polar form `P'(x, y)ₖ = xᵀ (Aₖ + Aₖᵀ) y` is bilinear and measures how far `P` is from additive: `P(x + y) = P(x) + P(y) + P'(x, y)` (`QuadSystem.eval_add`).",
+      "declarations": 16
+    },
+    {
+      "name": "Assay.Multivariate.Whipped",
+      "path": "Assay/Multivariate/Whipped.lean",
+      "imports": [
+        "Assay.Multivariate.OilVinegar",
+        "Mathlib.Tactic.Abel"
+      ],
+      "title": "Whipped oil-and-vinegar maps",
+      "summary": "MAYO's public map evaluates an oil-and-vinegar system `P` at `k` points `s₀, …, s_{k-1}` and mixes the values by linear maps `E i j` of the output space (multiplications by powers of `z` in `F[z]/(f)` in MAYO): the whipped map",
+      "declarations": 15
+    },
+    {
+      "name": "Assay.Problem.ApproxDecryption",
+      "path": "Assay/Problem/ApproxDecryption.lean",
+      "imports": [
+        "VCVio.CryptoFoundations.AsymmEncAlg.INDCPA.Oracle",
+        "VCVio.ProgramLogic.Relational.SimulateQ.UntilBad",
+        "Assay.Problem.RenyiTwo"
+      ],
+      "title": "Decryption results of approximate homomorphic encryption (IND-CPA^D)",
+      "summary": "Li and Micciancio (EUROCRYPT 2021) showed that IND-CPA does not protect approximate homomorphic encryption (CKKS) once decryption results are shared: a decrypted value carries its noise, and the noise reveals the key. Their notion IND-CPA^D gives the adversary, besides the public key,",
+      "declarations": 36
     },
     {
       "name": "Assay.Problem.Basic",
@@ -703,6 +1054,52 @@
       "declarations": 8
     },
     {
+      "name": "Assay.Problem.FloodSwap",
+      "path": "Assay/Problem/FloodSwap.lean",
+      "imports": [
+        "Assay.Problem.ApproxDecryption"
+      ],
+      "title": "Swapping the flooding distribution of the IND-CPA^D game",
+      "summary": "Two flooding distributions within `δ` in total variation give IND-CPA^D games within `qD · δ` at each bit, against an adversary making at most `qD` decryption queries: only a decryption answer reads the flood, once. The same holds for the reduction's left-or-right experiments and for the noise-failure probabilities, so every term of `IND_CPAD_Advantage_le_of_renyiTwo` moves by a multiple of `qD · δ`.",
+      "declarations": 10
+    },
+    {
+      "name": "Assay.Problem.GaussianRenyi",
+      "path": "Assay/Problem/GaussianRenyi.lean",
+      "imports": [
+        "Assay.Problem.GaussianShift",
+        "Assay.Problem.RenyiTwo"
+      ],
+      "title": "Gaussian flooding in Rényi divergence",
+      "summary": "The order-two Rényi divergence (`Assay.RenyiTwo.renyiTwo`) between a discrete Gaussian shifted by an integer `c` and itself is exactly `exp (c² / σ²)`, and between the product `D_σ^n` shifted by `c` and itself `exp (‖c‖² / σ²)`. Read modulo `Q` (`foldedMass`), the divergence can only drop, since reduction merges masses. A sampler on `Fin n → ZMod Q` whose masses are within a factor `1 + ε` of the folded Gaussian's, both ways (`CloseToGaussian`), pays `(1 + ε)³` more. The hypothesis asks for full support modulo `Q`: a sampler truncated in the integers misses classes, and its shift is then at infinite divergence from it, so such a sampler needs a total-variation step to a full-support one first. With the adaptive composition of `RenyiTwo`, this bounds flooded decryption against `q` adaptive queries by `√(exp (q B / σ²) - 1) / 2` in total variation for noise of squared norm at most `B`: the square-root dependence on the queries and the norm that divergence-based analyses of noise flooding rely on.",
+      "declarations": 14
+    },
+    {
+      "name": "Assay.Problem.GaussianShift",
+      "path": "Assay/Problem/GaussianShift.lean",
+      "imports": [
+        "LatticeCrypto.DiscreteGaussian",
+        "ToMathlib.MeasureTheory.Measure.TotalVariation.Bind",
+        "VCVio.EvalDist.MeasureTVDist.Event",
+        "Mathlib.Data.ZMod.ValMinAbs",
+        "Assay.Problem.ApproxDecryption"
+      ],
+      "title": "Shifting a discrete Gaussian",
+      "summary": "Noise flooding hides a value `e` by adding a sample of a wide distribution: the sum is close in total variation to the distribution itself when `e` is small against its width. For the discrete Gaussian `D_σ` on `ℤ` (VCVio's `discreteGaussianMeasure σ 0`, weights `exp (-x² / (2σ²))`):",
+      "declarations": 17
+    },
+    {
+      "name": "Assay.Problem.GaussianTail",
+      "path": "Assay/Problem/GaussianTail.lean",
+      "imports": [
+        "Assay.Problem.GaussianRenyi",
+        "Assay.Problem.FloodSwap"
+      ],
+      "title": "Flooding with a sampler close to the Gaussian in total variation",
+      "summary": "`IND_CPAD_Advantage_le_of_gaussian_renyi` asks for a flooding sampler within relative error `ε` of the discrete Gaussian `D_σ^n` read modulo `Q`, at every point. A sampler that cuts the Gaussian off at a finite tail, as implementations do, misses points of positive mass, so no relative error bounds it. This file removes that hypothesis: the flood only needs to be within `η` of the folded Gaussian in total variation.",
+      "declarations": 9
+    },
+    {
       "name": "Assay.Problem.GroupAction",
       "path": "Assay/Problem/GroupAction.lean",
       "imports": [
@@ -710,7 +1107,50 @@
       ],
       "title": "Random self-reducibility of group-action problems",
       "summary": "Group-action problems are *randomly self-reducible within an orbit*: an instance `(x₀, x₁)` with `x₁` in the orbit of `x₀` can be turned into a uniformly random instance with the same base point, by acting on `x₁` with a uniform `h`, and a solution of the random instance gives one of the original. So for a fixed base point, worst case and average case over the orbit coincide: a solver that succeeds with probability `ε` on random instances succeeds with probability `ε` on *every* instance of the orbit (`prEvent_gaRerandomise`). This is the one place where worst-case and average-case hardness meet for these problems; it says nothing about the choice of the base point, which is the scheme's key distribution.",
-      "declarations": 12
+      "declarations": 13
+    },
+    {
+      "name": "Assay.Problem.Karney",
+      "path": "Assay/Problem/Karney.lean",
+      "imports": [
+        "LatticeCrypto.DiscreteGaussian"
+      ],
+      "title": "Karney's exact discrete Gaussian sampler",
+      "summary": "Karney's Algorithm D (*Sampling exactly from the normal distribution*, ACM TOMS 42(1), 2016, §6) draws from the discrete Gaussian `D_{σ,μ}` on the integers for any real width `σ > 0` and centre `μ`, using only Bernoulli trials whose probabilities are powers of `e^(-1/2)` and of `e^(-x(2k + x)/(2k + 2))`. One round:",
+      "declarations": 53
+    },
+    {
+      "name": "Assay.Problem.KarneyTrials",
+      "path": "Assay/Problem/KarneyTrials.lean",
+      "imports": [
+        "Assay.Problem.Karney",
+        "Mathlib.Analysis.SpecialFunctions.Integrals.Basic",
+        "Mathlib.Analysis.SpecialFunctions.Exponential"
+      ],
+      "title": "The Bernoulli trials of Karney's sampler, from uniform reals",
+      "summary": "Karney's Algorithm D (`Assay.Problem.Karney`) draws Bernoulli trials of probability `e^(-1/2)` (Algorithm H) and `e^(-x(2k + x)/(2k + 2))` (Algorithm B), and the geometric number of successes of the first before a failure (Algorithm G). Each trial is von Neumann's method on uniform reals in `[0, 1]`: from the state `y = x`, a pass draws `z`, and stops if `z ≥ y`; it then draws `r`, and stops if `r ≥ f`; otherwise the state becomes `z`. The trial succeeds when the number of completed passes is even. Algorithm H is the case `x = 1/2`, `f = 1`, and Algorithm B the case `f = (2k + x) / (2k + 2)`.",
+      "declarations": 21
+    },
+    {
+      "name": "Assay.Problem.KarneyVec",
+      "path": "Assay/Problem/KarneyVec.lean",
+      "imports": [
+        "Assay.Problem.KarneyTrials",
+        "Assay.Problem.GaussianShift"
+      ],
+      "title": "Vectors of independent samples close to the discrete Gaussian",
+      "summary": "A flood of `n` coordinates drawn independently from a law `ν` on `ℤ` is `iidVec ν n`, built coordinate by coordinate as `Assay.GaussianShift.gaussianVec` is, which is `iidVec` of the discrete Gaussian (`gaussianVec_eq_iidVec`). Total variation adds over the coordinates (`statEDist_iidVec_le`), so a per-coordinate sampler within `τ` of Karney's exact sampler gives vectors within `n τ` of `D_σ^n` (`statEDist_iidVec_gaussianVec_le`), the hypothesis that the flooding bounds of `Assay.Problem.GaussianTail` take.",
+      "declarations": 5
+    },
+    {
+      "name": "Assay.Problem.KeyHint",
+      "path": "Assay/Problem/KeyHint.lean",
+      "imports": [
+        "Assay.Problem.NoisyEncryption"
+      ],
+      "title": "CPA security with a key-dependent hint",
+      "summary": "FHE schemes publish evaluation keys that are encryptions of the secret key itself: in FHEW and TFHE, the bootstrapping key encrypts the LWE secret and the key-switching key encrypts the ring secret under it. CPA security of the encryption alone says nothing about an adversary that also sees such a key. This file states CPA security with a *hint* drawn from the key, and reduces it to CPA security of the scheme plus one named assumption about the hint.",
+      "declarations": 11
     },
     {
       "name": "Assay.Problem.Leakage",
@@ -725,6 +1165,19 @@
       "declarations": 10
     },
     {
+      "name": "Assay.Problem.NoisyEncryption",
+      "path": "Assay/Problem/NoisyEncryption.lean",
+      "imports": [
+        "Assay.Lattice.Lwe",
+        "VCVio.CryptoFoundations.HardnessAssumptions.NoisyLearning",
+        "VCVio.CryptoFoundations.SymmEncAlg",
+        "VCVio.CryptoFoundations.SymmEncAlg.INDCPA"
+      ],
+      "title": "Noisy-learning encryption and its CPA security",
+      "summary": "Secret-key LWE encryption, as FHEW and TFHE encrypt their inputs: a ciphertext of `μ` is a fresh noisy sample `(a, f(s, a) + e)` with `μ` added to its second part. This file states it for any VCVio `NoisyLearning.Problem` and proves it CPA-secure for multiple encryptions (`SymmEncAlg.IND_CPA_Advantage`, left-or-right queries) from the problem with a sample oracle.",
+      "declarations": 25
+    },
+    {
       "name": "Assay.Problem.OneWay",
       "path": "Assay/Problem/OneWay.lean",
       "imports": [
@@ -734,6 +1187,19 @@
       "title": "Key recovery for a keyed one-way function",
       "summary": "Signatures in the head of a one-way function (FAEST on AES or Rijndael) publish an input `x` and the output `E k x` of a block cipher under the secret key `k`. Key recovery is finding a key `k'` with `E k' x = E k x`: any such key signs, so this is the problem the scheme's security rests on, on the scheme's own key and input distributions.",
       "declarations": 4
+    },
+    {
+      "name": "Assay.Problem.RenyiTwo",
+      "path": "Assay/Problem/RenyiTwo.lean",
+      "imports": [
+        "VCVio.OracleComp.EvalDist.Sum",
+        "VCVio.OracleComp.QueryTracking.QueryBound.Basic",
+        "VCVio.OracleComp.SimSemantics.StateT.Basic",
+        "VCVio.EvalDist.MeasureTVDist.Basic"
+      ],
+      "title": "Rényi divergence of order two between oracle computations",
+      "summary": "For computations `oa` and `ob` with finite answer types, `renyiTwo oa ob = ∑ₓ P(x)² / Q(x)`, where `P` and `Q` are their output masses: the Rényi divergence of order two in its exponential form (one for equal distributions, `1 + χ²` in general). It needs no measurable structure on the output type, because the outputs are finitely many.",
+      "declarations": 10
     },
     {
       "name": "Assay.Problem.SyndromeDecoding",
@@ -780,11 +1246,402 @@
         "Assay.Problem.Truncation",
         "Assay.Problem.GroupAction",
         "Assay.Problem.Leakage",
-        "Assay.Problem.OneWay"
+        "Assay.Problem.OneWay",
+        "Assay.Problem.NoisyEncryption",
+        "Assay.Problem.KeyHint",
+        "Assay.Problem.ApproxDecryption",
+        "Assay.Problem.GaussianShift",
+        "Assay.Problem.RenyiTwo",
+        "Assay.Problem.GaussianRenyi",
+        "Assay.Problem.FloodSwap",
+        "Assay.Problem.GaussianTail",
+        "Assay.Problem.Karney",
+        "Assay.Problem.KarneyTrials",
+        "Assay.Problem.KarneyVec"
       ],
       "title": "The problem library",
       "summary": "The hardness assumptions of the schemes modelled on Assay, stated as search problems on their key distributions (VCVio `GenerableRelation`s, solved in `hardRelationExperiment`), with the reductions proved between them. The deterministic definitions they use (linear codes, monomial maps, regular supports) are in `Assay.Hardness`, which builds without VCVio.",
       "declarations": 0
+    },
+    {
+      "name": "Assay.RandomOracle.CacheCollision",
+      "path": "Assay/RandomOracle/CacheCollision.lean",
+      "imports": [
+        "VCVio.OracleComp.QueryTracking.RandomOracle.GraphGameTrace",
+        "VCVio.OracleComp.Constructions.SampleableType.Measure"
+      ],
+      "title": "Collisions among selected queries of a random oracle",
+      "summary": "A lazy random oracle's cache has a collision among the queries selected by `graph` when two distinct selected inputs have answers with the same node `nodeOut`. Ordering the two by the time they were asked, the later answer landed on the node of the earlier one: a win of VCVio's graph game with no query nodes. So a run making at most `q` selected queries ends with such a collision with probability at most `q² ε`, when a fresh answer lands in a set `W` of nodes with probability at most `|W| ε`.",
+      "declarations": 5
+    },
+    {
+      "name": "Assay.RandomOracle.CachedRun",
+      "path": "Assay/RandomOracle/CachedRun.lean",
+      "imports": [
+        "VCVio.OracleComp.QueryTracking.RandomOracle.Basic",
+        "VCVio.OracleComp.QueryTracking.RunLog"
+      ],
+      "title": "Runs against a caching handler, replayed from the final cache",
+      "summary": "A handler with state `σ` **caches** its answers in a cache read from the state (`Assay.RandomOracle.Caches`) when every answer is cached at its query and nothing cached before changes. The lazily sampled random oracle caches its answers (`caches_randomOracle`).",
+      "declarations": 11
+    },
+    {
+      "name": "Assay.RandomOracle.ChallengeOracle",
+      "path": "Assay/RandomOracle/ChallengeOracle.lean",
+      "imports": [
+        "Assay.RandomOracle.ChosenMessage",
+        "VCVio.EvalDist.Monad.Bool",
+        "VCVio.OracleComp.SimSemantics.QueryImpl.Compose",
+        "VCVio.OracleComp.SimSemantics.StateT.Measure"
+      ],
+      "title": "Challenge oracles and signers that sample",
+      "summary": "A *challenge oracle* answers each query at a public input `z` with a fresh sample of `D z`. Telling two families `D₀` and `D₁` apart through such an oracle is a multi-query, adaptive distinguishing game (`chalGame`, `chalAdvantage`); for `D₁ z = gen z <$> $ᵗ S` and `D₀ z = $ᵗ R` it is the multi-instance security of a generator `gen` with public input `z` (an IV, a tweak).",
+      "declarations": 24
+    },
+    {
+      "name": "Assay.RandomOracle.ChosenMessage",
+      "path": "Assay/RandomOracle/ChosenMessage.lean",
+      "imports": [
+        "Assay.RandomOracle.StatefulCma",
+        "VCVio.CryptoFoundations.SignatureAlg",
+        "VCVio.OracleComp.QueryTracking.RandomOracle.Simulation",
+        "VCVio.OracleComp.QueryTracking.RandomOracle.Tape"
+      ],
+      "title": "The chosen-message game in the random-oracle model, as a stateful run",
+      "summary": "VCVio's chosen-message experiment (`SignatureAlg.unforgeableExperiment`) wraps the adversary's signing queries in a logging signing oracle and then answers every hash query from a lazy random oracle. For game hops it is easier to have one stateful handler: `Assay.RandomOracle.cmaImpl` answers the hash queries from the random oracle's cache and each signing query by a computation `signer` from the cache, logging the message and its signature. `cmaExperiment` draws the keys, runs the adversary against it, verifies the forgery against the final cache and checks that its message was never signed.",
+      "declarations": 22
+    },
+    {
+      "name": "Assay.RandomOracle.Commuting",
+      "path": "Assay/RandomOracle/Commuting.lean",
+      "imports": [
+        "VCVio.OracleComp.QueryTracking.RandomOracle.Commute",
+        "VCVio.OracleComp.QueryTracking.RandomOracle.Simulation"
+      ],
+      "title": "Handlers whose queries commute",
+      "summary": "A stateful handler **commutes** when two of its queries, run one after the other, give their answers and the final state the same joint law in either order. The lazily sampled random oracle commutes, and so does the lazily sampled ideal cipher (in `Assay.RandomOracle.IdealCipherCommutes`). For such a handler a query commutes with every computation, two computations commute, and computations run beside it can be given extra queries, whose answers they ignore, without changing the law of their output. A reduction uses this to fix, at a moment of its choosing, values that its adversary would only fix later.",
+      "declarations": 14
+    },
+    {
+      "name": "Assay.RandomOracle.CommutingOn",
+      "path": "Assay/RandomOracle/CommutingOn.lean",
+      "imports": [
+        "Assay.RandomOracle.Commuting"
+      ],
+      "title": "Queries that commute in pairs",
+      "summary": "Some handlers commute only for some pairs of queries: a random oracle whose answers at a few points are sampled afresh and written over its cache commutes for two queries at different points, or at an unprogrammed point, but not for two programmed queries at one point. A relation `C` on queries says which pairs commute (`CommutesOn`). If every query of one computation is in `P`, every query of another is in `Q`, and `C` holds on `P × Q`, the two computations commute (`CommutesOn.simulateQ_run_bind_simulateQ_run_swap`).",
+      "declarations": 22
+    },
+    {
+      "name": "Assay.RandomOracle.DerivationOverlap",
+      "path": "Assay/RandomOracle/DerivationOverlap.lean",
+      "imports": [
+        "VCVio.OracleComp.QueryTracking.RandomOracle.HiddenSeed",
+        "VCVio.OracleComp.Constructions.SampleableType.Measure",
+        "VCVio.OracleComp.EvalDist.Measure"
+      ],
+      "title": "Derivations against an independent table, up to an overlap",
+      "summary": "VCVio's hidden-seed lemma (`SecretEncoding.prEvent_realImpl_le_or`) compares the real game, in which a derivation `x` is read from the public random oracle at its encoding `E.enc s x`, with the ideal game, in which derivations are answered by an independent table. Its bad event is a public query at any encoded point. When every public point is the encoding of some input (an encoding that is a bijection, such as a mask by the secret), that event is any public query.",
+      "declarations": 18
+    },
+    {
+      "name": "Assay.RandomOracle.Embed",
+      "path": "Assay/RandomOracle/Embed.lean",
+      "imports": [
+        "VCVio.OracleComp.QueryTracking.RandomOracle.Simulation",
+        "VCVio.OracleComp.Constructions.SampleableType.Measure"
+      ],
+      "title": "Embedding a target at a guessed random-oracle query",
+      "summary": "A forger in the random-oracle model outputs a point `x` and a value `b` that wins against the oracle's answer at `x` (for a hash-and-sign signature: a message and salt, and a preimage of their digest). A reduction that receives a target `y` guesses which fresh query first reaches `x`, answers that query by `y`, and uses `b` against `y`. This file proves that it loses exactly the factor `q + 1`.",
+      "declarations": 24
+    },
+    {
+      "name": "Assay.RandomOracle.EqualFibres",
+      "path": "Assay/RandomOracle/EqualFibres.lean",
+      "imports": [
+        "Assay.RandomOracle.Sampling",
+        "Mathlib.Logic.Equiv.Fin.Basic",
+        "Assay.BinaryField.Bytes"
+      ],
+      "title": "Maps with fibres of one size",
+      "summary": "A verifier parses its challenges out of hash outputs: some of the output's bits, regrouped. Such a parse sends the uniform law on outputs to the uniform law on challenges, because all its fibres have one size. `Assay.EqualFibres f K` says that every fibre of `f` has `K` elements; it is kept by composing with bijections on either side, holds for a projection of a product, and so for the restriction of functions along an injective map (`equalFibres_restrict`), which is how a parse of bits reads its challenge.",
+      "declarations": 11
+    },
+    {
+      "name": "Assay.RandomOracle.ExtraQueries",
+      "path": "Assay/RandomOracle/ExtraQueries.lean",
+      "imports": [
+        "VCVio.OracleComp.QueryTracking.RandomOracle.Commute",
+        "VCVio.OracleComp.QueryTracking.RandomOracle.Simulation",
+        "VCVio.OracleComp.QueryTracking.Iter"
+      ],
+      "title": "Extra queries to a lazy random oracle are invisible",
+      "summary": "A reduction often has to query the random oracle at points its adversary did not ask, to fix values it reads later: an extractor that looks up the openings of a commitment needs the hash values the commitment was computed from, at the moment the commitment is made. With a lazily sampled random oracle, such extra queries change the cache, but not the law of anything the adversary computes: an extra query at a fresh point draws a value the adversary would have drawn on its first query there, and one at a cached point changes nothing.",
+      "declarations": 13
+    },
+    {
+      "name": "Assay.RandomOracle.FreshDerivations",
+      "path": "Assay/RandomOracle/FreshDerivations.lean",
+      "imports": [
+        "VCVio.OracleComp.QueryTracking.RandomOracle.HiddenSeed",
+        "VCVio.OracleComp.SimSemantics.StateT.UntilBad",
+        "VCVio.OracleComp.SimSemantics.StateT.StateProjection"
+      ],
+      "title": "Fresh derivations",
+      "summary": "In VCVio's ideal hidden-seed game (`SecretEncoding.idealImpl`) a derivation is answered by an independent table, lazily: a second derivation of the same input reads the first answer back. A signer whose derived answers are later moved by a change of variables needs them never read back. This file replaces the table by fresh draws: `freshImpl` draws every derivation afresh and writes it over the table, and the two games differ only once some input is derived twice (`prEvent_idealImpl_le_freshImpl_add`). The fresh game never reads a derived answer, so it keeps only the set of derived inputs (`domainImpl`, `map_run_simulateQ_freshImpl`).",
+      "declarations": 15
+    },
+    {
+      "name": "Assay.RandomOracle.FreshTable",
+      "path": "Assay/RandomOracle/FreshTable.lean",
+      "imports": [
+        "Assay.RandomOracle.FreshDerivations",
+        "Assay.RandomOracle.TableOracle"
+      ],
+      "title": "The fresh-derivation game as a table game",
+      "summary": "In the fresh-derivation game (`Assay.RandomOracle.domainImpl`) a derivation is answered by a fresh uniform value and only its input is recorded. Forgetting the recorded inputs, the game is the lazy random oracle run after answering each derivation by a fresh draw (`freshDeriveImpl`). So the probability that the judge of the signer-swap game accepts there is the winning probability of the game over a uniform table, in which the signer draws its derivations itself.",
+      "declarations": 5
+    },
+    {
+      "name": "Assay.RandomOracle.IdealCipher",
+      "path": "Assay/RandomOracle/IdealCipher.lean",
+      "imports": [
+        "Assay.RandomOracle.CachedRun",
+        "VCVio.OracleComp.Constructions.SampleableType.Measure"
+      ],
+      "title": "The lazily sampled ideal cipher",
+      "summary": "An ideal cipher with keys `K` on blocks `B` is a family of independent uniform permutations of `B`, one per key, that a program can evaluate in both directions: the forward query `(k, inl x)` asks for `E_k(x)` and the inverse query `(k, inr y)` for `E_k⁻¹(y)` (`Assay.IdealCipher.spec`).",
+      "declarations": 39
+    },
+    {
+      "name": "Assay.RandomOracle.IdealCipherCommutes",
+      "path": "Assay/RandomOracle/IdealCipherCommutes.lean",
+      "imports": [
+        "Assay.RandomOracle.Commuting",
+        "Assay.RandomOracle.IdealCipher",
+        "VCVio.OracleComp.EvalDist.Sum",
+        "VCVio.EvalDist.FiniteSupport"
+      ],
+      "title": "The ideal cipher's queries commute",
+      "summary": "The lazily sampled ideal cipher (`Assay.IdealCipher.impl`) keeps its edges as lists, so two queries in either order give the same answers but list the new edges in different orders. This file reads each key's edges as a partial injection of blocks (`Assay.IdealCipher.KeyFn`), on which the cipher is `Assay.IdealCipher.implFn`, and shows that its queries commute: two fresh forward queries draw two distinct outputs uniformly in either order, and a fresh forward query beside a fresh inverse query either links the two (with probability one over the number of unused blocks) or draws an unused output and an unused input. The map from lists to partial injections is respected by every query (`Assay.IdealCipher.map_step_run`), so the list cipher gives every computation the output law of the commuting one.",
+      "declarations": 79
+    },
+    {
+      "name": "Assay.RandomOracle.IdealCipherSplit",
+      "path": "Assay/RandomOracle/IdealCipherSplit.lean",
+      "imports": [
+        "Assay.RandomOracle.IdealCipher",
+        "VCVio.ProgramLogic.Relational.SimulateQ.UntilBadCoupling"
+      ],
+      "title": "The ideal cipher split by keys",
+      "summary": "A query of the ideal cipher reads and writes the edges of its own key only (`step_eq_edgeStep`). So a program whose queries are split into public and private ones can answer the private queries from a second table of its own; the two tables, merged key by key, are the one table of the ideal cipher, until some key has edges in both.",
+      "declarations": 19
+    },
+    {
+      "name": "Assay.RandomOracle.IdealCipherSwitch",
+      "path": "Assay/RandomOracle/IdealCipherSwitch.lean",
+      "imports": [
+        "Assay.RandomOracle.IdealCipherCommutes",
+        "Assay.RandomOracle.CacheCollision",
+        "VCVio.ProgramLogic.Relational.SimulateQ.UntilBadCoupling"
+      ],
+      "title": "The ideal cipher's forward queries against a random function",
+      "summary": "Forward queries to a fresh ideal cipher draw each answer uniformly from the blocks that the key has not yet used; a random function draws it from all blocks. Couple the two draws so that they agree whenever the random function's block is unused (`relTriple_uniformSample_uniformIn`). Then the two runs agree until the random function answers two plaintexts at one key alike, which a run with `q` forward queries does with probability at most `q² / |B|`. This is the switching lemma between a random permutation and a random function, once for each key.",
+      "declarations": 15
+    },
+    {
+      "name": "Assay.RandomOracle.KeyedGenerator",
+      "path": "Assay/RandomOracle/KeyedGenerator.lean",
+      "imports": [
+        "Assay.RandomOracle.ChallengeOracle"
+      ],
+      "title": "Keyed generators with public inputs, as challenge families",
+      "summary": "A keyed generator `gen : K → X → Y` (a block cipher in counter mode, keyed by `K`, at a public input such as an IV, a tweak and a length) is pseudorandom when fresh keys, each evaluated at a few public points, look like independent ideal outputs. As challenge families (`Assay.RandomOracle.chalGame`), a challenge `z : List (List X)` asks for one fresh key per inner list, evaluated at its points (`keyedReal`), against independent ideal outputs at the same points (`keyedIdeal`). The multi-key, multi-point, adaptive game is the usual multi-instance security of the generator; it is assumed only for named reductions, whose points for one key must not overlap in the generator's counter blocks.",
+      "declarations": 2
+    },
+    {
+      "name": "Assay.RandomOracle.KeyedTree",
+      "path": "Assay/RandomOracle/KeyedTree.lean",
+      "imports": [
+        "Assay.RandomOracle.KeyedGenerator"
+      ],
+      "title": "Keyed trees with hidden paths, one depth at a time",
+      "summary": "A GGM-style tree in heap order: node `α < inner` is internal, its children are `2α + 1` and `2α + 2`, and the root's key is uniform. Each node evaluates a keyed generator at its public points; an internal node's outputs give its children's keys. Some nodes are *marked*: in GGM puncturing, the paths from the hidden leaves to the root. The *view* of the tree shows the key of every unmarked node whose ancestors on the way are marked, and, for every marked node, part of its outputs (`reveal`); everything below an unmarked node is a function of its key.",
+      "declarations": 27
+    },
+    {
+      "name": "Assay.RandomOracle.KeyedTreeShift",
+      "path": "Assay/RandomOracle/KeyedTreeShift.lean",
+      "imports": [
+        "Assay.RandomOracle.KeyedTree"
+      ],
+      "title": "Changing what a keyed tree's hybrid view shows at one node",
+      "summary": "In a hybrid view of a keyed tree (`KeyedTree.hybridView`), a marked node above the hybrid's depth draws its outputs from the ideal family. If that draw is invariant in distribution under a map `φ` of the outputs, and `φ` changes neither the children's keys nor anything the view shows but through a map `f` of the shown part, then the hybrid view is invariant in distribution under applying `f` at that node (`hybridView_mapAt_evalDistEq`). With uniform outputs and `φ` a xor by a constant, this says that the shown part of an ideal output can be shifted by any constant.",
+      "declarations": 35
+    },
+    {
+      "name": "Assay.RandomOracle.LogTriple",
+      "path": "Assay/RandomOracle/LogTriple.lean",
+      "imports": [
+        "VCVio.OracleComp.QueryTracking.RandomOracle.Basic"
+      ],
+      "title": "Triples for programs that keep a log",
+      "summary": "A program in `StateT L (OracleComp spec)` keeps a log of type `L` while it queries `spec`; run on a handler for `spec` with state `S`, it changes both. `Assay.RandomOracle.LogTriple impl pre P post` says that from every log and handler state satisfying `pre`, every outcome of `P`, with the final log and handler state, satisfies `post`. The rules below compose such triples along a program, so an invariant that ties the log to the handler state (such as a log that records the queries a caching handler answered) is proved once per step.",
+      "declarations": 8
+    },
+    {
+      "name": "Assay.RandomOracle.Overlay",
+      "path": "Assay/RandomOracle/Overlay.lean",
+      "imports": [
+        "Assay.RandomOracle.SignerHop",
+        "VCVio.OracleComp.SimSemantics.StateT.StateProjection",
+        "VCVio.OracleComp.SimSemantics.StateT.UntilBad"
+      ],
+      "title": "Programming signers and the overlay reduction",
+      "summary": "A signing simulator that programs the random oracle is an oracle computation with a third kind of query, `program t u`, which writes `u` at `t`. In the chosen-message game it runs against the random oracle's cache, and a programmed answer overwrites the cache (`progSigner`). A forger without signing queries runs the same adversary and the same simulator against its own random oracle, keeping the programmed answers in an overlay (`overlayForger`): it answers a hash query from the overlay if it can and forwards it otherwise. The overlay over the forger's random oracle is the game's cache, query by query, so the adversary's view is the same. The forger's verdict differs from the game's only when the judge asks a programmed input.",
+      "declarations": 63
+    },
+    {
+      "name": "Assay.RandomOracle.RepeatFlag",
+      "path": "Assay/RandomOracle/RepeatFlag.lean",
+      "imports": [
+        "Assay.RandomOracle.TableOracle",
+        "Assay.RandomOracle.FreshDerivations",
+        "VCVio.ProgramLogic.Relational.SimulateQ.StateDependent",
+        "Assay.RandomOracle.CacheCollision"
+      ],
+      "title": "A repeated derivation in the signer-swap game",
+      "summary": "A flag that a run raises with a state-dependent probability at each charged query is raised with probability at most the expected accumulated slack of VCVio's state-dependent query argument (`OracleComp.ProgramLogic.Relational.expectedQuerySlack`). In the signer-swap game of the derivation world (`worldRun` against `idealRepeatImpl`), only signing raises the repeat flag: the adversary's other queries and the judge go through `withDerivationsLift`, which derives nothing. So a signer that repeats a derivation with probability at most `ζ + R · β`, for a resource `R` of the game's cache and the derived table, gives the bound `qS · ζ + (qS · R₀ + qS · qH + C(qS, 2) · g) · β`.",
+      "declarations": 15
+    },
+    {
+      "name": "Assay.RandomOracle.RetryAccept",
+      "path": "Assay/RandomOracle/RetryAccept.lean",
+      "imports": [
+        "Assay.RandomOracle.RetrySalt",
+        "VCVio.OracleComp.Constructions.UniformPreimage"
+      ],
+      "title": "Retrying cores that accept with a fixed law",
+      "summary": "`cmaExperiment_retrySign_le` asks for `δ`, the distance between a salt-retrying core and a draw of an accepted attempt. When one attempt, on a fresh digest, accepts with some chance and then draws its output from a fixed law, up to `K` attempts are within the chance that all `K` fail of drawing that law directly (`measureETVDist_coreOut_le`), and averaged over the core's first draw (`measureETVDist_retryCore_le`).",
+      "declarations": 12
+    },
+    {
+      "name": "Assay.RandomOracle.RetrySalt",
+      "path": "Assay/RandomOracle/RetrySalt.lean",
+      "imports": [
+        "Assay.RandomOracle.Overlay",
+        "Assay.RandomOracle.Sampling",
+        "Assay.RandomOracle.TableOracle",
+        "VCVio.OracleComp.QueryTracking.SubSpec"
+      ],
+      "title": "Signing by retrying salts",
+      "summary": "Hash-and-sign schemes such as salted UOV (its specification's Appendix A) sign a message by drawing a fresh salt, hashing the message with it to a digest, and trying to sign the digest; on failure they draw another salt, up to `K` attempts (`retrySign`, `retryLoop`). This file bounds such a signer's chosen-message experiment in the random-oracle model by the experiment with a programming simulator, which draws the signature first and programs the accepted digest, given that the retrying core is close in distribution to that simulator (`cmaExperiment_retrySign_le`). It is a game hop: the simulator's experiment still has to be bounded, for instance by `signerGame_progSigner_le` and a no-message bound. Four signer hops get there:",
+      "declarations": 68
+    },
+    {
+      "name": "Assay.RandomOracle.Routing",
+      "path": "Assay/RandomOracle/Routing.lean",
+      "imports": [
+        "VCVio.OracleComp.QueryTracking.RandomOracle.Simulation",
+        "VCVio.OracleComp.QueryTracking.RandomOracle.GraphGameTrace",
+        "VCVio.OracleComp.SimSemantics.StateT.Measure",
+        "VCVio.OracleComp.Constructions.SampleableType.Measure"
+      ],
+      "title": "Random oracles answered through a stateful router",
+      "summary": "A reduction that turns an adversary against some random oracles `hs` into one against other random oracles `ht` answers each query of the adversary itself: it keeps a mirror of the answers it gave (a cache of `hs`) and private data `τ`, and at a query `t` not answered yet it either draws the answer itself or asks `ht` at a point `t'` chosen from its state, and reads the answer back through a bijection. A Fiat–Shamir reduction with an online extractor works so: the point `t'` holds what the extractor read from the queries made so far.",
+      "declarations": 15
+    },
+    {
+      "name": "Assay.RandomOracle.RoutingSide",
+      "path": "Assay/RandomOracle/RoutingSide.lean",
+      "imports": [
+        "Assay.RandomOracle.Routing"
+      ],
+      "title": "A router beside a stateful side oracle",
+      "summary": "`Assay.RandomOracle.routeImpl` answers random oracles `hs` through other random oracles `ht`. A scheme can ask more than random oracles: an ideal cipher, for instance, keeps a table of the permutations it has fixed, and an online extractor may need to read that table, and the order in which the answers were given, at the moment it routes a query. `routeSideImpl` is the router of `routeImpl` beside a third family of oracles `hc` answered by a stateful handler `side` on a state `σ`. The router's state is its mirror, the side state and private data `ρ`; an observer `obs` writes each fresh answer of `hs` into the side state, so that `σ` can hold one trace of the answers of both families.",
+      "declarations": 9
+    },
+    {
+      "name": "Assay.RandomOracle.RunGrowth",
+      "path": "Assay/RandomOracle/RunGrowth.lean",
+      "imports": [
+        "Assay.RandomOracle.CachedRun"
+      ],
+      "title": "How a stateful run changes its state, from a query bound",
+      "summary": "A program run against a stateful handler `impl` changes the state only through its queries. If each query that satisfies `P` raises a measure `R` of the state by at most one, and every other query leaves it no larger, then a run of a program making at most `q` queries that satisfy `P` raises `R` by at most `q` (`le_add_of_mem_support_run_of_isQueryBoundP`). Likewise, a property of the state that every query outside `P` keeps holds after a run that makes no query in `P` (`of_mem_support_run_of_isQueryBoundP_zero`).",
+      "declarations": 2
+    },
+    {
+      "name": "Assay.RandomOracle.Salt",
+      "path": "Assay/RandomOracle/Salt.lean",
+      "imports": [
+        "Assay.RandomOracle.ChosenMessage",
+        "Assay.Kat.Bytes",
+        "VCVio.OracleComp.QueryTracking.RandomOracle.HiddenSeed",
+        "VCVio.OracleComp.ProbComp.IndepProductEvents"
+      ],
+      "title": "Fresh salts in signing",
+      "summary": "A scheme on the random oracle `hs + (ByteArray →ₒ R)` whose signer draws a fresh salt `ρ : Vector UInt8 k` and hashes `pre ++ ρ` for every prefix `pre` it hashes with the salted oracle (FAEST's `H₃` is of this shape). Its salted queries are written as a program `saltedSign` whose last oracle takes the prefix alone; `appendSalt ρ` appends the salt.",
+      "declarations": 58
+    },
+    {
+      "name": "Assay.RandomOracle.Sampling",
+      "path": "Assay/RandomOracle/Sampling.lean",
+      "imports": [
+        "VCVio.OracleComp.EvalDist.Sum",
+        "VCVio.OracleComp.Constructions.SampleableType.Measure",
+        "Assay.BinaryField.Bytes",
+        "Assay.Kat.Bytes"
+      ],
+      "title": "Uniform samples and common prefixes",
+      "summary": "Bounds used by the game hops of byte-level schemes:",
+      "declarations": 22
+    },
+    {
+      "name": "Assay.RandomOracle.SignerHop",
+      "path": "Assay/RandomOracle/SignerHop.lean",
+      "imports": [
+        "Assay.RandomOracle.ChosenMessage"
+      ],
+      "title": "Swapping the signer of the chosen-message game",
+      "summary": "Two signers whose runs from a cache `c` are within `ζ + R c · β` in total variation give chosen-message experiments within `qS · ζ + (qS · qH + C(qS, 2) · g) · β`, against an adversary making at most `qS` signing and `qH` hash queries. Here `R` measures the cache: it is `0` on the empty cache, grows by at most one when an entry is written, and by at most `g` in a signing. The number of entries, or of entries of some kind, is such a measure. This is the signer swap of a game on a stateful handler (`Assay.RandomOracle.measureETVDist_cmaExperimentOn_le`) for the handler `hs.romImpl`: a fresh hash query writes one entry, a cached one and a uniform draw none.",
+      "declarations": 5
+    },
+    {
+      "name": "Assay.RandomOracle.StatefulCma",
+      "path": "Assay/RandomOracle/StatefulCma.lean",
+      "imports": [
+        "VCVio.CryptoFoundations.SignatureAlg",
+        "VCVio.ProgramLogic.Relational.SimulateQ.StateDependent"
+      ],
+      "title": "The chosen-message game on a stateful oracle handler",
+      "summary": "The chosen-message game of `Assay.RandomOracle.cmaImpl` answers hash queries from a lazy random oracle. Some schemes are proved against a handler with more state than one cache: SDitH's tree cipher is an ideal cipher, whose table sits beside the hash caches. Here the oracles of the game are any stateful handler `impl` for `unifSpec + hs` on a state `σ`: `cmaImplOn impl signer` answers the oracle queries by `impl` and each signing query by `signer` from the handler's state, logging the message and its signature, and `cmaExperimentOn` runs an adversary against it from a start state and verifies its forgery against the final state.",
+      "declarations": 14
+    },
+    {
+      "name": "Assay.RandomOracle.TableOracle",
+      "path": "Assay/RandomOracle/TableOracle.lean",
+      "imports": [
+        "Assay.RandomOracle.ChosenMessage",
+        "VCVio.OracleComp.QueryTracking.RandomOracle.EagerTable",
+        "Assay.RandomOracle.DerivationOverlap",
+        "VCVio.OracleComp.EvalDist.Measure",
+        "VCVio.ProgramLogic.Relational.SimulateQ.UntilBad"
+      ],
+      "title": "A random oracle outside the game's cache",
+      "summary": "A scheme may evaluate a hash `D → R` on a finite domain as a plain function: its signer and verifier take the function as a parameter. In the random-oracle model the function is a uniform table `g`, and the adversary asks it through an oracle `D →ₒ R`. This file relates the two readings of the signer-swap game (`Assay.RandomOracle.signerGame`).",
+      "declarations": 23
+    },
+    {
+      "name": "Assay.RandomOracle.TracedRun",
+      "path": "Assay/RandomOracle/TracedRun.lean",
+      "imports": [
+        "Assay.RandomOracle.CachedRun",
+        "VCVio.OracleComp.QueryTracking.RandomOracle.FreshAnswer"
+      ],
+      "title": "Stateful handlers with a trace of their queries",
+      "summary": "`Assay.RandomOracle.traced impl rec` answers like the stateful handler `impl` and records the queries that `rec` selects, with their answers, newest first, beside `impl`'s state: typically the fresh queries of a caching handler, leaving out cached repeats and private coins. Dropping the trace gives `impl`'s run (`map_run_traced`), a caching handler stays caching (`caches_traced`), and every recorded entry is cached at the end (`cache_eq_of_mem_trace`).",
+      "declarations": 21
     },
     {
       "name": "Assay.Reductions",
@@ -941,7 +1798,7 @@
       ],
       "title": "The group-action Fiat–Shamir signature",
       "summary": "Key generation draws a base point `x₀` from a sampler `base`, a secret `g ← G`, and publishes `(x₀, g • x₀)`. Signing and verification are VCVio's Fiat–Shamir transform (`FiatShamir.inROM`) of `t` parallel copies of `Assay.gaSigma` (`Assay.sigmaParallel`), with the `t` challenge bits read from a random oracle.",
-      "declarations": 31
+      "declarations": 40
     },
     {
       "name": "Assay.Signatures",
@@ -957,11 +1814,72 @@
         "Assay.Signature",
         "Assay.MultiTarget",
         "Assay.MultiRound",
-        "Assay.MultiRound.Vole"
+        "Assay.MultiRound.Vole",
+        "Assay.MultiRound.ResponseVole",
+        "Assay.MultiRound.Padding",
+        "Assay.MultiRound.Reparse",
+        "Assay.RandomOracle.ExtraQueries",
+        "Assay.RandomOracle.Commuting",
+        "Assay.RandomOracle.CommutingOn",
+        "Assay.RandomOracle.Routing",
+        "Assay.RandomOracle.RoutingSide",
+        "Assay.RandomOracle.EqualFibres",
+        "Assay.RandomOracle.StatefulCma",
+        "Assay.RandomOracle.ChosenMessage",
+        "Assay.RandomOracle.Salt",
+        "Assay.RandomOracle.SignerHop",
+        "Assay.RandomOracle.Overlay",
+        "Assay.RandomOracle.RetrySalt",
+        "Assay.RandomOracle.RetryAccept",
+        "Assay.RandomOracle.CacheCollision",
+        "Assay.RandomOracle.Sampling",
+        "Assay.RandomOracle.ChallengeOracle",
+        "Assay.RandomOracle.KeyedGenerator",
+        "Assay.RandomOracle.KeyedTree",
+        "Assay.RandomOracle.KeyedTreeShift",
+        "Assay.RandomOracle.DerivationOverlap",
+        "Assay.RandomOracle.FreshDerivations",
+        "Assay.RandomOracle.TableOracle",
+        "Assay.RandomOracle.RepeatFlag",
+        "Assay.RandomOracle.FreshTable",
+        "Assay.RandomOracle.CachedRun",
+        "Assay.RandomOracle.IdealCipher",
+        "Assay.RandomOracle.IdealCipherCommutes",
+        "Assay.RandomOracle.IdealCipherSplit",
+        "Assay.RandomOracle.IdealCipherSwitch",
+        "Assay.RandomOracle.TracedRun",
+        "Assay.RandomOracle.RunGrowth",
+        "Assay.RandomOracle.LogTriple",
+        "Assay.RandomOracle.Embed",
+        "Assay.SyncEncoding",
+        "Assay.SyncHierarchy"
       ],
       "title": "Group-action signatures",
       "summary": "Import file of the group-action identification and signature schemes of `Assay`, on VCVio. They are kept apart from `Assay.Reductions`, which builds without VCVio.",
       "declarations": 0
+    },
+    {
+      "name": "Assay.SyncEncoding",
+      "path": "Assay/SyncEncoding.lean",
+      "imports": [
+        "VCVio.CryptoFoundations.SyncSignatureAlg.Unforgeability"
+      ],
+      "title": "Encoded synchronized signature schemes",
+      "summary": "A synchronized signature scheme `wire` encodes a scheme `alg` when its key generation encodes the public key of `alg`, its signing encodes the signature of `alg` at the signed epoch, and every signature it accepts under an encoded public key is the encoding of a signature that `alg` accepts. `reduce` turns an adversary against `wire` into one against `alg`: it runs the wire adversary on the encoded public key, answers each signing query with one signing query of `alg` whose answer it encodes, and reads the forgery back. Its strong-unforgeability advantage is at least the wire adversary's (`strongUnforgeableAdvantage_le_reduce`), under every runtime, and it makes the same signing queries (`signingQueryBound_reduce`).",
+      "declarations": 11
+    },
+    {
+      "name": "Assay.SyncHierarchy",
+      "path": "Assay/SyncHierarchy.lean",
+      "imports": [
+        "VCVio.CryptoFoundations.SyncSignatureAlg.Unforgeability",
+        "VCVio.EvalDist.Monad.UniformTable",
+        "VCVio.OracleComp.EvalDist.Measure",
+        "VCVio.OracleComp.Constructions.SampleableType.Basic"
+      ],
+      "title": "Two-level synchronized signatures",
+      "summary": "An outer synchronized scheme certifies the public keys of an inner one, as in the hierarchical signatures of RFC 8554 (HSS). Each outer epoch `e₁` has its own inner key pair, derived by `innerKey` from an independent uniform seed. A signature at `(e₁, e₂)` is the outer signature at `e₁` of the inner public key, that public key, and the inner signature at `e₂` of the message. The outer signer is deterministic (`signOuter`), so every signature at `e₁` carries the same certificate.",
+      "declarations": 35
     },
     {
       "name": "Assay.Vole",
@@ -974,11 +1892,26 @@
         "Assay.Vole.Consistency",
         "Assay.Vole.QuickSilver",
         "Assay.Vole.Rounds",
-        "Assay.Vole.Protocol"
+        "Assay.Vole.Protocol",
+        "Assay.Vole.PolynomialHash",
+        "Assay.Vole.AffineExtraction",
+        "Assay.Vole.UniqueChoice",
+        "Assay.Vole.ResponseProtocol"
       ],
       "title": "VOLE in the head",
       "summary": "Import file of the generic VOLE-in-the-head layer, shared by the FAEST and SDitH models. It imports only Mathlib.",
       "declarations": 0
+    },
+    {
+      "name": "Assay.Vole.AffineExtraction",
+      "path": "Assay/Vole/AffineExtraction.lean",
+      "imports": [
+        "Assay.Vole.Protocol",
+        "Mathlib.Tactic.LinearCombination"
+      ],
+      "title": "Affine extraction from the VOLE hash",
+      "summary": "The VOLE consistency check of FAEST is the KOS check: the verifier hashes its opened keys `q` with a hash `A` chosen after the commitment and accepts when `A q = ṽ + Δ ũ` for the prover's hashed values `ũ, ṽ`. Here the commitment is arbitrary: a finite set `S` of possible openings `(Δ, q)`, at most one per `Δ` (the graph of a partial response function). For a hash `A` under which no three openings of `S` that are not collinear have collinear images (`HashCollinear`), every `(ũ, ṽ)` determines a line `q = v + Δ u` through all the openings of `S` that pass the check (`exists_line_of_not_hashCollinear`); and if the hash family catches nonzero vectors with `n` exceptions, at most `|S|³ · n` keys are bad (`card_hashCollinear_le`).",
+      "declarations": 7
     },
     {
       "name": "Assay.Vole.Consistency",
@@ -1047,6 +1980,18 @@
       "declarations": 27
     },
     {
+      "name": "Assay.Vole.PolynomialHash",
+      "path": "Assay/Vole/PolynomialHash.lean",
+      "imports": [
+        "Assay.Vole.Protocol",
+        "Mathlib.Algebra.Polynomial.Roots",
+        "Mathlib.Tactic.LinearCombination"
+      ],
+      "title": "Polynomial-evaluation hashes for the consistency check",
+      "summary": "FAEST's VOLE hash is not a uniform matrix: it reads the first `N` entries of a vector as the coefficients of a polynomial and evaluates it at points drawn from the challenge. Row `r` of the hash of `x : Fin (N + m) → F`, under the key `(sd, s₀, p)`, is",
+      "declarations": 22
+    },
+    {
       "name": "Assay.Vole.Protocol",
       "path": "Assay/Vole/Protocol.lean",
       "imports": [
@@ -1057,7 +2002,7 @@
       ],
       "title": "A VOLE-in-the-head proof of polynomial constraints",
       "summary": "VOLE-in-the-head signatures (FAEST, SDitH) prove that committed bits satisfy polynomial constraints with the same three challenges. This file states that proof once, in the ideal-VOLE model, and counts its accepting challenges.",
-      "declarations": 28
+      "declarations": 38
     },
     {
       "name": "Assay.Vole.QuickSilver",
@@ -1069,7 +2014,18 @@
       ],
       "title": "The QuickSilver degree check",
       "summary": "VOLE-in-the-head proofs check polynomial constraints on committed values with QuickSilver. The prover holds values `w i` with tags `V i`; the verifier holds the keys `Q i = V i + w i * Δ` and the global key `Δ`. For a constraint `f` of total degree at most `d`, write `f_k` for its homogeneous part of degree `k`. The verifier computes `∑ k ≤ d, f_k (Q) * Δ ^ (d - k)`. As a function of `Δ` this is the value at `Δ` of a polynomial `P` of degree at most `d` whose coefficients the prover can compute from `w` and `V` (`Assay.Vole.checkPoly`), and the coefficient of `Δ ^ d` is `f (w)`.",
-      "declarations": 14
+      "declarations": 28
+    },
+    {
+      "name": "Assay.Vole.ResponseProtocol",
+      "path": "Assay/Vole/ResponseProtocol.lean",
+      "imports": [
+        "Assay.Vole.AffineExtraction",
+        "Mathlib.Tactic.LinearCombination"
+      ],
+      "title": "The VOLE-in-the-head proof on a committed response",
+      "summary": "`Assay.Vole.Protocol` assumes an ideal VOLE: the commitment is the prover's bits and tags, and the verifier's keys are `Q = V + u Δ`. A real commitment (a vector commitment to seed-tree leaves, masks generated by CRT multiplication) only binds the prover to *some* opening for each key: a partial response function `R : X → Option (Fin L → F)`, where the verifier's key is `Δ = ι x`. This file states the proof on such a commitment and counts its accepting challenges.",
+      "declarations": 11
     },
     {
       "name": "Assay.Vole.Rounds",
@@ -1082,6 +2038,16 @@
       "title": "Counting accepting transcripts round by round",
       "summary": "The soundness of a public-coin protocol with uniform challenges is a count: of all challenge tuples, few make the verifier accept a false statement. The count goes round by round. After a challenge `a`, either `a` is bad (few challenges are), or the next rounds are left with a false statement, and few later challenges let it through. This file states that step for a product of two finite challenge spaces.",
       "declarations": 4
+    },
+    {
+      "name": "Assay.Vole.UniqueChoice",
+      "path": "Assay/Vole/UniqueChoice.lean",
+      "imports": [
+        "Mathlib.Data.Set.Function"
+      ],
+      "title": "The unique element, if there is one",
+      "summary": "A straight-line extractor reads values back from what it knows: the unique known preimage of a hash value, the unique seed of a commitment. `uniqueChoice P` is the element satisfying `P` when exactly one does, and `none` otherwise; `uniqueChoice_eq_some` reads it off any witness.",
+      "declarations": 3
     }
   ],
   "files": [
@@ -1178,8 +2144,16 @@
       "summary": "Fast pre-filter for `sorry` outside comments and docstrings: strips nested block comments and line comments, then looks for `sorry` as a whole word. The axiom audit is the definitive check."
     },
     {
+      "path": "differential/lines_example.c",
+      "summary": "A line driver for the harness self-test (scripts/KatSelfTest.lean): for i < COUNT, the line \"i x y\" with x = draw(SEED, 7, i) mod 1000003 and y = x * x mod 1000003, or \"i -\" when x is even (a rejected input). Built with -DEXAMPLE_FAULT=1 it prints a wrong y on line 3; with -DEXAMPLE_FAULT=2 it reads past an array after its lines, which AddressSanitizer reports."
+    },
+    {
       "path": "differential/nist_sign_driver.c",
       "summary": "A driver that serves a reference implementation's NIST signature API (`crypto_sign_keypair`, `crypto_sign`, `crypto_sign_open` from its `api.h`) to `Assay.Kat.Differential`, one request per line on standard input and one answer per line on standard output, bytes in upper-case hexadecimal and the empty string as `-` …"
+    },
+    {
+      "path": "differential/stream.h",
+      "summary": "The counter stream of Assay's line-by-line differential tests (Assay/Kat/Lines.lean), for C and C++ drivers: word idx of stream tag under seed is splitmix64's finalizer of seed * 0x9e3779b97f4a7c15 + tag * 0xd1b54a32d192ed03 + idx (arithmetic modulo 2^64), equal to Assay.Kat.Lines.draw. A driver draws its inputs from it, runs the reference's operations and prints one line per output; the model draws the same inputs and renders the lines it expects. The harness self-test checks a driver built on this header against the Lean stream."
     },
     {
       "path": "differential/toy/api.h",
@@ -1251,6 +2225,22 @@
       ]
     },
     {
+      "name": "the lattice layer",
+      "allowed": "Mathlib(\\.|$)|Assay\\.Lattice\\.",
+      "paths": [
+        "Assay/Lattice",
+        "Assay/Lattice.lean"
+      ]
+    },
+    {
+      "name": "the multivariate layer",
+      "allowed": "Mathlib(\\.|$)|Assay\\.Multivariate\\.",
+      "paths": [
+        "Assay/Multivariate",
+        "Assay/Multivariate.lean"
+      ]
+    },
+    {
       "name": "the security-level check",
       "allowed": "Mathlib(\\.|$)",
       "paths": [
@@ -1260,6 +2250,9 @@
   ],
   "gates": {
     "steps": [
+      {
+        "name": "Free disk space"
+      },
       {
         "name": "Install elan (SHA-256 verified)"
       },
@@ -1305,8 +2298,12 @@
     ],
     "ci": {
       "job": "gates / gates",
-      "url": "https://github.com/swva-technologies/assay/actions/runs/49668084439/job/152984657028",
+      "url": "https://github.com/swva-technologies/assay/actions/runs/52407581882/job/162111330287",
       "steps": [
+        {
+          "name": "Free disk space",
+          "conclusion": "success"
+        },
         {
           "name": "Install elan (SHA-256 verified)",
           "conclusion": "success"
