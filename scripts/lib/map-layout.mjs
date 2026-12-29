@@ -17,10 +17,12 @@ export const LAYOUTS = {
 };
 
 const LANE_HEAD = 30; // the lane's title, above its rows, and a line under it for edges
-// How far right of the title's start an edge stays: the build's estimate of
-// the title's width, plus a margin for fonts that run wider. A wider font adds
-// to every character, so the margin grows with the title.
-const titleRight = (width) => Math.ceil(width * 1.12) + 12;
+// The page's font is the reader's, and some run wider than the build's
+// estimate. A wider font adds to every character, so the margin grows with
+// the text.
+const WIDER_FONT = 1.12;
+// How far right of the lane title's start an edge stays.
+const titleRight = (width) => Math.ceil(width * WIDER_FONT) + 12;
 const ROW_GAP = 30; // room for edges between rows
 const LANE_GAP = 14;
 const LINE = { title: 17, small: 14 };
@@ -30,15 +32,16 @@ const INSET = 8; // text inset inside a box
    checks the real glyphs fit. Markup is reduced to its visible text. */
 const visible = (t) => String(t).replace(/\$([^$]*)\$/g, '$1').replace(/[*`_]/g, '');
 
-/** Words wrapped into lines no wider than `width` at text kind `kind`. A
-    word wider than the line is a build error: the title must be shortened. */
+/** Words wrapped into lines no wider than `width` at text kind `kind`, also
+    in a wider font (WIDER_FONT), so a line holds two words only with room to
+    spare. A word wider than the line is a build error: the title must be shortened. */
 export function wrap(text, width, kind) {
   const lines = [];
   let line = '';
   for (const word of visible(text).split(/\s+/).filter(Boolean)) {
     if (textWidth(word, kind) > width) throw new Error(`"${word}" is wider than a map box (${width}px); shorten the title`);
     const next = line ? `${line} ${word}` : word;
-    if (textWidth(next, kind) <= width) line = next;
+    if (!line || textWidth(next, kind) * WIDER_FONT <= width) line = next;
     else { lines.push(line); line = word; }
   }
   if (line) lines.push(line);

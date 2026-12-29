@@ -98,6 +98,10 @@ test('layouts are deterministic', () => {
 
 test('wrapping keeps words whole and refuses one wider than a box', () => {
   assert.deepEqual(wrap('Fixed-weight challenge', 116, 'title'), ['Fixed-weight', 'challenge']);
+  // Fits by the estimate, but not in a font a tenth wider: two lines.
+  assert.deepEqual(wrap('Seed expansion', 116, 'title'), ['Seed', 'expansion']);
+  // A word that only just fits by the estimate starts no empty line.
+  assert.deepEqual(wrap('Random-oracle', 110, 'title'), ['Random-oracle']);
   assert.deepEqual(wrap('$2^λ$ *bits*', 200, 'small'), ['2^λ bits']);
   assert.throws(() => wrap('Supercalifragilisticexpialidocious', 100, 'title'), /shorten the title/);
 });
