@@ -158,7 +158,7 @@
   "The prover commits with a fresh random move, the verifier flips a coin, and the prover answers with a move the verifier can check.": "El probador se compromete con un movimiento aleatorio nuevo, el verificador lanza una moneda y el probador responde con un movimiento que el verificador puede comprobar.",
   "One round between a prover and a verifier": "Una ronda entre un probador y un verificador",
   "The prover picks a fresh random move Q̃ and sends the commitment: where Q̃ takes the public code G₀. The verifier flips a coin and sends 0 or 1. The prover sends a move: Q̃ on 0, and Q⁻¹Q̃ on 1. The verifier checks that the move takes G₀, on 0, or G₁, on 1, to the commitment.": "El probador elige un movimiento aleatorio nuevo Q̃ y envía el compromiso: el lugar al que Q̃ lleva el código público G₀. El verificador lanza una moneda y envía 0 o 1. El probador envía un movimiento: Q̃ si es 0, y Q⁻¹Q̃ si es 1. El verificador comprueba que el movimiento lleva G₀, si es 0, o G₁, si es 1, al compromiso.",
-  "pick a move Q̃": "elige movimiento Q̃",
+  "pick a move Q̃": "elige un Q̃",
   "where Q̃ takes G₀": "adónde lleva Q̃ a G₀",
   "flip a coin": "lanza una moneda",
   "0 or 1": "0 o 1",
