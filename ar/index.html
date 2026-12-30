@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>التشفير ما بعد الكمومي مشروحًا بالصور — Assay</title>
+  <meta name="description" content="التشفير ما بعد الكمومي بشرح مبسّط وبالصور، للمبتدئين والخبراء: كيف تعمل مخططات التوقيع الرقمي وماذا يبرهن Assay.">
+  <link rel="canonical" href="https://assay-it.org/ar/">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:site_name" content="Assay بالشرح المبسّط">
+  <meta property="og:title" content="التشفير ما بعد الكمومي مشروحًا بالصور — Assay">
+  <meta property="og:description" content="التشفير ما بعد الكمومي بشرح مبسّط وبالصور، للمبتدئين والخبراء: كيف تعمل مخططات التوقيع الرقمي وماذا يبرهن Assay.">
+  <meta property="og:url" content="https://assay-it.org/ar/">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay بالشرح المبسّط: مخططات توقيع ما بعد كمومية مرسومة لبنة بلبنة، مع ما تحققت منه الآلة بشأن كل لبنة.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../css/assay.css?v=ee66f63f9d7b">
+  <script src="../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html"><img class="brand-logo on-light" src="../images/logo-light.png?v=c5f990b01b82" alt="Assay بالشرح المبسّط: الصفحة الرئيسية" width="77" height="120"><img class="brand-logo on-dark" src="../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay بالشرح المبسّط: الصفحة الرئيسية" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="الرئيسي">
+        <ul>
+          <li><a href="start.html"><span class="nav-long">ابدأ من هنا</span><span class="nav-short">البداية</span></a></li>
+          <li><a href="schemes/index.html">المخططات</a></li>
+          <li><a href="concepts/index.html">المفاهيم</a></li>
+          <li><a href="../how-it-works.html" hreflang="en"><span class="nav-long">كيف يعمل Assay</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="المظهر الداكن"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="اللغة">
+    <div class="container">
+      <p class="translation-note">ترجمة آلية لم يراجعها بعد متقن للغة. عند الشك، المرجع هو الأصل: <a href="../index.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">اللغة: </span>العربية</summary>
+        <ul><li><a href="../index.html" hreflang="en" lang="en">English</a></li><li><a href="../zh/index.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../hi/index.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../es/index.html" hreflang="es" lang="es">Español</a></li><li><a href="../ar/index.html" hreflang="ar" lang="ar" aria-current="true">العربية</a></li><li><a href="../fr/index.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../pt/index.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-check" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M7.5 12.3l3 3 6-6.3"/></symbol><symbol id="i-cipher" viewBox="0 0 24 24"><path d="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM7.5 9H10c2 0 2 6 4 6h2.5M7.5 15H10c2 0 2-6 4-6h2.5M15.2 7.6L16.6 9l-1.4 1.4M15.2 13.6l1.4 1.4-1.4 1.4"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M8.5 7l-5 5 5 5M15.5 7l5 5-5 5M13.5 5l-3 14"/></symbol><symbol id="i-computer" viewBox="0 0 24 24"><path d="M4.5 5h15A1.5 1.5 0 0 1 21 6.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 14.5v-8A1.5 1.5 0 0 1 4.5 5zM8 20h8M12 16v4"/></symbol><symbol id="i-curve" viewBox="0 0 24 24"><path d="M4 4v16h16M5.5 16C9 4 12 20 15 12s3.5-6 4.5-6"/></symbol><symbol id="i-dice" viewBox="0 0 24 24"><path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></symbol><symbol id="i-document" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></symbol><symbol id="i-envelope" viewBox="0 0 24 24"><path d="M4.5 6h15A1.5 1.5 0 0 1 21 7.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-10A1.5 1.5 0 0 1 4.5 6zM3.5 7L12 13.5 20.5 7"/><circle cx="12" cy="16" r="1.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-equal" viewBox="0 0 24 24"><path d="M6 9.5h12M6 14.5h12"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M2.5 12C5.5 6.5 18.5 6.5 21.5 12 18.5 17.5 5.5 17.5 2.5 12zM9.2 12a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M4 4l16 16"/></symbol><symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.5 3.5h5M10.5 3.5V9L5 19a1.2 1.2 0 0 0 1 1.8h12a1.2 1.2 0 0 0 1-1.8L13.5 9V3.5M7.6 15h8.8"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></symbol><symbol id="i-line" viewBox="0 0 24 24"><path d="M4 4v16h16M6 17L19 6"/><circle cx="13.1" cy="11" r="1.8" fill="currentColor" stroke="none"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14.5 6L18 9.5"/></symbol><symbol id="i-question" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M9.3 9.6a2.8 2.8 0 1 1 3.9 2.6c-.8.5-1.2 1-1.2 2"/><circle cx="12" cy="17.2" r="1" fill="currentColor" stroke="none"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol><symbol id="i-seed" viewBox="0 0 24 24"><path d="M12 21V11M12 14c-4 0-6-2.5-6-6 4 0 6 2.5 6 6zM12 11c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6z"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3 8-7.5 9.5-4.5-1.5-7.5-5-7.5-9.5V6z"/></symbol><symbol id="i-stack" viewBox="0 0 24 24"><path d="M5 4.5h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zM5 10h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zM5 15.5h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"/></symbol><symbol id="i-stamp" viewBox="0 0 24 24"><path d="M6.5 9.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M8.8 14.1L7.5 21l4.5-2.5 4.5 2.5-1.3-6.9M9.7 9.6l1.7 1.7 3-3.2"/></symbol><symbol id="i-sum" viewBox="0 0 24 24"><path d="M17.5 6V4.5h-11L13 12l-6.5 7.5h11V18"/></symbol><symbol id="i-tree" viewBox="0 0 24 24"><path d="M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M5 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M15 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M2.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M7.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M12.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M17.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M10.8 6.6L8.2 10.4M13.2 6.6l2.6 3.8M6.3 13.9L5 17.4M7.7 13.9L9 17.4M16.3 13.9L15 17.4M17.7 13.9l1.3 3.5"/></symbol><symbol id="i-xor" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M12 3.5v17M3.5 12h17"/></symbol></defs></svg>
+<div class="container">
+      <header class="page-head hero">
+        <div class="hero-text">
+          <p class="site-title">Assay بالشرح المبسّط</p>
+          <h1>التواقيع ما بعد الكمومية بالصور، وما تحققت منه الآلة بشأنها</h1>
+          <p class="lede">صُمم التشفير ما بعد الكمومي ليصمد أمام الحواسيب الكمومية. يُرسم هنا كل مخطط توقيع خطوة بخطوة ولبنة بلبنة، بكلمات بسيطة وبصيغة دقيقة. وبجانب كل لبنة ما يبرهنه أو يفحصه بشأنها Assay، وهو إطار عمل مكتوب بلغة Lean، وما لا يبرهنه.</p>
+          <p class="hero-actions"><a class="btn btn-primary" href="start.html">ابدأ من هنا</a> <a class="btn" href="../schemes/faest.html" hreflang="en">شاهد مخططًا بالصور</a></p>
+        </div>
+        <div class="hero-picture">
+          <figure class="figure" id="figure-start-signature">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="530" viewBox="0 0 280 530" role="img" aria-labelledby="figure-start-signature-title figure-start-signature-desc">
+<title id="figure-start-signature-title">من يملك ماذا عند توقيع رسالة</title><desc id="figure-start-signature-desc">عمودان: الموقِّع وأي شخص آخر. يملك الموقِّع مفتاحًا سريًا ويرسل إلى الجميع المفتاح العلني المقابل له. ثم يوقّع رسالة مستعملًا المفتاح السري، ويرسل الرسالة مع توقيعها. ويمكن لأي شخص التحقق من التوقيع، ولا يلزم لذلك إلا المفتاح العلني.</desc>
+<rect class="dg-lane" x="10" y="8" width="128" height="514" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="74" y="26" text-anchor="middle">أي شخص</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="514" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="206" y="26" text-anchor="middle">الموقِّع</text>
+<g class="dg-node"><rect class="dg-slot" x="140" y="44" width="132" height="58"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="186" y="44" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-key" x="194" y="52" width="24" height="24"/>
+<text class="dg-item" x="206" y="99" text-anchor="middle">مفتاح سري</text>
+</g>
+<path class="dg-arrow dg-flow" d="M206 106V120" marker-end="url(#dg-head-s)"/>
+<rect class="dg-tile dg-public dg-tint-public" x="124" y="124" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-lock" x="128" y="128" width="24" height="24"/>
+<text class="dg-item" x="140" y="172" text-anchor="middle">مفتاح علني</text>
+<path class="dg-arrow dg-public" d="M226 183H54" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="210" width="132" height="58"/>
+<rect class="dg-tile" x="186" y="210" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="194" y="218" width="24" height="24"/>
+<text class="dg-item" x="206" y="265" text-anchor="middle">رسالة</text>
+</g>
+<path class="dg-arrow dg-flow" d="M206 272V286" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-secret dg-thick" x="144" y="290" width="124" height="60" rx="8"/>
+<use class="dg-icon" href="#i-pen" x="154" y="308" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="222" y="309" text-anchor="middle">توقيع</text>
+<text class="dg-small" x="222" y="325" text-anchor="middle">بالمفتاح</text>
+<text class="dg-small" x="222" y="341" text-anchor="middle">السري</text>
+</g>
+<path class="dg-arrow dg-flow" d="M206 354V368" marker-end="url(#dg-head-s)"/>
+<rect class="dg-tile" x="124" y="372" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-stamp" x="128" y="376" width="24" height="24"/>
+<text class="dg-item" x="140" y="420" text-anchor="middle">رسالة وتوقيع</text>
+<path class="dg-arrow" d="M226 431H54" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M74 440V454" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="458" width="124" height="60" rx="8"/>
+<use class="dg-icon" href="#i-check" x="22" y="476" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="90" y="477" text-anchor="middle">تحقق</text>
+<text class="dg-small" x="90" y="493" text-anchor="middle">بالمفتاح</text>
+<text class="dg-small" x="90" y="509" text-anchor="middle">العلني</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="الألوان في هذا الشكل"><li><span class="swatch swatch-secret"></span>سري</li><li><span class="swatch swatch-public"></span>علني</li><li><span class="swatch swatch-proof"></span>فحوص</li></ul>
+            <figcaption>ما يفعله كل مخطط توقيع. وتبيّن صفحات هذا الموقع كيف يتم ذلك.</figcaption>
+          </figure>
+        </div>
+      </header>
+
+      <section aria-labelledby="do-heading">
+        <h2 id="do-heading">ما يمكنك فعله هنا</h2>
+        <div class="grid grid-3">
+          <a class="card-link" href="start.html"><div class="card"><h3><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-question"/></svg> تعلّم الأساسيات</h3><p>التشفير ما بعد الكمومي للمبتدئين: ما التوقيع، ولماذا نحتاج إلى مخططات جديدة، والأفكار الثلاث التي تقوم عليها، في خمس صور.</p><p class="card-go">ابدأ من هنا</p></div></a>
+          <a class="card-link" href="schemes/index.html"><div class="card"><h3><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-pen"/></svg> تتبّع مخططًا كاملًا</h3><p>توليد المفاتيح والتوقيع والتحقق في صورة قصة، ثم كل لبنة بناء مع صورتها.</p><p class="card-go">المخططات</p></div></a>
+          <a class="card-link" href="../how-it-works.html" hreflang="en"><div class="card"><h3><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-check"/></svg> اطّلع على ما جرى فحصه</h3><p>كيف يحوّل Assay المواصفة إلى نموذج، ويختبره بايتًا ببايت، ويبرهن مبرهنات عنه.</p><p class="card-go">كيف يعمل Assay</p></div></a>
+        </div>
+      </section>
+
+      <section aria-labelledby="schemes-heading">
+        <h2 id="schemes-heading">المخططات</h2>
+        <p>تبدأ كل صفحة بالمخطط في صور وتنتهي بمصادره.</p>
+        <div class="grid grid-3">
+          <a class="card-link" href="../schemes/sdith.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-grid"/></svg></span><h3>SDitH</h3></div><p>السر سلسلة بتات فيها عدد قليل جدًا من الآحاد 1؛ ويُنشر حاصل ضربها في مصفوفة علنية. ويبرهن التوقيع أن الموقِّع يعرف السر دون أن يُظهره.</p><p class="card-strip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-key"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-pen"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-tree"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-line"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-stack"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-equal"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-dice"/></svg></p><p><span class="status status-planned">مكتمل</span></p><p class="provenance">اللبنات: 16؛ الأهداف: 23: المبرهَن: 8، المفحوص: 5، بلا دليل: 10</p></div></a>
+          <a class="card-link" href="../schemes/faest.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-cipher"/></svg></span><h3>FAEST</h3></div><p>السر مفتاح AES؛ والمفتاح العلني مُدخل ونتيجة تعميته. ويبرهن التوقيع أن الموقِّع يعرف المفتاح دون أن يُظهره.</p><p class="card-strip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-key"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-pen"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-tree"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-sum"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-stack"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-eye-off"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-dice"/></svg></p><p><span class="status status-planned">مكتمل</span></p><p class="provenance">اللبنات: 16؛ الأهداف: 28: المبرهَن: 18، المختبَر: 3، بلا دليل: 7</p></div></a>
+          <a class="card-link" href="../schemes/slh-dsa.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-stack"/></svg></span><h3>SLH-DSA</h3></div><p>برج من أشجار التجزئة كبير إلى حد أن كل رسالة تختار مفتاحها عشوائيًا. ولا يعتمد الأمان إلا على دالة تجزئة، ولا حاجة إلى أي عدّ.</p><p class="card-strip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-key"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-pen"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-envelope"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-hash"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-grid"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-tree"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-repeat"/></svg></p><p><span class="status status-planned">مكتمل</span></p><p class="provenance">اللبنات: 12؛ الأهداف: 21: المبرهَن: 7، المبرهَن بافتراض: 2، المفحوص: 1، المختبَر: 3، بلا دليل: 8</p></div></a>
+          <a class="card-link" href="../schemes/lms.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-tree"/></svg></span><h3>LMS</h3></div><p>شجرة مفاتيح تُستعمل مرة واحدة، مبنية من دالة تجزئة لا غير. يستهلك كل توقيع ورقة واحدة، فعلى الموقِّع أن يتابع العدّ.</p><p class="card-strip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-key"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-pen"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-stack"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-repeat"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-sum"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-hash"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-stamp"/></svg></p><p><span class="status status-planned">مكتمل</span></p><p class="provenance">اللبنات: 14؛ الأهداف: 28: المبرهَن: 14، المفحوص: 3، المختبَر: 5، بلا دليل: 6</p></div></a>
+          <a class="card-link" href="../schemes/uov.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-curve"/></svg></span><h3>UOV</h3></div><p>التوقيع حلٌّ لمعادلات تربيعية. وقد بنى الموقِّع المعادلات وفيها نقطة ضعف سرية، فتصير خطية بالنسبة إليه.</p><p class="card-strip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-key"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-pen"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-line"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-xor"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-hash"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-dice"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-seed"/></svg></p><p><span class="status status-planned">مكتمل</span></p><p class="provenance">اللبنات: 13؛ الأهداف: 31: المبرهَن: 19، المبرهَن بافتراض: 1، المختبَر: 4، بلا دليل: 7</p></div></a>
+          <a class="card-link" href="../schemes/mayo.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-stack"/></svg></span><h3>MAYO</h3></div><p>الزيت والخل بمفتاح أصغر بكثير: تُجعل نقطة الضعف السرية أصغر من أن يُوقَّع بها، ثم تُدمج عدة نسخ حتى تصبح كبيرة بما يكفي.</p><p class="card-strip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-key"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-pen"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-curve"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-grid"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-line"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-xor"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-document"/></svg></p><p><span class="status status-planned">مكتمل</span></p><p class="provenance">اللبنات: 18؛ الأهداف: 33: المبرهَن: 15، المبرهَن بافتراض: 2، المفحوص: 1، المختبَر: 5، بلا دليل: 10</p></div></a>
+        </div>
+      </section>
+
+      <section class="primer" aria-labelledby="pipeline-heading">
+        <div class="primer-text">
+          <h2 id="pipeline-heading">تعريف واحد وثلاثة أنواع من الأدلة</h2>
+          <p>تأتي المواصفة في صورة وثيقة وتنفيذ مرجعي بلغة C وملفات إجابات معروفة. يحوّلها Assay إلى نموذج واحد قابل للتنفيذ بلغة Lean، ثم يُفحص كل ما عداه بالمقارنة مع هذا النموذج: خرجه بايتًا ببايت مع الإجابات المعروفة، وسلوكه مع شيفرة C، والمبرهنات تخص التعريفات نفسها.</p>
+          <p>في تصميم Assay يُنمذج كل مخطط في مستودع خاص به يثبّت إيداعًا محددًا من Assay، الذي يوفّر بيئة الاختبار وبوابات الفحص والمبرهنات العامة التي تشترك فيها النماذج.</p>
+          <p><a class="btn" href="../how-it-works.html" hreflang="en">كيف يعمل Assay</a></p>
+        </div>
+        <div class="primer-picture">
+          <figure class="figure" id="figure-pipeline">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="404" viewBox="0 0 280 404" role="img" aria-labelledby="figure-pipeline-title figure-pipeline-desc">
+<title id="figure-pipeline-title">كيف يفحص Assay مواصفة</title><desc id="figure-pipeline-desc">تصب وثيقة المواصفة والتنفيذ المرجعي بلغة C وملفات الإجابات المعروفة في نموذج واحد قابل للتنفيذ بلغة Lean. ويُفحص النموذج بثلاث طرق: بمقارنته بملفات الإجابات المعروفة بايتًا ببايت، وبالمرجع المكتوب بلغة C على مدخلات جديدة ومعدّلة، وبمبرهنات منصوص عليها على التعريفات نفسها. وتعمل الثلاث ضمن التكامل المستمر خلف بوابات مشتركة.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="88" height="58"/>
+<rect class="dg-tile" x="32" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-flask" x="40" y="16" width="24" height="24"/>
+<text class="dg-item" x="52" y="63" text-anchor="middle">ملفات إجابات</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="96" y="8" width="88" height="58"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-code" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">مرجع C</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="184" y="8" width="88" height="58"/>
+<rect class="dg-tile" x="208" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="216" y="16" width="24" height="24"/>
+<text class="dg-item" x="228" y="63" text-anchor="middle">وثيقة</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="88" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-computer" x="22" y="98" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">نموذج واحد قابل للتنفيذ</text>
+<text class="dg-small" x="156" y="123" text-anchor="middle">بلغة Lean، على البايتات</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="154" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-flask" x="22" y="164" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="173" text-anchor="middle">اختبارات إجابات معروفة</text>
+<text class="dg-small" x="156" y="189" text-anchor="middle">بايتًا ببايت</text>
+</g>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="220" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-equal" x="22" y="230" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="239" text-anchor="middle">اختبارات تفاضلية</text>
+<text class="dg-small" x="156" y="255" text-anchor="middle">مقارنة بمرجع C</text>
+</g>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="286" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-check" x="22" y="296" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="305" text-anchor="middle">مبرهنات</text>
+<text class="dg-small" x="156" y="321" text-anchor="middle">على التعريفات نفسها</text>
+</g>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="352" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-shield" x="22" y="362" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="371" text-anchor="middle">بوابات مشتركة</text>
+<text class="dg-small" x="156" y="387" text-anchor="middle">لا sorry ولا مسلّمات جديدة</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="الألوان في هذا الشكل"><li><span class="swatch swatch-proof"></span>فحوص</li></ul>
+            <figcaption>تعمل الفحوص الثلاثة ضمن التكامل المستمر خلف البوابات المشتركة.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section aria-labelledby="concepts-heading">
+        <h2 id="concepts-heading">أفكار مشتركة</h2>
+        <p>تظهر بعض الأفكار في عدة مخططات. ولكل فكرة صفحة خاصة بها، مع صورة لكل قسم.</p>
+        <div class="grid grid-3">
+          <a class="card-link" href="../concepts/group-actions.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-repeat"/></svg></span><h3>أفعال الزمر وجولة إثبات الهوية</h3></div><p>كيف يبرهن الموقِّع أنه يعرف تطبيقًا سريًا بين كائنين علنيين، برمية عملة واحدة في كل مرة ودون إظهار التطبيق، مع تشغيل ذلك هنا على شيفرة مصغّرة للتوضيح.</p></div></a>
+          <a class="card-link" href="../concepts/fiat-shamir.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-hash"/></svg></span><h3>Fiat–Shamir والتحديات ثابتة الوزن</h3></div><p>لا يوجد في التوقيع متحقِّق يرمي العملات، فترميها تجزئةُ الالتزامات والرسالة. وكثير من المخططات لا يفتح إلا بضع جولات من جولات كثيرة؛ وهنا بيان كيفية سحب هذه التحديات وعدّها.</p></div></a>
+          <a class="card-link" href="../concepts/seed-trees.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-tree"/></svg></span><h3>أشجار البذور</h3></div><p>تنمو بذرة سرية قصيرة لتصبح شجرة أوراقها بذور كل الجولات. ولكشف أوراق كثيرة ينشر الموقِّع بدلًا منها بضع عقد داخلية.</p></div></a>
+          <a class="card-link" href="../concepts/binary-fields.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-xor"/></svg></span><h3>الحقول الثنائية</h3></div><p>يمكن جمع البايتات وسلاسل البتات الأطول وضربها بحيث تبقى كل قواعد الحساب المعتاد صحيحة ويمكن القسمة على كل قيمة غير صفرية. يعمل AES في حقل كهذا، وكذلك FAEST وSDitH وUOV وMAYO.</p></div></a>
+          <a class="card-link" href="../concepts/vole-from-seeds.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-seed"/></svg></span><h3>بناء VOLE من البذور</h3></div><p>يلتزم الموقِّع في أسلوب VOLE-in-the-head بسرّه ببذور أوراق شجرة. وفتح كل البذور ما عدا واحدة يعطي المتحقِّق مفاتيح تربط قيم المبرهِن بمفتاح لم يكن في وسع المبرهِن معرفته حين التزم.</p></div></a>
+          <a class="card-link" href="../concepts/quicksilver.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-curve"/></svg></span><h3>QuickSilver</h3></div><p>يفحص المتحقِّق قيدًا على شكل كثير حدود على قيم لا يستطيع رؤيتها. القيد الصحيح ينجح دائمًا؛ والقيد الخاطئ لا ينجح إلا مع عدد من المفاتيح لا يتجاوز درجته.</p></div></a>
+          <a class="card-link" href="../concepts/syndrome-decoding.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-grid"/></svg></span><h3>فك ترميز المتلازمة</h3></div><p>إيجاد متجه قليل المداخل غير الصفرية انطلاقًا من مصفوفة ومن حاصل ضربهما. وتضع صيغته المنتظمة مدخلًا غير صفري واحدًا بالضبط في كل كتلة، وليست أسهل، في حدود معامل محسوب.</p></div></a>
+          <a class="card-link" href="../concepts/hash-chains.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-repeat"/></svg></span><h3>سلاسل التجزئة</h3></div><p>جزّئ سرًا مرة بعد مرة، واكشف نقطة في الطريق: هكذا يُوقَّع رقم واحد. وسلاسل كثيرة مع مجموع تحقق توقّع رسالة واحدة، مرة واحدة فقط.</p></div></a>
+          <a class="card-link" href="../concepts/merkle-trees.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-tree"/></svg></span><h3>أشجار Merkle</h3></div><p>جزّئ قيمًا كثيرة اثنتين اثنتين حتى تصل إلى جذر واحد. يمثّل الجذر القيم كلها، ويبيّن مسار قصير أن قيمة ما من بينها.</p></div></a>
+          <a class="card-link" href="../concepts/oil-and-vinegar.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-curve"/></svg></span><h3>الزيت والخل</h3></div><p>حل المعادلات التربيعية صعب عمومًا. وإذا قُسمت المجاهيل سرًا إلى نوعين صارت سهلة على من يعرف التقسيم.</p></div></a>
+        </div>
+      </section>
+
+      <section aria-labelledby="limits-heading">
+        <h2 id="limits-heading">ما لا يدّعيه هذا الموقع</h2>
+        <div class="callout callout-warn">
+          <ul>
+            <li>مبرهنة الأمان في Assay تحدّ من نجاح المزوِّر بخوارزمية محددة لمسألة محددة. أما قراءتها على أن «المخطط آمن» فهي افتراض أن المسألة صعبة على توزيع مفاتيح المخطط. ولا يفترض Assay صعوبة أي مسألة.</li>
+            <li>الاختزالات في أسوأ الحالات، كاختزال تماثل البيانات إلى تكافؤ الشيفرات، ليست دليلًا على أن مسألة المخطط صعبة في الحالة المتوسطة.</li>
+            <li>لا تستشهد أي صفحة إلا بمواصفات منشورة وبمكتبة Assay العامة. ولا تظهر هنا نتيجة عن مخطط إلا بعد أن تصبح الشيفرة التي تبرهنها متاحة للعموم.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>التشفير ما بعد الكمومي ومخططات التوقيع الرقمي، بشرح مبسّط ولغة واضحة وصور، للمبتدئين والخبراء. موقع مرافق لـ <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>: مواصفات تشفير مرجعية مفحوصة آليًا بلغة Lean 4. وتُذكر نتائج Assay مع تصريحاتها وحالتها عند الإيداع <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> من Assay، ومن مصادر منشورة فقط.</p>
+      <p>لا نصوص برمجية ولا خطوط ولا بيانات من مواقع أخرى. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">الشيفرة المصدرية</a> برخصة GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

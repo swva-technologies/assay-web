@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>Criptografia pós-quântica explicada em imagens — Assay</title>
+  <meta name="description" content="Criptografia pós-quântica explicada de forma simples e em imagens, para iniciantes e especialistas: como funcionam assinaturas digitais e o que o Assay prova.">
+  <link rel="canonical" href="https://assay-it.org/pt/">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Assay, explicado">
+  <meta property="og:title" content="Criptografia pós-quântica explicada em imagens — Assay">
+  <meta property="og:description" content="Criptografia pós-quântica explicada de forma simples e em imagens, para iniciantes e especialistas: como funcionam assinaturas digitais e o que o Assay prova.">
+  <meta property="og:url" content="https://assay-it.org/pt/">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, explicado: esquemas de assinatura pós-quânticos desenhados bloco a bloco, com o que uma máquina já conferiu sobre cada bloco.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../css/assay.css?v=ee66f63f9d7b">
+  <script src="../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Pular para o conteúdo</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html"><img class="brand-logo on-light" src="../images/logo-light.png?v=c5f990b01b82" alt="Assay, explicado: página inicial" width="77" height="120"><img class="brand-logo on-dark" src="../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, explicado: página inicial" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="Principal">
+        <ul>
+          <li><a href="start.html"><span class="nav-long">Comece aqui</span><span class="nav-short">Início</span></a></li>
+          <li><a href="schemes/index.html">Esquemas</a></li>
+          <li><a href="concepts/index.html">Conceitos</a></li>
+          <li><a href="../how-it-works.html" hreflang="en"><span class="nav-long">Como o Assay funciona</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="Tema escuro"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="Idioma">
+    <div class="container">
+      <p class="translation-note">Tradução automática, ainda não revisada por uma pessoa fluente. Em caso de dúvida, vale o original: <a href="../index.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">Idioma: </span>Português (Brasil)</summary>
+        <ul><li><a href="../index.html" hreflang="en" lang="en">English</a></li><li><a href="../zh/index.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../hi/index.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../es/index.html" hreflang="es" lang="es">Español</a></li><li><a href="../ar/index.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../fr/index.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../pt/index.html" hreflang="pt" lang="pt-BR" aria-current="true">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-check" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M7.5 12.3l3 3 6-6.3"/></symbol><symbol id="i-cipher" viewBox="0 0 24 24"><path d="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM7.5 9H10c2 0 2 6 4 6h2.5M7.5 15H10c2 0 2-6 4-6h2.5M15.2 7.6L16.6 9l-1.4 1.4M15.2 13.6l1.4 1.4-1.4 1.4"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M8.5 7l-5 5 5 5M15.5 7l5 5-5 5M13.5 5l-3 14"/></symbol><symbol id="i-computer" viewBox="0 0 24 24"><path d="M4.5 5h15A1.5 1.5 0 0 1 21 6.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 14.5v-8A1.5 1.5 0 0 1 4.5 5zM8 20h8M12 16v4"/></symbol><symbol id="i-curve" viewBox="0 0 24 24"><path d="M4 4v16h16M5.5 16C9 4 12 20 15 12s3.5-6 4.5-6"/></symbol><symbol id="i-dice" viewBox="0 0 24 24"><path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></symbol><symbol id="i-document" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></symbol><symbol id="i-envelope" viewBox="0 0 24 24"><path d="M4.5 6h15A1.5 1.5 0 0 1 21 7.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-10A1.5 1.5 0 0 1 4.5 6zM3.5 7L12 13.5 20.5 7"/><circle cx="12" cy="16" r="1.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-equal" viewBox="0 0 24 24"><path d="M6 9.5h12M6 14.5h12"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M2.5 12C5.5 6.5 18.5 6.5 21.5 12 18.5 17.5 5.5 17.5 2.5 12zM9.2 12a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M4 4l16 16"/></symbol><symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.5 3.5h5M10.5 3.5V9L5 19a1.2 1.2 0 0 0 1 1.8h12a1.2 1.2 0 0 0 1-1.8L13.5 9V3.5M7.6 15h8.8"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></symbol><symbol id="i-line" viewBox="0 0 24 24"><path d="M4 4v16h16M6 17L19 6"/><circle cx="13.1" cy="11" r="1.8" fill="currentColor" stroke="none"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14.5 6L18 9.5"/></symbol><symbol id="i-question" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M9.3 9.6a2.8 2.8 0 1 1 3.9 2.6c-.8.5-1.2 1-1.2 2"/><circle cx="12" cy="17.2" r="1" fill="currentColor" stroke="none"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol><symbol id="i-seed" viewBox="0 0 24 24"><path d="M12 21V11M12 14c-4 0-6-2.5-6-6 4 0 6 2.5 6 6zM12 11c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6z"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3 8-7.5 9.5-4.5-1.5-7.5-5-7.5-9.5V6z"/></symbol><symbol id="i-stack" viewBox="0 0 24 24"><path d="M5 4.5h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zM5 10h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zM5 15.5h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"/></symbol><symbol id="i-stamp" viewBox="0 0 24 24"><path d="M6.5 9.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M8.8 14.1L7.5 21l4.5-2.5 4.5 2.5-1.3-6.9M9.7 9.6l1.7 1.7 3-3.2"/></symbol><symbol id="i-sum" viewBox="0 0 24 24"><path d="M17.5 6V4.5h-11L13 12l-6.5 7.5h11V18"/></symbol><symbol id="i-tree" viewBox="0 0 24 24"><path d="M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M5 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M15 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M2.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M7.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M12.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M17.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M10.8 6.6L8.2 10.4M13.2 6.6l2.6 3.8M6.3 13.9L5 17.4M7.7 13.9L9 17.4M16.3 13.9L15 17.4M17.7 13.9l1.3 3.5"/></symbol><symbol id="i-xor" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M12 3.5v17M3.5 12h17"/></symbol></defs></svg>
+<div class="container">
+      <header class="page-head hero">
+        <div class="hero-text">
+          <p class="site-title">Assay, explicado</p>
+          <h1>Assinaturas pós-quânticas em imagens, e o que uma máquina já conferiu sobre elas</h1>
+          <p class="lede">A criptografia pós-quântica é feita para resistir a computadores quânticos. Aqui, cada esquema de assinatura é desenhado passo a passo e bloco a bloco, em palavras simples e com precisão. Ao lado de cada bloco está o que o Assay, um framework em Lean, prova ou confere sobre ele, e o que não prova.</p>
+          <p class="hero-actions"><a class="btn btn-primary" href="start.html">Comece aqui</a> <a class="btn" href="../schemes/faest.html" hreflang="en">Ver um esquema em imagens</a></p>
+        </div>
+        <div class="hero-picture">
+          <figure class="figure" id="figure-start-signature">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="562" viewBox="0 0 280 562" role="img" aria-labelledby="figure-start-signature-title figure-start-signature-desc">
+<title id="figure-start-signature-title">Quem tem o quê quando uma mensagem é assinada</title><desc id="figure-start-signature-desc">Duas colunas, o signatário e qualquer outra pessoa. O signatário tem uma chave secreta e envia a todos a chave pública correspondente. Depois assina uma mensagem, o que usa a chave secreta, e envia a mensagem com sua assinatura. Qualquer pessoa pode verificar a assinatura, o que usa apenas a chave pública.</desc>
+<rect class="dg-lane" x="10" y="8" width="128" height="546" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Signatário</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="546" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">Qualquer um</text>
+<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="58"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="54" y="44" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-key" x="62" y="52" width="24" height="24"/>
+<text class="dg-item" x="74" y="99" text-anchor="middle">chave secreta</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 106V120" marker-end="url(#dg-head-s)"/>
+<rect class="dg-tile dg-public dg-tint-public" x="124" y="124" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-lock" x="128" y="128" width="24" height="24"/>
+<text class="dg-item" x="140" y="172" text-anchor="middle">chave pública</text>
+<path class="dg-arrow dg-public" d="M54 183H226" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="210" width="132" height="58"/>
+<rect class="dg-tile" x="54" y="210" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="62" y="218" width="24" height="24"/>
+<text class="dg-item" x="74" y="265" text-anchor="middle">mensagem</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 272V286" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-secret dg-thick" x="12" y="290" width="124" height="76" rx="8"/>
+<use class="dg-icon" href="#i-pen" x="22" y="316" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="90" y="309" text-anchor="middle">assinar</text>
+<text class="dg-small" x="90" y="325" text-anchor="middle">usa a</text>
+<text class="dg-small" x="90" y="341" text-anchor="middle">chave</text>
+<text class="dg-small" x="90" y="357" text-anchor="middle">secreta</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 370V384" marker-end="url(#dg-head-s)"/>
+<rect class="dg-tile" x="124" y="388" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-stamp" x="128" y="392" width="24" height="24"/>
+<text class="dg-item" x="140" y="436" text-anchor="middle">mensagem e assinatura</text>
+<path class="dg-arrow" d="M54 447H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 456V470" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="144" y="474" width="124" height="76" rx="8"/>
+<use class="dg-icon" href="#i-check" x="154" y="500" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="222" y="493" text-anchor="middle">verificar</text>
+<text class="dg-small" x="222" y="509" text-anchor="middle">usa a</text>
+<text class="dg-small" x="222" y="525" text-anchor="middle">chave</text>
+<text class="dg-small" x="222" y="541" text-anchor="middle">pública</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Cores desta figura"><li><span class="swatch swatch-secret"></span>secreto</li><li><span class="swatch swatch-public"></span>público</li><li><span class="swatch swatch-proof"></span>verificações</li></ul>
+            <figcaption>O que todo esquema de assinatura faz. As páginas deste site mostram como.</figcaption>
+          </figure>
+        </div>
+      </header>
+
+      <section aria-labelledby="do-heading">
+        <h2 id="do-heading">O que você pode fazer aqui</h2>
+        <div class="grid grid-3">
+          <a class="card-link" href="start.html"><div class="card"><h3><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-question"/></svg> Aprender o básico</h3><p>Criptografia pós-quântica para iniciantes: o que é uma assinatura, por que são necessários novos esquemas e as três ideias por trás deles, em cinco imagens.</p><p class="card-go">Comece aqui</p></div></a>
+          <a class="card-link" href="schemes/index.html"><div class="card"><h3><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-pen"/></svg> Percorrer um esquema</h3><p>Geração de chaves, assinatura e verificação contadas como uma história; depois, cada bloco com sua imagem.</p><p class="card-go">Esquemas</p></div></a>
+          <a class="card-link" href="../how-it-works.html" hreflang="en"><div class="card"><h3><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-check"/></svg> Ver o que é conferido</h3><p>Como o Assay transforma uma especificação em um modelo, testa-o byte a byte e prova teoremas sobre ele.</p><p class="card-go">Como o Assay funciona</p></div></a>
+        </div>
+      </section>
+
+      <section aria-labelledby="schemes-heading">
+        <h2 id="schemes-heading">Os esquemas</h2>
+        <p>Cada página começa com o esquema em imagens e termina com suas fontes.</p>
+        <div class="grid grid-3">
+          <a class="card-link" href="../schemes/sdith.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-grid"/></svg></span><h3>SDitH</h3></div><p>O segredo é uma sequência de bits com pouquíssimos 1s; publica-se seu produto por uma matriz pública. Uma assinatura prova que o signatário o conhece, sem mostrá-lo.</p><p class="card-strip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-key"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-pen"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-tree"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-line"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-stack"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-equal"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-dice"/></svg></p><p><span class="status status-planned">Completo</span></p><p class="provenance">16 blocos; 23 objetivos: 8 provados, 5 conferidos, 10 sem evidência</p></div></a>
+          <a class="card-link" href="../schemes/faest.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-cipher"/></svg></span><h3>FAEST</h3></div><p>O segredo é uma chave AES; a chave pública é uma entrada e sua cifração. Uma assinatura prova que o signatário conhece a chave, sem mostrá-la.</p><p class="card-strip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-key"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-pen"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-tree"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-sum"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-stack"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-eye-off"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-dice"/></svg></p><p><span class="status status-planned">Completo</span></p><p class="provenance">16 blocos; 28 objetivos: 18 provados, 3 testados, 7 sem evidência</p></div></a>
+          <a class="card-link" href="../schemes/slh-dsa.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-stack"/></svg></span><h3>SLH-DSA</h3></div><p>Uma torre de árvores de hash tão grande que cada mensagem escolhe a própria chave ao acaso. A segurança se apoia apenas em uma função hash, e não há nada para contar.</p><p class="card-strip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-key"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-pen"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-envelope"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-hash"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-grid"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-tree"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-repeat"/></svg></p><p><span class="status status-planned">Completo</span></p><p class="provenance">12 blocos; 21 objetivos: 7 provados, 2 provados sob hipótese, 1 conferido, 3 testados, 8 sem evidência</p></div></a>
+          <a class="card-link" href="../schemes/lms.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-tree"/></svg></span><h3>LMS</h3></div><p>Uma árvore de chaves de uso único construída apenas com uma função hash. Cada assinatura gasta uma folha, então o signatário precisa manter a contagem.</p><p class="card-strip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-key"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-pen"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-stack"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-repeat"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-sum"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-hash"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-stamp"/></svg></p><p><span class="status status-planned">Completo</span></p><p class="provenance">14 blocos; 28 objetivos: 14 provados, 3 conferidos, 5 testados, 6 sem evidência</p></div></a>
+          <a class="card-link" href="../schemes/uov.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-curve"/></svg></span><h3>UOV</h3></div><p>Uma assinatura é uma solução de equações quadráticas. O signatário construiu as equações com um ponto fraco secreto, então para ele elas se tornam lineares.</p><p class="card-strip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-key"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-pen"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-line"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-xor"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-hash"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-dice"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-seed"/></svg></p><p><span class="status status-planned">Completo</span></p><p class="provenance">13 blocos; 31 objetivos: 19 provados, 1 provado sob hipótese, 4 testados, 7 sem evidência</p></div></a>
+          <a class="card-link" href="../schemes/mayo.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-stack"/></svg></span><h3>MAYO</h3></div><p>Óleo e vinagre com uma chave muito menor: o ponto fraco secreto é feito pequeno demais para assinar com ele, e depois várias cópias são combinadas até que seja suficiente.</p><p class="card-strip" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-key"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-pen"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-curve"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-grid"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-line"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-xor"/></svg><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-document"/></svg></p><p><span class="status status-planned">Completo</span></p><p class="provenance">18 blocos; 33 objetivos: 15 provados, 2 provados sob hipótese, 1 conferido, 5 testados, 10 sem evidência</p></div></a>
+        </div>
+      </section>
+
+      <section class="primer" aria-labelledby="pipeline-heading">
+        <div class="primer-text">
+          <h2 id="pipeline-heading">Uma definição, três tipos de evidência</h2>
+          <p>Uma especificação chega como um documento, uma implementação de referência em C e arquivos de respostas conhecidas. O Assay a transforma em um único modelo executável em Lean, e todo o resto é conferido com esse modelo: sua saída, byte a byte, com as respostas conhecidas; seu comportamento, com o código em C; e os teoremas tratam dessas mesmas definições.</p>
+          <p>No projeto do Assay, cada esquema é modelado em seu próprio repositório, que fixa um commit do Assay; este fornece o ambiente de testes, os controles e os teoremas genéricos que os modelos compartilham.</p>
+          <p><a class="btn" href="../how-it-works.html" hreflang="en">Como o Assay funciona</a></p>
+        </div>
+        <div class="primer-picture">
+          <figure class="figure" id="figure-pipeline">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="404" viewBox="0 0 280 404" role="img" aria-labelledby="figure-pipeline-title figure-pipeline-desc">
+<title id="figure-pipeline-title">Como o Assay confere uma especificação</title><desc id="figure-pipeline-desc">O documento da especificação, a implementação de referência em C e os arquivos de respostas conhecidas alimentam um único modelo executável em Lean. O modelo é conferido de três maneiras: com os arquivos de respostas conhecidas, byte a byte; com a referência em C, em entradas novas e modificadas; e por teoremas enunciados sobre as mesmas definições. As três rodam em integração contínua, por trás de controles compartilhados.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="88" height="58"/>
+<rect class="dg-tile" x="32" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="40" y="16" width="24" height="24"/>
+<text class="dg-item" x="52" y="63" text-anchor="middle">documento</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="96" y="8" width="88" height="58"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-code" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">código em C</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="184" y="8" width="88" height="58"/>
+<rect class="dg-tile" x="208" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-flask" x="216" y="16" width="24" height="24"/>
+<text class="dg-item" x="228" y="63" text-anchor="middle">respostas</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="88" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-computer" x="22" y="98" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">um modelo executável</text>
+<text class="dg-small" x="156" y="123" text-anchor="middle">em Lean, sobre bytes</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="154" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-flask" x="22" y="164" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="173" text-anchor="middle">respostas conhecidas</text>
+<text class="dg-small" x="156" y="189" text-anchor="middle">byte a byte</text>
+</g>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="220" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-equal" x="22" y="230" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="239" text-anchor="middle">testes diferenciais</text>
+<text class="dg-small" x="156" y="255" text-anchor="middle">contra a referência em C</text>
+</g>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="286" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-check" x="22" y="296" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="305" text-anchor="middle">teoremas</text>
+<text class="dg-small" x="156" y="321" text-anchor="middle">sobre as mesmas definições</text>
+</g>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="352" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-shield" x="22" y="362" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="371" text-anchor="middle">controles compartilhados</text>
+<text class="dg-small" x="156" y="387" text-anchor="middle">sem sorry, sem axiomas novos</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Cores desta figura"><li><span class="swatch swatch-proof"></span>verificações</li></ul>
+            <figcaption>As três verificações rodam em integração contínua, por trás dos controles compartilhados.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section aria-labelledby="concepts-heading">
+        <h2 id="concepts-heading">Ideias compartilhadas</h2>
+        <p>Algumas ideias aparecem em vários esquemas. Cada uma tem sua própria página, com uma imagem em cada seção.</p>
+        <div class="grid grid-3">
+          <a class="card-link" href="../concepts/group-actions.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-repeat"/></svg></span><h3>Ações de grupo e a rodada de identificação</h3></div><p>Como um signatário prova que conhece uma aplicação secreta entre dois objetos públicos, um cara ou coroa por vez, sem mostrá-la; aqui, executado em um código de brinquedo.</p></div></a>
+          <a class="card-link" href="../concepts/fiat-shamir.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-hash"/></svg></span><h3>Fiat–Shamir e desafios de peso fixo</h3></div><p>Uma assinatura não tem um verificador para tirar cara ou coroa, então um hash dos compromissos e da mensagem faz isso. Muitos esquemas abrem só algumas de muitas rodadas; veja como esses desafios são sorteados e contados.</p></div></a>
+          <a class="card-link" href="../concepts/seed-trees.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-tree"/></svg></span><h3>Árvores de sementes</h3></div><p>Uma semente secreta curta cresce até virar uma árvore cujas folhas são as sementes de todas as rodadas. Para revelar muitas folhas, o signatário publica em seu lugar alguns poucos nós internos.</p></div></a>
+          <a class="card-link" href="../concepts/binary-fields.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-xor"/></svg></span><h3>Corpos binários</h3></div><p>Bytes e sequências de bits mais longas podem ser somados e multiplicados de modo que valham todas as regras da aritmética comum e se possa dividir por qualquer valor diferente de zero. O AES vive em um corpo assim, e também FAEST, SDitH, UOV e MAYO.</p></div></a>
+          <a class="card-link" href="../concepts/vole-from-seeds.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-seed"/></svg></span><h3>VOLE a partir de sementes</h3></div><p>Um signatário do tipo VOLE-in-the-head se compromete com seu segredo por meio das sementes das folhas de uma árvore. Abrir todas as sementes menos uma dá ao verificador chaves que amarram os valores do provador a uma chave que ele não podia conhecer quando se comprometeu.</p></div></a>
+          <a class="card-link" href="../concepts/quicksilver.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-curve"/></svg></span><h3>QuickSilver</h3></div><p>O verificador confere uma restrição polinomial sobre valores que não pode ver. Uma restrição verdadeira sempre passa; uma falsa passa para, no máximo, tantas chaves quanto o seu grau.</p></div></a>
+          <a class="card-link" href="../concepts/syndrome-decoding.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-grid"/></svg></span><h3>Decodificação por síndrome</h3></div><p>Encontrar um vetor com poucas entradas não nulas a partir de uma matriz e do produto dos dois. Sua variante regular coloca exatamente uma entrada não nula em cada bloco, e não é mais fácil, a menos de um fator calculado.</p></div></a>
+          <a class="card-link" href="../concepts/hash-chains.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-repeat"/></svg></span><h3>Cadeias de hash</h3></div><p>Aplicar o hash a um segredo repetidas vezes e divulgar um ponto do caminho: isso assina um dígito. Muitas cadeias e uma soma de verificação assinam uma mensagem, uma única vez.</p></div></a>
+          <a class="card-link" href="../concepts/merkle-trees.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-tree"/></svg></span><h3>Árvores de Merkle</h3></div><p>Aplicar o hash a muitos valores, dois a dois, até chegar a uma raiz. A raiz representa todos eles, e um caminho curto mostra que um valor está entre eles.</p></div></a>
+          <a class="card-link" href="../concepts/oil-and-vinegar.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-curve"/></svg></span><h3>Óleo e vinagre</h3></div><p>Equações quadráticas são difíceis de resolver em geral. Se as incógnitas são divididas em segredo em dois tipos, elas ficam fáceis para quem conhece a divisão.</p></div></a>
+        </div>
+      </section>
+
+      <section aria-labelledby="limits-heading">
+        <h2 id="limits-heading">O que este site não afirma</h2>
+        <div class="callout callout-warn">
+          <ul>
+            <li>Um teorema de segurança no Assay limita um falsificador por um algoritmo nomeado para um problema nomeado. Ler isso como “o esquema é seguro” é supor que o problema é difícil para a distribuição de chaves do esquema. O Assay não supõe que nenhum problema seja difícil.</li>
+            <li>Reduções de pior caso, como a do isomorfismo de grafos para a equivalência de códigos, não são evidência de que o problema de caso médio de um esquema seja difícil.</li>
+            <li>Cada página cita apenas especificações publicadas e a biblioteca pública do Assay. Um resultado sobre um esquema aparece aqui quando o código que o prova é público.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Criptografia pós-quântica e esquemas de assinatura digital, explicados de forma simples, em linguagem clara e imagens, para iniciantes e especialistas. Um complemento do <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, especificações criptográficas de referência verificadas por máquina em Lean 4. Os resultados do Assay são citados com sua declaração e seu status no commit <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> do Assay, apenas a partir de fontes publicadas.</p>
+      <p>Sem scripts, fontes ou dados de outros sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Código-fonte</a> sob a licença GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

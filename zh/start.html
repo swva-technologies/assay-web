@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>后量子密码学入门，通俗易懂 — Assay</title>
+  <meta name="description" content="什么是数字签名，量子计算机为什么要求新的密码学，以及后量子签名方案背后的三个想法，共五幅图。">
+  <link rel="canonical" href="https://assay-it.org/zh/start.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/start.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/start.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/start.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/start.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/start.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/start.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/start.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/start.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="Assay 图解">
+  <meta property="og:title" content="后量子密码学入门，通俗易懂 — Assay">
+  <meta property="og:description" content="什么是数字签名，量子计算机为什么要求新的密码学，以及后量子签名方案背后的三个想法，共五幅图。">
+  <meta property="og:url" content="https://assay-it.org/zh/start.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay 图解：逐个构件画出后量子签名方案，并说明每个构件有哪些内容经过机器检查。">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../css/assay.css?v=ee66f63f9d7b">
+  <script src="../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html"><img class="brand-logo on-light" src="../images/logo-light.png?v=c5f990b01b82" alt="Assay 图解：首页" width="77" height="120"><img class="brand-logo on-dark" src="../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay 图解：首页" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="start.html" aria-current="page"><span class="nav-long">从这里开始</span><span class="nav-short">入门</span></a></li>
+          <li><a href="schemes/index.html">签名方案</a></li>
+          <li><a href="concepts/index.html">概念</a></li>
+          <li><a href="../how-it-works.html" hreflang="en"><span class="nav-long">Assay 如何工作</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="深色主题"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="语言">
+    <div class="container">
+      <p class="translation-note">机器翻译，尚未经通晓该语言的人审校。如有疑问，请以原文为准： <a href="../start.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">语言: </span>简体中文</summary>
+        <ul><li><a href="../start.html" hreflang="en" lang="en">English</a></li><li><a href="../zh/start.html" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">简体中文</a></li><li><a href="../hi/start.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../es/start.html" hreflang="es" lang="es">Español</a></li><li><a href="../ar/start.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../fr/start.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../pt/start.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-atom" viewBox="0 0 24 24"><path d="M3 12a9 3.8 0 0 0 18 0a9 3.8 0 0 0-18 0"/><path transform="rotate(60 12 12)" d="M3 12a9 3.8 0 0 0 18 0a9 3.8 0 0 0-18 0"/><path transform="rotate(-60 12 12)" d="M3 12a9 3.8 0 0 0 18 0a9 3.8 0 0 0-18 0"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-bits" viewBox="0 0 24 24"><path d="M7 4.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M12 4.3v6.4M17 4.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M7 13.3v6.4M12 13.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M17 13.3v6.4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M7.5 12.3l3 3 6-6.3"/></symbol><symbol id="i-dice" viewBox="0 0 24 24"><path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></symbol><symbol id="i-document" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></symbol><symbol id="i-envelope" viewBox="0 0 24 24"><path d="M4.5 6h15A1.5 1.5 0 0 1 21 7.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-10A1.5 1.5 0 0 1 4.5 6zM3.5 7L12 13.5 20.5 7"/><circle cx="12" cy="16" r="1.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-envelope-open" viewBox="0 0 24 24"><path d="M3 10v9.5h18V10M3 10l9-6.5 9 6.5M3 10l9 5.5 9-5.5"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14.5 6L18 9.5"/></symbol><symbol id="i-question" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M9.3 9.6a2.8 2.8 0 1 1 3.9 2.6c-.8.5-1.2 1-1.2 2"/><circle cx="12" cy="17.2" r="1" fill="currentColor" stroke="none"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3 8-7.5 9.5-4.5-1.5-7.5-5-7.5-9.5V6z"/></symbol><symbol id="i-stamp" viewBox="0 0 24 24"><path d="M6.5 9.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M8.8 14.1L7.5 21l4.5-2.5 4.5 2.5-1.3-6.9M9.7 9.6l1.7 1.7 3-3.2"/></symbol></defs></svg>
+<div class="container">
+      <header class="page-head">
+        <p class="eyebrow">从这里开始</p>
+        <h1>五幅图看懂数字签名</h1>
+        <p class="lede">面向初学者的后量子密码学，用通俗的语言讲解。不需要任何背景知识：五个简短的小节，每节一幅图，讲清本站其余部分默认读者已知道的内容。</p>
+      </header>
+      <nav class="page-jump" aria-label="本页内容"><ul><li><a href="#signature">签名</a></li><li><a href="#quantum">后量子</a></li><li><a href="#ideas">三个想法</a></li><li><a href="#checked">检查了什么</a></li><li><a href="#reading">如何阅读</a></li></ul></nav>
+
+      <section class="primer" id="signature" aria-labelledby="signature-heading">
+        <div class="primer-text">
+          <h2 id="signature-heading"><span class="step-n">1</span> 什么是数字签名</h2>
+          <p>一个签名方案由三个过程组成。<strong>密钥生成</strong>产生一对密钥：私钥由签名者保管，公钥任何人都可以持有。<strong>签名</strong>输入一条消息和私钥，输出一个签名。<strong>验证</strong>输入消息、签名和公钥，回答“是”或“否”。</p>
+          <p>目标是：只有私钥的持有者才能做出可以通过验证的签名，而且一条消息的签名对任何其他消息都不能通过验证。签名和公钥中的任何内容都不应帮助别人找到私钥。</p>
+        </div>
+        <div class="primer-picture">
+          <figure class="figure" id="figure-start-signature">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="498" viewBox="0 0 280 498" role="img" aria-labelledby="figure-start-signature-title figure-start-signature-desc">
+<title id="figure-start-signature-title">签署一条消息时，谁掌握什么</title><desc id="figure-start-signature-desc">两列：签名者和任何其他人。签名者掌握一个私钥，并把对应的公钥发给所有人。随后签名者用私钥签署一条消息，并把消息连同签名一起发出。任何人都可以验证签名，验证只用到公钥。</desc>
+<rect class="dg-lane" x="10" y="8" width="128" height="482" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">签名者</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="482" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">任何人</text>
+<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="58"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="54" y="44" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-key" x="62" y="52" width="24" height="24"/>
+<text class="dg-item" x="74" y="99" text-anchor="middle">私钥</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 106V120" marker-end="url(#dg-head-s)"/>
+<rect class="dg-tile dg-public dg-tint-public" x="124" y="124" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-lock" x="128" y="128" width="24" height="24"/>
+<text class="dg-item" x="140" y="172" text-anchor="middle">公钥</text>
+<path class="dg-arrow dg-public" d="M54 183H226" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="210" width="132" height="58"/>
+<rect class="dg-tile" x="54" y="210" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="62" y="218" width="24" height="24"/>
+<text class="dg-item" x="74" y="265" text-anchor="middle">消息</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 272V286" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-secret dg-thick" x="12" y="290" width="124" height="44" rx="8"/>
+<use class="dg-icon" href="#i-pen" x="22" y="300" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="90" y="309" text-anchor="middle">签名</text>
+<text class="dg-small" x="90" y="325" text-anchor="middle">使用私钥</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 338V352" marker-end="url(#dg-head-s)"/>
+<rect class="dg-tile" x="124" y="356" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-stamp" x="128" y="360" width="24" height="24"/>
+<text class="dg-item" x="140" y="404" text-anchor="middle">消息和签名</text>
+<path class="dg-arrow" d="M54 415H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 424V438" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="144" y="442" width="124" height="44" rx="8"/>
+<use class="dg-icon" href="#i-check" x="154" y="452" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="222" y="461" text-anchor="middle">验证</text>
+<text class="dg-small" x="222" y="477" text-anchor="middle">使用公钥</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-secret"></span>秘密</li><li><span class="swatch swatch-public"></span>公开</li><li><span class="swatch swatch-proof"></span>检查</li></ul>
+            <figcaption>从上往下看。私钥从不离开签名者这一列。</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="primer" id="quantum" aria-labelledby="quantum-heading">
+        <div class="primer-text">
+          <h2 id="quantum-heading"><span class="step-n">2</span> “后量子”是什么意思</h2>
+          <p>每个签名方案都依赖一个容易设置、但人们相信实际上无法求解的问题。如今广泛使用的方案依赖大整数分解或离散对数，而足够大的量子计算机可以解决这两类问题。</p>
+          <p><em>后量子</em>方案依赖另一类问题：无论是否使用量子计算机，目前都没有已知的快速算法。这说的只是目前所知的情况。本站的任何方案，以及世界上正在使用的任何方案，都没有附带其问题确实困难的证明。</p>
+        </div>
+        <div class="primer-picture">
+          <figure class="figure" id="figure-start-quantum">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="316" viewBox="0 0 280 316" role="img" aria-labelledby="figure-start-quantum-title figure-start-quantum-desc">
+<title id="figure-start-quantum-title">为什么需要新的签名方案</title><desc id="figure-start-quantum-desc">如今广泛使用的签名，即 RSA 和椭圆曲线，依赖大型量子计算机可以解决的问题。后量子方案依赖其他问题，目前没有已知的快速量子攻击；但这并不能证明不存在这样的攻击。</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="73"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-lock" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">RSA、椭圆曲线</text>
+<text class="dg-small" x="140" y="78" text-anchor="middle">如今广泛使用</text>
+</g>
+<g class="dg-node"><rect class="dg-box-2 dg-secret dg-thick" x="12" y="103" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-atom" x="22" y="113" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="122" text-anchor="middle">大型量子计算机</text>
+<text class="dg-small" x="156" y="138" text-anchor="middle">可以解决它们的问题</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="264" height="73"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="169" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-shield" x="128" y="177" width="24" height="24"/>
+<text class="dg-item" x="140" y="224" text-anchor="middle">后量子方案</text>
+<text class="dg-small" x="140" y="239" text-anchor="middle">依赖其他问题</text>
+</g>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="264" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-question" x="22" y="274" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="283" text-anchor="middle">没有已知的快速攻击</text>
+<text class="dg-small" x="156" y="299" text-anchor="middle">不等于证明不存在</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-secret"></span>秘密</li><li><span class="swatch swatch-public"></span>公开</li><li><span class="swatch swatch-hash"></span>哈希与随机性</li></ul>
+            <figcaption>本站的方案依赖纠错码、AES 这样的分组密码、哈希函数，以及二次方程组。</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="ideas" aria-labelledby="ideas-heading">
+        <h2 id="ideas-heading"><span class="step-n">3</span> 这些方案背后的三个想法</h2>
+        <p>本站的方案建立在三个想法之上：哈希、承诺和挑战。它们的不同组合方式，再加上另一种成分，形成了三个家族。</p>
+        <div class="grid grid-3 primer-ideas">
+          <div class="card">
+            <h3><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-hash"/></svg> 哈希</h3>
+            <figure class="figure" id="figure-start-hash">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="246" viewBox="0 0 280 246" role="img" aria-labelledby="figure-start-hash-title figure-start-hash-desc">
+<title id="figure-start-hash-title">哈希把任何消息变成短指纹</title><desc id="figure-start-hash-desc">任意长度的消息输入哈希函数，得到一个固定长度的短指纹。</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="73"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">一条消息</text>
+<text class="dg-small" x="140" y="78" text-anchor="middle">任意长度</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="103" width="256" height="40" rx="8"/>
+<use class="dg-icon" href="#i-hash" x="22" y="111" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">哈希</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="264" height="73"/>
+<rect class="dg-tile dg-hash dg-tint-hash" x="120" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="128" y="173" width="24" height="24"/>
+<text class="dg-item" x="140" y="220" text-anchor="middle">一个指纹</text>
+<text class="dg-small" x="140" y="235" text-anchor="middle">短，长度固定</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-hash"></span>哈希与随机性</li></ul>
+            <figcaption>同一条消息总是得到同一个指纹。</figcaption>
+          </figure>
+            <p>哈希函数把任意长度的消息变成一个短指纹。好的哈希函数在设计上使任何人都无法找到具有给定指纹的消息，也无法找到指纹相同的两条消息。</p>
+          </div>
+          <div class="card">
+            <h3><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-envelope"/></svg> 承诺</h3>
+            <figure class="figure" id="figure-start-commitment">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="302" viewBox="0 0 280 302" role="img" aria-labelledby="figure-start-commitment-title figure-start-commitment-desc">
+<title id="figure-start-commitment-title">现在承诺，以后打开</title><desc id="figure-start-commitment-desc">两列：签名者和任何其他人。签名者先发出一个承诺，就像一个密封的信封。之后再发出该值以及打开承诺所需的内容，任何人都可以检查这个值就是当初封入的那个值。</desc>
+<rect class="dg-lane" x="10" y="8" width="128" height="286" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">签名者</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="286" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">任何人</text>
+<rect class="dg-tile dg-hash dg-tint-hash" x="124" y="44" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-envelope" x="128" y="48" width="24" height="24"/>
+<text class="dg-item" x="140" y="92" text-anchor="middle">承诺</text>
+<text class="dg-small" x="140" y="107" text-anchor="middle">先发出</text>
+<path class="dg-arrow dg-hash" d="M54 118H226" marker-end="url(#dg-head-s)"/>
+<rect class="dg-tile" x="124" y="145" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-envelope-open" x="128" y="149" width="24" height="24"/>
+<text class="dg-item" x="140" y="193" text-anchor="middle">该值</text>
+<text class="dg-small" x="140" y="208" text-anchor="middle">后发出</text>
+<path class="dg-arrow" d="M54 219H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 228V242" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="144" y="246" width="124" height="44" rx="8"/>
+<text class="dg-step dg-step-label" x="206" y="265" text-anchor="middle">值相同吗？</text>
+<text class="dg-small" x="206" y="281" text-anchor="middle">相同则接受</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-secret"></span>秘密</li><li><span class="swatch swatch-public"></span>公开</li><li><span class="swatch swatch-hash"></span>哈希与随机性</li><li><span class="swatch swatch-proof"></span>检查</li></ul>
+            <figcaption>承诺通常是对该值和一些随机数取的哈希。</figcaption>
+          </figure>
+            <p>承诺现在就把一个值固定下来，以后再展示它。一旦发出，这个值就不能更改；在打开之前，别人也读不到它。</p>
+            <p class="analogy"><strong>类比。</strong>放在桌上的一个密封信封。</p>
+          </div>
+          <div class="card">
+            <h3><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-dice"/></svg> 挑战</h3>
+            <figure class="figure" id="figure-start-challenge">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="373" viewBox="0 0 280 373" role="img" aria-labelledby="figure-start-challenge-title figure-start-challenge-desc">
+<title id="figure-start-challenge-title">通过回答挑战来证明知识</title><desc id="figure-start-challenge-desc">两列：证明者和验证者。证明者发出一个承诺。验证者返回一个随机挑战。证明者发出一个用到其秘密的响应，验证者对照承诺、挑战和公钥检查这个响应。</desc>
+<rect class="dg-lane" x="10" y="8" width="128" height="357" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">证明者</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="357" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">验证者</text>
+<rect class="dg-tile dg-hash dg-tint-hash" x="124" y="44" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-envelope" x="128" y="48" width="24" height="24"/>
+<text class="dg-item" x="140" y="92" text-anchor="middle">承诺</text>
+<path class="dg-arrow dg-hash" d="M54 103H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 112V126" marker-end="url(#dg-head-s)"/>
+<rect class="dg-tile dg-hash dg-tint-hash" x="124" y="130" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-dice" x="128" y="134" width="24" height="24"/>
+<text class="dg-item" x="140" y="178" text-anchor="middle">随机挑战</text>
+<path class="dg-arrow dg-hash" d="M226 189H54" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M74 198V212" marker-end="url(#dg-head-s)"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="124" y="216" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-pen" x="128" y="220" width="24" height="24"/>
+<text class="dg-item" x="140" y="264" text-anchor="middle">响应</text>
+<text class="dg-small" x="140" y="279" text-anchor="middle">用到秘密</text>
+<path class="dg-arrow dg-secret" d="M54 290H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 299V313" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="144" y="317" width="124" height="44" rx="8"/>
+<text class="dg-step dg-step-label" x="206" y="336" text-anchor="middle">检查</text>
+<text class="dg-small" x="206" y="352" text-anchor="middle">接受或拒绝</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-secret"></span>秘密</li><li><span class="swatch swatch-public"></span>公开</li><li><span class="swatch swatch-hash"></span>哈希与随机性</li><li><span class="swatch swatch-proof"></span>检查</li></ul>
+            <figcaption>不知道秘密的人可以为某些挑战做好准备，但不可能为所有挑战做好准备。</figcaption>
+          </figure>
+            <p>证明者作出承诺，验证者随机提问，证明者回答。知道秘密的证明者能回答任何问题；不知道秘密的证明者会以一个已知的概率被识破。</p>
+          </div>
+        </div>
+        <p>签名时没有验证者来提问。取而代之的是，把承诺和消息一起取哈希来算出问题，因此签名者无法自行选择问题。这一步称为 <a href="../concepts/fiat-shamir.html" hreflang="en">Fiat–Shamir 变换</a>，正是它把签名与消息绑定在一起。</p>
+        <ul>
+          <li><strong>知识证明。</strong>签名者证明自己知道私钥，而不把它展示出来：签名者作出承诺，哈希提问，签名者回答。<a href="../schemes/sdith.html" hreflang="en">SDitH</a> 和 <a href="../schemes/faest.html" hreflang="en">FAEST</a> 就是这样工作的。</li>
+          <li><strong>基于哈希的签名。</strong>公钥是用哈希对一大批秘密作出的承诺。消息的哈希决定揭示其中哪些秘密。<a href="../schemes/slh-dsa.html" hreflang="en">SLH-DSA</a> 和 <a href="../schemes/lms.html" hreflang="en">LMS</a> 就是这样工作的，它们由<a href="../concepts/hash-chains.html" hreflang="en">哈希链</a>和 <a href="../concepts/merkle-trees.html" hreflang="en">Merkle 树</a>构成。</li>
+          <li><strong>陷门签名。</strong>另一种成分是<em>陷门</em>：任何人都能检查、但只有构造者才能求解的方程。消息的哈希决定要达到哪些值，方程的一个解就是签名。<a href="../schemes/uov.html" hreflang="en">UOV</a> 和 <a href="../schemes/mayo.html" hreflang="en">MAYO</a> 就是这样工作的，它们由<a href="../concepts/oil-and-vinegar.html" hreflang="en">油与醋</a>构成。</li>
+        </ul>
+      </section>
+
+      <section id="checked" aria-labelledby="checked-heading">
+        <h2 id="checked-heading"><span class="step-n">4</span> 本站所说的“检查”是什么意思</h2>
+        <p><a href="../how-it-works.html" hreflang="en">Assay</a> 用 Lean 编写这些方案的一部分；在 Lean 语言中，证明的每一步都由计算机检查。方案的每个构件都列出自己的目标，本站在每个目标旁边用下列词语之一说明现有证据确立了什么。请以词语为准，颜色只是重复同样的信息。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">目标旁的标记</th><th scope="col">含义</th></tr></thead>
+            <tbody>
+              <tr><td><span class="vchip vchip-proved">已证明</span></td><td>一个经 Lean 内核（检查每个证明的小程序）检查的定理确立了该目标。</td></tr>
+              <tr><td><span class="vchip vchip-assumption">在假设下已证明</span></td><td>如果某个指明的假设成立（例如某个问题是困难的），则有定理确立该目标。假设总会写明。</td></tr>
+              <tr><td><span class="vchip vchip-checked">已核算：符合</span></td><td>本站根据已公布的参数重新计算，得到了所述的值。</td></tr>
+              <tr><td><span class="vchip vchip-tested">已测试</span></td><td>可执行代码通过了测试。测试不是证明。</td></tr>
+              <tr><td><span class="vchip vchip-stated">已陈述，未证明</span></td><td>目标已经精确写出，但还没有证明。</td></tr>
+              <tr><td><span class="vchip vchip-none">暂无证据</span></td><td>所引用的内容尚未涉及该目标。这并不表示失败，只说明相关工作尚未完成，或尚未公开。</td></tr>
+              <tr><td><span class="vchip vchip-fails">不通过</span></td><td>某项检查或所引用的测试没有通过，或者已有公开发表的反驳。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout callout-warn">
+          <p>安全性定理从不说“这个方案无法被攻破”。它说的是：攻破该方案需要解决某个指明的问题。把这理解为安全，就等于假设该问题是困难的。</p>
+        </div>
+      </section>
+
+      <section id="reading" aria-labelledby="reading-heading">
+        <h2 id="reading-heading"><span class="step-n">5</span> 如何阅读一个方案的页面</h2>
+        <ol class="next-steps">
+          <li><strong>图解。</strong>把方案分成几幕（生成密钥、签名、验证），每一步一幅图。</li>
+          <li><strong>大小。</strong>公钥和签名由哪些部分组成，按比例画出。</li>
+          <li><strong>构件。</strong>每个部分一张卡片。打开卡片可以看到它的图、工作原理，以及 Assay 证明或检查了它的哪些内容。</li>
+          <li><strong>如何组合。</strong>一张图，显示哪个构件用到了哪个构件。</li>
+        </ol>
+        <p>每段说明都有两个版本：<em>通俗</em>版用文字讲解，<em>精确</em>版按规范的表述。每个页面上都有切换按钮，也可以单独打开某一段说明。</p>
+        <p><a class="btn btn-primary" href="../schemes/faest.html" hreflang="en">看图了解 FAEST</a> <a class="btn" href="schemes/index.html">所有方案</a> <a class="btn" href="concepts/index.html">共用的想法</a></p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>用通俗的语言和图画讲解后量子密码学与数字签名方案，适合初学者和专家。 本站是 <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a> 的配套网站；Assay 是用 Lean 4 编写、经机器检查的密码学参考规范。所引用的 Assay 结果均注明其声明，以及在 Assay 提交 <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> 时的状态，且只来自已公开的来源。</p>
+      <p>不使用其他网站的脚本、字体或数据。 <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">源代码</a>以 GNU GPL v3 许可发布。</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -167,11 +167,14 @@ async function visit({ width, height, scheme, js, forced = false }) {
           }
         }
       }
+      // Sideways exactly; up and down a text is measured by its line, which
+      // Arabic and Hindi fonts make taller than the letters drawn in it.
+      const line = /^(ar|hi)/.test(document.documentElement.lang) ? 3 : 0.5;
       for (const node of document.querySelectorAll('.dg-node')) {
         const box = node.querySelector('rect').getBoundingClientRect();
         for (const t of node.querySelectorAll('text')) {
           const r = t.getBoundingClientRect();
-          if (r.left < box.left - 0.5 || r.right > box.right + 0.5 || r.top < box.top - 0.5 || r.bottom > box.bottom + 0.5) {
+          if (r.left < box.left - 0.5 || r.right > box.right + 0.5 || r.top < box.top - line || r.bottom > box.bottom + line) {
             out.push(`diagram text "${t.textContent}" leaves its box`);
           }
         }
@@ -183,9 +186,14 @@ async function visit({ width, height, scheme, js, forced = false }) {
   await context.close();
 }
 
-for (const width of [320, 390, 1280]) for (const scheme of ['light', 'dark']) await visit({ width, height: 900, scheme, js: true });
-await visit({ width: 390, height: 900, scheme: 'light', js: false });
-for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark', js: true, forced: true });
+// Each configuration has a context of its own, so three run at a time; most
+// of a visit is waiting for the page to fall quiet.
+const visits = [
+  ...[320, 390, 1280].flatMap((width) => ['light', 'dark'].map((scheme) => ({ width, height: 900, scheme, js: true }))),
+  { width: 390, height: 900, scheme: 'light', js: false },
+  ...[390, 1280].map((width) => ({ width, height: 900, scheme: 'dark', js: true, forced: true })),
+];
+await Promise.all([0, 1, 2].map(async () => { while (visits.length) await visit(visits.shift()); }));
 
 // The 404 page, served in place of a missing page at any depth: styled,
 // scripted, and its links lead back into the site.
@@ -546,32 +554,63 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
   // The header is the logo, the navigation and the theme switch, in one
   // row; on a phone the four entries fit without scrolling, with room to
   // spare for a browser whose text runs wider, and the switch is on screen.
-  for (const width of [320, 360, 390, 1280]) {
+  for (const width of [320, 360, 390, 768, 1280]) {
     const ctx = await browser.newContext({ viewport: { width, height: 800 } });
     const p = await ctx.newPage();
-    for (const path of ['index.html', 'schemes/faest.html']) {
+    for (const path of ['index.html', 'schemes/faest.html', ...PAGES.filter((q) => /^[a-z]{2,3}(-[a-z]+)?\/index\.html$/.test(q))]) {
       await p.goto(`${BASE}/${path}`, { waitUntil: 'networkidle' });
       const h = await p.evaluate(() => {
         const bar = document.querySelector('.site-header .container');
         const nav = bar.querySelector('.site-nav');
+        const [n, b] = [nav.getBoundingClientRect(), bar.querySelector('.brand').getBoundingClientRect()];
         return {
           children: [...bar.children].map((c) => `${c.tagName.toLowerCase()}.${c.className}`).join(' '),
           height: document.querySelector('.site-header').getBoundingClientRect().height,
           scrolls: nav.scrollWidth > nav.clientWidth + 1,
           links: [...nav.querySelectorAll('a')].filter((a) => a.getBoundingClientRect().width > 0 && a.textContent.trim()).length,
           small: [...nav.querySelectorAll('a')].filter((a) => a.getBoundingClientRect().height < 44).length,
-          spare: nav.getBoundingClientRect().left - bar.querySelector('.brand').getBoundingClientRect().right,
-          toggle: (() => { const r = bar.querySelector('#theme-toggle').getBoundingClientRect(); return { right: r.right, width: r.width, height: r.height }; })(),
+          spare: document.dir === 'rtl' ? b.left - n.right : n.left - b.right,
+          toggle: (() => { const r = bar.querySelector('#theme-toggle').getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width, height: r.height }; })(),
         };
       });
       if (h.children !== 'a.brand nav.site-nav button.toggle theme-toggle') fail(`header ${width}px ${path}: holds ${h.children}, not the logo, the navigation and the theme switch alone`);
       if (h.spare < 12) fail(`header ${width}px ${path}: ${Math.round(h.spare)}px to spare beside the navigation, under 12`);
-      if (h.toggle.right > width || h.toggle.width < 36 || h.toggle.height < 44) fail(`header ${width}px ${path}: the theme switch is ${Math.round(h.toggle.width)}×${Math.round(h.toggle.height)}px and ends at ${Math.round(h.toggle.right)}px`);
+      if (h.toggle.left < 0 || h.toggle.right > width || h.toggle.width < 36 || h.toggle.height < 44) fail(`header ${width}px ${path}: the theme switch is ${Math.round(h.toggle.width)}×${Math.round(h.toggle.height)}px and ends at ${Math.round(h.toggle.right)}px`);
       if (h.height > 60) fail(`header ${width}px ${path}: ${Math.round(h.height)}px tall, more than one row`);
       if (h.scrolls) fail(`header ${width}px ${path}: the navigation does not fit its row`);
       if (h.links !== 4) fail(`header ${width}px ${path}: ${h.links} entries show, not four`);
       if (h.small) fail(`header ${width}px ${path}: ${h.small} entries are under 44px tall`);
     }
+    await ctx.close();
+  }
+
+  // The language menu: closed at first, opens over the page without moving
+  // it, offers every language as a target a thumb can hit, inside the
+  // screen, and leads to the same page in that language. In Arabic the
+  // page and its scenes start from the right.
+  for (const width of [320, 1280]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 800 } });
+    const p = await ctx.newPage();
+    for (const [path, next, to] of [['start.html', 'ar', 'ar/start.html'], ['ar/start.html', 'zh-Hans', 'zh/start.html'], ['zh/schemes/index.html', 'en', 'schemes/index.html']]) {
+      await p.goto(`${BASE}/${path}`, { waitUntil: 'networkidle' });
+      const top = () => p.evaluate(() => document.querySelector('main').getBoundingClientRect().top + scrollY);
+      const before = await top();
+      if (await p.isVisible('.language-menu ul')) fail(`languages ${width}px ${path}: the menu is open at first`);
+      await p.click('.language-menu > summary');
+      if (Math.abs(await top() - before) > 0.5) fail(`languages ${width}px ${path}: opening the menu moves the page`);
+      const bad = await p.$$eval('.language-menu a', (as) => as.filter((a) => { const r = a.getBoundingClientRect(); return r.height < 44 || r.left < 0 || r.right > innerWidth || document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) !== a; }).map((a) => a.lang));
+      if (bad.length) fail(`languages ${width}px ${path}: ${bad.join(', ')} cannot be tapped`);
+      await p.click(`.language-menu a[hreflang="${next}"]`);
+      await p.waitForLoadState('networkidle');
+      if (!p.url().endsWith(`/${to}`)) fail(`languages ${width}px ${path}: ${next} leads to ${p.url()}`);
+    }
+    await p.goto(`${BASE}/ar/start.html`, { waitUntil: 'networkidle' });
+    const r = await p.evaluate(() => {
+      const x = (c) => document.querySelector(`#figure-start-signature text.dg-column.dg-${c}-text`).getBoundingClientRect().left;
+      return { dir: getComputedStyle(document.body).direction, logo: document.querySelector('.brand').getBoundingClientRect().left > innerWidth / 2, signerFirst: x('secret') > x('public') };
+    });
+    if (r.dir !== 'rtl' || !r.logo) fail(`${width}px ar: the page does not run from the right`);
+    if (!r.signerFirst) fail(`${width}px ar: the signer's column is not the first from the right`);
     await ctx.close();
   }
 

@@ -19,6 +19,8 @@
      404.html               content/pages/404.html with links from the site
                             root, so it works at any depth
      sitemap.xml, robots.txt  from the pages and content/site.json
+     <language>/…           the pages content/i18n/languages.json lists for a
+                            language, from its catalogues (docs/TRANSLATIONS.md)
      js/ modules            import specifiers stamped with versions
                             (scripts/lib/assets.mjs)
 
@@ -28,7 +30,7 @@ import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkManifest, checkClaim, checkConcept, TITLE_SUFFIX } from './lib/schema.mjs';
-import { page, pageUrl, stampClaims, schemePage, schemesIndex, schemeCards, figureHtml, conceptPage, conceptsIndex, conceptCards, iconHtml } from './lib/render.mjs';
+import { page, pageUrl, stampClaims, schemePage, schemesIndex, schemeCards, figureHtml, conceptPage, conceptsIndex, conceptCards, iconHtml, inLanguage } from './lib/render.mjs';
 import { checkFigure } from './lib/figure.mjs';
 import { joinMap } from './lib/map.mjs';
 import { checkSubmission, submissionProblems, checkSchemeSnapshot } from './lib/submission.mjs';
@@ -36,6 +38,7 @@ import { mapPage, mapCounts } from './lib/map-render.mjs';
 import { assetVersions, fileVersion } from './lib/assets.mjs';
 import { escapeHtml, plainText } from './lib/markup.mjs';
 import { parseContentJson, LIMITS } from './lib/content-json.mjs';
+import { t, withLanguage, listOf, translateHtml, translateContent, readCatalogue, checkLanguages } from './lib/i18n.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK = process.argv.includes('--check');
@@ -73,16 +76,21 @@ function fromSiteRoot(html, base) {
 function searchText(x, name, what) {
   const text = (t) => plainText(t).replace(/\s+/g, ' ').trim();
   return {
-    title: `${x.search?.title ?? [text(name), what].filter(Boolean).join(', ')}${TITLE_SUFFIX}`,
-    description: x.search?.description ?? text(x.summary),
+    title: `${x.search?.title ? t(x.search.title) : [text(t(name)), what && t(what)].filter(Boolean).join(t(', '))}${TITLE_SUFFIX}`,
+    description: t(x.search?.description) ?? text(t(x.summary)),
   };
 }
-
-const names = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list.join(''));
 
 /** Every page this build produces, as [path, html]. */
 export async function buildSite() {
   return (await build()).pages;
+}
+
+/** What the translations lack, { dir: Map(page → [English text]) }, and the
+    entries no page uses, { dir: [English text] }. */
+export async function missingTranslations() {
+  const { missing, unused } = await build();
+  return { missing, unused };
 }
 
 /** Everything the build writes, as [path, text]: the pages, the sitemap and
@@ -174,93 +182,135 @@ async function build() {
   ].sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.name.localeCompare(b.name));
   if (errors.length) throw new Error(`content does not pass its checks:\n  ${errors.join('\n  ')}`);
 
-  const out = [];
+  // Everything is read before rendering, which is synchronous and runs once
+  // for each language.
+  const handPages = [];
+  const figures = new Map();
   for (const name of (await readdir(join(ROOT, 'content/pages'))).filter((n) => n.endsWith('.html')).sort()) {
     const fm = frontMatter(await readFile(join(ROOT, 'content/pages', name), 'utf8'), name);
-    let body = stampClaims(fm.body, library)
-      .replace('<!-- schemes:cards -->', schemeCards(schemes, 'schemes/'))
-      .replace('<!-- concepts:cards -->', conceptCards(concepts, 'concepts/'));
-    // <!-- icon:NAME --> draws an icon of the site's set.
-    body = body.replace(/<!-- icon:([a-z][a-z-]*) -->/g, (_, icon) => iconHtml(icon));
-    // <!-- figure:NAME caption --> draws content/figures/NAME.json, and
-    // <!-- figure-source:NAME --> shows that JSON (the figure gallery).
-    for (const [mark, figName] of [...body.matchAll(/<!-- figure-source:([a-z][\w-]*(?:\/[a-z][\w-]*)?) -->/g)]) {
-      const json = JSON.stringify(await readJson(`content/figures/${figName}.json`), null, 2);
-      body = body.replace(mark, `<details class="figure-source"><summary>The JSON for this figure</summary><pre><code>${escapeHtml(json)}</code></pre></details>`);
+    handPages.push([name, fm]);
+    for (const [, figName] of fm.body.matchAll(/<!-- figure(?:-source)?:([a-z][\w-]*(?:\/[a-z][\w-]*)?)/g)) {
+      if (!figures.has(figName)) figures.set(figName, await readJson(`content/figures/${figName}.json`));
     }
-    for (const [mark, figName, caption] of [...body.matchAll(/<!-- figure:([a-z][\w-]*(?:\/[a-z][\w-]*)?) ([^]*?) -->/g)]) {
-      const spec = await readJson(`content/figures/${figName}.json`);
-      const problems = checkFigure(spec, `content/figures/${figName}.json`);
-      if (problems.length) throw new Error(problems.join('\n'));
-      body = body.replace(mark, figureHtml(spec, `figure-${figName.replace('/', '-')}`, caption));
+  }
+
+  const { languages } = await readJson('content/i18n/languages.json');
+  const shell = { library, site, versions, languages };
+
+  /* The pages of the language being rendered that `wants` accepts, as
+     [path within the language, html]. */
+  const render = (wants) => {
+    const out = [];
+    const add = (path, contents) => { if (wants(path)) out.push([path, page(contents())]); };
+    for (const [name, fm] of handPages) {
+      if (!wants(name)) continue;
+      let body = stampClaims(translateHtml(fm.body), library)
+        .replace('<!-- schemes:cards -->', schemeCards(schemes, 'schemes/'))
+        .replace('<!-- concepts:cards -->', conceptCards(concepts, 'concepts/'));
+      // <!-- icon:NAME --> draws an icon of the site's set.
+      body = body.replace(/<!-- icon:([a-z][a-z-]*) -->/g, (_, icon) => iconHtml(icon));
+      // <!-- figure:NAME caption --> draws content/figures/NAME.json, and
+      // <!-- figure-source:NAME --> shows that JSON (the figure gallery).
+      for (const [mark, figName] of [...body.matchAll(/<!-- figure-source:([a-z][\w-]*(?:\/[a-z][\w-]*)?) -->/g)]) {
+        const json = JSON.stringify(figures.get(figName), null, 2);
+        body = body.replace(mark, `<details class="figure-source"><summary>The JSON for this figure</summary><pre><code>${escapeHtml(json)}</code></pre></details>`);
+      }
+      for (const [mark, figName, caption] of [...body.matchAll(/<!-- figure:([a-z][\w-]*(?:\/[a-z][\w-]*)?) ([^]*?) -->/g)]) {
+        const spec = translateContent(figures.get(figName));
+        const problems = checkFigure(spec, `content/figures/${figName}.json`);
+        if (problems.length) throw new Error(problems.join('\n'));
+        body = body.replace(mark, figureHtml(spec, `figure-${figName.replace('/', '-')}`, caption));
+      }
+      const anywhere = name === '404.html';
+      out.push([name, page({
+        root: anywhere ? base : '', path: name, title: t(fm.title), description: t(fm.description), current: fm.nav,
+        body: anywhere ? fromSiteRoot(body, base) : body, ...shell, noindex: anywhere,
+      })]);
     }
-    const anywhere = name === '404.html';
-    out.push([name, page({
-      root: anywhere ? base : '', path: name, title: fm.title, description: fm.description, current: fm.nav,
-      body: anywhere ? fromSiteRoot(body, base) : body, library, site, versions, noindex: anywhere,
-    })]);
-  }
-  for (const m of manifests) {
-    out.push([`schemes/${m.id}.html`, page({
+    for (const m of manifests) {
+      add(`schemes/${m.id}.html`, () => ({
+        root: '../',
+        path: `schemes/${m.id}.html`,
+        ...searchText(m, m.name, 'post-quantum signature scheme, explained'),
+        current: 'schemes',
+        body: schemePage(m, library, conceptMap),
+        ...shell,
+      }));
+    }
+    for (const x of maps.filter((y) => y.subject === 'scheme')) {
+      add(`schemes/${x.id}.html`, () => ({
+        root: '../',
+        path: `schemes/${x.id}.html`,
+        ...searchText(x, x.title, 'post-quantum signature scheme, explained'),
+        current: 'schemes',
+        body: mapPage(x, library, conceptMap),
+        ...shell,
+      }));
+    }
+    // The map of Assay itself is the how-it-works page.
+    const assayMap = maps.find((y) => y.subject === 'assay');
+    if (assayMap) {
+      add('how-it-works.html', () => ({
+        root: '',
+        path: 'how-it-works.html',
+        ...searchText(assayMap, assayMap.title),
+        current: 'how',
+        body: mapPage(assayMap, library, conceptMap, ''),
+        ...shell,
+      }));
+    }
+    if (maps.filter((y) => y.subject === 'assay').length > 1) throw new Error('content/maps: one map of Assay at most');
+    add('schemes/index.html', () => ({
       root: '../',
-      path: `schemes/${m.id}.html`,
-      ...searchText(m, m.name, 'post-quantum signature scheme, explained'),
+      path: 'schemes/index.html',
+      title: `${t('Post-quantum signature schemes, compared and explained')}${TITLE_SUFFIX}`,
+      description: t('{names}: post-quantum signature schemes compared, each with its cryptography explained in pictures, block by block.', { names: listOf(schemes.map((x) => x.name)) }),
       current: 'schemes',
-      body: schemePage(m, library, conceptMap),
-      library, site, versions,
-    })]);
-  }
-  for (const x of maps.filter((y) => y.subject === 'scheme')) {
-    out.push([`schemes/${x.id}.html`, page({
+      body: schemesIndex(schemes),
+      ...shell,
+    }));
+    for (const c of concepts) {
+      add(`concepts/${c.id}.html`, () => ({
+        root: '../',
+        path: `concepts/${c.id}.html`,
+        ...searchText(c, c.title, 'explained in pictures'),
+        current: 'concepts',
+        body: conceptPage(c, library, schemes),
+        ...shell,
+      }));
+    }
+    add('concepts/index.html', () => ({
       root: '../',
-      path: `schemes/${x.id}.html`,
-      ...searchText(x, x.title, 'post-quantum signature scheme, explained'),
-      current: 'schemes',
-      body: mapPage(x, library, conceptMap),
-      library, site, versions,
-    })]);
-  }
-  // The map of Assay itself is the how-it-works page.
-  const assayMap = maps.find((y) => y.subject === 'assay');
-  if (assayMap) {
-    out.push(['how-it-works.html', page({
-      root: '',
-      path: 'how-it-works.html',
-      ...searchText(assayMap, assayMap.title),
-      current: 'how',
-      body: mapPage(assayMap, library, conceptMap, ''),
-      library, site, versions,
-    })]);
-  }
-  if (maps.filter((y) => y.subject === 'assay').length > 1) throw new Error('content/maps: one map of Assay at most');
-  out.push(['schemes/index.html', page({
-    root: '../',
-    path: 'schemes/index.html',
-    title: `Post-quantum signature schemes, compared and explained${TITLE_SUFFIX}`,
-    description: `${names(schemes.map((x) => x.name))}: post-quantum signature schemes compared, each with its cryptography explained in pictures, block by block.`,
-    current: 'schemes',
-    body: schemesIndex(schemes),
-    library, site, versions,
-  })]);
-  for (const c of concepts) {
-    out.push([`concepts/${c.id}.html`, page({
-      root: '../',
-      path: `concepts/${c.id}.html`,
-      ...searchText(c, c.title, 'explained in pictures'),
+      path: 'concepts/index.html',
+      title: `${t('The ideas behind post-quantum cryptography, in pictures')}${TITLE_SUFFIX}`,
+      description: t('Merkle trees, Fiat–Shamir, syndrome decoding and more: the cryptography that post-quantum signature schemes share, explained in pictures.'),
       current: 'concepts',
-      body: conceptPage(c, library, schemes),
-      library, site, versions,
-    })]);
+      body: conceptsIndex(concepts, schemes),
+      ...shell,
+    }));
+    return out;
+  };
+
+  const out = render(() => true);
+  errors.push(...checkLanguages(languages, out.map(([p]) => p)).map((p) => `content/i18n/languages.json: ${p}`));
+  const missing = {};
+  const unused = {};
+  for (const language of languages) {
+    const dir = `content/i18n/${language.dir}`;
+    const files = [];
+    for (const name of (await readdir(join(ROOT, dir)).catch(() => [])).filter((n) => n.endsWith('.json')).sort()) files.push([`${dir}/${name}`, await readJson(`${dir}/${name}`)]);
+    const catalogue = readCatalogue(language, files, errors);
+    missing[language.dir] = new Map();
+    for (const path of errors.length ? [] : language.pages) {
+      const lacks = new Set();
+      try {
+        for (const [p, html] of withLanguage(language, catalogue, lacks, () => render((q) => q === path))) out.push([inLanguage(language, p), html]);
+      } catch (e) { errors.push(`${inLanguage(language, path)}: ${e.message}`); }
+      if (lacks.size) missing[language.dir].set(path, [...lacks]);
+    }
+    unused[language.dir] = [...catalogue.strings.keys()].filter((x) => !catalogue.used.has(x));
   }
-  out.push(['concepts/index.html', page({
-    root: '../',
-    path: 'concepts/index.html',
-    title: `The ideas behind post-quantum cryptography, in pictures${TITLE_SUFFIX}`,
-    description: 'Merkle trees, Fiat–Shamir, syndrome decoding and more: the cryptography that post-quantum signature schemes share, explained in pictures.',
-    current: 'concepts',
-    body: conceptsIndex(concepts, schemes),
-    library, site, versions,
-  })]);
+  if (errors.length) throw new Error(`translations do not pass their checks:\n  ${errors.join('\n  ')}`);
   out.sort(([a], [b]) => a.localeCompare(b));
 
   const listed = out.map(([p]) => p).filter((p) => p !== '404.html');
@@ -273,7 +323,7 @@ ${listed.map((p) => pageUrl(site, p)).sort().map((u) => `  <url><loc>${u}</loc><
 Allow: /
 Sitemap: ${new URL('sitemap.xml', site.url).href}
 `;
-  return { pages: out, files: [['sitemap.xml', sitemap], ['robots.txt', robots], ...assets.files] };
+  return { pages: out, missing, unused, files: [['sitemap.xml', sitemap], ['robots.txt', robots], ...assets.files] };
 }
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>पोस्ट-क्वांटम क्रिप्टोग्राफ़ी के विचार, चित्रों में — Assay</title>
+  <meta name="description" content="Merkle वृक्ष, Fiat–Shamir, सिंड्रोम डिकोडिंग और बहुत कुछ: पोस्ट-क्वांटम हस्ताक्षर योजनाओं की साझा क्रिप्टोग्राफ़ी, चित्रों में समझाई गई।">
+  <link rel="canonical" href="https://assay-it.org/hi/concepts/">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="hi_IN">
+  <meta property="og:site_name" content="Assay, आसान व्याख्या">
+  <meta property="og:title" content="पोस्ट-क्वांटम क्रिप्टोग्राफ़ी के विचार, चित्रों में — Assay">
+  <meta property="og:description" content="Merkle वृक्ष, Fiat–Shamir, सिंड्रोम डिकोडिंग और बहुत कुछ: पोस्ट-क्वांटम हस्ताक्षर योजनाओं की साझा क्रिप्टोग्राफ़ी, चित्रों में समझाई गई।">
+  <meta property="og:url" content="https://assay-it.org/hi/concepts/">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, आसान व्याख्या: पोस्ट-क्वांटम हस्ताक्षर योजनाएँ खंड-दर-खंड चित्रों में, और हर खंड के बारे में मशीन ने क्या जाँचा है।">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=ee66f63f9d7b">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=f4eeb36435c5"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">सीधे सामग्री पर जाएँ</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay, आसान व्याख्या: मुखपृष्ठ" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, आसान व्याख्या: मुखपृष्ठ" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="मुख्य">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">यहाँ से शुरू करें</span><span class="nav-short">शुरुआत</span></a></li>
+          <li><a href="../schemes/index.html">योजनाएँ</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">अवधारणाएँ</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">Assay कैसे काम करता है</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="गहरा रंग-रूप"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="भाषा">
+    <div class="container">
+      <p class="translation-note">मशीनी अनुवाद, अभी किसी भाषा के जानकार ने नहीं जाँचा। संदेह हो तो मूल पृष्ठ को सही मानें: <a href="../../concepts/index.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">भाषा: </span>हिन्दी</summary>
+        <ul><li><a href="../../concepts/index.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/index.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../../hi/concepts/index.html" hreflang="hi" lang="hi" aria-current="true">हिन्दी</a></li><li><a href="../../es/concepts/index.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/index.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../../fr/concepts/index.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/index.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><symbol id="i-curve" viewBox="0 0 24 24"><path d="M4 4v16h16M5.5 16C9 4 12 20 15 12s3.5-6 4.5-6"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol><symbol id="i-seed" viewBox="0 0 24 24"><path d="M12 21V11M12 14c-4 0-6-2.5-6-6 4 0 6 2.5 6 6zM12 11c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6z"/></symbol><symbol id="i-tree" viewBox="0 0 24 24"><path d="M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M5 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M15 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M2.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M7.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M12.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M17.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M10.8 6.6L8.2 10.4M13.2 6.6l2.6 3.8M6.3 13.9L5 17.4M7.7 13.9L9 17.4M16.3 13.9L15 17.4M17.7 13.9l1.3 3.5"/></symbol><symbol id="i-xor" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M12 3.5v17M3.5 12h17"/></symbol></defs></svg>
+    <div class="container">
+      <header class="page-head">
+        <h1>अवधारणाएँ</h1>
+        <p class="lede">जो विचार कई पोस्ट-क्वांटम हस्ताक्षर योजनाओं में साझा हैं, उनका अपना पृष्ठ है, और हर भाग में एक चित्र है। हर योजना के खंड विचार को फिर से समझाने के बजाय यहाँ का लिंक देते हैं।</p>
+      </header>
+      <div class="grid grid-3">
+          <a class="card-link" href="../../concepts/group-actions.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-repeat"/></svg></span><h3>समूह क्रियाएँ और पहचान का दौर</h3></div><p>हस्ताक्षरकर्ता कैसे सिद्ध करता है कि वह दो सार्वजनिक वस्तुओं के बीच का गुप्त प्रतिचित्रण जानता है, हर बार एक सिक्का उछालकर और प्रतिचित्रण दिखाए बिना; यहाँ एक खिलौना कोड पर चलाकर दिखाया गया है।</p></div></a>
+          <a class="card-link" href="../../concepts/fiat-shamir.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-hash"/></svg></span><h3>Fiat–Shamir और निश्चित भार वाली चुनौतियाँ</h3></div><p>हस्ताक्षर में सिक्के उछालने के लिए कोई सत्यापनकर्ता नहीं होता, इसलिए प्रतिबद्धताओं और संदेश का हैश उन्हें उछालता है। कई योजनाएँ बहुत-से दौरों में से केवल कुछ ही खोलती हैं; यहाँ बताया गया है कि ये चुनौतियाँ कैसे चुनी और गिनी जाती हैं।</p></div></a>
+          <a class="card-link" href="../../concepts/seed-trees.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-tree"/></svg></span><h3>बीज वृक्ष</h3></div><p>एक छोटा गुप्त बीज बढ़कर ऐसा वृक्ष बनता है जिसकी पत्तियाँ हर दौर के बीज हैं। बहुत-सी पत्तियाँ प्रकट करने के लिए हस्ताक्षरकर्ता उनकी जगह कुछ भीतरी नोड प्रकाशित करता है।</p></div></a>
+          <a class="card-link" href="../../concepts/binary-fields.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-xor"/></svg></span><h3>द्विआधारी क्षेत्र</h3></div><p>बाइट और बिट्स की लंबी लड़ियाँ इस तरह जोड़ी और गुणा की जा सकती हैं कि साधारण अंकगणित का हर नियम लागू रहे और किसी भी शून्येतर मान से भाग दिया जा सके। AES ऐसे ही क्षेत्र में काम करता है, और FAEST, SDitH, UOV तथा MAYO भी।</p></div></a>
+          <a class="card-link" href="../../concepts/vole-from-seeds.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-seed"/></svg></span><h3>बीजों से VOLE</h3></div><p>VOLE-in-the-head वाला हस्ताक्षरकर्ता एक वृक्ष की पत्तियों के बीजों से अपने रहस्य के प्रति प्रतिबद्ध होता है। एक को छोड़कर सभी बीज खोलने से सत्यापनकर्ता को ऐसी कुंजियाँ मिलती हैं जो सिद्धकर्ता के मानों को एक ऐसी कुंजी से बाँधती हैं जिसे सिद्धकर्ता प्रतिबद्ध होते समय जान ही नहीं सकता था।</p></div></a>
+          <a class="card-link" href="../../concepts/quicksilver.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-curve"/></svg></span><h3>QuickSilver</h3></div><p>सत्यापनकर्ता उन मानों पर एक बहुपद शर्त जाँचता है जिन्हें वह देख नहीं सकता। सच्ची शर्त हमेशा पास होती है; झूठी शर्त अधिक से अधिक उतनी ही कुंजियों के लिए पास होती है जितनी उसकी घात है।</p></div></a>
+          <a class="card-link" href="../../concepts/syndrome-decoding.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-grid"/></svg></span><h3>सिंड्रोम डिकोडिंग</h3></div><p>एक मैट्रिक्स और उसके साथ किसी सदिश के गुणनफल से वह सदिश खोजिए जिसमें बहुत कम शून्येतर प्रविष्टियाँ हैं। इसका नियमित रूप हर खंड में ठीक एक शून्येतर प्रविष्टि रखता है, और एक गिने हुए गुणक को छोड़ दें तो वह आसान नहीं है।</p></div></a>
+          <a class="card-link" href="../../concepts/hash-chains.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-repeat"/></svg></span><h3>हैश शृंखलाएँ</h3></div><p>किसी रहस्य को बार-बार हैश करें और रास्ते का एक बिंदु प्रकट करें: इससे एक अंक पर हस्ताक्षर हो जाता है। कई शृंखलाएँ और एक चेकसम मिलकर एक संदेश पर हस्ताक्षर करते हैं, केवल एक बार।</p></div></a>
+          <a class="card-link" href="../../concepts/merkle-trees.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-tree"/></svg></span><h3>Merkle वृक्ष</h3></div><p>बहुत-से मानों को दो-दो करके हैश करते जाएँ, जब तक एक मूल न बचे। मूल उन सबका प्रतिनिधि है, और एक छोटा रास्ता दिखा देता है कि कोई मान उनमें है।</p></div></a>
+          <a class="card-link" href="../../concepts/oil-and-vinegar.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-curve"/></svg></span><h3>तेल और सिरका</h3></div><p>द्विघात समीकरण सामान्यतः हल करना कठिन है। अज्ञात राशियों को गुप्त रूप से दो प्रकारों में बाँट दें, तो जो यह बँटवारा जानता है उसके लिए वे आसान हो जाते हैं।</p></div></a>
+        </div>
+      <h2>कौन-सी योजना क्या इस्तेमाल करती है</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">अवधारणा</th><th scope="col">किन योजनाओं में</th></tr></thead>
+        <tbody>
+<tr><th scope="row"><a href="../../concepts/group-actions.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-repeat"/></svg> समूह क्रियाएँ और पहचान का दौर</a></th><td>—</td></tr>
+<tr><th scope="row"><a href="../../concepts/fiat-shamir.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-hash"/></svg> Fiat–Shamir और निश्चित भार वाली चुनौतियाँ</a></th><td>SDitH, FAEST</td></tr>
+<tr><th scope="row"><a href="../../concepts/seed-trees.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-tree"/></svg> बीज वृक्ष</a></th><td>SDitH, FAEST</td></tr>
+<tr><th scope="row"><a href="../../concepts/binary-fields.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-xor"/></svg> द्विआधारी क्षेत्र</a></th><td>SDitH, FAEST, UOV, MAYO</td></tr>
+<tr><th scope="row"><a href="../../concepts/vole-from-seeds.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-seed"/></svg> बीजों से VOLE</a></th><td>SDitH, FAEST</td></tr>
+<tr><th scope="row"><a href="../../concepts/quicksilver.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-curve"/></svg> QuickSilver</a></th><td>SDitH, FAEST</td></tr>
+<tr><th scope="row"><a href="../../concepts/syndrome-decoding.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-grid"/></svg> सिंड्रोम डिकोडिंग</a></th><td>SDitH</td></tr>
+<tr><th scope="row"><a href="../../concepts/hash-chains.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-repeat"/></svg> हैश शृंखलाएँ</a></th><td>SLH-DSA, LMS</td></tr>
+<tr><th scope="row"><a href="../../concepts/merkle-trees.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-tree"/></svg> Merkle वृक्ष</a></th><td>SLH-DSA, LMS</td></tr>
+<tr><th scope="row"><a href="../../concepts/oil-and-vinegar.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-curve"/></svg> तेल और सिरका</a></th><td>UOV, MAYO</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>पोस्ट-क्वांटम क्रिप्टोग्राफ़ी और डिजिटल हस्ताक्षर योजनाएँ, सरल भाषा और चित्रों में, शुरुआती पाठकों और विशेषज्ञों दोनों के लिए। <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a> की सहायक साइट: Lean 4 में मशीन से जाँचे गए क्रिप्टोग्राफ़िक संदर्भ विनिर्देश। Assay के परिणाम उनकी घोषणा और Assay कमिट <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> के समय की स्थिति के साथ उद्धृत किए जाते हैं, और केवल प्रकाशित स्रोतों से।</p>
+      <p>दूसरी साइटों से कोई स्क्रिप्ट, फ़ॉन्ट या डेटा नहीं। <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">स्रोत कोड</a> GNU GPL v3 के अंतर्गत।</p>
+    </div>
+  </footer>
+</body>
+</html>

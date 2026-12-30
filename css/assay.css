@@ -64,6 +64,10 @@
   --radius: 0.5rem;
   --measure: 68ch;
   --container: 72rem;
+
+  /* The words the stylesheet writes; each language sets its own (Languages). */
+  --show: "Show";
+  --hide: "Hide";
 }
 
 /* Dark: the system preference when the visitor has not chosen, else their choice. */
@@ -171,7 +175,7 @@ pre code { background: none; padding: 0; }
   position: absolute !important; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
 }
-.skip-link { position: absolute; left: var(--space-3); top: -4rem; z-index: 10;
+.skip-link { position: absolute; inset-inline-start: var(--space-3); top: -4rem; z-index: 10;
   background: var(--accent); color: var(--on-accent); padding: var(--space-2) var(--space-4); border-radius: var(--radius); }
 .skip-link:focus { top: var(--space-3); }
 
@@ -202,7 +206,7 @@ pre code { background: none; padding: 0; }
 :root[data-theme="dark"] .brand-logo.on-dark { display: inline; }
 /* On a phone the two long labels show their short forms, so the four fit
    beside the logo; narrower still, the row scrolls rather than wraps. */
-.site-nav { margin-left: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.site-nav { margin-inline-start: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .site-nav ul { list-style: none; display: flex; gap: 0; margin: 0; padding: 0; }
 .site-nav a { display: block; padding: var(--space-2) 0.15rem; border-radius: var(--radius); color: var(--ink); text-decoration: none; white-space: nowrap; min-height: 2.75rem; line-height: 1.75rem; font-size: 0.8125rem; }
 @media (min-width: 22.5rem) { .site-nav a { padding-inline: 0.3rem; } }
@@ -220,7 +224,7 @@ pre code { background: none; padding: 0; }
 .site-nav a:hover { background: var(--surface-2); }
 .site-nav a[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--accent); font-weight: 600; }
 .site-nav .nav-long { display: none; }
-@media (min-width: 40rem) {
+@media (min-width: 48rem) {
   .site-nav .nav-long { display: inline; }
   .site-nav .nav-short { display: none; }
   .site-nav ul { gap: var(--space-1); }
@@ -236,7 +240,7 @@ main [id] { scroll-margin-top: 4.5rem; }
 .eyebrow { text-transform: uppercase; letter-spacing: 0.08em; font-size: var(--step--1); color: var(--ink-muted); font-weight: 600; margin-bottom: var(--space-2); }
 .breadcrumb { font-size: var(--step--1); margin: var(--space-3) 0 0; }
 .breadcrumb ol { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0; margin: 0; }
-.breadcrumb li + li::before { content: "/"; margin-right: var(--space-2); color: var(--ink-muted); }
+.breadcrumb li + li::before { content: "/"; margin-inline-end: var(--space-2); color: var(--ink-muted); }
 
 .grid { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 40rem) { .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -245,7 +249,7 @@ main [id] { scroll-margin-top: 4.5rem; }
 /* Page with an on-page table of contents beside the article from 64rem. */
 .with-toc { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 .toc { font-size: var(--step--1); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-3) var(--space-4); background: var(--surface); }
-.toc ol { margin: 0; padding-left: 1.2rem; }
+.toc ol { margin: 0; padding-inline-start: 1.2rem; }
 .toc li { margin: var(--space-1) 0; }
 @media (min-width: 64rem) {
   .with-toc { grid-template-columns: 15rem minmax(0, 1fr); }
@@ -268,7 +272,7 @@ main [id] { scroll-margin-top: 4.5rem; }
 .toggle[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .segmented { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .segmented .toggle { border: 0; border-radius: 0; }
-.segmented .toggle + .toggle { border-left: 1px solid var(--line); }
+.segmented .toggle + .toggle { border-inline-start: 1px solid var(--line); }
 [hidden] { display: none !important; }
 
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-4) var(--space-5); }
@@ -278,9 +282,9 @@ main [id] { scroll-margin-top: 4.5rem; }
 .card-link:hover .card, .card-link:focus-visible .card { border-color: var(--accent); }
 .card-link:focus-visible { outline-offset: 4px; border-radius: var(--radius); }
 
-.callout { border-left: 4px solid var(--accent); background: var(--surface-2); padding: var(--space-3) var(--space-4); border-radius: 0 var(--radius) var(--radius) 0; }
+.callout { border-inline-start: 4px solid var(--accent); background: var(--surface-2); padding: var(--space-3) var(--space-4); border-start-end-radius: var(--radius); border-end-end-radius: var(--radius); }
 .callout > :last-child { margin-bottom: 0; }
-.callout-warn { border-left-color: var(--st-assume); }
+.callout-warn { border-inline-start-color: var(--st-assume); }
 
 /* Status chips: the vocabulary of Assay's docs/API_SURFACE.md, plus "Planned"
    for page content not yet written. The word is the signal; colour repeats it. */
@@ -296,7 +300,7 @@ main [id] { scroll-margin-top: 4.5rem; }
 
 .table-wrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: var(--step--1); }
-th, td { text-align: left; vertical-align: top; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); }
+th, td { text-align: start; vertical-align: top; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); }
 th { font-weight: 600; background: var(--surface-2); }
 /* A table of a few long cells: on a phone each row is a card and each cell names its column. */
 @media (max-width: 39.99rem) {
@@ -430,10 +434,10 @@ th { font-weight: 600; background: var(--surface-2); }
 /* Matrices and maps as small tables of numbers. */
 .matrix { width: auto; border-collapse: collapse; font-family: var(--mono); font-variant-numeric: tabular-nums; margin: 0; }
 .matrix td, .matrix th { border: 1px solid var(--line); padding: var(--space-1) var(--space-2); text-align: center; min-width: 2rem; }
-.matrix th { font-family: var(--font); font-weight: 500; font-size: var(--step--1); text-align: right; color: var(--ink-muted); }
+.matrix th { font-family: var(--font); font-weight: 500; font-size: var(--step--1); text-align: end; color: var(--ink-muted); }
 .round-row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; }
 .round-row details summary { font-size: var(--step--1); }
-.round-steps { padding-left: var(--space-5); margin: var(--space-3) 0 0; }
+.round-steps { padding-inline-start: var(--space-5); margin: var(--space-3) 0 0; }
 .round-steps > li { margin-bottom: var(--space-3); overflow-x: auto; }
 .round-steps .label { margin-top: 0; }
 .coin { font-family: var(--mono); margin: 0; }
@@ -450,15 +454,15 @@ th { font-weight: 600; background: var(--surface-2); }
 .digest mark { background: var(--surface-2); color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; }
 /* The binary-field steps: bits aligned in columns. */
 .bit-table { border-collapse: collapse; font-size: var(--step--1); margin: 0; white-space: nowrap; }
-.bit-table th, .bit-table td { padding: var(--space-1) var(--space-3); text-align: left; border-bottom: 1px solid var(--line); }
+.bit-table th, .bit-table td { padding: var(--space-1) var(--space-3); text-align: start; border-bottom: 1px solid var(--line); }
 .bit-table td.bits, .bit-table td.hex { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: 0.05em; }
 .bit-table tr.total td, .bit-table tr.total th { font-weight: 600; border-bottom: 2px solid var(--ink-muted); }
 .bit-table tr.section th { background: var(--surface-2); font-weight: 600; }
 /* A known-answer test record, field by field: values wrap, so the table
    fits a phone without scrolling sideways. */
 .rsp-table { border-collapse: collapse; font-size: var(--step--1); width: 100%; }
-.rsp-table caption { text-align: left; font-weight: 600; padding: var(--space-2) var(--space-3); }
-.rsp-table th, .rsp-table td { padding: var(--space-1) var(--space-3); text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.rsp-table caption { text-align: start; font-weight: 600; padding: var(--space-2) var(--space-3); }
+.rsp-table th, .rsp-table td { padding: var(--space-1) var(--space-3); text-align: start; vertical-align: top; border-bottom: 1px solid var(--line); }
 .rsp-table .hex-value { font-family: var(--mono); overflow-wrap: anywhere; word-break: break-all; }
 /* On a phone each field is a row of its own: name and value, then what the
    runner checks beneath them, so a value is not squeezed into a column of
@@ -470,9 +474,9 @@ th { font-weight: 600; background: var(--surface-2); }
   .rsp-table tbody td:last-child { grid-column: 1 / -1; color: var(--ink-muted); padding-bottom: var(--space-2); }
 }
 .rsp-table mark { background: var(--surface-2); color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; }
-.bit-table caption { text-align: left; font-weight: 600; padding: var(--space-2) var(--space-3); white-space: normal; }
+.bit-table caption { text-align: start; font-weight: 600; padding: var(--space-2) var(--space-3); white-space: normal; }
 /* The security-level check's terms: count / space, one line each. */
-.sl-terms { padding-left: var(--space-5); margin: 0 0 var(--space-3); }
+.sl-terms { padding-inline-start: var(--space-5); margin: 0 0 var(--space-3); }
 .sl-terms li { margin-bottom: var(--space-2); }
 .interactive input[type="text"].quantity { width: 11rem; font-family: var(--mono); }
 
@@ -530,12 +534,12 @@ th { font-weight: 600; background: var(--surface-2); }
 .map-meta { font-size: var(--step--1); color: var(--ink-muted); }
 .map-hint { display: none; font-size: var(--step--1); color: var(--ink-muted); margin: 0 0 var(--space-2); }
 .goals { list-style: none; padding: 0; margin: 0; }
-.goal { border-left: 3px solid var(--line); padding-left: var(--space-3); margin: 0 0 var(--space-3); max-width: none; }
+.goal { border-inline-start: 3px solid var(--line); padding-inline-start: var(--space-3); margin: 0 0 var(--space-3); max-width: none; }
 .goal > p { margin: 0 0 var(--space-1); }
 /* A recomputed rule can be one long pattern (an import layer's regular
    expression): it breaks anywhere rather than widening a phone's page. */
 .goal .evidence li > div, .made li { overflow-wrap: anywhere; }
-.vchip { display: inline-block; font-size: var(--step--1); font-weight: 600; border: 1px solid currentColor; border-radius: 999px; padding: 0 var(--space-2); margin-right: var(--space-1); white-space: nowrap; background: var(--surface); }
+.vchip { display: inline-block; font-size: var(--step--1); font-weight: 600; border: 1px solid currentColor; border-radius: 999px; padding: 0 var(--space-2); margin-inline-end: var(--space-1); white-space: nowrap; background: var(--surface); }
 .vchip-proved, .vchip-checked { color: var(--st-proved); }
 .vchip-assumption { color: var(--st-assume); }
 .vchip-tested { color: var(--st-tested); }
@@ -554,7 +558,7 @@ table.compact { font-size: var(--step--1); }
 .map-info-item { border: 2px solid var(--accent); border-radius: var(--radius); background: var(--surface); padding: var(--space-3) var(--space-4); }
 .map-info-item > :last-child { margin-bottom: 0; }
 .map-info-item p, .map-info-item ul { margin-bottom: var(--space-2); }
-.map-info-item ul { padding-left: 1.2rem; font-size: var(--step--1); }
+.map-info-item ul { padding-inline-start: 1.2rem; font-size: var(--step--1); }
 .map-info-title { font-size: var(--step-1); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
 .map-info-title .eyebrow { margin: 0; }
 html:not(.js) .map-info { display: none; }
@@ -605,7 +609,7 @@ html:not(.js) .map-info { display: none; }
 .step-text h4 { font-size: var(--step-1); margin: 0 0 var(--space-2); display: flex; align-items: baseline; gap: var(--space-2); }
 .step-text > :last-child { margin-bottom: 0; }
 .step-blocks { font-size: var(--step--1); color: var(--ink-muted); }
-.analogy { border-left: 4px solid var(--dg-hash); background: var(--tint-hash); color: var(--ink); padding: var(--space-2) var(--space-3); border-radius: 0 var(--radius) var(--radius) 0; }
+.analogy { border-inline-start: 4px solid var(--dg-hash); background: var(--tint-hash); color: var(--ink); padding: var(--space-2) var(--space-3); border-start-end-radius: var(--radius); border-end-end-radius: var(--radius); }
 .story-next { margin: 0; }
 @media (min-width: 56rem) {
   .story-step { grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); gap: var(--space-5); padding: var(--space-4); align-items: start; }
@@ -621,7 +625,7 @@ html:not(.js) .map-info { display: none; }
 .anatomy-cases .figure { margin: 0; }
 .anatomy-string h3 { font-size: var(--step-0); margin: 0 0 var(--space-2); }
 .anatomy-string + .anatomy-string { margin-top: var(--space-4); }
-.anatomy-parts { margin: 0; padding-left: 1.6rem; font-size: var(--step--1); }
+.anatomy-parts { margin: 0; padding-inline-start: 1.6rem; font-size: var(--step--1); }
 .anatomy-parts li { margin-bottom: var(--space-1); }
 .more-link { white-space: nowrap; }
 @media (min-width: 60rem) {
@@ -659,7 +663,7 @@ html:not(.js) .map-info { display: none; }
 .block-part { border-top: 1px solid var(--line); padding-top: var(--space-3); margin-top: var(--space-3); }
 .block-part h5 { font-size: var(--step-0); margin: 0 0 var(--space-2); }
 .block-part h5:not(:first-child) { margin-top: var(--space-3); }
-.block-part > ul:not(.goals):not(.claims) { padding-left: 1.2rem; font-size: var(--step--1); }
+.block-part > ul:not(.goals):not(.claims) { padding-inline-start: 1.2rem; font-size: var(--step--1); }
 .map-block .layer { margin-top: var(--space-2); }
 @media (min-width: 60rem) {
   .block-fold[open] { padding-top: 0; }
@@ -695,16 +699,55 @@ th .icon { color: var(--accent-ink); vertical-align: -0.25em; }
    assistive technology announces a summary as expanded or collapsed. */
 summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; padding: var(--space-1) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); color: var(--ink); font-weight: 600; }
 summary::-webkit-details-marker { display: none; }
-summary::before { content: ""; flex: none; width: 0.45rem; height: 0.45rem; margin: 0 0.3rem 0 0.15rem; border-right: 2px solid var(--accent-ink); border-bottom: 2px solid var(--accent-ink); transform: rotate(-45deg); }
+summary::before { content: ""; flex: none; width: 0.45rem; height: 0.45rem; margin-inline: 0.15rem 0.3rem; border-right: 2px solid var(--accent-ink); border-bottom: 2px solid var(--accent-ink); transform: rotate(-45deg); }
 details[open] > summary::before { transform: translateY(-0.15rem) rotate(45deg); }
-summary::after { content: "Show"; content: "Show" / ""; margin-left: auto; padding-left: var(--space-3); font-size: var(--step--1); color: var(--accent-ink); white-space: nowrap; }
-details[open] > summary::after { content: "Hide"; content: "Hide" / ""; }
+summary::after { content: var(--show); content: var(--show) / ""; margin-inline-start: auto; padding-inline-start: var(--space-3); font-size: var(--step--1); color: var(--accent-ink); white-space: nowrap; }
+details[open] > summary::after { content: var(--hide); content: var(--hide) / ""; }
 summary:hover { border-color: var(--accent); background: var(--dg-fill-2); }
 summary:hover::after { text-decoration: underline; }
 summary:focus { outline: none; }
 summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 details + details { margin-top: var(--space-2); }
 details[open] > summary { margin-bottom: var(--space-2); }
+
+/* ---------- Languages ----------
+   The choice of language sits in its own bar under the header, with what a
+   translated page says about its translation. Left and right are written as
+   start and end throughout this file, so Arabic mirrors the layout. */
+.languages { border-bottom: 1px solid var(--line); font-size: var(--step--1); }
+.languages .container { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); }
+.translation-note { flex: 1; margin: 0; padding-block: var(--space-1); color: var(--ink-muted); max-width: none; line-height: 1.4; }
+.language-menu { flex: none; position: relative; }
+.language-menu > summary { border-color: transparent; background: none; padding-inline: var(--space-2); white-space: nowrap; }
+.language-menu[open] > summary { margin: 0; }
+.language-menu > summary::before { content: none; }
+.language-menu > summary::after, .language-menu[open] > summary::after { content: ""; width: 0.4rem; height: 0.4rem; margin: 0 0.15rem; padding: 0; border: solid var(--accent-ink); border-width: 0 2px 2px 0; transform: translateY(-0.12rem) rotate(45deg); }
+.language-menu > ul { position: absolute; inset-inline-end: 0; top: 100%; z-index: 4; list-style: none; margin: 0; padding: var(--space-1); min-width: 13rem; background: var(--surface); border: 1px solid var(--ink-muted); border-radius: var(--radius); }
+.language-menu a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 var(--space-3); border-radius: var(--radius); color: var(--ink); text-decoration: none; }
+.language-menu a:hover { background: var(--surface-2); }
+.language-menu a[aria-current] { font-weight: 700; box-shadow: inset 0 -3px 0 var(--accent); }
+/* A page not translated yet opens in English, and its link says so. */
+html:not([lang="en"]) main a[hreflang="en"]:not(.card-link)::after, html:not([lang="en"]) main .card-link[hreflang="en"] h3::after { content: " (EN)"; font-size: 0.8em; font-weight: 400; white-space: nowrap; }
+
+html:lang(zh) { --show: "展开"; --hide: "收起"; }
+html:lang(hi) { --show: "दिखाएँ"; --hide: "छिपाएँ"; }
+html:lang(es) { --show: "Mostrar"; --hide: "Ocultar"; }
+html:lang(ar) { --show: "إظهار"; --hide: "إخفاء"; }
+html:lang(fr) { --show: "Afficher"; --hide: "Masquer"; }
+html:lang(pt) { --show: "Mostrar"; --hide: "Ocultar"; }
+/* Scripts without capitals or italics, and with joined or stacked letters:
+   no letter spacing, weight for emphasis, and more room between lines. */
+:lang(ar), :lang(hi), :lang(zh) { letter-spacing: 0 !important; }
+em:lang(ar), em:lang(hi), em:lang(zh) { font-style: normal; font-weight: 600; }
+body:lang(ar), body:lang(hi) { line-height: 1.8; }
+h1:lang(ar), h2:lang(ar), h3:lang(ar), h1:lang(hi), h2:lang(hi), h3:lang(hi) { line-height: 1.4; }
+/* Code and formulas read left to right in every language. A drawing keeps
+   its coordinates; scenes and sequences are mirrored when they are drawn. */
+[dir="rtl"] :is(code, pre, .math, .decl, .diagram, .map-svg, .interactive svg) { direction: ltr; unicode-bidi: isolate; }
+[dir="rtl"] svg text { unicode-bidi: plaintext; }
+[dir="rtl"] summary::before { transform: rotate(135deg); }
+[dir="rtl"] details[open] > summary::before { transform: translateY(-0.15rem) rotate(45deg); }
+[dir="rtl"] .card-go::after { content: " ←"; content: " ←" / ""; }
 
 /* ---------- States ---------- */
 @media (prefers-reduced-motion: no-preference) {
@@ -738,10 +781,11 @@ details[open] > summary { margin-bottom: var(--space-2); }
   .tab[aria-pressed="true"] { forced-color-adjust: none; border-color: Highlight; background: Canvas; color: CanvasText; }
   .tab-n, .act-n, .step-n { forced-color-adjust: none; background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
   .map-info-item, .map-block:target { border-color: Highlight; }
-  .analogy { border-left-color: CanvasText; }
+  .language-menu a[aria-current] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .analogy { border-inline-start-color: CanvasText; }
 }
 @media print {
-  .site-header, .toc, .skip-link, .interactive .controls, .page-jump, .tabs, .pick, .reading-level, .story-next, .map-info, .map-hint { display: none !important; }
+  .site-header, .languages, .toc, .skip-link, .interactive .controls, .page-jump, .tabs, .pick, .reading-level, .story-next, .map-info, .map-hint { display: none !important; }
   body { background: #fff; color: #000; }
   a { color: #000 !important; }
   .block, .card, .story-step { break-inside: avoid; }
@@ -753,7 +797,7 @@ details[open] > summary { margin-bottom: var(--space-2); }
   .cards { display: block; }
   .map-block { margin-bottom: var(--space-3); }
   details::details-content { content-visibility: visible; }
-  summary { border: 0; background: none; padding-left: 0; }
+  summary { border: 0; background: none; padding-inline-start: 0; }
   summary::before, summary::after { content: none; }
 }
 
@@ -780,9 +824,9 @@ details[open] > summary { margin-bottom: var(--space-2); }
 .primer-ideas .card .figure { margin-bottom: var(--space-3); }
 .hero h1 { font-size: var(--step-2); }
 .hero-actions, .next-steps { margin-bottom: 0; }
-.next-steps { padding-left: 1.4rem; margin-bottom: var(--space-4); }
+.next-steps { padding-inline-start: 1.4rem; margin-bottom: var(--space-4); }
 .next-steps li { margin-bottom: var(--space-2); }
-.card h3 .icon { color: var(--accent-ink); margin-right: var(--space-1); }
+.card h3 .icon { color: var(--accent-ink); margin-inline-end: var(--space-1); }
 .card-go { color: var(--accent-ink); font-weight: 600; font-size: var(--step--1); }
 .card-go::after { content: " →"; content: " →" / ""; }
 @media (min-width: 56rem) {

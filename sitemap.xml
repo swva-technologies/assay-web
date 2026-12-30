@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://assay-it.org/</loc></url>
+  <url><loc>https://assay-it.org/ar/</loc></url>
+  <url><loc>https://assay-it.org/ar/concepts/</loc></url>
+  <url><loc>https://assay-it.org/ar/schemes/</loc></url>
+  <url><loc>https://assay-it.org/ar/start.html</loc></url>
   <url><loc>https://assay-it.org/concepts/</loc></url>
   <url><loc>https://assay-it.org/concepts/binary-fields.html</loc></url>
   <url><loc>https://assay-it.org/concepts/fiat-shamir.html</loc></url>
@@ -12,8 +16,24 @@
   <url><loc>https://assay-it.org/concepts/seed-trees.html</loc></url>
   <url><loc>https://assay-it.org/concepts/syndrome-decoding.html</loc></url>
   <url><loc>https://assay-it.org/concepts/vole-from-seeds.html</loc></url>
+  <url><loc>https://assay-it.org/es/</loc></url>
+  <url><loc>https://assay-it.org/es/concepts/</loc></url>
+  <url><loc>https://assay-it.org/es/schemes/</loc></url>
+  <url><loc>https://assay-it.org/es/start.html</loc></url>
   <url><loc>https://assay-it.org/figures.html</loc></url>
+  <url><loc>https://assay-it.org/fr/</loc></url>
+  <url><loc>https://assay-it.org/fr/concepts/</loc></url>
+  <url><loc>https://assay-it.org/fr/schemes/</loc></url>
+  <url><loc>https://assay-it.org/fr/start.html</loc></url>
+  <url><loc>https://assay-it.org/hi/</loc></url>
+  <url><loc>https://assay-it.org/hi/concepts/</loc></url>
+  <url><loc>https://assay-it.org/hi/schemes/</loc></url>
+  <url><loc>https://assay-it.org/hi/start.html</loc></url>
   <url><loc>https://assay-it.org/how-it-works.html</loc></url>
+  <url><loc>https://assay-it.org/pt/</loc></url>
+  <url><loc>https://assay-it.org/pt/concepts/</loc></url>
+  <url><loc>https://assay-it.org/pt/schemes/</loc></url>
+  <url><loc>https://assay-it.org/pt/start.html</loc></url>
   <url><loc>https://assay-it.org/schemes/</loc></url>
   <url><loc>https://assay-it.org/schemes/faest.html</loc></url>
   <url><loc>https://assay-it.org/schemes/lms.html</loc></url>
@@ -22,4 +42,8 @@
   <url><loc>https://assay-it.org/schemes/slh-dsa.html</loc></url>
   <url><loc>https://assay-it.org/schemes/uov.html</loc></url>
   <url><loc>https://assay-it.org/start.html</loc></url>
+  <url><loc>https://assay-it.org/zh/</loc></url>
+  <url><loc>https://assay-it.org/zh/concepts/</loc></url>
+  <url><loc>https://assay-it.org/zh/schemes/</loc></url>
+  <url><loc>https://assay-it.org/zh/start.html</loc></url>
 </urlset>

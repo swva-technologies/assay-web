@@ -6,7 +6,8 @@ This repository is a static site that explains post-quantum signature schemes
 block by block and cites what Assay (`swva-technologies/assay`) proves or
 checks about each block. Read `README.md`, then `docs/DEVELOPMENT.md`; the
 manifest format is `docs/SCHEME_MANIFEST.md`, the map format
-`docs/MAP_FORMAT.md`, submissions `docs/SUBMISSIONS.md`; the plan is
+`docs/MAP_FORMAT.md`, submissions `docs/SUBMISSIONS.md`,
+translations `docs/TRANSLATIONS.md`; the plan is
 `docs/planning/PLAN_2026-12_ASSAY_WEB.md`.
 
 ## Before every commit
@@ -34,6 +35,11 @@ touching CSS, `js/`, figures or page structure.
 - **Verdicts come from evidence.** A map never states a status in words; the
   verdict engine (`scripts/lib/verdict.mjs`) gives it. A missing proof is
   *No evidence*, never a failure.
+- **English is the source.** Every word the site shows goes through `t()`
+  (`scripts/lib/i18n.mjs`); translations live in `content/i18n/` and follow
+  `docs/TRANSLATIONS.md`: they say what the English says, with one fixed word
+  per status, and are labelled as machine translations until a reader who
+  knows the subject has checked them.
 - **Correct before complete.** Every precise layer traces to a section of the
   specification version the page names (`specRef`). Mark a block *outline*
   rather than guess.
@@ -44,7 +50,7 @@ touching CSS, `js/`, figures or page structure.
   build DOM with `js/lib/svg.js`; never `innerHTML`, `eval`, `fetch`, inline
   script, inline style or event-handler attributes. The CSP forbids them.
 - **Generated pages are not edited by hand.** `index.html`, `start.html`, `how-it-works.html`,
-  `schemes/*.html` and `concepts/*.html` come from `content/`; `site.test.mjs`
+  `schemes/*.html`, `concepts/*.html` and the language folders come from `content/`; `site.test.mjs`
   fails on drift. `content/derived/` comes from `scripts/ingest.mjs` (Assay)
   and `scripts/submissions.mjs` (submitted repositories) and is not edited by
   hand either; maps take their edges from it.

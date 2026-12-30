@@ -21,6 +21,7 @@
    (green). */
 
 import { esc, isText, rolesUsed, ROLES, ROLE_LABELS } from './figures/common.mjs';
+import { t, currentLanguage } from './i18n.mjs';
 import * as flow from './figures/flow.mjs';
 import * as sequence from './figures/sequence.mjs';
 import * as matrix from './figures/matrix.mjs';
@@ -47,9 +48,23 @@ export function checkFigure(spec, where = 'figure') {
 /** The size a figure is drawn at, in CSS pixels. */
 export const figureSize = (spec) => FIGURE_TYPES[spec.type].size(spec);
 
+/** A figure as a right-to-left reader follows it: the parties of a scene or
+    a sequence, and the things in a row, start from the right. Strings of
+    bytes, matrices and trees keep the order the specifications give them. */
+export function mirrored(spec) {
+  if (spec.type === 'sequence') return { ...spec, parties: [...spec.parties].reverse() };
+  if (spec.type !== 'scene') return spec;
+  return {
+    ...spec,
+    ...(spec.columns ? { columns: [...spec.columns].reverse() } : {}),
+    rows: spec.rows.map((row) => (row.items ? { ...row, items: [...row.items].reverse() } : row)),
+  };
+}
+
 /** The figure as SVG markup, drawn at 1:1. `id` makes the marker and title
     ids unique on the page. */
-export function renderFigure(spec, id) {
+export function renderFigure(figure, id) {
+  const spec = currentLanguage().rtl ? mirrored(figure) : figure;
   const { width, height } = figureSize(spec);
   return [
     `<svg class="diagram dg-${spec.type}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${id}-title ${id}-desc">`,
@@ -66,5 +81,5 @@ export function legendHtml(spec, label = 'Colours in this figure') {
   const all = new Set([].concat(spec).flatMap((x) => rolesUsed(x)));
   const used = ROLES.filter((r) => all.has(r));
   if (!used.length) return '';
-  return `<ul class="legend" aria-label="${label}">${used.map((r) => `<li><span class="swatch swatch-${r}"></span>${ROLE_LABELS[r]}</li>`).join('')}</ul>`;
+  return `<ul class="legend" aria-label="${esc(t(label))}">${used.map((r) => `<li><span class="swatch swatch-${r}"></span>${t(ROLE_LABELS[r])}</li>`).join('')}</ul>`;
 }

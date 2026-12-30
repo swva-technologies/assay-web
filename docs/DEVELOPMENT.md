@@ -33,7 +33,9 @@ the published ones as they are (section 8).
 ```
 content/  ──scripts/build.mjs──▶  index.html, how-it-works.html, 404.html,
                                   schemes/*.html, concepts/*.html,
-                                  sitemap.xml, robots.txt
+                                  sitemap.xml, robots.txt,
+                                  and the translated pages in
+                                  zh/, hi/, es/, ar/, fr/, pt/
                                   (static files, committed)
 css/assay.css, js/            ──▶ loaded by every page at run time, by URLs
                                   that carry their version (?v=<hash>)
@@ -48,6 +50,8 @@ writes static HTML. Everything that turns content into markup lives here:
 | `scripts/lib/assets.mjs` | Asset versions: a hash of each file and, for a module, of everything it imports; stamped into the pages and into the modules' own import specifiers. |
 | `scripts/lib/publish.mjs` | The list of published files. |
 | `scripts/lib/render.mjs` | The page shell (head, header, footer), the scheme pages and the concept pages. |
+| `scripts/lib/i18n.mjs` | Languages: `t()` for every word the site shows, keyed by the English text; the checks a translation must pass; links between languages. See [`TRANSLATIONS.md`](TRANSLATIONS.md). |
+| `scripts/translations.mjs` | What each language still lacks, page by page, and the entries no page uses; `--missing` writes a catalogue to fill in. |
 | `scripts/lib/markup.mjs` | The inline text markup: the only way content text becomes HTML. Escapes everything else. |
 | `scripts/lib/figure.mjs` | Declarative diagrams: checks a figure and draws it as SVG, with its legend. An icon is a reference to a symbol and an arrowhead to a marker; the page shell (`sheet` in `render.mjs`) writes each one the page uses once, at the top of `<main>`. |
 | `scripts/lib/figures/` | One module per figure type (`flow`, `sequence`, `matrix`, `bits`, `tree`, `stack`, `scene`, `tape`), the icon set a scene names (`icons.mjs`) and their shared helpers. |
@@ -130,6 +134,14 @@ GitHub Pages serves it in place of a missing page at any depth, so the build
 writes its links from the site's absolute path (`/…`, from the
 address in `content/site.json`) and marks it `noindex`. Every other page gets Open Graph
 metadata and is listed in `sitemap.xml`.
+
+### Translate a page, add a language
+
+See [`TRANSLATIONS.md`](TRANSLATIONS.md). The English text is the key of its
+translation, so changing an English sentence shows the new sentence in English
+on the translated pages until it is translated again; the build says nothing
+about it, `node scripts/translations.mjs` does. A word the build writes itself
+(a heading, a label) goes through `t()`, a count through `plural()`.
 
 ### Search results
 
@@ -415,11 +427,16 @@ classes with a `forced-colors` rule, and the type to `SCHEME_MANIFEST.md`.
 - **Verdicts come from evidence.** A map's text never states a status. A goal
   fails only on a published refutation, a failing recomputed check or a
   failing cited test, never because a proof is missing.
+- **A translation changes words only.** Its numbers, code, formulas, links,
+  tags, names and placeholders are its source's, and its labels fit the figures.
 - **Contrast.** Text tokens reach 4.5:1 on every surface in both themes.
 
 ## 5. CSS conventions
 
 - Mobile first: base rules are the phone layout; `min-width` queries widen it.
+- Left and right are written as `inline-start` and `inline-end` (or `start` and
+  `end`), so a right-to-left page mirrors by itself. The exceptions for Arabic
+  and for scripts without capitals are together under "Languages".
 - Every colour is a token at the top of `css/assay.css`. The dark theme is
   written twice (system preference without a choice, and the explicit choice);
   the contrast test fails if the two blocks differ.
@@ -484,13 +501,14 @@ node scripts/smoke.mjs        # browser probe, against the local server
 | `nist-drbg.test.mjs` | AES-256 against FIPS 197's appendices A.3 and C.3; the harness's seed and message of test 0, which every NIST signature file shares and Assay's self-test checks; the toy scheme's keys, signatures and refusals. |
 | `scheme-ingest.test.mjs` | The scheme ingest on the template fixture (its pins, modules, table, contract), the committed report, and in-memory variants: disagreeing pins and toolchain, statuses with named hypotheses and the freeze, missing declarations, failing gates and checks, drift, parameter sets, the parsers alone. |
 | `security-level.test.mjs` | `Term.Within` at its boundary, `Term.bits`, `Bound.Meets` and its slack, `Category.bits`, the quantity parser, and fixed-weight challenge terms against their categories. |
-| `site.test.mjs` | Every built page: the CSP, no inline code, links and anchors resolve (the 404 page's from the site root, every other page's relative), unique ids, no private repository names, claim statuses, no stale output, runtime scripts free of sinks, every asset URL carrying its current version, the sitemap, social metadata, titles, descriptions, canonical addresses and breadcrumbs, the published file list. |
+| `site.test.mjs` | Every built page: the CSP, no inline code, links and anchors resolve (the 404 page's from the site root, every other page's relative), unique ids, no private repository names, claim statuses, no stale output, runtime scripts free of sinks, every asset URL carrying its current version, the sitemap, social metadata, titles, descriptions, canonical addresses and breadcrumbs, a page and its translations naming one another, the published file list. |
 | `assets.test.mjs` | Version stamps on every specifier form; versions following the import graph; cycles refused. |
 | `workflows.test.mjs` | Actions pinned by commit, no stored token, no `pull_request_target`, no secret read, timeouts; the deploy's guards; the submissions job. |
 | `submission.test.mjs` | The strict reader on every content file and its refusals; the pointer and its links to its map and snapshot; the draft of a fixture repository with a module added (blocks, ownership, suggested goals, no status word, budgets); the join of a scheme map with its snapshot and each mismatch it refuses; module titles shown without links. |
 | `fuzz.test.mjs` | Seeded fuzzing: the inline markup and text blocks on hostile text (no element, attribute or link it did not earn), the map renderer on overlays with hostile text (refused, or drawn safely), and the strict reader against `JSON.parse` on mutated content. |
+| `i18n.test.mjs` | Translations: what a language may not change (each refusal), plural forms, texts with no translation shown in English and reported, pages translated run by run, links to pages a language lacks, scenes mirrored for right-to-left. |
 | `contrast.test.mjs` | Token contrast in both themes. |
-| `weight.test.mjs` | Script budgets, counting each module with its static imports: the pages' own scripts (theme, app, the map's focus) under 16 KiB; each built page's first load, with the figures it shows outside any layer, under 32 KiB (a figure inside a layer loads when the layer opens); the map's focus under 8 KiB; each interactive figure under 24 KiB. Page budgets by kind, as served and compressed: a map page (a scheme, Assay) under 304 KiB and 46 KiB, a concept page under 45 KiB and 9.75 KiB, the figure gallery under 80 KiB and 14 KiB, any other page under 36 KiB and 8 KiB; the stylesheet under 52 KiB. A page draws each icon and arrowhead once and its anatomy for one parameter set. |
+| `weight.test.mjs` | Script budgets, counting each module with its static imports: the pages' own scripts (theme, app, the map's focus) under 16 KiB; each built page's first load, with the figures it shows outside any layer, under 32 KiB (a figure inside a layer loads when the layer opens); the map's focus under 8 KiB; each interactive figure under 24 KiB. Page budgets by kind, as served and compressed: a map page (a scheme, Assay) under 304 KiB and 46 KiB, a concept page under 45 KiB and 9.75 KiB, the figure gallery under 80 KiB and 14 KiB, any other page under 38 KiB and 8 KiB, a translated page under 52 KiB and 10 KiB (Hindi takes three bytes a letter); the stylesheet under 56 KiB. A page draws each icon and arrowhead once and its anatomy for one parameter set. |
 
 The browser probe needs Playwright: `npm install --no-save playwright-core`
 and set `SMOKE_CHANNEL=chrome` to use an installed Chrome, or use a global
@@ -504,7 +522,7 @@ boxes, in forced colours that an expandable section keeps its outline and a sele
 is styled and links back into the site, and exercises the map (one Tab stop, the arrow keys moving it, Tab leaving the map; every box named with its evidence and described by its connections, the map by the keyboard hint; every card showing and no line drawn at the start; a box selected in place, with its lines drawn, its neighbours lit and what it is under the map; the link from there opening the card, and the card's link back selecting the block; pointing at a box drawing only its lines; a collapsible showing its chevron and "Show"; a closed card's sentence within three lines and its layers closed; an open card taking its row; Escape, the arrow keys, Enter, a link to a goal;
 every edge inside the drawing and off the lanes' titles; on the
 Assay map, a link into a block's layer and the gates' results),
-a scheme page (the story's tabs, "Next" and a link to a step; the anatomy's chooser drawing another parameter set from the page's data, named, captioned and inside its frame; a picture in every block), the other scheme page and the page of Assay (story, chooser, pictures), every concept page (a lead and a drawn picture in every section, every figure text painted, jump links that lead somewhere) and the lists (an icon on every card), the header (the logo and the navigation alone, one row, four entries that fit at 360 pixels), the page without script (every act, every line of the map, no control that needs script),
+a scheme page (the story's tabs, "Next" and a link to a step; the anatomy's chooser drawing another parameter set from the page's data, named, captioned and inside its frame; a picture in every block), the other scheme page and the page of Assay (story, chooser, pictures), every concept page (a lead and a drawn picture in every section, every figure text painted, jump links that lead somewhere) and the lists (an icon on every card), the header (the logo and the navigation alone, one row, four entries that fit at 320 pixels in every language), the language menu (it opens over the page, every language can be tapped, each leads to the same page), Arabic running from the right, the page without script (every act, every line of the map, no control that needs script),
 the reading-level switch, the theme toggle and every interactive figure: the
 seed tree (complete and truncated), the identification round (an honest prover
 always passes, a cheater about half the time), Fiat–Shamir (a flipped bit

@@ -8,6 +8,7 @@ import { renderFigure, legendHtml } from './figure.mjs';
 import { ICONS, iconSymbol } from './figures/icons.mjs';
 import { MARKERS } from './figures/common.mjs';
 import { STATUSES, CONTENT_STATUSES, INTERACTIVE } from './schema.mjs';
+import { t, plural, currentLanguage, languagesOf, languageLinks } from './i18n.mjs';
 
 export const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests";
 
@@ -43,18 +44,22 @@ export function sheet(body) {
     script (the stylesheet reveals it under .js, so nothing moves when the
     script runs); without script each layer opens by hand. */
 export function readingLevelHtml() {
-  return `<div id="reading-level" class="reading-level" role="group" aria-label="Reading level">
-            <span class="reading-level-label">Read it</span>
-            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">Plain</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">Precise</button></span>
+  return `<div id="reading-level" class="reading-level" role="group" aria-label="${esc(t('Reading level'))}">
+            <span class="reading-level-label">${t('Read it')}</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">${t('Plain')}</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">${t('Precise')}</button></span>
           </div>`;
 }
 
 export const githubTree = (repo, commit) => `https://github.com/${repo}/tree/${commit}`;
 export const githubBlob = (repo, commit, path, line) => `https://github.com/${repo}/blob/${commit}/${path}${line ? `#L${line}` : ''}`;
 
-/** The address a page is published at: a folder's index.html is the folder. */
-export function pageUrl(site, path) {
-  return new URL(path.replace(/(^|\/)index\.html$/, '$1'), site.url).href;
+/** A page's path from the site root, in a language. */
+export const inLanguage = (language, path) => (language.dir ? `${language.dir}/${path}` : path);
+
+/** The address a page is published at: a folder's index.html is the folder.
+    `path` is the page's path within its language. */
+export function pageUrl(site, path, language = currentLanguage()) {
+  return new URL(inLanguage(language, path).replace(/(^|\/)index\.html$/, '$1'), site.url).href;
 }
 
 /** The breadcrumb of a page in a section, marked up as schema.org's
@@ -63,7 +68,7 @@ export function pageUrl(site, path) {
     `label` is HTML. */
 export function breadcrumb(section, label) {
   const li = (position, inner, attrs = '') => `<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"${attrs}>${inner}<meta itemprop="position" content="${position}"></li>`;
-  return `<nav class="breadcrumb" aria-label="Breadcrumb"><ol itemscope itemtype="https://schema.org/BreadcrumbList">${li(1, `<a href="index.html" itemprop="item"><span itemprop="name">${section}</span></a>`)}${li(2, `<span itemprop="name">${label}</span>`, ' aria-current="page"')}</ol></nav>`;
+  return `<nav class="breadcrumb" aria-label="${esc(t('Breadcrumb'))}"><ol itemscope itemtype="https://schema.org/BreadcrumbList">${li(1, `<a href="index.html" itemprop="item"><span itemprop="name">${section}</span></a>`)}${li(2, `<span itemprop="name">${label}</span>`, ' aria-current="page"')}</ol></nav>`;
 }
 
 /** The line above a scheme's name: its family, as a post-quantum scheme. */
@@ -71,33 +76,60 @@ export function familyLine(family) {
   return `Post-quantum ${/^[A-Z][a-z]/.test(family) ? family[0].toLowerCase() + family.slice(1) : family}`;
 }
 
-/** The shell around every page.
-    root      the path from this page to the site root: relative ('', '../'),
-              or the site's absolute path for a page served at any depth (404)
-    path      the page's own path from the site root
+/** The language menu, on a page published in more than one: a control of its
+    own under the header (which holds the logo, the navigation and the theme
+    switch alone). It works without script. A translated page says there what
+    it is and where the English original is. */
+function languageBar(path, languages) {
+  const here = currentLanguage();
+  const choices = languagesOf(path, languages);
+  if (!choices.length) return '';
+  const up = '../'.repeat(path.split('/').length - 1 + (here.dir ? 1 : 0));
+  const link = (l, label, more = '') => `<a href="${up}${inLanguage(l, path)}" hreflang="${l.hreflang}" lang="${l.tag}"${more}>${label}</a>`;
+  const note = here.dir ? `<p class="translation-note">${t('Machine translation, not yet checked by a fluent reader. If in doubt, trust the original:')} ${link(choices[0], 'English')}</p>` : '';
+  return `  <nav class="languages" aria-label="${esc(t('Language'))}">
+    <div class="container">
+      ${note}<details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">${t('Language')}: </span>${here.name}</summary>
+        <ul>${choices.map((l) => `<li>${link(l, l.name, l.dir === here.dir ? ' aria-current="true"' : '')}</li>`).join('')}</ul></details>
+    </div>
+  </nav>
+`;
+}
+
+/** The shell around every page, in the language being rendered.
+    root      the path from this page to its language's root: relative ('',
+              '../'), or the site's absolute path for a page served at any
+              depth (404)
+    path      the page's own path within its language
+    languages content/i18n/languages.json
     site      content/site.json; versions: asset versions (assets.mjs) */
-export function page({ root, path, title, description, current, body, library, site, versions, noindex = false }) {
-  const nav = NAV.map((n) => `          <li><a href="${root}${n.href}"${n.key === current ? ' aria-current="page"' : ''}>${n.short ? `<span class="nav-long">${n.label}</span><span class="nav-short">${n.short}</span>` : n.label}</a></li>`).join('\n');
+export function page({ root, path, title, description, current, body, library, site, versions, languages = [], noindex = false }) {
+  const nav = NAV.map((n) => `          <li><a href="${root}${n.href}"${n.key === current ? ' aria-current="page"' : ''}>${n.short ? `<span class="nav-long">${t(n.label)}</span><span class="nav-short">${t(n.short)}</span>` : t(n.label)}</a></li>`).join('\n');
   const { repository, commit } = library.assay;
-  const v = (asset) => `${root}${asset}?v=${versions[asset]}`;
+  const language = currentLanguage();
+  const v = (asset) => `${language.dir ? '../' : ''}${root}${asset}?v=${versions[asset]}`;
+  const alternates = languagesOf(path, languages).map((l) => `
+  <link rel="alternate" hreflang="${l.hreflang}" href="${esc(pageUrl(site, path, l))}">${l.dir ? '' : `
+  <link rel="alternate" hreflang="x-default" href="${esc(pageUrl(site, path, l))}">`}`).join('');
   const image = new URL(site.image.path, site.url).href;
   const social = noindex
     ? '  <meta name="robots" content="noindex">'
-    : `  <link rel="canonical" href="${esc(pageUrl(site, path))}">
+    : `  <link rel="canonical" href="${esc(pageUrl(site, path))}">${alternates}
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="${esc(site.name)}">
+  <meta property="og:locale" content="${language.og}">
+  <meta property="og:site_name" content="${esc(t(site.name))}">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:url" content="${esc(pageUrl(site, path))}">
   <meta property="og:image" content="${esc(image)}">
   <meta property="og:image:width" content="${site.image.width}">
   <meta property="og:image:height" content="${site.image.height}">
-  <meta property="og:image:alt" content="${esc(site.image.alt)}">
+  <meta property="og:image:alt" content="${esc(t(site.image.alt))}">
   <meta name="twitter:card" content="summary_large_image">`;
   // Google Search Console reads the owner's token from the home page only.
-  const verification = path === 'index.html' && site.googleVerification ? `  <meta name="google-site-verification" content="${esc(site.googleVerification)}">\n` : '';
+  const verification = path === 'index.html' && !language.dir && site.googleVerification ? `  <meta name="google-site-verification" content="${esc(site.googleVerification)}">\n` : '';
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${language.tag}"${language.rtl ? ' dir="rtl"' : ''}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -116,25 +148,28 @@ ${verification}${social}
   <script type="module" src="${v('js/app.js')}"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main">${t('Skip to content')}</a>
   <header class="site-header">
     <div class="container">
-      <a class="brand" href="${root}index.html"><img class="brand-logo on-light" src="${v('images/logo-light.png')}" alt="Assay, explained: overview" width="77" height="120"><img class="brand-logo on-dark" src="${v('images/logo-dark.png')}" alt="Assay, explained: overview" width="77" height="120"></a>
-      <nav class="site-nav" aria-label="Main">
+      <a class="brand" href="${root}index.html"><img class="brand-logo on-light" src="${v('images/logo-light.png')}" alt="${esc(t('Assay, explained: overview'))}" width="77" height="120"><img class="brand-logo on-dark" src="${v('images/logo-dark.png')}" alt="${esc(t('Assay, explained: overview'))}" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="${esc(t('Main'))}">
         <ul>
-${nav}
+${languageLinks(nav, path)}
         </ul>
       </nav>
-      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="Dark theme"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="${esc(t('Dark theme'))}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
     </div>
   </header>
-  <main id="main">
-${sheet(body)}${body.trimEnd()}
+${languageBar(path, languages)}  <main id="main">
+${sheet(body)}${languageLinks(body.trimEnd(), path)}
   </main>
   <footer class="site-footer">
     <div class="container">
-      <p>Post-quantum cryptography and digital signature schemes, explained simply, in plain English and pictures, for beginners and experts. A companion to <a href="https://github.com/${repository}" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="${githubTree(repository, commit)}" rel="noopener noreferrer"><code>${commit.slice(0, 7)}</code></a>, from published sources only.</p>
-      <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
+      <p>${t('Post-quantum cryptography and digital signature schemes, explained simply, in plain English and pictures, for beginners and experts.')} ${t('A companion to {assay}, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit {commit}, from published sources only.', {
+    assay: `<a href="https://github.com/${repository}" rel="noopener noreferrer">Assay</a>`,
+    commit: `<a href="${githubTree(repository, commit)}" rel="noopener noreferrer"><code>${commit.slice(0, 7)}</code></a>`,
+  })}</p>
+      <p>${t('No scripts, fonts or data from other sites.')} ${t('<a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.')}</p>
     </div>
   </footer>
 </body>
@@ -143,7 +178,7 @@ ${sheet(body)}${body.trimEnd()}
 }
 
 export function statusChip(status) {
-  return `<span class="status status-${status}">${STATUSES[status]}</span>`;
+  return `<span class="status status-${status}">${t(STATUSES[status])}</span>`;
 }
 
 /** Text from Assay's API table: escaped, with its code spans as code. */
@@ -314,7 +349,7 @@ export function schemePage(m, library, concepts = new Map()) {
   ];
   const blockToc = m.blocks.map((b) => `<li><a href="#${b.id}">${inline(b.title)}</a></li>`).join('');
   const body = `    <div class="container">
-      ${breadcrumb('Schemes', esc(m.name))}
+      ${breadcrumb(t('Schemes'), esc(m.name))}
       <header class="page-head">
         <p class="eyebrow">${inline(familyLine(m.family))}</p>
         <h1>${esc(m.name)}</h1>
@@ -351,9 +386,10 @@ export function schemePage(m, library, concepts = new Map()) {
 
 /** A map's evidence in one line: "13 blocks; 10 goals: 8 proved, 1 checked, 1 no evidence". */
 export function mapCountsText(c) {
-  const parts = [['proved', 'proved'], ['assumption', 'proved under assumption'], ['checked', 'checked'], ['tested', 'tested'], ['stated', 'stated, not proved'], ['none', 'no evidence'], ['fails', 'fail']]
-    .map(([v, w]) => [c.by(v), w]).filter(([n]) => n > 0).map(([n, w]) => `${n} ${w}`);
-  return `${c.blocks} blocks; ${c.goals} goals${parts.length ? `: ${parts.join(', ')}` : ''}`;
+  const parts = [['proved', '{n} proved'], ['assumption', '{n} proved under assumption'], ['checked', '{n} checked'], ['tested', '{n} tested'], ['stated', '{n} stated, not proved'], ['none', '{n} no evidence'], ['fails', '{n} fail']]
+    .map(([v, w]) => [c.by(v), w]).filter(([n]) => n > 0).map(([n, w]) => plural(n, w, w));
+  const goals = plural(c.goals, '{n} goals', '{n} goals');
+  return `${plural(c.blocks, '{n} blocks', '{n} blocks')}${t('; ')}${goals}${parts.length ? `${t(': ')}${parts.join(t(', '))}` : ''}`;
 }
 
 /** The icons of a scheme's blocks, each once, in map order: a strip on its
@@ -368,27 +404,27 @@ const cardHead = (icon, title) => `<div class="card-head">${icon ? `<span class=
 
 export function schemeCards(manifests, prefix) {
   return `<div class="grid grid-3">
-${manifests.map((m) => `          <a class="card-link" href="${prefix}${m.id}.html"><div class="card card-pictured">${cardHead(m.map?.icon, esc(m.name))}<p>${inline(m.summary)}</p>${blockIcons(m)}<p><span class="status status-planned">${CONTENT_STATUSES[m.contentStatus]}</span></p>${m.counts ? `<p class="provenance">${mapCountsText(m.counts)}</p>` : ''}</div></a>`).join('\n')}
+${manifests.map((m) => `          <a class="card-link" href="${prefix}${m.id}.html"><div class="card card-pictured">${cardHead(m.map?.icon, esc(m.name))}<p>${inline(t(m.summary))}</p>${blockIcons(m)}<p><span class="status status-planned">${t(CONTENT_STATUSES[m.contentStatus])}</span></p>${m.counts ? `<p class="provenance">${mapCountsText(m.counts)}</p>` : ''}</div></a>`).join('\n')}
         </div>`;
 }
 
 export function schemesIndex(manifests) {
-  const rows = manifests.map((m) => `<tr><th scope="row"><a href="${m.id}.html">${m.map?.icon ? `${iconHtml(m.map.icon, 20)} ` : ''}${esc(m.name)}</a></th><td data-label="Family">${inline(m.family)}</td><td data-label="Standardisation">${inline(m.standardisation)}</td><td data-label="Building blocks">${m.blocks.length} (${m.blocks.filter((b) => b.status === 'written').length} written)</td></tr>`).join('\n');
+  const rows = manifests.map((m) => `<tr><th scope="row"><a href="${m.id}.html">${m.map?.icon ? `${iconHtml(m.map.icon, 20)} ` : ''}${esc(m.name)}</a></th><td data-label="${esc(t('Family'))}">${inline(t(m.family))}</td><td data-label="${esc(t('Standardisation'))}">${inline(t(m.standardisation))}</td><td data-label="${esc(t('Building blocks'))}">${t('{n} ({written} written)', { n: m.blocks.length, written: m.blocks.filter((b) => b.status === 'written').length })}</td></tr>`).join('\n');
   return `    <div class="container">
       <header class="page-head">
-        <h1>Schemes</h1>
-        <p class="lede">Each page shows one post-quantum signature scheme in pictures, then every building block, in plain words and precisely, with what Assay proves or checks about it. Every page is made from a map in this repository, so scheme authors can submit their own.</p>
+        <h1>${t('Schemes')}</h1>
+        <p class="lede">${t('Each page shows one post-quantum signature scheme in pictures, then every building block, in plain words and precisely, with what Assay proves or checks about it. Every page is made from a map in this repository, so scheme authors can submit their own.')}</p>
       </header>
       ${schemeCards(manifests, '')}
-      <h2>At a glance</h2>
+      <h2>${t('At a glance')}</h2>
       <div class="table-wrap"><table class="stacked">
-        <thead><tr><th scope="col">Scheme</th><th scope="col">Family</th><th scope="col">Standardisation</th><th scope="col">Building blocks</th></tr></thead>
+        <thead><tr><th scope="col">${t('Scheme')}</th><th scope="col">${t('Family')}</th><th scope="col">${t('Standardisation')}</th><th scope="col">${t('Building blocks')}</th></tr></thead>
         <tbody>
 ${rows}
         </tbody>
       </table></div>
-      <h2>Submitting a scheme</h2>
-      <p>A scheme page is a JSON manifest under <code>content/schemes/</code>, checked by the build and reviewed before it is published. Its text is plain text with a few marks, its diagrams are boxes and arrows the site draws itself, and every result it cites names a declaration in a public repository at a fixed commit, which the build checks. See <a href="https://github.com/swva-technologies/assay-web/blob/main/docs/SCHEME_MANIFEST.md" rel="noopener noreferrer">the manifest format</a> and <a href="../figures.html">the figure gallery</a>.</p>
+      <h2>${t('Submitting a scheme')}</h2>
+      <p>${t('A scheme page is a JSON manifest under <code>content/schemes/</code>, checked by the build and reviewed before it is published. Its text is plain text with a few marks, its diagrams are boxes and arrows the site draws itself, and every result it cites names a declaration in a public repository at a fixed commit, which the build checks. See <a href="https://github.com/swva-technologies/assay-web/blob/main/docs/SCHEME_MANIFEST.md" rel="noopener noreferrer">the manifest format</a> and <a href="../figures.html">the figure gallery</a>.')}</p>
     </div>`;
 }
 
@@ -449,7 +485,7 @@ export function conceptPage(c, library, manifests) {
   // One <dd> for all of them: the list is a two-column grid, one term to a row.
   const refs = `<dd><ul class="plain-list">${Object.values(c.references).map((r) => `<li><a href="${esc(r.url)}" rel="noopener noreferrer">${esc(r.title)}</a>${r.version ? `, version ${esc(r.version)}` : ''}, ${esc(r.date)}</li>`).join('')}</ul></dd>`;
   return `    <div class="container">
-      ${breadcrumb('Concepts', inline(c.title))}
+      ${breadcrumb(t('Concepts'), inline(t(c.title)))}
       <header class="page-head">
         <p class="eyebrow">A concept in post-quantum cryptography</p>
         <h1>${c.icon ? `<span class="title-icon">${iconHtml(c.icon, 32)}</span> ` : ''}${inline(c.title)}</h1>
@@ -482,24 +518,24 @@ ${users.map(({ m, b }) => `            <li><a href="../schemes/${esc(m.id)}.html
 
 export function conceptCards(concepts, prefix) {
   return `<div class="grid grid-3">
-${concepts.map((c) => `          <a class="card-link" href="${prefix}${c.id}.html"><div class="card card-pictured">${cardHead(c.icon, inline(c.title))}<p>${inline(c.summary)}</p></div></a>`).join('\n')}
+${concepts.map((c) => `          <a class="card-link" href="${prefix}${c.id}.html"><div class="card card-pictured">${cardHead(c.icon, inline(t(c.title)))}<p>${inline(t(c.summary))}</p></div></a>`).join('\n')}
         </div>`;
 }
 
 export function conceptsIndex(concepts, manifests) {
   const rows = concepts.map((c) => {
     const users = [...new Set(conceptUsers(c, manifests).map(({ m }) => m.name))];
-    return `<tr><th scope="row"><a href="${c.id}.html">${c.icon ? `${iconHtml(c.icon, 20)} ` : ''}${inline(c.title)}</a></th><td>${users.length ? users.map(esc).join(', ') : '—'}</td></tr>`;
+    return `<tr><th scope="row"><a href="${c.id}.html">${c.icon ? `${iconHtml(c.icon, 20)} ` : ''}${inline(t(c.title))}</a></th><td>${users.length ? users.map(esc).join(t(', ')) : '—'}</td></tr>`;
   }).join('\n');
   return `    <div class="container">
       <header class="page-head">
-        <h1>Concepts</h1>
-        <p class="lede">Ideas several post-quantum signature schemes share get a page of their own, with a picture for every section. Each scheme’s building blocks link here instead of explaining the idea again.</p>
+        <h1>${t('Concepts')}</h1>
+        <p class="lede">${t('Ideas several post-quantum signature schemes share get a page of their own, with a picture for every section. Each scheme’s building blocks link here instead of explaining the idea again.')}</p>
       </header>
       ${conceptCards(concepts, '')}
-      <h2>Which schemes use which</h2>
+      <h2>${t('Which schemes use which')}</h2>
       <div class="table-wrap"><table>
-        <thead><tr><th scope="col">Concept</th><th scope="col">Used by</th></tr></thead>
+        <thead><tr><th scope="col">${t('Concept')}</th><th scope="col">${t('Used by')}</th></tr></thead>
         <tbody>
 ${rows}
         </tbody>

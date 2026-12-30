@@ -53,6 +53,13 @@ jobs:
       - name: Install playwright-core
         run: npm install --ignore-scripts --no-save --no-package-lock --no-audit --no-fund playwright-core@1.56.1
 
+      # The runner has no Hindi, Arabic or Chinese font: without one the probe
+      # would measure the boxes drawn in place of letters.
+      - name: Fonts for the translated pages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends fonts-noto-core fonts-wqy-zenhei
+
       - name: Browser smoke probe (headless Chrome)
         run: |
           set -euo pipefail
