@@ -7,6 +7,10 @@
   "subject": "scheme",
   "family": "Signature from a block cipher, proved in the head",
   "summary": "The secret is an AES key; the public key is an input and its encryption. A signature proves that the signer knows the key, without showing it.",
+  "search": {
+    "title": "FAEST signature explained: AES and VOLE in the head",
+    "description": "FAEST is a post-quantum signature scheme whose secret key is an AES key. See key generation, signing and verification in pictures, block by block."
+  },
   "scope": "Cited: the FAEST model at a pinned commit, on all twelve sets, and Assay’s generic results. The specification’s own proofs are not checked.",
   "standardisation": "Third-round candidate in NIST’s additional signatures process (May 2026). This page follows the version 3.0 specification.",
   "contentStatus": "complete",

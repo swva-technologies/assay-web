@@ -7,12 +7,13 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#fbfaf7">
-  <title>Binary fields — Assay, explained</title>
-  <meta name="description" content="Bytes and longer bit strings can be added and multiplied so that every rule of ordinary arithmetic holds and every nonzero value can be divided by. AES lives in such a field, and so do FAEST, SDitH, UOV and MAYO.">
+  <title>Binary fields, explained: the arithmetic of AES — Assay</title>
+  <meta name="description" content="Binary fields let bytes and longer bit strings be added, multiplied and divided. See the arithmetic that AES, FAEST, SDitH, UOV and MAYO use, in pictures.">
+  <link rel="canonical" href="https://swva-technologies.github.io/assay-web/concepts/binary-fields.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Assay, explained">
-  <meta property="og:title" content="Binary fields — Assay, explained">
-  <meta property="og:description" content="Bytes and longer bit strings can be added and multiplied so that every rule of ordinary arithmetic holds and every nonzero value can be divided by. AES lives in such a field, and so do FAEST, SDitH, UOV and MAYO.">
+  <meta property="og:title" content="Binary fields, explained: the arithmetic of AES — Assay">
+  <meta property="og:description" content="Binary fields let bytes and longer bit strings be added, multiplied and divided. See the arithmetic that AES, FAEST, SDitH, UOV and MAYO use, in pictures.">
   <meta property="og:url" content="https://swva-technologies.github.io/assay-web/concepts/binary-fields.html">
   <meta property="og:image" content="https://swva-technologies.github.io/assay-web/social.png">
   <meta property="og:image:width" content="1200">
@@ -45,7 +46,7 @@
   <main id="main">
     <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-bits" viewBox="0 0 24 24"><path d="M7 4.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M12 4.3v6.4M17 4.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M7 13.3v6.4M12 13.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M17 13.3v6.4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M7.5 12.3l3 3 6-6.3"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol><symbol id="i-xor" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M12 3.5v17M3.5 12h17"/></symbol></defs></svg>
     <div class="container">
-      <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Concepts</a></li><li aria-current="page">Binary fields</li></ol></nav>
+      <nav class="breadcrumb" aria-label="Breadcrumb"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">Concepts</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">Binary fields</span><meta itemprop="position" content="2"></li></ol></nav>
       <header class="page-head">
         <p class="eyebrow">Concept</p>
         <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-xor"/></svg></span> Binary fields</h1>

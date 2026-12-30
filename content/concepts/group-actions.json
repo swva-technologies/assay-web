@@ -5,6 +5,10 @@
   "title": "Group actions and the identification round",
   "icon": "repeat",
   "summary": "How a signer proves it knows a secret map between two public objects, one coin flip at a time, without showing the map, run here on a toy code.",
+  "search": {
+    "title": "Group actions in cryptography, explained in pictures",
+    "description": "How a group action lets a signer prove it knows a secret map between two public objects, one coin flip at a time, without showing it. Try it on a toy code."
+  },
   "references": {
     "by": {
       "label": "Brassard and Yung, 1990",

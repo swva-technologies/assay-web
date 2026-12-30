@@ -57,6 +57,20 @@ export function pageUrl(site, path) {
   return new URL(path.replace(/(^|\/)index\.html$/, '$1'), site.url).href;
 }
 
+/** The breadcrumb of a page in a section, marked up as schema.org's
+    BreadcrumbList so a search result can show it. Microdata on the visible
+    links: a JSON-LD block would be an inline script, which no page has.
+    `label` is HTML. */
+export function breadcrumb(section, label) {
+  const li = (position, inner, attrs = '') => `<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"${attrs}>${inner}<meta itemprop="position" content="${position}"></li>`;
+  return `<nav class="breadcrumb" aria-label="Breadcrumb"><ol itemscope itemtype="https://schema.org/BreadcrumbList">${li(1, `<a href="index.html" itemprop="item"><span itemprop="name">${section}</span></a>`)}${li(2, `<span itemprop="name">${label}</span>`, ' aria-current="page"')}</ol></nav>`;
+}
+
+/** The line above a scheme's name: its family, as a post-quantum scheme. */
+export function familyLine(family) {
+  return `Post-quantum ${/^[A-Z][a-z]/.test(family) ? family[0].toLowerCase() + family.slice(1) : family}`;
+}
+
 /** The shell around every page.
     root      the path from this page to the site root: relative ('', '../'),
               or the site's absolute path for a page served at any depth (404)
@@ -69,7 +83,8 @@ export function page({ root, path, title, description, current, body, library, s
   const image = new URL(site.image.path, site.url).href;
   const social = noindex
     ? '  <meta name="robots" content="noindex">'
-    : `  <meta property="og:type" content="website">
+    : `  <link rel="canonical" href="${esc(pageUrl(site, path))}">
+  <meta property="og:type" content="website">
   <meta property="og:site_name" content="${esc(site.name)}">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
@@ -297,9 +312,9 @@ export function schemePage(m, library, concepts = new Map()) {
   ];
   const blockToc = m.blocks.map((b) => `<li><a href="#${b.id}">${inline(b.title)}</a></li>`).join('');
   const body = `    <div class="container">
-      <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Schemes</a></li><li aria-current="page">${esc(m.name)}</li></ol></nav>
+      ${breadcrumb('Schemes', esc(m.name))}
       <header class="page-head">
-        <p class="eyebrow">${inline(m.family)}</p>
+        <p class="eyebrow">${inline(familyLine(m.family))}</p>
         <h1>${esc(m.name)}</h1>
         <p class="lede">${inline(m.summary)}</p>
         <p><span class="status status-planned">${CONTENT_STATUSES[m.contentStatus]}</span> <span class="provenance">${inline(m.standardisation)}</span></p>
@@ -432,7 +447,7 @@ export function conceptPage(c, library, manifests) {
   // One <dd> for all of them: the list is a two-column grid, one term to a row.
   const refs = `<dd><ul class="plain-list">${Object.values(c.references).map((r) => `<li><a href="${esc(r.url)}" rel="noopener noreferrer">${esc(r.title)}</a>${r.version ? `, version ${esc(r.version)}` : ''}, ${esc(r.date)}</li>`).join('')}</ul></dd>`;
   return `    <div class="container">
-      <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Concepts</a></li><li aria-current="page">${inline(c.title)}</li></ol></nav>
+      ${breadcrumb('Concepts', inline(c.title))}
       <header class="page-head">
         <p class="eyebrow">Concept</p>
         <h1>${c.icon ? `<span class="title-icon">${iconHtml(c.icon, 32)}</span> ` : ''}${inline(c.title)}</h1>

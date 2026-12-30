@@ -5,6 +5,10 @@
   "title": "VOLE from seeds",
   "icon": "seed",
   "summary": "A VOLE-in-the-head signer commits to its secret with leaf seeds of a tree. Opening every seed but one gives the verifier keys that tie the prover's values to a key the prover could not know when it committed.",
+  "search": {
+    "title": "VOLE in the head from seeds, explained in pictures",
+    "description": "VOLE in the head lets a signer commit to its secret with the leaf seeds of a tree. See how opening every seed but one gives the verifier its keys."
+  },
   "references": {
     "voleith": {
       "label": "Baum et al., VOLE-in-the-head",

@@ -27,14 +27,14 @@
 import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkManifest, checkClaim, checkConcept } from './lib/schema.mjs';
+import { checkManifest, checkClaim, checkConcept, TITLE_SUFFIX } from './lib/schema.mjs';
 import { page, pageUrl, stampClaims, schemePage, schemesIndex, schemeCards, figureHtml, conceptPage, conceptsIndex, conceptCards, iconHtml } from './lib/render.mjs';
 import { checkFigure } from './lib/figure.mjs';
 import { joinMap } from './lib/map.mjs';
 import { checkSubmission, submissionProblems, checkSchemeSnapshot } from './lib/submission.mjs';
 import { mapPage, mapCounts } from './lib/map-render.mjs';
 import { assetVersions, fileVersion } from './lib/assets.mjs';
-import { escapeHtml } from './lib/markup.mjs';
+import { escapeHtml, plainText } from './lib/markup.mjs';
 import { parseContentJson, LIMITS } from './lib/content-json.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -67,6 +67,18 @@ function frontMatter(source, path) {
 function fromSiteRoot(html, base) {
   return html.replace(/(\shref=")(?![a-z][a-z0-9+.-]*:|\/|#)/gi, `$1${base}`);
 }
+
+/** A page's title and description for search results: its `search` field, or
+    its name and summary. */
+function searchText(x, name, what) {
+  const text = (t) => plainText(t).replace(/\s+/g, ' ').trim();
+  return {
+    title: `${x.search?.title ?? [text(name), what].filter(Boolean).join(', ')}${TITLE_SUFFIX}`,
+    description: x.search?.description ?? text(x.summary),
+  };
+}
+
+const names = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list.join(''));
 
 /** Every page this build produces, as [path, html]. */
 export async function buildSite() {
@@ -192,8 +204,7 @@ async function build() {
     out.push([`schemes/${m.id}.html`, page({
       root: '../',
       path: `schemes/${m.id}.html`,
-      title: `${m.name}, explained — Assay`,
-      description: m.summary.replace(/[`*$[\]]/g, '').replace(/\(https?:[^)]*\)/g, ''),
+      ...searchText(m, m.name, 'post-quantum signature scheme, explained'),
       current: 'schemes',
       body: schemePage(m, library, conceptMap),
       library, site, versions,
@@ -203,8 +214,7 @@ async function build() {
     out.push([`schemes/${x.id}.html`, page({
       root: '../',
       path: `schemes/${x.id}.html`,
-      title: `${x.title}, explained — Assay`,
-      description: x.summary.replace(/[`*$[\]]/g, '').replace(/\(https?:[^)]*\)/g, ''),
+      ...searchText(x, x.title, 'post-quantum signature scheme, explained'),
       current: 'schemes',
       body: mapPage(x, library, conceptMap),
       library, site, versions,
@@ -216,8 +226,7 @@ async function build() {
     out.push(['how-it-works.html', page({
       root: '',
       path: 'how-it-works.html',
-      title: 'How Assay works — Assay, explained',
-      description: assayMap.summary.replace(/[`*$[\]]/g, '').replace(/\(https?:[^)]*\)/g, ''),
+      ...searchText(assayMap, assayMap.title),
       current: 'how',
       body: mapPage(assayMap, library, conceptMap, ''),
       library, site, versions,
@@ -227,8 +236,8 @@ async function build() {
   out.push(['schemes/index.html', page({
     root: '../',
     path: 'schemes/index.html',
-    title: 'Schemes — Assay, explained',
-    description: 'The signature schemes explained on this site, each drawn whole and block by block.',
+    title: `Post-quantum signature schemes, compared and explained${TITLE_SUFFIX}`,
+    description: `${names(schemes.map((x) => x.name))}: post-quantum signature schemes, each drawn whole and block by block, with its family and standardisation status.`,
     current: 'schemes',
     body: schemesIndex(schemes),
     library, site, versions,
@@ -237,8 +246,7 @@ async function build() {
     out.push([`concepts/${c.id}.html`, page({
       root: '../',
       path: `concepts/${c.id}.html`,
-      title: `${c.title.replace(/[`*$]/g, '')} — Assay, explained`,
-      description: c.summary.replace(/[`*$[\]]/g, '').replace(/\(https?:[^)]*\)/g, ''),
+      ...searchText(c, c.title, 'explained in pictures'),
       current: 'concepts',
       body: conceptPage(c, library, schemes),
       library, site, versions,
@@ -247,8 +255,8 @@ async function build() {
   out.push(['concepts/index.html', page({
     root: '../',
     path: 'concepts/index.html',
-    title: 'Concepts — Assay, explained',
-    description: 'Ideas several post-quantum signature schemes share, each on its own page with a picture for every section and what Assay proves about it.',
+    title: `The ideas behind post-quantum signatures, in pictures${TITLE_SUFFIX}`,
+    description: 'Merkle trees, Fiat–Shamir, syndrome decoding and more: the ideas post-quantum signature schemes share, each with a picture for every section.',
     current: 'concepts',
     body: conceptsIndex(concepts, schemes),
     library, site, versions,

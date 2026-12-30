@@ -5,6 +5,10 @@
   "title": "Binary fields",
   "icon": "xor",
   "summary": "Bytes and longer bit strings can be added and multiplied so that every rule of ordinary arithmetic holds and every nonzero value can be divided by. AES lives in such a field, and so do FAEST, SDitH, UOV and MAYO.",
+  "search": {
+    "title": "Binary fields, explained: the arithmetic of AES",
+    "description": "Binary fields let bytes and longer bit strings be added, multiplied and divided. See the arithmetic that AES, FAEST, SDitH, UOV and MAYO use, in pictures."
+  },
   "references": {
     "fips197": {
       "label": "FIPS 197",

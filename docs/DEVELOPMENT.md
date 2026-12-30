@@ -107,8 +107,8 @@ has no dependencies.
 Edit `content/pages/<name>.html`. The first lines are front matter:
 
 ```html
-<!-- title: How Assay works — Assay, explained -->
-<!-- description: One sentence for search results. -->
+<!-- title: What the page is, in words a reader searches for — Assay -->
+<!-- description: One or two sentences for search results. -->
 <!-- nav: how -->            (start | schemes | concepts | how: the nav item to mark; overview or none marks nothing)
 ```
 
@@ -130,6 +130,28 @@ GitHub Pages serves it in place of a missing page at any depth, so the build
 writes its links from the site's absolute path (`/assay-web/…`, from
 `content/site.json`) and marks it `noindex`. Every other page gets Open Graph
 metadata and is listed in `sitemap.xml`.
+
+### Search results
+
+What a search engine or a link preview shows comes from each page's title and
+description: the front matter of a hand-written page, and the optional
+`search` field (`{ title, description }`) of a map, manifest or concept.
+Write them for someone who does not know this site: the scheme's or idea's
+full name first, the words people search for, and nothing the page does not
+say. The build adds " — Assay" to a `search` title. `site.test.mjs` holds every
+page to a title of at most 65 characters and a description of 70 to 160, each
+unique.
+
+The build also writes each page's canonical address (`…/schemes/`, never
+`…/schemes/index.html`), marks up breadcrumbs as schema.org microdata (a
+JSON-LD block would be an inline script) and lists every page in `sitemap.xml`,
+without dates, since a rebuild changes files whose text did not change.
+
+Crawlers read `robots.txt` only at the root of a host. While the site is
+published under `swva-technologies.github.io/assay-web/`, its own
+`robots.txt` has no effect, so nothing announces the sitemap: submit it in
+Google Search Console and Bing Webmaster Tools. On a custom domain
+`robots.txt` takes effect by itself.
 
 ### Change a script or the stylesheet
 
@@ -199,6 +221,8 @@ by id. Fields, checked by `checkConcept` in `scripts/lib/schema.mjs`:
 - `references`: the sources the precise layers follow, by key, each with
   `label` (short, shown in the source line), `title`, `date` (`YYYY`, `YYYY-MM` or
   `YYYY-MM-DD`), an https `url` and optionally `version`.
+- `search`: optional title and description for search results ("Search
+  results" above).
 - `sections`: like scheme blocks (`id`, `title`, `status`, `plain`,
   `precise`, `figure`, `interactive`, `claims`, `reviewed`). A written section
   has a `specRef` that names its references as `[key]`, for example
@@ -456,13 +480,13 @@ node scripts/smoke.mjs        # browser probe, against the local server
 | `nist-drbg.test.mjs` | AES-256 against FIPS 197's appendices A.3 and C.3; the harness's seed and message of test 0, which every NIST signature file shares and Assay's self-test checks; the toy scheme's keys, signatures and refusals. |
 | `scheme-ingest.test.mjs` | The scheme ingest on the template fixture (its pins, modules, table, contract), the committed report, and in-memory variants: disagreeing pins and toolchain, statuses with named hypotheses and the freeze, missing declarations, failing gates and checks, drift, parameter sets, the parsers alone. |
 | `security-level.test.mjs` | `Term.Within` at its boundary, `Term.bits`, `Bound.Meets` and its slack, `Category.bits`, the quantity parser, and fixed-weight challenge terms against their categories. |
-| `site.test.mjs` | Every built page: the CSP, no inline code, links and anchors resolve (the 404 page's from the site root, every other page's relative), unique ids, no private repository names, claim statuses, no stale output, runtime scripts free of sinks, every asset URL carrying its current version, the sitemap, social metadata, the published file list. |
+| `site.test.mjs` | Every built page: the CSP, no inline code, links and anchors resolve (the 404 page's from the site root, every other page's relative), unique ids, no private repository names, claim statuses, no stale output, runtime scripts free of sinks, every asset URL carrying its current version, the sitemap, social metadata, titles, descriptions, canonical addresses and breadcrumbs, the published file list. |
 | `assets.test.mjs` | Version stamps on every specifier form; versions following the import graph; cycles refused. |
 | `workflows.test.mjs` | Actions pinned by commit, no stored token, no `pull_request_target`, no secret read, timeouts; the deploy's guards; the submissions job. |
 | `submission.test.mjs` | The strict reader on every content file and its refusals; the pointer and its links to its map and snapshot; the draft of a fixture repository with a module added (blocks, ownership, suggested goals, no status word, budgets); the join of a scheme map with its snapshot and each mismatch it refuses; module titles shown without links. |
 | `fuzz.test.mjs` | Seeded fuzzing: the inline markup and text blocks on hostile text (no element, attribute or link it did not earn), the map renderer on overlays with hostile text (refused, or drawn safely), and the strict reader against `JSON.parse` on mutated content. |
 | `contrast.test.mjs` | Token contrast in both themes. |
-| `weight.test.mjs` | Script budgets, counting each module with its static imports: the pages' own scripts (theme, app, the map's focus) under 16 KiB; each built page's first load, with the figures it shows outside any layer, under 32 KiB (a figure inside a layer loads when the layer opens); the map's focus under 8 KiB; each interactive figure under 24 KiB. Page budgets by kind, as served and compressed: a map page (a scheme, Assay) under 272 KiB and 46 KiB, a concept page under 40 KiB and 9 KiB, the figure gallery under 80 KiB and 14 KiB, any other page under 36 KiB and 8 KiB; the stylesheet under 52 KiB. A page draws each icon and arrowhead once and its anatomy for one parameter set. |
+| `weight.test.mjs` | Script budgets, counting each module with its static imports: the pages' own scripts (theme, app, the map's focus) under 16 KiB; each built page's first load, with the figures it shows outside any layer, under 32 KiB (a figure inside a layer loads when the layer opens); the map's focus under 8 KiB; each interactive figure under 24 KiB. Page budgets by kind, as served and compressed: a map page (a scheme, Assay) under 304 KiB and 46 KiB, a concept page under 45 KiB and 9.75 KiB, the figure gallery under 80 KiB and 14 KiB, any other page under 36 KiB and 8 KiB; the stylesheet under 52 KiB. A page draws each icon and arrowhead once and its anatomy for one parameter set. |
 
 The browser probe needs Playwright: `npm install --no-save playwright-core`
 and set `SMOKE_CHANNEL=chrome` to use an installed Chrome, or use a global

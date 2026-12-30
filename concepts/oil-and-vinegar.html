@@ -7,12 +7,13 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#fbfaf7">
-  <title>Oil and vinegar — Assay, explained</title>
-  <meta name="description" content="Quadratic equations are hard to solve in general. Split the unknowns into two kinds in secret, and they become easy for whoever knows the split.">
+  <title>The oil-and-vinegar trapdoor, explained in pictures — Assay</title>
+  <meta name="description" content="Oil and vinegar is a trapdoor for signatures: quadratic equations, hard to solve in general, become easy for whoever knows a secret split of the unknowns.">
+  <link rel="canonical" href="https://swva-technologies.github.io/assay-web/concepts/oil-and-vinegar.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Assay, explained">
-  <meta property="og:title" content="Oil and vinegar — Assay, explained">
-  <meta property="og:description" content="Quadratic equations are hard to solve in general. Split the unknowns into two kinds in secret, and they become easy for whoever knows the split.">
+  <meta property="og:title" content="The oil-and-vinegar trapdoor, explained in pictures — Assay">
+  <meta property="og:description" content="Oil and vinegar is a trapdoor for signatures: quadratic equations, hard to solve in general, become easy for whoever knows a secret split of the unknowns.">
   <meta property="og:url" content="https://swva-technologies.github.io/assay-web/concepts/oil-and-vinegar.html">
   <meta property="og:image" content="https://swva-technologies.github.io/assay-web/social.png">
   <meta property="og:image:width" content="1200">
@@ -45,7 +46,7 @@
   <main id="main">
     <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-check" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M7.5 12.3l3 3 6-6.3"/></symbol><symbol id="i-cross" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M8.5 8.5l7 7M15.5 8.5l-7 7"/></symbol><symbol id="i-curve" viewBox="0 0 24 24"><path d="M4 4v16h16M5.5 16C9 4 12 20 15 12s3.5-6 4.5-6"/></symbol><symbol id="i-dice" viewBox="0 0 24 24"><path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></symbol><symbol id="i-line" viewBox="0 0 24 24"><path d="M4 4v16h16M6 17L19 6"/><circle cx="13.1" cy="11" r="1.8" fill="currentColor" stroke="none"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol><symbol id="i-mountain" viewBox="0 0 24 24"><path d="M3 19.5L9.5 7l4 7 2.5-3.5 5 9z"/></symbol><symbol id="i-people" viewBox="0 0 24 24"><path d="M5.5 9a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M2.5 19.5c0-3.8 2.6-6 6-6s6 2.2 6 6M14 7.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M16.2 12.2c3.1 0 5.3 2 5.3 5.3"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol><symbol id="i-stamp" viewBox="0 0 24 24"><path d="M6.5 9.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M8.8 14.1L7.5 21l4.5-2.5 4.5 2.5-1.3-6.9M9.7 9.6l1.7 1.7 3-3.2"/></symbol></defs></svg>
     <div class="container">
-      <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Concepts</a></li><li aria-current="page">Oil and vinegar</li></ol></nav>
+      <nav class="breadcrumb" aria-label="Breadcrumb"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">Concepts</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">Oil and vinegar</span><meta itemprop="position" content="2"></li></ol></nav>
       <header class="page-head">
         <p class="eyebrow">Concept</p>
         <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-curve"/></svg></span> Oil and vinegar</h1>

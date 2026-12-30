@@ -5,6 +5,10 @@
   "title": "Merkle trees",
   "icon": "tree",
   "summary": "Hash many values two by two up to one root. The root stands for all of them, and a short path shows that a value is among them.",
+  "search": {
+    "title": "Merkle trees, explained in pictures",
+    "description": "A Merkle tree hashes many values two by two up to one root, which stands for all of them. See how a short path shows that a value is among them."
+  },
   "references": {
     "merkle": {
       "label": "Merkle, 1989",

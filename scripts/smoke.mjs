@@ -207,7 +207,7 @@ for (const width of [390, 1280]) await visit({ width, height: 900, scheme: 'dark
     if (await page.locator('#theme-toggle').isHidden()) fail(`404: ${missing}: the scripts did not run`);
     await page.click('main a[href$="schemes/index.html"]');
     await page.waitForLoadState('networkidle');
-    if (!page.url().endsWith('/schemes/index.html') || await page.title() !== 'Schemes — Assay, explained') fail(`404: ${missing}: the Schemes link does not lead to the schemes`);
+    if (!page.url().endsWith('/schemes/index.html') || !(await page.title()).includes('signature schemes')) fail(`404: ${missing}: the Schemes link does not lead to the schemes`);
   }
   await context.close();
 }

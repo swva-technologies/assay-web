@@ -189,7 +189,7 @@ for (const scheme of ['faest', 'sdith', 'slh-dsa', 'lms', 'uov', 'mayo']) test(`
   // Every step names blocks, and every part of a string its block or none.
   for (const step of acts.flatMap((a) => a.steps)) assert.ok(step.blocks?.length, step.title);
   assert.match(html, /<h2 id="anatomy-heading">What a public key(, a [a-z -]+)? and a [a-z -]*signature are made of<\/h2>/);
-  assert.doesNotMatch(html, /<script|on\w+=|style=/);
+  assert.doesNotMatch(html, /<script|\son\w+=|\sstyle=/);
 });
 
 test('the Assay page: a story of how a scheme is checked, and a picture for every part', async () => {
