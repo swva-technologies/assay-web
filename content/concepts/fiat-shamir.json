@@ -5,6 +5,10 @@
   "title": "Fiat–Shamir and fixed-weight challenges",
   "icon": "hash",
   "summary": "A signature has no verifier to flip coins, so a hash of the commitments and the message flips them. Many schemes open only a few of many rounds; here is how those challenges are drawn and counted.",
+  "search": {
+    "title": "Fiat–Shamir signatures in post-quantum cryptography",
+    "description": "Fiat–Shamir turns an interactive proof into a digital signature: a hash replaces the verifier’s coin flips. How post-quantum signature schemes use it."
+  },
   "references": {
     "fs": {
       "label": "Fiat and Shamir, 1986",

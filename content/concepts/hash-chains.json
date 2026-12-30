@@ -5,6 +5,10 @@
   "title": "Hash chains",
   "icon": "repeat",
   "summary": "Hash a secret again and again, and release a point on the way: that signs one digit. Many chains and a checksum sign one message, once.",
+  "search": {
+    "title": "Hash chains and one-time signatures in cryptography",
+    "description": "A hash chain hashes a secret again and again; many chains and a checksum sign one message, once. How hash-based, post-quantum signature schemes begin."
+  },
   "references": {
     "merkle": {
       "label": "Merkle, 1989",

@@ -14,7 +14,7 @@ import { SUMMARY_WORDS } from './verdict.mjs';
 import { layoutMap, LAYOUTS } from './map-layout.mjs';
 import { legendHtml as figureLegend } from './figure.mjs';
 import { grouped, anatomyFigure } from '../../js/lib/tape.js';
-import { claimItem, figureHtml, interactiveHtml, reviewLine, parametersHtml, errataHtml, commitLink, githubTree, githubBlob, iconHtml, readingLevelHtml } from './render.mjs';
+import { claimItem, figureHtml, interactiveHtml, reviewLine, parametersHtml, errataHtml, commitLink, githubTree, githubBlob, iconHtml, readingLevelHtml, breadcrumb, familyLine } from './render.mjs';
 
 /** "a, b and c". */
 const listOf = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
@@ -365,9 +365,9 @@ export function mapPage(map, library, concepts = new Map(), root = '../') {
   ].filter(Boolean);
   const jumpHtml = `<nav class="page-jump" id="page-jump" aria-label="On this page"><ul>${jump.map(([id, label]) => `<li><a href="#${id}">${label}</a></li>`).join('')}</ul></nav>`;
   const head = scheme
-    ? `<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Schemes</a></li><li aria-current="page">${esc(plain(model.title))}</li></ol></nav>
+    ? `${breadcrumb('Schemes', esc(plain(model.title)))}
       <header class="page-head">
-        <p class="eyebrow">${inline(model.family)}</p>
+        <p class="eyebrow">${inline(familyLine(model.family))}</p>
         <h1>${inline(model.title)}</h1>
         <p class="lede">${inline(model.summary)}</p>
         <p class="map-meta"><span class="status status-planned">${CONTENT_STATUSES[model.contentStatus]}</span> Follows <a href="${esc(spec.url)}" rel="noopener noreferrer">${esc(spec.title)}</a>, version ${esc(spec.version)}. Evidence from ${tree}.${model.scope ? ` ${inline(model.scope)}` : ''}</p>

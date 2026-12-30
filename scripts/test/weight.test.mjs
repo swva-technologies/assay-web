@@ -53,7 +53,7 @@ export const BUDGETS = {
    parts, each with the modules it covers. */
 export const PAGE_BUDGETS = {
   map: [304 * KiB, 46 * KiB],
-  concept: [44 * KiB, 9.5 * KiB],
+  concept: [45 * KiB, 9.75 * KiB],
   gallery: [80 * KiB, 14 * KiB],
   other: [36 * KiB, 8 * KiB],
 };

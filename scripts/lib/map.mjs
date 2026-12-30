@@ -12,7 +12,7 @@
 
 import { inline, checkHref } from './markup.mjs';
 import { checkFigure, ROLES } from './figure.mjs';
-import { ID, DATE, PUBLISHED, REPO, COMMIT, isText, checkText, checkReview, checkClaim, BLOCK_STATUSES, INTERACTIVE, CONTENT_STATUSES } from './schema.mjs';
+import { ID, DATE, PUBLISHED, REPO, COMMIT, isText, checkText, checkSearch, checkReview, checkClaim, BLOCK_STATUSES, INTERACTIVE, CONTENT_STATUSES } from './schema.mjs';
 import { ICONS } from './figures/icons.mjs';
 import { CHECKS, runCheck, checkParts } from './checks.mjs';
 import { goalVerdict, blockSummary, summaryText, CONTEXT_STATUSES } from './verdict.mjs';
@@ -191,6 +191,8 @@ export function checkMap(m, { concepts = [] } = {}) {
   if (typeof m.id !== 'string' || !ID.test(m.id)) errors.push('id must match [a-z][a-z0-9-]{0,39}');
   if (!isText(m.title)) errors.push('title is required');
   checkLine(m.summary, 'summary', BUDGETS.summary, errors);
+  checkSearch(m.search, errors, m.subject === 'scheme' && isText(m.title) ? m.title : null);
+  for (const k of ['title', 'description']) noStatus(m.search?.[k], `search.${k}`, errors);
   // What the evidence is about, said where the map starts (plan §1.0).
   if (m.scope !== undefined) checkLine(m.scope, 'scope', BUDGETS.summary, errors);
   if (!['scheme', 'assay'].includes(m.subject)) errors.push('subject must be "scheme" or "assay"');

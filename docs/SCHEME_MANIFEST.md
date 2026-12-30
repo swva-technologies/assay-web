@@ -24,6 +24,7 @@ makes it safe to publish manifests written outside this repository.
 | `name` | yes | The scheme's name, as its authors write it |
 | `family` | yes | One line: the kind of scheme (markup) |
 | `summary` | yes | Two sentences a non-specialist can follow (markup) |
+| `search` | no | `{ title, description }` for search results, as in a map ([`MAP_FORMAT.md`](MAP_FORMAT.md)) |
 | `standardisation` | yes | Where the scheme stands, and which version the page follows (markup) |
 | `contentStatus` | yes | `outline`, `partial` or `complete` |
 | `specification` | yes | `{ title, version, date: "YYYY-MM-DD", url }`, an `https` link to the document the page follows |

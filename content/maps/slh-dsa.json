@@ -7,6 +7,10 @@
   "subject": "scheme",
   "family": "Stateless hash-based signature",
   "summary": "A tower of hash trees so large that each message picks its own key at random. Security rests on a hash function alone, and there is nothing to count.",
+  "search": {
+    "title": "SLH-DSA (FIPS 205): post-quantum signatures explained",
+    "description": "SLH-DSA, based on SPHINCS+, is NIST’s stateless hash-based post-quantum signature scheme, FIPS 205. The cryptography, explained simply in pictures."
+  },
   "scope": "Cited: the SLH-DSA model at a pinned commit, on all twelve sets; its forgery bound is for the six SHAKE sets.",
   "standardisation": "NIST standard FIPS 205 (13 August 2024), based on SPHINCS+.",
   "contentStatus": "complete",

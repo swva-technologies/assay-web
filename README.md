@@ -31,10 +31,10 @@ Requires Node.js 22 or later; nothing to install.
 ```bash
 ./scripts/check.sh                       # tests, content checks, build drift
 node scripts/build.mjs                   # content/ → HTML (commit the output)
-node scripts/serve.mjs                   # http://127.0.0.1:4180/assay-web/
+node scripts/serve.mjs                   # http://127.0.0.1:4180/
 ```
 
-Published at <https://swva-technologies.github.io/assay-web/> from `main`,
+Published at <https://assay-it.org/> from `main`,
 after CI passes.
 
 See [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) for the full workflow, and

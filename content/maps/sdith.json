@@ -7,6 +7,10 @@
   "subject": "scheme",
   "family": "Code-based signature, proved in the head",
   "summary": "The secret is a string of bits with very few 1s; its product with a public matrix is published. A signature proves the signer knows it, without showing it.",
+  "search": {
+    "title": "SDitH: a post-quantum signature scheme from codes",
+    "description": "SDitH (Syndrome Decoding in the Head) is a post-quantum, code-based signature scheme. The cryptography, explained simply in pictures."
+  },
   "scope": "The cited results are generic: seed trees, VOLE from seeds, linear hashes, binary fields, Fiat–Shamir and syndrome-decoding reductions, not SDitH’s own code.",
   "standardisation": "Third-round candidate in NIST’s additional signatures process (May 2026). This page follows the version 3.0 specification.",
   "contentStatus": "complete",

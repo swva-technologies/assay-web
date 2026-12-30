@@ -9,13 +9,14 @@ import { fileURLToPath } from 'node:url';
 import { buildSite, buildOutputs } from '../build.mjs';
 import { assetVersions, importsOf } from '../lib/assets.mjs';
 import { CSP } from '../lib/render.mjs';
-import { STATUSES } from '../lib/schema.mjs';
+import { STATUSES, TITLE_SUFFIX, SEARCH_BUDGETS, checkSearch } from '../lib/schema.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const pages = await buildSite();
 const outputs = await buildOutputs();
 const site = JSON.parse(await readFile(join(ROOT, 'content/site.json'), 'utf8'));
 const BASE = new URL(site.url).pathname;
+const CANONICAL = /<link rel="canonical" href="[^"]*">/;
 const library = JSON.parse(await readFile(join(ROOT, 'content/assay.json'), 'utf8'));
 const manifests = await Promise.all((await readdir(join(ROOT, 'content/schemes')).catch(() => [])).filter((n) => n.endsWith('.json'))
   .map(async (n) => JSON.parse(await readFile(join(ROOT, 'content/schemes', n), 'utf8'))));
@@ -52,7 +53,8 @@ for (const [path, html] of pages) {
     assert.doesNotMatch(html, /\sstyle=/, 'no style attribute');
     assert.doesNotMatch(html, /\son[a-z]+=/i, 'no event-handler attribute');
     assert.doesNotMatch(html, /<(iframe|object|embed|form|base)\b/i);
-    for (const [, src] of html.matchAll(/<(?:script|link|img)[^>]+(?:src|href)="([^"]+)"/g)) {
+    // The canonical link names the page's own address; the browser fetches nothing for it.
+    for (const [, src] of html.replace(CANONICAL, '').matchAll(/<(?:script|link|img)[^>]+(?:src|href)="([^"]+)"/g)) {
       assert.doesNotMatch(src, /^(https?:)?\/\//, `${src}: every subresource is same-origin`);
     }
   });
@@ -84,8 +86,9 @@ for (const [path, html] of pages) {
     // named, linked or described here; assay-web and the shared assay-gates
     // workflow are the public exceptions, and so are a submitted repository
     // (public, by the ingest) and a source a map or manifest declares (public,
-    // by the grounding), wherever its full name owner/name appears.
-    const rest = [...SUBMITTED, ...DECLARED].reduce((h, r) => h.split(r).join(''), html);
+    // by the grounding), wherever its full name owner/name appears. The
+    // site's own address is no repository.
+    const rest = [...SUBMITTED, ...DECLARED].reduce((h, r) => h.split(r).join(''), html.split(site.url).join(''));
     assert.doesNotMatch(rest, /\bassay-(?!web\b|gates\b)[a-z0-9]/i);
   });
 
@@ -131,8 +134,8 @@ test('the example map’s challenge-space column is recomputed, not typed', () =
 test('every asset URL carries the version of what it names', async () => {
   const { versions } = await assetVersions(ROOT);
   for (const [path, html] of pages) {
-    for (const [, url] of html.matchAll(/<(?:script|link)[^>]+(?:src|href)="([^"]+)"/g)) {
-      const m = /^(?:\.\.\/|\/assay-web\/)*([^?]+)\?v=([0-9a-f]{12})$/.exec(url.replace(BASE, ''));
+    for (const [, url] of html.replace(CANONICAL, '').matchAll(/<(?:script|link)[^>]+(?:src|href)="([^"]+)"/g)) {
+      const m = /^(?:\.\.\/)*([^?]+)\?v=([0-9a-f]{12})$/.exec(url.startsWith(BASE) ? url.slice(BASE.length) : url);
       assert.ok(m, `${path}: ${url} carries no version`);
       if (versions[m[1]]) assert.equal(m[2], versions[m[1]], `${path}: ${url} is stamped with a stale version`);
       else assert.ok(await stat(join(ROOT, m[1])).catch(() => null), `${path}: ${url} names no file`);
@@ -168,6 +171,67 @@ test('every page but the 404 page has a social preview, and the image is the siz
     for (const p of ['og:title', 'og:description', 'og:url', 'og:image', 'og:image:alt']) assert.match(html, new RegExp(`<meta property="${p}" content="[^"]+">`), `${path}: ${p}`);
     assert.match(html, new RegExp(`<meta property="og:image" content="${site.url}${site.image.path}">`));
   }
+});
+
+test('every page tells a search engine what it is: title, description, address, breadcrumb', () => {
+  const unescape = (t) => t.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const seen = { title: new Map(), description: new Map() };
+  for (const [path, html] of pages) {
+    const canonical = [...html.matchAll(/<link rel="canonical" href="([^"]+)">/g)].map((m) => m[1]);
+    if (path === '404.html') { assert.deepEqual(canonical, [], 'a missing page has no address of its own'); continue; }
+    // One address per page: a folder's index.html is the folder, as in the sitemap.
+    assert.deepEqual(canonical, [new URL(path.replace(/(^|\/)index\.html$/, '$1'), site.url).href], path);
+    const title = unescape(/<title>([^<]*)<\/title>/.exec(html)[1]);
+    const description = unescape(/<meta name="description" content="([^"]*)">/.exec(html)[1]);
+    assert.ok(title.endsWith(TITLE_SUFFIX) && title.length <= SEARCH_BUDGETS.title + TITLE_SUFFIX.length, `${path}: title "${title}" (${title.length})`);
+    assert.ok(description.length >= SEARCH_BUDGETS.descriptionMin && description.length <= SEARCH_BUDGETS.description, `${path}: description is ${description.length} characters`);
+    for (const [kind, text] of [['title', title], ['description', description]]) {
+      assert.ok(!seen[kind].has(text), `${path} and ${seen[kind].get(text)} share a ${kind}`);
+      seen[kind].set(text, path);
+    }
+    const section = /^(schemes|concepts)\/(?!index\.html$)/.test(path);
+    assert.equal(html.includes('itemtype="https://schema.org/BreadcrumbList"'), section, `${path}: breadcrumb`);
+    if (!section) continue;
+    assert.deepEqual([...html.matchAll(/<meta itemprop="position" content="(\d)">/g)].map((m) => m[1]), ['1', '2'], path);
+    assert.equal([...html.matchAll(/itemprop="name"/g)].length, 2, path);
+    if (path.startsWith('schemes/')) assert.match(html, /<p class="eyebrow">Post-quantum [^<]+<\/p>/, `${path}: the page says what it describes, not only its metadata`);
+  }
+});
+
+test('every page uses the words people search for, in its search text and on the page', () => {
+  for (const [path, html] of pages) {
+    if (path === '404.html' || path === 'figures.html') continue;
+    const [head, body] = html.split('<body>');
+    const search = `${/<title>([^<]*)/.exec(head)[1]} ${/name="description" content="([^"]*)/.exec(head)[1]}`.toLowerCase();
+    const text = body.replace(/<[^>]+>/g, ' ').toLowerCase();
+    for (const word of ['post-quantum', 'cryptography', 'signature', 'scheme']) {
+      assert.ok(search.includes(word), `${path}: neither title nor description says "${word}"`);
+      assert.ok(text.includes(word), `${path}: the page never says "${word}"`);
+    }
+    for (const word of ['explained simply', 'plain english', 'for beginners', 'digital signature']) assert.ok(text.includes(word), `${path}: the page never says "${word}"`);
+  }
+});
+
+test('the home page alone carries the Search Console token', () => {
+  for (const [path, html] of pages) {
+    const tokens = [...html.matchAll(/<meta name="google-site-verification" content="([^"]+)">/g)].map((m) => m[1]);
+    assert.deepEqual(tokens, path === 'index.html' ? [site.googleVerification] : [], path);
+  }
+});
+
+test('a page’s search text is plain, fits a search result and names its scheme', () => {
+  const problems = (s, name) => { const errors = []; checkSearch(s, errors, name); return errors; };
+  const good = { title: 'FAEST signature scheme explained', description: 'FAEST is a post-quantum signature scheme whose secret key is an AES key, in pictures.' };
+  assert.deepEqual(problems(undefined, 'FAEST'), [], 'optional');
+  assert.deepEqual(problems(good, 'FAEST'), []);
+  assert.match(problems(good, 'UOV').join(), /must name UOV/);
+  assert.match(problems({ ...good, title: 'x'.repeat(58) }).join(), /58 characters/);
+  assert.match(problems({ ...good, description: 'x'.repeat(161) }).join(), /161 characters/);
+  assert.match(problems({ ...good, description: 'Short.' }).join(), /at least/);
+  assert.match(problems({ ...good, title: '*FAEST*' }).join(), /plain text/);
+  assert.match(problems({ title: good.title }).join(), /description is required/);
+  assert.match(problems({ ...good, keywords: 'a' }).join(), /unknown field/);
+  assert.match(problems([]).join(), /object/);
 });
 
 test('the published files are the pages and their assets, nothing from the sources', async () => {

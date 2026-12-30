@@ -57,7 +57,7 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/serve.mjs >/dev/null 2>&1 &
-          for i in $(seq 1 50); do curl -sf http://127.0.0.1:4180/assay-web/ >/dev/null && break; sleep 0.2; done
+          for i in $(seq 1 50); do curl -sf http://127.0.0.1:4180/ >/dev/null && break; sleep 0.2; done
           SMOKE_CHANNEL=chrome node scripts/smoke.mjs
 
   # Scheme submissions (plan §7). Each pointer in content/submissions/ names a

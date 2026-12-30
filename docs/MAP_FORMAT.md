@@ -44,6 +44,7 @@ parts of Assay where a scheme's name blocks, and it has no anatomy.
 | `title` | yes | The scheme's name, or "How Assay works" |
 | `subject` | yes | `"scheme"` or `"assay"` |
 | `summary` | yes | The one line above the map, at most 160 characters (markup) |
+| `search` | no | `{ title, description }`: what a search result and a link preview show, as plain text. The title is at most 57 characters (the build adds " — Assay"), the description 70 to 160; both name the scheme and neither states a status. Without it the build uses `title` and `summary` |
 | `icon` | no | One of the site's icons (`scripts/lib/figures/icons.mjs`), shown on the scheme's card on the home page and in the schemes list, beside a strip of its blocks' icons |
 | `scope` | no | One line, shown with the map, on what the cited evidence is about (at most 160 characters) |
 | `family`, `standardisation`, `contentStatus`, `order` | for a scheme (`order` optional) | As in a manifest: what the schemes list and home page show |

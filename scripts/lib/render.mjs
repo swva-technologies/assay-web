@@ -57,6 +57,20 @@ export function pageUrl(site, path) {
   return new URL(path.replace(/(^|\/)index\.html$/, '$1'), site.url).href;
 }
 
+/** The breadcrumb of a page in a section, marked up as schema.org's
+    BreadcrumbList so a search result can show it. Microdata on the visible
+    links: a JSON-LD block would be an inline script, which no page has.
+    `label` is HTML. */
+export function breadcrumb(section, label) {
+  const li = (position, inner, attrs = '') => `<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"${attrs}>${inner}<meta itemprop="position" content="${position}"></li>`;
+  return `<nav class="breadcrumb" aria-label="Breadcrumb"><ol itemscope itemtype="https://schema.org/BreadcrumbList">${li(1, `<a href="index.html" itemprop="item"><span itemprop="name">${section}</span></a>`)}${li(2, `<span itemprop="name">${label}</span>`, ' aria-current="page"')}</ol></nav>`;
+}
+
+/** The line above a scheme's name: its family, as a post-quantum scheme. */
+export function familyLine(family) {
+  return `Post-quantum ${/^[A-Z][a-z]/.test(family) ? family[0].toLowerCase() + family.slice(1) : family}`;
+}
+
 /** The shell around every page.
     root      the path from this page to the site root: relative ('', '../'),
               or the site's absolute path for a page served at any depth (404)
@@ -69,7 +83,8 @@ export function page({ root, path, title, description, current, body, library, s
   const image = new URL(site.image.path, site.url).href;
   const social = noindex
     ? '  <meta name="robots" content="noindex">'
-    : `  <meta property="og:type" content="website">
+    : `  <link rel="canonical" href="${esc(pageUrl(site, path))}">
+  <meta property="og:type" content="website">
   <meta property="og:site_name" content="${esc(site.name)}">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
@@ -79,6 +94,8 @@ export function page({ root, path, title, description, current, body, library, s
   <meta property="og:image:height" content="${site.image.height}">
   <meta property="og:image:alt" content="${esc(site.image.alt)}">
   <meta name="twitter:card" content="summary_large_image">`;
+  // Google Search Console reads the owner's token from the home page only.
+  const verification = path === 'index.html' && site.googleVerification ? `  <meta name="google-site-verification" content="${esc(site.googleVerification)}">\n` : '';
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -90,7 +107,7 @@ export function page({ root, path, title, description, current, body, library, s
   <meta name="theme-color" content="#fbfaf7">
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
-${social}
+${verification}${social}
   <link rel="icon" href="${v('favicon.png')}" type="image/png" sizes="64x64">
   <link rel="icon" href="${v('favicon.svg')}" type="image/svg+xml">
   <link rel="apple-touch-icon" href="${v('apple-touch-icon.png')}">
@@ -116,7 +133,7 @@ ${sheet(body)}${body.trimEnd()}
   </main>
   <footer class="site-footer">
     <div class="container">
-      <p>An explainer for <a href="https://github.com/${repository}" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="${githubTree(repository, commit)}" rel="noopener noreferrer"><code>${commit.slice(0, 7)}</code></a>, from published sources only.</p>
+      <p>Post-quantum cryptography and digital signature schemes, explained simply, in plain English and pictures, for beginners and experts. A companion to <a href="https://github.com/${repository}" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="${githubTree(repository, commit)}" rel="noopener noreferrer"><code>${commit.slice(0, 7)}</code></a>, from published sources only.</p>
       <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
     </div>
   </footer>
@@ -297,9 +314,9 @@ export function schemePage(m, library, concepts = new Map()) {
   ];
   const blockToc = m.blocks.map((b) => `<li><a href="#${b.id}">${inline(b.title)}</a></li>`).join('');
   const body = `    <div class="container">
-      <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Schemes</a></li><li aria-current="page">${esc(m.name)}</li></ol></nav>
+      ${breadcrumb('Schemes', esc(m.name))}
       <header class="page-head">
-        <p class="eyebrow">${inline(m.family)}</p>
+        <p class="eyebrow">${inline(familyLine(m.family))}</p>
         <h1>${esc(m.name)}</h1>
         <p class="lede">${inline(m.summary)}</p>
         <p><span class="status status-planned">${CONTENT_STATUSES[m.contentStatus]}</span> <span class="provenance">${inline(m.standardisation)}</span></p>
@@ -360,7 +377,7 @@ export function schemesIndex(manifests) {
   return `    <div class="container">
       <header class="page-head">
         <h1>Schemes</h1>
-        <p class="lede">Each scheme page shows the scheme in pictures, then every building block, in plain words and precisely, with what Assay proves or checks about it. Every page is made from a map in this repository, so scheme authors can submit their own.</p>
+        <p class="lede">Each page shows one post-quantum signature scheme in pictures, then every building block, in plain words and precisely, with what Assay proves or checks about it. Every page is made from a map in this repository, so scheme authors can submit their own.</p>
       </header>
       ${schemeCards(manifests, '')}
       <h2>At a glance</h2>
@@ -432,9 +449,9 @@ export function conceptPage(c, library, manifests) {
   // One <dd> for all of them: the list is a two-column grid, one term to a row.
   const refs = `<dd><ul class="plain-list">${Object.values(c.references).map((r) => `<li><a href="${esc(r.url)}" rel="noopener noreferrer">${esc(r.title)}</a>${r.version ? `, version ${esc(r.version)}` : ''}, ${esc(r.date)}</li>`).join('')}</ul></dd>`;
   return `    <div class="container">
-      <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Concepts</a></li><li aria-current="page">${inline(c.title)}</li></ol></nav>
+      ${breadcrumb('Concepts', inline(c.title))}
       <header class="page-head">
-        <p class="eyebrow">Concept</p>
+        <p class="eyebrow">A concept in post-quantum cryptography</p>
         <h1>${c.icon ? `<span class="title-icon">${iconHtml(c.icon, 32)}</span> ` : ''}${inline(c.title)}</h1>
         <p class="lede">${inline(c.summary)}</p>
         ${c.sections.some((x) => x.precise) ? readingLevelHtml() : ''}
@@ -477,7 +494,7 @@ export function conceptsIndex(concepts, manifests) {
   return `    <div class="container">
       <header class="page-head">
         <h1>Concepts</h1>
-        <p class="lede">Ideas several schemes share get a page of their own, with a picture for every section. Each scheme’s building blocks link here instead of explaining the idea again.</p>
+        <p class="lede">Ideas several post-quantum signature schemes share get a page of their own, with a picture for every section. Each scheme’s building blocks link here instead of explaining the idea again.</p>
       </header>
       ${conceptCards(concepts, '')}
       <h2>Which schemes use which</h2>

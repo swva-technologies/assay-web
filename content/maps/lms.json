@@ -7,6 +7,10 @@
   "subject": "scheme",
   "family": "Stateful hash-based signature",
   "summary": "A tree of one-time keys built from nothing but a hash function. Each signature uses up one leaf, so the signer has to keep count.",
+  "search": {
+    "title": "LMS and HSS: post-quantum hash-based signatures",
+    "description": "LMS and HSS (RFC 8554, NIST SP 800-208) are stateful hash-based, post-quantum signature schemes. The cryptography, explained simply in pictures."
+  },
   "scope": "Cited: the LMS model at a pinned commit, for the types of RFC 8554 and RFC 9858. The proofs those RFCs refer to are not checked.",
   "standardisation": "RFC 8554 (April 2019), with more parameter sets in RFC 9858 (October 2025). NIST SP 800-208 (October 2020) approves LMS and its multi-tree form HSS.",
   "contentStatus": "complete",

@@ -101,6 +101,7 @@ export function checkManifest(m, library, concepts = []) {
   if (typeof m.id !== 'string' || !ID.test(m.id)) errors.push('id must match [a-z][a-z0-9-]{0,39}');
   for (const k of ['name', 'family', 'summary', 'standardisation']) if (!isText(m[k])) errors.push(`${k} is required`);
   for (const k of ['summary', 'standardisation']) if (isText(m[k])) checkText(m[k], k, errors);
+  checkSearch(m.search, errors, isText(m.name) ? m.name : null);
   if (!(m.contentStatus in CONTENT_STATUSES)) errors.push(`contentStatus must be one of ${Object.keys(CONTENT_STATUSES).join(', ')}`);
 
   const spec = m.specification;
@@ -188,6 +189,27 @@ const LEAD_STATUS_WORDS = /\b(proved|proven|verified|machine[- ]checked|tested|f
     can be published. A concept is written by this site's maintainers, not
     submitted: it cites only the claims of content/assay.json, by id, and its
     sections follow the references it lists. */
+/* What a search result shows for a page (docs/DEVELOPMENT.md, "Search
+   results"). A title past about 65 characters is cut, a description past
+   about 160. The page's address and its name carry the rest. */
+export const TITLE_SUFFIX = ' — Assay';
+export const SEARCH_BUDGETS = { title: 65 - TITLE_SUFFIX.length, descriptionMin: 70, description: 160 };
+
+/** Check a page's optional `search` field: { title, description }, plain
+    text with no markup. `name` is the scheme's name, which both must hold. */
+export function checkSearch(s, errors, name = null) {
+  if (s === undefined) return;
+  if (!s || typeof s !== 'object' || Array.isArray(s)) { errors.push('search is an object with title and description'); return; }
+  for (const k of Object.keys(s)) if (k !== 'title' && k !== 'description') errors.push(`search.${k}: unknown field`);
+  for (const k of ['title', 'description']) {
+    if (!isText(s[k])) { errors.push(`search.${k} is required`); continue; }
+    if (/[`*$[\]]/.test(s[k])) errors.push(`search.${k} is plain text, without markup`);
+    if (s[k].length > SEARCH_BUDGETS[k]) errors.push(`search.${k} is ${s[k].length} characters; a search result shows about ${SEARCH_BUDGETS[k]}`);
+    if (name && !s[k].includes(name)) errors.push(`search.${k} must name ${name}`);
+  }
+  if (isText(s.description) && s.description.length < SEARCH_BUDGETS.descriptionMin) errors.push(`search.description is ${s.description.length} characters; write at least ${SEARCH_BUDGETS.descriptionMin}`);
+}
+
 export function checkConcept(c, library) {
   const errors = [];
   if (!c || typeof c !== 'object') return ['concept must be an object'];
@@ -195,6 +217,7 @@ export function checkConcept(c, library) {
   if (typeof c.id !== 'string' || !ID.test(c.id)) errors.push('id must match [a-z][a-z0-9-]{0,39}');
   for (const k of ['title', 'summary']) if (!isText(c[k])) errors.push(`${k} is required`);
   if (isText(c.summary)) checkText(c.summary, 'summary', errors);
+  checkSearch(c.search, errors);
   if (!Number.isInteger(c.order)) errors.push('order is an integer');
   const refs = c.references ?? {};
   if (!Object.keys(refs).length) errors.push('references: at least one source the precise layers follow');

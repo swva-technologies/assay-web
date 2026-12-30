@@ -5,6 +5,10 @@
   "title": "Seed trees",
   "icon": "tree",
   "summary": "One short secret seed grows into a tree whose leaves are the seeds of every round. To reveal many leaves, a signer publishes a few inner nodes instead.",
+  "search": {
+    "title": "Seed trees (GGM trees) in post-quantum cryptography",
+    "description": "A seed tree, or GGM tree, grows one secret into many. See in pictures how post-quantum signature schemes reveal many leaves with a few inner nodes."
+  },
   "references": {
     "ggm": {
       "label": "Goldreich, Goldwasser and Micali, 1986",

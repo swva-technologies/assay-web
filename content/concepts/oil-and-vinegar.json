@@ -5,6 +5,10 @@
   "title": "Oil and vinegar",
   "icon": "curve",
   "summary": "Quadratic equations are hard to solve in general. Split the unknowns into two kinds in secret, and they become easy for whoever knows the split.",
+  "search": {
+    "title": "Oil and vinegar in post-quantum cryptography, explained",
+    "description": "Oil and vinegar is the trapdoor behind multivariate, post-quantum signature schemes: a secret split makes hard quadratic equations easy. In pictures."
+  },
   "references": {
     "uov": {
       "label": "UOV v3.0",
