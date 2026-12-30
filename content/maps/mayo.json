@@ -8,8 +8,8 @@
   "family": "Multivariate signature with a trapdoor",
   "summary": "Oil and vinegar with a much smaller key: the secret weak spot is made too small to sign with, then several copies are combined until it is big enough.",
   "search": {
-    "title": "MAYO signature scheme explained: UOV with smaller keys",
-    "description": "MAYO is a multivariate post-quantum signature scheme, a variant of UOV with much smaller public keys. See how its whipped map works in pictures."
+    "title": "MAYO: a post-quantum signature scheme, explained",
+    "description": "MAYO is a multivariate post-quantum signature scheme, a variant of UOV with much smaller public keys. The cryptography, explained simply in pictures."
   },
   "scope": "Cited: the MAYO model at a pinned commit, on all four parameter sets, and Assay’s generic results. Known attacks are not checked.",
   "standardisation": "Third-round candidate in NIST’s additional signatures process. This page follows the round-3 specification of 31 August 2026.",

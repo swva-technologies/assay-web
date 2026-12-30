@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /* A local server that behaves like the published site: the published files
-   only (scripts/lib/publish.mjs), under the site's path from content/site.json
-   (/assay-web/), a folder's index.html for the folder, and 404.html with
+   only (scripts/lib/publish.mjs), under the site's path from content/site.json,
+   a folder's index.html for the folder, and 404.html with
    status 404 for anything else, as GitHub Pages does. Query strings (the
    asset versions) are ignored. Node's standard library only.
 
-     node scripts/serve.mjs              http://127.0.0.1:4180/assay-web/
+     node scripts/serve.mjs              http://127.0.0.1:4180/
      PORT=8000 node scripts/serve.mjs */
 
 import { createServer } from 'node:http';

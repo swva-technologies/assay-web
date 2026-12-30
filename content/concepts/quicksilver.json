@@ -6,8 +6,8 @@
   "icon": "curve",
   "summary": "The verifier checks a polynomial constraint on values it cannot see. A true constraint always passes; a false one passes for at most as many keys as its degree.",
   "search": {
-    "title": "QuickSilver proofs, explained in pictures",
-    "description": "QuickSilver checks a polynomial constraint on values the verifier cannot see. A true one always passes; a false one passes for no more keys than its degree."
+    "title": "QuickSilver proofs in post-quantum cryptography",
+    "description": "QuickSilver checks a polynomial constraint on values the verifier cannot see. See in pictures how post-quantum signature schemes build on it."
   },
   "references": {
     "quicksilver": {

@@ -94,6 +94,8 @@ export function page({ root, path, title, description, current, body, library, s
   <meta property="og:image:height" content="${site.image.height}">
   <meta property="og:image:alt" content="${esc(site.image.alt)}">
   <meta name="twitter:card" content="summary_large_image">`;
+  // Google Search Console reads the owner's token from the home page only.
+  const verification = path === 'index.html' && site.googleVerification ? `  <meta name="google-site-verification" content="${esc(site.googleVerification)}">\n` : '';
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -105,7 +107,7 @@ export function page({ root, path, title, description, current, body, library, s
   <meta name="theme-color" content="#fbfaf7">
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
-${social}
+${verification}${social}
   <link rel="icon" href="${v('favicon.png')}" type="image/png" sizes="64x64">
   <link rel="icon" href="${v('favicon.svg')}" type="image/svg+xml">
   <link rel="apple-touch-icon" href="${v('apple-touch-icon.png')}">
@@ -131,7 +133,7 @@ ${sheet(body)}${body.trimEnd()}
   </main>
   <footer class="site-footer">
     <div class="container">
-      <p>An explainer for <a href="https://github.com/${repository}" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="${githubTree(repository, commit)}" rel="noopener noreferrer"><code>${commit.slice(0, 7)}</code></a>, from published sources only.</p>
+      <p>Post-quantum cryptography and digital signature schemes, explained simply, in plain English and pictures, for beginners and experts. A companion to <a href="https://github.com/${repository}" rel="noopener noreferrer">Assay</a>, machine-checked cryptographic reference specifications in Lean 4. Assay results are cited with their declaration and status as of Assay commit <a href="${githubTree(repository, commit)}" rel="noopener noreferrer"><code>${commit.slice(0, 7)}</code></a>, from published sources only.</p>
       <p>No scripts, fonts or data from other sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Source</a> under the GNU GPL v3.</p>
     </div>
   </footer>
@@ -375,7 +377,7 @@ export function schemesIndex(manifests) {
   return `    <div class="container">
       <header class="page-head">
         <h1>Schemes</h1>
-        <p class="lede">Each scheme page shows the scheme in pictures, then every building block, in plain words and precisely, with what Assay proves or checks about it. Every page is made from a map in this repository, so scheme authors can submit their own.</p>
+        <p class="lede">Each page shows one post-quantum signature scheme in pictures, then every building block, in plain words and precisely, with what Assay proves or checks about it. Every page is made from a map in this repository, so scheme authors can submit their own.</p>
       </header>
       ${schemeCards(manifests, '')}
       <h2>At a glance</h2>
@@ -449,7 +451,7 @@ export function conceptPage(c, library, manifests) {
   return `    <div class="container">
       ${breadcrumb('Concepts', inline(c.title))}
       <header class="page-head">
-        <p class="eyebrow">Concept</p>
+        <p class="eyebrow">A concept in post-quantum cryptography</p>
         <h1>${c.icon ? `<span class="title-icon">${iconHtml(c.icon, 32)}</span> ` : ''}${inline(c.title)}</h1>
         <p class="lede">${inline(c.summary)}</p>
         ${c.sections.some((x) => x.precise) ? readingLevelHtml() : ''}
@@ -492,7 +494,7 @@ export function conceptsIndex(concepts, manifests) {
   return `    <div class="container">
       <header class="page-head">
         <h1>Concepts</h1>
-        <p class="lede">Ideas several schemes share get a page of their own, with a picture for every section. Each scheme’s building blocks link here instead of explaining the idea again.</p>
+        <p class="lede">Ideas several post-quantum signature schemes share get a page of their own, with a picture for every section. Each scheme’s building blocks link here instead of explaining the idea again.</p>
       </header>
       ${conceptCards(concepts, '')}
       <h2>Which schemes use which</h2>

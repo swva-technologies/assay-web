@@ -86,8 +86,9 @@ for (const [path, html] of pages) {
     // named, linked or described here; assay-web and the shared assay-gates
     // workflow are the public exceptions, and so are a submitted repository
     // (public, by the ingest) and a source a map or manifest declares (public,
-    // by the grounding), wherever its full name owner/name appears.
-    const rest = [...SUBMITTED, ...DECLARED].reduce((h, r) => h.split(r).join(''), html);
+    // by the grounding), wherever its full name owner/name appears. The
+    // site's own address is no repository.
+    const rest = [...SUBMITTED, ...DECLARED].reduce((h, r) => h.split(r).join(''), html.split(site.url).join(''));
     assert.doesNotMatch(rest, /\bassay-(?!web\b|gates\b)[a-z0-9]/i);
   });
 
@@ -134,7 +135,7 @@ test('every asset URL carries the version of what it names', async () => {
   const { versions } = await assetVersions(ROOT);
   for (const [path, html] of pages) {
     for (const [, url] of html.replace(CANONICAL, '').matchAll(/<(?:script|link)[^>]+(?:src|href)="([^"]+)"/g)) {
-      const m = /^(?:\.\.\/|\/assay-web\/)*([^?]+)\?v=([0-9a-f]{12})$/.exec(url.replace(BASE, ''));
+      const m = /^(?:\.\.\/)*([^?]+)\?v=([0-9a-f]{12})$/.exec(url.startsWith(BASE) ? url.slice(BASE.length) : url);
       assert.ok(m, `${path}: ${url} carries no version`);
       if (versions[m[1]]) assert.equal(m[2], versions[m[1]], `${path}: ${url} is stamped with a stale version`);
       else assert.ok(await stat(join(ROOT, m[1])).catch(() => null), `${path}: ${url} names no file`);
@@ -194,6 +195,27 @@ test('every page tells a search engine what it is: title, description, address, 
     assert.deepEqual([...html.matchAll(/<meta itemprop="position" content="(\d)">/g)].map((m) => m[1]), ['1', '2'], path);
     assert.equal([...html.matchAll(/itemprop="name"/g)].length, 2, path);
     if (path.startsWith('schemes/')) assert.match(html, /<p class="eyebrow">Post-quantum [^<]+<\/p>/, `${path}: the page says what it describes, not only its metadata`);
+  }
+});
+
+test('every page uses the words people search for, in its search text and on the page', () => {
+  for (const [path, html] of pages) {
+    if (path === '404.html' || path === 'figures.html') continue;
+    const [head, body] = html.split('<body>');
+    const search = `${/<title>([^<]*)/.exec(head)[1]} ${/name="description" content="([^"]*)/.exec(head)[1]}`.toLowerCase();
+    const text = body.replace(/<[^>]+>/g, ' ').toLowerCase();
+    for (const word of ['post-quantum', 'cryptography', 'signature', 'scheme']) {
+      assert.ok(search.includes(word), `${path}: neither title nor description says "${word}"`);
+      assert.ok(text.includes(word), `${path}: the page never says "${word}"`);
+    }
+    for (const word of ['explained simply', 'plain english', 'for beginners', 'digital signature']) assert.ok(text.includes(word), `${path}: the page never says "${word}"`);
+  }
+});
+
+test('the home page alone carries the Search Console token', () => {
+  for (const [path, html] of pages) {
+    const tokens = [...html.matchAll(/<meta name="google-site-verification" content="([^"]+)">/g)].map((m) => m[1]);
+    assert.deepEqual(tokens, path === 'index.html' ? [site.googleVerification] : [], path);
   }
 });
 

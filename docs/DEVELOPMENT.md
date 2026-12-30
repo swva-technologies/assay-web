@@ -18,7 +18,7 @@ cd assay-web
 node scripts/serve.mjs                            # the site, as it is published
 ```
 
-Open <http://127.0.0.1:4180/assay-web/>. `scripts/serve.mjs` serves only the
+Open <http://127.0.0.1:4180/>. `scripts/serve.mjs` serves only the
 files a deploy publishes, under the same path as the published site, and
 answers a missing page with `404.html` and status 404, as GitHub Pages does
 (`PORT=8000` picks another port; restart it after a build). Serve over HTTP
@@ -127,8 +127,8 @@ Then `node scripts/build.mjs` and commit the source and the output together.
 Links in a page body are relative (`schemes/index.html`), so the site works
 under any path. `content/pages/404.html` is the exception the build handles:
 GitHub Pages serves it in place of a missing page at any depth, so the build
-writes its links from the site's absolute path (`/assay-web/…`, from
-`content/site.json`) and marks it `noindex`. Every other page gets Open Graph
+writes its links from the site's absolute path (`/…`, from the
+address in `content/site.json`) and marks it `noindex`. Every other page gets Open Graph
 metadata and is listed in `sitemap.xml`.
 
 ### Search results
@@ -140,18 +140,22 @@ Write them for someone who does not know this site: the scheme's or idea's
 full name first, the words people search for, and nothing the page does not
 say. The build adds " — Assay" to a `search` title. `site.test.mjs` holds every
 page to a title of at most 65 characters and a description of 70 to 160, each
-unique.
+unique, and to the words people search for ("post-quantum", "cryptography",
+"signature", "scheme") both there and in the page's text; the footer adds the words a beginner
+searches for ("explained simply", "plain English", "for beginners"). There is no
+`keywords` meta tag: search engines ignore it.
 
 The build also writes each page's canonical address (`…/schemes/`, never
 `…/schemes/index.html`), marks up breadcrumbs as schema.org microdata (a
 JSON-LD block would be an inline script) and lists every page in `sitemap.xml`,
 without dates, since a rebuild changes files whose text did not change.
 
-Crawlers read `robots.txt` only at the root of a host. While the site is
-published under `swva-technologies.github.io/assay-web/`, its own
-`robots.txt` has no effect, so nothing announces the sitemap: submit it in
-Google Search Console and Bing Webmaster Tools. On a custom domain
-`robots.txt` takes effect by itself.
+Crawlers read `robots.txt` only at the root of a host, where this site's is,
+and find the sitemap through it. `googleVerification`
+in `content/site.json` is the token that proves ownership to Google Search
+Console; keep it, or the property loses its owner. Submitting the sitemap in Google Search
+Console and Bing Webmaster Tools gets it read sooner and shows what is
+indexed.
 
 ### Change a script or the stylesheet
 
@@ -522,9 +526,12 @@ keeps no token, and Playwright is downloaded at test time, not committed.
 
 ## 8. Deployment
 
-The site is published at <https://swva-technologies.github.io/assay-web/>
-(`url` in `content/site.json`; change it there, and add a `CNAME` file, to
-move to a custom domain).
+The site is published at <https://assay-it.org/>, a custom domain set in the
+repository's Settings → Pages; its address under `swva-technologies.github.io`
+redirects there. `url` in `content/site.json` must name the same address: the
+canonical links, the sitemap, `robots.txt` and the 404 page's links are made
+from it. (A `CNAME` file does nothing here: GitHub ignores it when a workflow
+deploys.)
 
 `.github/workflows/pages.yml` deploys. It runs when CI completes, and only for
 a successful CI run of a push to this repository's `main`; it checks out the
@@ -554,6 +561,6 @@ The social preview `social.png` is drawn by `node scripts/social-image.mjs`
   module at that commit.
 - **A page loads without its stylesheet or scripts locally**: the server was
   started before a build, or the page is served from another path. Restart
-  `node scripts/serve.mjs` and open `/assay-web/`.
+  `node scripts/serve.mjs` and open <http://127.0.0.1:4180/>.
 - **The smoke probe cannot find Playwright**: install `playwright-core` without
   saving it (`npm install --no-save playwright-core`).

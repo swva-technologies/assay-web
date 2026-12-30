@@ -6,8 +6,8 @@
   "icon": "grid",
   "summary": "Find a vector with few nonzero entries from a matrix and the product of the two. Its regular variant puts exactly one nonzero entry in each block, and is no easier, up to a counted factor.",
   "search": {
-    "title": "Syndrome decoding, explained in pictures",
-    "description": "Syndrome decoding is the problem of finding a vector with few nonzero entries from a matrix and their product. See it and its regular variant in pictures."
+    "title": "Syndrome decoding in post-quantum cryptography",
+    "description": "Syndrome decoding is the hard problem behind code-based, post-quantum signature schemes: find a vector with few nonzero entries. Explained in pictures."
   },
   "references": {
     "bmvt": {

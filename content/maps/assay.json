@@ -6,8 +6,8 @@
   "derived": "assay",
   "summary": "One executable Lean model of a scheme, checked three ways: against the official test files, against the reference C code, and by theorems.",
   "search": {
-    "title": "How Assay works: checking cryptography in Lean",
-    "description": "Assay checks one executable Lean model of a signature scheme three ways: against the official test files, against the reference C code, and by theorems."
+    "title": "How Assay checks post-quantum cryptography in Lean",
+    "description": "Assay checks a post-quantum signature scheme three ways: one executable Lean model against official test files and the reference C code, and by theorems."
   },
   "scope": "Read from Assay at the pinned commit: its source, its API table and its own CI run. Each part below is what a scheme repository builds on.",
   "provenance": {
