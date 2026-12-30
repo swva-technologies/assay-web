@@ -149,7 +149,7 @@ export function languageLinks(html, path) {
 
 /** Names a translation keeps as they are. */
 export const NAMES = ['SLH-DSA', 'ML-DSA', 'FAEST', 'SDitH', 'UOV', 'MAYO', 'LMS', 'HSS', 'XMSS', 'FORS', 'WOTS', 'SPHINCS+', 'Assay', 'Lean', 'VCVio', 'Mathlib', 'NIST', 'ACVP', 'FIPS', 'RFC', 'AES', 'RSA', 'SHAKE128', 'SHAKE256', 'SHA-256', 'SHA-3', 'GGM', 'VOLE', 'QuickSilver', 'Merkle', 'Fiat–Shamir', 'JSON', 'GNU GPL v3', 'EUF-CMA', 'EUF-NMA', 'GitHub'];
-const NAME = new RegExp(`(?<![\\p{L}\\d])(${NAMES.map((n) => n.replace(/[+.]/g, '\\$&')).join('|')})(?![\\p{L}\\d])`, 'gu');
+const NAME = new RegExp(`(?<![\\p{L}\\d])(${NAMES.map((n) => n.replace(/[\\+.]/g, '\\$&')).join('|')})(?![\\p{L}\\d])`, 'gu');
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MONTH = new RegExp(`\\b(${MONTHS.join('|')}) \\d{4}\\b`, 'g');
@@ -176,10 +176,11 @@ export function checkTranslation(source, text) {
     if (at >= 0 && wrote.length > numbers(source).length) wrote.splice(at, 1);
   }
   same('numbers', numbers(source), wrote);
-  const kept = text.replace(/<[^>]*>/g, ' ');
-  for (const [name] of source.replace(/<[^>]*>/g, ' ').matchAll(NAME)) if (!kept.includes(name)) problems.push(`the name ${name} is gone`);
+  const words = (s) => s.split(/<[^>]*>/).join(' ');
+  const kept = words(text);
+  for (const [name] of words(source).matchAll(NAME)) if (!kept.includes(name)) problems.push(`the name ${name} is gone`);
   if (/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/.test(text)) problems.push('holds a bidirectional override or an invisible character');
-  if (/"/.test(text.replace(/<[^>]*>/g, '')) && !source.includes('"')) problems.push('holds a straight double quote; use the language’s own quotation marks');
+  if (/"/.test(kept) && !source.includes('"')) problems.push('holds a straight double quote; use the language’s own quotation marks');
   return [...new Set(problems)];
 }
 
