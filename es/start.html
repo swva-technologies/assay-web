@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>Criptografía poscuántica para principiantes, sin rodeos — Assay</title>
+  <meta name="description" content="Qué es una firma digital, por qué los ordenadores cuánticos exigen criptografía nueva y las tres ideas de los esquemas poscuánticos, en cinco imágenes.">
+  <link rel="canonical" href="https://assay-it.org/es/start.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/start.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/start.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/start.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/start.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/start.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/start.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/start.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/start.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="Assay, explicado">
+  <meta property="og:title" content="Criptografía poscuántica para principiantes, sin rodeos — Assay">
+  <meta property="og:description" content="Qué es una firma digital, por qué los ordenadores cuánticos exigen criptografía nueva y las tres ideas de los esquemas poscuánticos, en cinco imágenes.">
+  <meta property="og:url" content="https://assay-it.org/es/start.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, explicado: esquemas de firma poscuánticos dibujados bloque a bloque, con lo que una máquina ha comprobado sobre cada bloque.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../css/assay.css?v=ee66f63f9d7b">
+  <script src="../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html"><img class="brand-logo on-light" src="../images/logo-light.png?v=c5f990b01b82" alt="Assay, explicado: página de inicio" width="77" height="120"><img class="brand-logo on-dark" src="../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, explicado: página de inicio" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="Principal">
+        <ul>
+          <li><a href="start.html" aria-current="page"><span class="nav-long">Empezar aquí</span><span class="nav-short">Guía</span></a></li>
+          <li><a href="schemes/index.html">Esquemas</a></li>
+          <li><a href="concepts/index.html">Conceptos</a></li>
+          <li><a href="../how-it-works.html" hreflang="en"><span class="nav-long">Cómo funciona Assay</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="Tema oscuro"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="Idioma">
+    <div class="container">
+      <p class="translation-note">Traducción automática, aún sin revisión experta. En caso de duda, vale el original: <a href="../start.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">Idioma: </span>Español</summary>
+        <ul><li><a href="../start.html" hreflang="en" lang="en">English</a></li><li><a href="../zh/start.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../hi/start.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../es/start.html" hreflang="es" lang="es" aria-current="true">Español</a></li><li><a href="../ar/start.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../fr/start.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../pt/start.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-atom" viewBox="0 0 24 24"><path d="M3 12a9 3.8 0 0 0 18 0a9 3.8 0 0 0-18 0"/><path transform="rotate(60 12 12)" d="M3 12a9 3.8 0 0 0 18 0a9 3.8 0 0 0-18 0"/><path transform="rotate(-60 12 12)" d="M3 12a9 3.8 0 0 0 18 0a9 3.8 0 0 0-18 0"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-bits" viewBox="0 0 24 24"><path d="M7 4.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M12 4.3v6.4M17 4.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M7 13.3v6.4M12 13.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M17 13.3v6.4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M7.5 12.3l3 3 6-6.3"/></symbol><symbol id="i-dice" viewBox="0 0 24 24"><path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></symbol><symbol id="i-document" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></symbol><symbol id="i-envelope" viewBox="0 0 24 24"><path d="M4.5 6h15A1.5 1.5 0 0 1 21 7.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-10A1.5 1.5 0 0 1 4.5 6zM3.5 7L12 13.5 20.5 7"/><circle cx="12" cy="16" r="1.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-envelope-open" viewBox="0 0 24 24"><path d="M3 10v9.5h18V10M3 10l9-6.5 9 6.5M3 10l9 5.5 9-5.5"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14.5 6L18 9.5"/></symbol><symbol id="i-question" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M9.3 9.6a2.8 2.8 0 1 1 3.9 2.6c-.8.5-1.2 1-1.2 2"/><circle cx="12" cy="17.2" r="1" fill="currentColor" stroke="none"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3 8-7.5 9.5-4.5-1.5-7.5-5-7.5-9.5V6z"/></symbol><symbol id="i-stamp" viewBox="0 0 24 24"><path d="M6.5 9.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M8.8 14.1L7.5 21l4.5-2.5 4.5 2.5-1.3-6.9M9.7 9.6l1.7 1.7 3-3.2"/></symbol></defs></svg>
+<div class="container">
+      <header class="page-head">
+        <p class="eyebrow">Empezar aquí</p>
+        <h1>Las firmas digitales en cinco imágenes</h1>
+        <p class="lede">Criptografía poscuántica para principiantes, con palabras sencillas. No hace falta ningún conocimiento previo: cinco secciones cortas, cada una con una imagen, cubren lo que el resto del sitio da por sabido.</p>
+      </header>
+      <nav class="page-jump" aria-label="En esta página"><ul><li><a href="#signature">Una firma</a></li><li><a href="#quantum">Poscuántico</a></li><li><a href="#ideas">Tres ideas</a></li><li><a href="#checked">Qué se comprueba</a></li><li><a href="#reading">Leer una página</a></li></ul></nav>
+
+      <section class="primer" id="signature" aria-labelledby="signature-heading">
+        <div class="primer-text">
+          <h2 id="signature-heading"><span class="step-n">1</span> Qué es una firma digital</h2>
+          <p>Un esquema de firma son tres procedimientos. La <strong>generación de claves</strong> crea un par de claves: una secreta, que el firmante guarda, y una pública, que puede tener cualquiera. La <strong>firma</strong> toma un mensaje y la clave secreta y da una firma. La <strong>verificación</strong> toma el mensaje, la firma y la clave pública, y responde sí o no.</p>
+          <p>El objetivo es que solo quien tiene la clave secreta pueda crear una firma que se verifique, y que la firma de un mensaje no se verifique para ningún otro. Nada en la firma ni en la clave pública debería ayudar a nadie a encontrar la clave secreta.</p>
+        </div>
+        <div class="primer-picture">
+          <figure class="figure" id="figure-start-signature">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="562" viewBox="0 0 280 562" role="img" aria-labelledby="figure-start-signature-title figure-start-signature-desc">
+<title id="figure-start-signature-title">Quién tiene qué cuando se firma un mensaje</title><desc id="figure-start-signature-desc">Dos columnas, el firmante y cualquier otra persona. El firmante tiene una clave secreta y envía a todos la clave pública que le corresponde. Después firma un mensaje, para lo que usa la clave secreta, y envía el mensaje con su firma. Cualquiera puede verificar la firma, para lo que solo se usa la clave pública.</desc>
+<rect class="dg-lane" x="10" y="8" width="128" height="546" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Firmante</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="546" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">Cualquiera</text>
+<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="60"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="54" y="44" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-key" x="62" y="52" width="24" height="24"/>
+<text class="dg-item" x="74" y="99" text-anchor="middle">clave secreta</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 106V120" marker-end="url(#dg-head-s)"/>
+<rect class="dg-tile dg-public dg-tint-public" x="124" y="124" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-lock" x="128" y="128" width="24" height="24"/>
+<text class="dg-item" x="140" y="172" text-anchor="middle">clave pública</text>
+<path class="dg-arrow dg-public" d="M54 183H226" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="210" width="132" height="60"/>
+<rect class="dg-tile" x="54" y="210" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="62" y="218" width="24" height="24"/>
+<text class="dg-item" x="74" y="265" text-anchor="middle">mensaje</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 272V286" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-secret dg-thick" x="12" y="290" width="124" height="76" rx="8"/>
+<use class="dg-icon" href="#i-pen" x="22" y="316" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="90" y="309" text-anchor="middle">firmar</text>
+<text class="dg-small" x="90" y="325" text-anchor="middle">usa la</text>
+<text class="dg-small" x="90" y="341" text-anchor="middle">clave</text>
+<text class="dg-small" x="90" y="357" text-anchor="middle">secreta</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 370V384" marker-end="url(#dg-head-s)"/>
+<rect class="dg-tile" x="124" y="388" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-stamp" x="128" y="392" width="24" height="24"/>
+<text class="dg-item" x="140" y="436" text-anchor="middle">mensaje y firma</text>
+<path class="dg-arrow" d="M54 447H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 456V470" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="144" y="474" width="124" height="76" rx="8"/>
+<use class="dg-icon" href="#i-check" x="154" y="500" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="222" y="493" text-anchor="middle">verificar</text>
+<text class="dg-small" x="222" y="509" text-anchor="middle">usa la</text>
+<text class="dg-small" x="222" y="525" text-anchor="middle">clave</text>
+<text class="dg-small" x="222" y="541" text-anchor="middle">pública</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colores de esta figura"><li><span class="swatch swatch-secret"></span>secreto</li><li><span class="swatch swatch-public"></span>público</li><li><span class="swatch swatch-proof"></span>comprobaciones</li></ul>
+            <figcaption>Se lee de arriba abajo. La clave secreta nunca sale de la columna del firmante.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="primer" id="quantum" aria-labelledby="quantum-heading">
+        <div class="primer-text">
+          <h2 id="quantum-heading"><span class="step-n">2</span> Qué significa «poscuántico»</h2>
+          <p>Todo esquema de firma descansa en un problema que es fácil de plantear y que se cree inviable de resolver. Los esquemas de uso general hoy descansan en la factorización de números grandes o en logaritmos discretos, y un ordenador cuántico lo bastante grande resolvería ambos.</p>
+          <p>Un esquema <em>poscuántico</em> descansa en otro tipo de problema, para el que no se conoce ningún algoritmo rápido, cuántico o no. Esa es una afirmación sobre lo que se sabe. Ningún esquema de este sitio, ni ninguno en uso en ninguna parte, viene con una demostración de que su problema sea difícil.</p>
+        </div>
+        <div class="primer-picture">
+          <figure class="figure" id="figure-start-quantum">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="316" viewBox="0 0 280 316" role="img" aria-labelledby="figure-start-quantum-title figure-start-quantum-desc">
+<title id="figure-start-quantum-title">Por qué hacen falta esquemas de firma nuevos</title><desc id="figure-start-quantum-desc">Las firmas de uso general hoy, RSA y curvas elípticas, descansan en problemas que un ordenador cuántico grande resolvería. Los esquemas poscuánticos descansan en otros problemas, para los que no se conoce ningún ataque cuántico rápido; eso no demuestra que no exista ninguno.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="75"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-lock" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">RSA, curvas elípticas</text>
+<text class="dg-small" x="140" y="78" text-anchor="middle">de uso general hoy</text>
+</g>
+<g class="dg-node"><rect class="dg-box-2 dg-secret dg-thick" x="12" y="103" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-atom" x="22" y="113" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="122" text-anchor="middle">un gran ordenador cuántico</text>
+<text class="dg-small" x="156" y="138" text-anchor="middle">resolvería sus problemas</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="264" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="169" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-shield" x="128" y="177" width="24" height="24"/>
+<text class="dg-item" x="140" y="224" text-anchor="middle">esquemas poscuánticos</text>
+<text class="dg-small" x="140" y="239" text-anchor="middle">descansan en otros problemas</text>
+</g>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="264" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-question" x="22" y="274" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="283" text-anchor="middle">sin ataque rápido conocido</text>
+<text class="dg-small" x="156" y="299" text-anchor="middle">no demuestra que no exista</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colores de esta figura"><li><span class="swatch swatch-secret"></span>secreto</li><li><span class="swatch swatch-public"></span>público</li><li><span class="swatch swatch-hash"></span>hash y aleatoriedad</li></ul>
+            <figcaption>Los esquemas de este sitio descansan en códigos correctores de errores, en cifrados por bloques como AES, en funciones hash y en sistemas de ecuaciones cuadráticas.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="ideas" aria-labelledby="ideas-heading">
+        <h2 id="ideas-heading"><span class="step-n">3</span> Tres ideas detrás de estos esquemas</h2>
+        <p>Tres ideas sostienen los esquemas de este sitio: un hash, un compromiso y un desafío. La forma de combinarlas, con un ingrediente más, da lugar a tres familias.</p>
+        <div class="grid grid-3 primer-ideas">
+          <div class="card">
+            <h3><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-hash"/></svg> Un hash</h3>
+            <figure class="figure" id="figure-start-hash">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="246" viewBox="0 0 280 246" role="img" aria-labelledby="figure-start-hash-title figure-start-hash-desc">
+<title id="figure-start-hash-title">Un hash convierte cualquier mensaje en una huella corta</title><desc id="figure-start-hash-desc">Un mensaje de cualquier longitud entra en una función hash, que da una huella corta de longitud fija.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="75"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">un mensaje</text>
+<text class="dg-small" x="140" y="78" text-anchor="middle">de cualquier longitud</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="103" width="256" height="40" rx="8"/>
+<use class="dg-icon" href="#i-hash" x="22" y="111" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">hash</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="264" height="75"/>
+<rect class="dg-tile dg-hash dg-tint-hash" x="120" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="128" y="173" width="24" height="24"/>
+<text class="dg-item" x="140" y="220" text-anchor="middle">una huella</text>
+<text class="dg-small" x="140" y="235" text-anchor="middle">corta, de longitud fija</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colores de esta figura"><li><span class="swatch swatch-hash"></span>hash y aleatoriedad</li></ul>
+            <figcaption>El mismo mensaje da siempre la misma huella.</figcaption>
+          </figure>
+            <p>Una función hash convierte un mensaje de cualquier longitud en una huella corta. Una buena está diseñada para que nadie pueda encontrar un mensaje con una huella dada, ni dos mensajes con la misma.</p>
+          </div>
+          <div class="card">
+            <h3><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-envelope"/></svg> Un compromiso</h3>
+            <figure class="figure" id="figure-start-commitment">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="302" viewBox="0 0 280 302" role="img" aria-labelledby="figure-start-commitment-title figure-start-commitment-desc">
+<title id="figure-start-commitment-title">Comprometerse ahora, abrir después</title><desc id="figure-start-commitment-desc">Dos columnas, el firmante y cualquier otra persona. Primero el firmante envía un compromiso, como un sobre cerrado. Más tarde envía el valor y lo necesario para abrir el compromiso, y cualquiera comprueba que el valor es el que se guardó.</desc>
+<rect class="dg-lane" x="10" y="8" width="128" height="286" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Firmante</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="286" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">Cualquiera</text>
+<rect class="dg-tile dg-hash dg-tint-hash" x="124" y="44" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-envelope" x="128" y="48" width="24" height="24"/>
+<text class="dg-item" x="140" y="92" text-anchor="middle">compromiso</text>
+<text class="dg-small" x="140" y="107" text-anchor="middle">primero</text>
+<path class="dg-arrow dg-hash" d="M54 118H226" marker-end="url(#dg-head-s)"/>
+<rect class="dg-tile" x="124" y="145" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-envelope-open" x="128" y="149" width="24" height="24"/>
+<text class="dg-item" x="140" y="193" text-anchor="middle">el valor</text>
+<text class="dg-small" x="140" y="208" text-anchor="middle">más tarde</text>
+<path class="dg-arrow" d="M54 219H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 228V242" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="144" y="246" width="124" height="44" rx="8"/>
+<text class="dg-step dg-step-label" x="206" y="265" text-anchor="middle">¿coincide?</text>
+<text class="dg-small" x="206" y="281" text-anchor="middle">pues, aceptar</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colores de esta figura"><li><span class="swatch swatch-secret"></span>secreto</li><li><span class="swatch swatch-public"></span>público</li><li><span class="swatch swatch-hash"></span>hash y aleatoriedad</li><li><span class="swatch swatch-proof"></span>comprobaciones</li></ul>
+            <figcaption>Un compromiso suele ser un hash del valor y de algo de aleatoriedad.</figcaption>
+          </figure>
+            <p>Un compromiso fija un valor ahora y lo muestra más tarde. Una vez enviado, el valor no se puede cambiar; hasta que se abre, no se puede leer.</p>
+            <p class="analogy"><strong>Analogía.</strong> Un sobre cerrado que se deja sobre la mesa.</p>
+          </div>
+          <div class="card">
+            <h3><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-dice"/></svg> Un desafío</h3>
+            <figure class="figure" id="figure-start-challenge">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="373" viewBox="0 0 280 373" role="img" aria-labelledby="figure-start-challenge-title figure-start-challenge-desc">
+<title id="figure-start-challenge-title">Demostrar que se sabe algo respondiendo a un desafío</title><desc id="figure-start-challenge-desc">Dos columnas, el probador y el verificador. El probador envía un compromiso. El verificador devuelve un desafío al azar. El probador envía una respuesta que usa su secreto, y el verificador contrasta la respuesta con el compromiso, el desafío y la clave pública.</desc>
+<rect class="dg-lane" x="10" y="8" width="128" height="357" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Probador</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="357" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">Verificador</text>
+<rect class="dg-tile dg-hash dg-tint-hash" x="124" y="44" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-envelope" x="128" y="48" width="24" height="24"/>
+<text class="dg-item" x="140" y="92" text-anchor="middle">compromiso</text>
+<path class="dg-arrow dg-hash" d="M54 103H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 112V126" marker-end="url(#dg-head-s)"/>
+<rect class="dg-tile dg-hash dg-tint-hash" x="124" y="130" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-dice" x="128" y="134" width="24" height="24"/>
+<text class="dg-item" x="140" y="178" text-anchor="middle">desafío al azar</text>
+<path class="dg-arrow dg-hash" d="M226 189H54" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M74 198V212" marker-end="url(#dg-head-s)"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="124" y="216" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-pen" x="128" y="220" width="24" height="24"/>
+<text class="dg-item" x="140" y="264" text-anchor="middle">respuesta</text>
+<text class="dg-small" x="140" y="279" text-anchor="middle">usa el secreto</text>
+<path class="dg-arrow dg-secret" d="M54 290H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 299V313" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="144" y="317" width="124" height="44" rx="8"/>
+<text class="dg-step dg-step-label" x="206" y="336" text-anchor="middle">comprobar</text>
+<text class="dg-small" x="206" y="352" text-anchor="middle">acepta o rechaza</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colores de esta figura"><li><span class="swatch swatch-secret"></span>secreto</li><li><span class="swatch swatch-public"></span>público</li><li><span class="swatch swatch-hash"></span>hash y aleatoriedad</li><li><span class="swatch swatch-proof"></span>comprobaciones</li></ul>
+            <figcaption>Quien no conoce el secreto puede prepararse para algunos desafíos, pero no para todos.</figcaption>
+          </figure>
+            <p>El probador se compromete, el verificador hace una pregunta al azar y el probador responde. Un probador que conoce el secreto puede responder a cualquier pregunta; a uno que no lo conoce se le descubre con una probabilidad conocida.</p>
+          </div>
+        </div>
+        <p>Una firma no tiene un verificador que haga la pregunta. En su lugar, la pregunta se calcula aplicando un hash al compromiso junto con el mensaje, de modo que el firmante no puede elegirla. Este paso se llama <a href="../concepts/fiat-shamir.html" hreflang="en">transformación de Fiat–Shamir</a>, y es lo que ata una firma a su mensaje.</p>
+        <ul>
+          <li><strong>Pruebas de conocimiento.</strong> El firmante demuestra que conoce la clave secreta sin mostrarla: se compromete, el hash pregunta y él responde. <a href="../schemes/sdith.html" hreflang="en">SDitH</a> y <a href="../schemes/faest.html" hreflang="en">FAEST</a> funcionan así.</li>
+          <li><strong>Firmas basadas en hash.</strong> La clave pública es un compromiso, mediante hash, con un gran almacén de secretos. El hash del mensaje dice cuáles revelar. <a href="../schemes/slh-dsa.html" hreflang="en">SLH-DSA</a> y <a href="../schemes/lms.html" hreflang="en">LMS</a> funcionan así, a partir de <a href="../concepts/hash-chains.html" hreflang="en">cadenas de hash</a> y <a href="../concepts/merkle-trees.html" hreflang="en">árboles de Merkle</a>.</li>
+          <li><strong>Firmas con trampilla.</strong> El ingrediente adicional es una <em>trampilla</em>: ecuaciones que cualquiera puede comprobar, pero que solo puede resolver quien las construyó. El hash del mensaje dice qué valores alcanzar, y una solución es la firma. <a href="../schemes/uov.html" hreflang="en">UOV</a> y <a href="../schemes/mayo.html" hreflang="en">MAYO</a> funcionan así, a partir de <a href="../concepts/oil-and-vinegar.html" hreflang="en">aceite y vinagre</a>.</li>
+        </ul>
+      </section>
+
+      <section id="checked" aria-labelledby="checked-heading">
+        <h2 id="checked-heading"><span class="step-n">4</span> Qué significa «comprobado» en este sitio</h2>
+        <p><a href="../how-it-works.html" hreflang="en">Assay</a> escribe partes de estos esquemas en Lean, un lenguaje en el que un ordenador comprueba cada paso de una demostración. Cada bloque de un esquema enumera sus objetivos, y junto a cada objetivo el sitio dice qué establece la evidencia que hay sobre él, con una de estas expresiones. La señal es la palabra; el color solo la repite.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">En un objetivo</th><th scope="col">Significado</th></tr></thead>
+            <tbody>
+              <tr><td><span class="vchip vchip-proved">Demostrado</span></td><td>Un teorema, comprobado por el núcleo de Lean (el pequeño programa que comprueba toda demostración), establece el objetivo.</td></tr>
+              <tr><td><span class="vchip vchip-assumption">Demostrado bajo hipótesis</span></td><td>Un teorema lo establece si se cumple una hipótesis concreta, como que un problema sea difícil. La hipótesis siempre se nombra.</td></tr>
+              <tr><td><span class="vchip vchip-checked">Comprobado: cumple</span></td><td>Un cálculo que este sitio repite a partir de parámetros publicados da el valor indicado.</td></tr>
+              <tr><td><span class="vchip vchip-tested">Probado con tests</span></td><td>El código ejecutable pasa los tests. Un test no es una demostración.</td></tr>
+              <tr><td><span class="vchip vchip-stated">Enunciado, sin demostrar</span></td><td>El objetivo está escrito con precisión, todavía sin demostración.</td></tr>
+              <tr><td><span class="vchip vchip-none">Sin evidencia</span></td><td>Nada de lo citado atañe todavía al objetivo. Esto no es un fallo: dice que el trabajo no se ha hecho o no es público.</td></tr>
+              <tr><td><span class="vchip vchip-fails">Falla</span></td><td>Falla una comprobación o un test citado, o se ha publicado una refutación.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout callout-warn">
+          <p>Un teorema de seguridad nunca dice «este esquema no se puede romper». Dice que romper el esquema exige resolver un problema concreto. Leer eso como seguridad es suponer que el problema es difícil.</p>
+        </div>
+      </section>
+
+      <section id="reading" aria-labelledby="reading-heading">
+        <h2 id="reading-heading"><span class="step-n">5</span> Cómo leer la página de un esquema</h2>
+        <ol class="next-steps">
+          <li><strong>En imágenes.</strong> El esquema en unos pocos actos (crear claves, firmar, verificar), con una imagen por paso.</li>
+          <li><strong>Tamaños.</strong> De qué están hechas una clave pública y una firma, dibujadas a escala.</li>
+          <li><strong>Bloques.</strong> Una tarjeta para cada parte. Al abrirla se ve su imagen, cómo funciona y qué demuestra o comprueba Assay sobre ella.</li>
+          <li><strong>Cómo encajan.</strong> Un mapa de qué bloque usa a cuál.</li>
+        </ol>
+        <p>Cada explicación aparece dos veces: <em>Sencillo</em>, con palabras, y <em>Preciso</em>, como lo enuncia la especificación. El selector está en cada página; también se puede abrir una sola explicación.</p>
+        <p><a class="btn btn-primary" href="../schemes/faest.html" hreflang="en">Ver FAEST en imágenes</a> <a class="btn" href="schemes/index.html">Todos los esquemas</a> <a class="btn" href="concepts/index.html">Ideas compartidas</a></p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Criptografía poscuántica y esquemas de firma digital, explicados de forma sencilla, con palabras claras e imágenes, para principiantes y expertos. Un complemento de <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, especificaciones criptográficas de referencia comprobadas por máquina en Lean 4. Los resultados de Assay se citan con su declaración y su estado en el commit <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> de Assay, solo a partir de fuentes publicadas.</p>
+      <p>Sin scripts, fuentes tipográficas ni datos de otros sitios. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Código fuente</a> bajo la licencia GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

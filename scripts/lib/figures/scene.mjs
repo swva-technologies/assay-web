@@ -20,7 +20,7 @@
    both rows touch; "flow": false on a row leaves it out. Without `columns`
    the scene is one column and has no `send`. */
 
-import { esc, isId, isInt, isText, checkRole, textWidth, boxRole, centred, HEAD_SMALL } from './common.mjs';
+import { esc, isId, isInt, isText, checkRole, textWidth, textLength, boxRole, centred, HEAD_SMALL } from './common.mjs';
 import { ICONS, ICON_NAMES, iconSvg } from './icons.mjs';
 
 const PAD = 8;
@@ -113,7 +113,7 @@ export function check(spec, where) {
         for (const [iat, it] of group) {
           for (const [text, per] of [[it.label, LABEL], [it.sub, undefined]]) {
             if (typeof text !== 'string') continue;
-            const need = per ? [...text].length * per : textWidth(text);
+            const need = per ? textLength(text) * per : textWidth(text);
             if (need > cell - 4) errors.push(`${iat}: "${text}" needs ${Math.ceil(need + 4)}px and has ${Math.floor(cell)}px; shorten it, or widen the scene`);
           }
         }
@@ -144,7 +144,7 @@ export function check(spec, where) {
       const room = 2 * Math.min(mid - PAD, widthOf(spec) - PAD - mid);
       for (const [text, per] of [[s.label, LABEL], [s.sub, undefined]]) {
         if (typeof text !== 'string') continue;
-        const need = per ? [...text].length * per : textWidth(text);
+        const need = per ? textLength(text) * per : textWidth(text);
         if (need > room) errors.push(`${at}: "${text}" needs ${Math.ceil(need)}px and has ${Math.floor(room)}px`);
       }
     }
@@ -197,7 +197,9 @@ export function draw(spec, id) {
         const cell = g.colW / group.length;
         group.forEach((it, j) => {
           const cx = g.x0(k) + cell * j + cell / 2;
-          parts.push(`<g class="dg-node"><rect class="dg-slot" x="${g.x0(k) + cell * j}" y="${y}" width="${cell}" height="${h}"/>`);
+          // The slot is what the build and the probe hold a label to, and is not drawn; two
+          // pixels below the line make room for the descenders of Arabic and Hindi.
+          parts.push(`<g class="dg-node"><rect class="dg-slot" x="${g.x0(k) + cell * j}" y="${y}" width="${cell}" height="${h + 2}"/>`);
           parts.push(tile(it, cx, y, TILE, it.role));
           parts.push(`<text class="dg-item" x="${cx}" y="${y + TILE + 15}" text-anchor="middle">${esc(it.label)}</text>`);
           if (it.sub) parts.push(centred(cx, y + TILE + 30, it.sub));

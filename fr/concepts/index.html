@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>Les idées de la cryptographie post-quantique, en images — Assay</title>
+  <meta name="description" content="Arbres de Merkle, Fiat–Shamir, décodage par syndrome et plus : la cryptographie commune aux schémas de signature post-quantiques, expliquée en images.">
+  <link rel="canonical" href="https://assay-it.org/fr/concepts/">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Assay, expliqué">
+  <meta property="og:title" content="Les idées de la cryptographie post-quantique, en images — Assay">
+  <meta property="og:description" content="Arbres de Merkle, Fiat–Shamir, décodage par syndrome et plus : la cryptographie commune aux schémas de signature post-quantiques, expliquée en images.">
+  <meta property="og:url" content="https://assay-it.org/fr/concepts/">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, expliqué : des schémas de signature post-quantiques dessinés bloc par bloc, avec ce qu’une machine a contrôlé pour chaque bloc.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=ee66f63f9d7b">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=f4eeb36435c5"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay, expliqué : accueil" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, expliqué : accueil" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="Principal">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">Commencer ici</span><span class="nav-short">Guide</span></a></li>
+          <li><a href="../schemes/index.html">Schémas</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">Concepts</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">Comment fonctionne Assay</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="Thème sombre"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="Langue">
+    <div class="container">
+      <p class="translation-note">Traduction automatique, pas encore relue par une personne maîtrisant la langue. En cas de doute, l’original fait foi : <a href="../../concepts/index.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">Langue: </span>Français</summary>
+        <ul><li><a href="../../concepts/index.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/index.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../../hi/concepts/index.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../../es/concepts/index.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/index.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../../fr/concepts/index.html" hreflang="fr" lang="fr" aria-current="true">Français</a></li><li><a href="../../pt/concepts/index.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><symbol id="i-curve" viewBox="0 0 24 24"><path d="M4 4v16h16M5.5 16C9 4 12 20 15 12s3.5-6 4.5-6"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol><symbol id="i-seed" viewBox="0 0 24 24"><path d="M12 21V11M12 14c-4 0-6-2.5-6-6 4 0 6 2.5 6 6zM12 11c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6z"/></symbol><symbol id="i-tree" viewBox="0 0 24 24"><path d="M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M5 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M15 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M2.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M7.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M12.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M17.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M10.8 6.6L8.2 10.4M13.2 6.6l2.6 3.8M6.3 13.9L5 17.4M7.7 13.9L9 17.4M16.3 13.9L15 17.4M17.7 13.9l1.3 3.5"/></symbol><symbol id="i-xor" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M12 3.5v17M3.5 12h17"/></symbol></defs></svg>
+    <div class="container">
+      <header class="page-head">
+        <h1>Concepts</h1>
+        <p class="lede">Les idées que partagent plusieurs schémas de signature post-quantiques ont leur propre page, avec une image par section. Les blocs de chaque schéma renvoient ici au lieu de réexpliquer l’idée.</p>
+      </header>
+      <div class="grid grid-3">
+          <a class="card-link" href="../../concepts/group-actions.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-repeat"/></svg></span><h3>Actions de groupe et ronde d’identification</h3></div><p>Comment un signataire prouve qu’il connaît une application secrète entre deux objets publics, un tirage à pile ou face à la fois, sans la montrer ; exécuté ici sur un code jouet.</p></div></a>
+          <a class="card-link" href="../../concepts/fiat-shamir.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-hash"/></svg></span><h3>Fiat–Shamir et défis de poids fixe</h3></div><p>Une signature n’a pas de vérifieur pour tirer à pile ou face : c’est un haché des engagements et du message qui le fait. Beaucoup de schémas n’ouvrent que quelques rondes sur un grand nombre ; voici comment ces défis sont tirés et comptés.</p></div></a>
+          <a class="card-link" href="../../concepts/seed-trees.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-tree"/></svg></span><h3>Arbres de graines</h3></div><p>Une courte graine secrète devient un arbre dont les feuilles sont les graines de toutes les rondes. Pour révéler beaucoup de feuilles, le signataire publie à la place quelques nœuds internes.</p></div></a>
+          <a class="card-link" href="../../concepts/binary-fields.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-xor"/></svg></span><h3>Corps binaires</h3></div><p>Les octets et les chaînes de bits plus longues peuvent s’additionner et se multiplier de sorte que toutes les règles de l’arithmétique ordinaire soient respectées et qu’on puisse diviser par toute valeur non nulle. AES vit dans un tel corps, tout comme FAEST, SDitH, UOV et MAYO.</p></div></a>
+          <a class="card-link" href="../../concepts/vole-from-seeds.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-seed"/></svg></span><h3>VOLE à partir de graines</h3></div><p>Un signataire de type VOLE-in-the-head s’engage sur son secret au moyen des graines des feuilles d’un arbre. Ouvrir toutes les graines sauf une donne au vérifieur des clés qui lient les valeurs du prouveur à une clé que celui-ci ne pouvait pas connaître au moment de s’engager.</p></div></a>
+          <a class="card-link" href="../../concepts/quicksilver.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-curve"/></svg></span><h3>QuickSilver</h3></div><p>Le vérifieur contrôle une contrainte polynomiale sur des valeurs qu’il ne voit pas. Une contrainte vraie passe toujours ; une contrainte fausse ne passe que pour au plus autant de clés que son degré.</p></div></a>
+          <a class="card-link" href="../../concepts/syndrome-decoding.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-grid"/></svg></span><h3>Décodage par syndrome</h3></div><p>Trouver un vecteur ayant peu d’entrées non nulles à partir d’une matrice et du produit des deux. Sa variante régulière place exactement une entrée non nulle dans chaque bloc, et n’est pas plus facile, à un facteur calculé près.</p></div></a>
+          <a class="card-link" href="../../concepts/hash-chains.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-repeat"/></svg></span><h3>Chaînes de hachage</h3></div><p>Hacher un secret encore et encore et publier un point du parcours : cela signe un chiffre. Beaucoup de chaînes et une somme de contrôle signent un message, une seule fois.</p></div></a>
+          <a class="card-link" href="../../concepts/merkle-trees.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-tree"/></svg></span><h3>Arbres de Merkle</h3></div><p>Hacher de nombreuses valeurs deux par deux jusqu’à une racine unique. La racine les représente toutes, et un court chemin montre qu’une valeur en fait partie.</p></div></a>
+          <a class="card-link" href="../../concepts/oil-and-vinegar.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-curve"/></svg></span><h3>Huile et vinaigre</h3></div><p>Les équations quadratiques sont difficiles à résoudre en général. Si l’on répartit en secret les inconnues en deux sortes, elles deviennent faciles pour qui connaît la répartition.</p></div></a>
+        </div>
+      <h2>Quels schémas utilisent quoi</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Concept</th><th scope="col">Utilisé par</th></tr></thead>
+        <tbody>
+<tr><th scope="row"><a href="../../concepts/group-actions.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-repeat"/></svg> Actions de groupe et ronde d’identification</a></th><td>—</td></tr>
+<tr><th scope="row"><a href="../../concepts/fiat-shamir.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-hash"/></svg> Fiat–Shamir et défis de poids fixe</a></th><td>SDitH, FAEST</td></tr>
+<tr><th scope="row"><a href="../../concepts/seed-trees.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-tree"/></svg> Arbres de graines</a></th><td>SDitH, FAEST</td></tr>
+<tr><th scope="row"><a href="../../concepts/binary-fields.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-xor"/></svg> Corps binaires</a></th><td>SDitH, FAEST, UOV, MAYO</td></tr>
+<tr><th scope="row"><a href="../../concepts/vole-from-seeds.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-seed"/></svg> VOLE à partir de graines</a></th><td>SDitH, FAEST</td></tr>
+<tr><th scope="row"><a href="../../concepts/quicksilver.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-curve"/></svg> QuickSilver</a></th><td>SDitH, FAEST</td></tr>
+<tr><th scope="row"><a href="../../concepts/syndrome-decoding.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-grid"/></svg> Décodage par syndrome</a></th><td>SDitH</td></tr>
+<tr><th scope="row"><a href="../../concepts/hash-chains.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-repeat"/></svg> Chaînes de hachage</a></th><td>SLH-DSA, LMS</td></tr>
+<tr><th scope="row"><a href="../../concepts/merkle-trees.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-tree"/></svg> Arbres de Merkle</a></th><td>SLH-DSA, LMS</td></tr>
+<tr><th scope="row"><a href="../../concepts/oil-and-vinegar.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-curve"/></svg> Huile et vinaigre</a></th><td>UOV, MAYO</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>La cryptographie post-quantique et les schémas de signature numérique, expliqués simplement, en mots clairs et en images, pour les débutants comme pour les experts. Un complément à <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, des spécifications cryptographiques de référence contrôlées par machine en Lean 4. Les résultats d’Assay sont cités avec leur déclaration et leur statut au commit <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> d’Assay, uniquement à partir de sources publiées.</p>
+      <p>Ni scripts, ni polices, ni données provenant d’autres sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Code source</a> sous licence GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

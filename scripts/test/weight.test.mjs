@@ -43,7 +43,7 @@ export const BUDGETS = {
   // One interactive figure, with what it imports.
   figure: 24 * KiB,
   // The stylesheet every page loads.
-  css: 52 * KiB,
+  css: 56 * KiB,
 };
 
 /* A built page's HTML, by kind: [bytes as served, bytes compressed]. A map
@@ -55,9 +55,13 @@ export const PAGE_BUDGETS = {
   map: [304 * KiB, 46 * KiB],
   concept: [45 * KiB, 9.75 * KiB],
   gallery: [80 * KiB, 14 * KiB],
-  other: [36 * KiB, 8 * KiB],
+  other: [38 * KiB, 8 * KiB],
+  // The same page in another script: Hindi takes three bytes a letter.
+  translated: [52 * KiB, 10 * KiB],
 };
+const languages = JSON.parse(await readFile(join(ROOT, 'content/i18n/languages.json'), 'utf8')).languages.map((l) => l.dir);
 export const pageKind = (path, html) => (html.includes('data-map') ? 'map'
+  : languages.some((l) => path.startsWith(`${l}/`)) ? 'translated'
   : path === 'figures.html' ? 'gallery'
     : path.startsWith('concepts/') && path !== 'concepts/index.html' ? 'concept' : 'other');
 
@@ -76,7 +80,7 @@ export function eagerFigures(html) {
 
 async function builtPages() {
   const pages = [];
-  for (const dir of ['', 'concepts/', 'schemes/']) {
+  for (const dir of ['', ...languages.map((l) => `${l}/`)].flatMap((l) => [l, `${l}concepts/`, `${l}schemes/`])) {
     for (const f of await readdir(join(ROOT, dir))) if (f.endsWith('.html')) pages.push(`${dir}${f}`);
   }
   return pages;

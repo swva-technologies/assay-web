@@ -11,6 +11,7 @@
   <meta name="description" content="How a group action lets a signer prove it knows a secret map without showing it, a building block of post-quantum signature schemes, explained in pictures.">
   <link rel="canonical" href="https://assay-it.org/concepts/group-actions.html">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="Assay, explained">
   <meta property="og:title" content="Group actions in post-quantum cryptography, explained — Assay">
   <meta property="og:description" content="How a group action lets a signer prove it knows a secret map without showing it, a building block of post-quantum signature schemes, explained in pictures.">
@@ -23,7 +24,7 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=cc3140840784">
+  <link rel="stylesheet" href="../css/assay.css?v=ee66f63f9d7b">
   <script src="../js/theme.js?v=a7065eeb4abd"></script>
   <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
 </head>
@@ -66,12 +67,12 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="246" viewBox="0 0 280 246" role="img" aria-labelledby="actions-figure-title actions-figure-desc">
 <title id="actions-figure-title">A move carries one object to another</title><desc id="actions-figure-desc">A public object x₀ and a secret move g. Applying the move to x₀ gives the object x₁ = g·x₀, which is public too. The public key is the pair of objects and the secret key is the move.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
 <rect class="dg-tile dg-public dg-tint-public" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="62" y="16" width="24" height="24"/>
 <text class="dg-item" x="74" y="63" text-anchor="middle">object x₀</text>
 <text class="dg-small" x="74" y="78" text-anchor="middle">public</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-key" x="194" y="16" width="24" height="24"/>
 <text class="dg-item" x="206" y="63" text-anchor="middle">move g</text>
 <text class="dg-small" x="206" y="78" text-anchor="middle">the secret key</text>
@@ -82,7 +83,7 @@
 <text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">apply the move</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="264" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="264" height="75"/>
 <rect class="dg-tile dg-public dg-tint-public" x="120" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="128" y="173" width="24" height="24"/>
 <text class="dg-item" x="140" y="220" text-anchor="middle">object x₁ = g·x₀</text>
 <text class="dg-small" x="140" y="235" text-anchor="middle">public</text>

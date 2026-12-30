@@ -10,7 +10,16 @@
   <title>The ideas behind post-quantum cryptography, in pictures — Assay</title>
   <meta name="description" content="Merkle trees, Fiat–Shamir, syndrome decoding and more: the cryptography that post-quantum signature schemes share, explained in pictures.">
   <link rel="canonical" href="https://assay-it.org/concepts/">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="Assay, explained">
   <meta property="og:title" content="The ideas behind post-quantum cryptography, in pictures — Assay">
   <meta property="og:description" content="Merkle trees, Fiat–Shamir, syndrome decoding and more: the cryptography that post-quantum signature schemes share, explained in pictures.">
@@ -23,7 +32,7 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=cc3140840784">
+  <link rel="stylesheet" href="../css/assay.css?v=ee66f63f9d7b">
   <script src="../js/theme.js?v=a7065eeb4abd"></script>
   <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
 </head>
@@ -43,6 +52,12 @@
       <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="Dark theme"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
     </div>
   </header>
+  <nav class="languages" aria-label="Language">
+    <div class="container">
+      <details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">Language: </span>English</summary>
+        <ul><li><a href="../concepts/index.html" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="../zh/concepts/index.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../hi/concepts/index.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../es/concepts/index.html" hreflang="es" lang="es">Español</a></li><li><a href="../ar/concepts/index.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../fr/concepts/index.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../pt/concepts/index.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
   <main id="main">
     <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><symbol id="i-curve" viewBox="0 0 24 24"><path d="M4 4v16h16M5.5 16C9 4 12 20 15 12s3.5-6 4.5-6"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol><symbol id="i-seed" viewBox="0 0 24 24"><path d="M12 21V11M12 14c-4 0-6-2.5-6-6 4 0 6 2.5 6 6zM12 11c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6z"/></symbol><symbol id="i-tree" viewBox="0 0 24 24"><path d="M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M5 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M15 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M2.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M7.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M12.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M17.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M10.8 6.6L8.2 10.4M13.2 6.6l2.6 3.8M6.3 13.9L5 17.4M7.7 13.9L9 17.4M16.3 13.9L15 17.4M17.7 13.9l1.3 3.5"/></symbol><symbol id="i-xor" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M12 3.5v17M3.5 12h17"/></symbol></defs></svg>
     <div class="container">

@@ -11,6 +11,7 @@
   <meta name="description" content="A hash chain hashes a secret again and again; many chains and a checksum sign one message, once. How hash-based, post-quantum signature schemes begin.">
   <link rel="canonical" href="https://assay-it.org/concepts/hash-chains.html">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="Assay, explained">
   <meta property="og:title" content="Hash chains and one-time signatures in cryptography — Assay">
   <meta property="og:description" content="A hash chain hashes a secret again and again; many chains and a checksum sign one message, once. How hash-based, post-quantum signature schemes begin.">
@@ -23,7 +24,7 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=cc3140840784">
+  <link rel="stylesheet" href="../css/assay.css?v=ee66f63f9d7b">
   <script src="../js/theme.js?v=a7065eeb4abd"></script>
   <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
 </head>
@@ -105,7 +106,7 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="282" viewBox="0 0 280 282" role="img" aria-labelledby="digits-figure-title digits-figure-desc">
 <title id="digits-figure-title">From a message to one value per chain</title><desc id="digits-figure-desc">The message is hashed, the hash is cut into digits, and for every digit one value is released on its own chain.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="60"/>
 <rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="128" y="16" width="24" height="24"/>
 <text class="dg-item" x="140" y="63" text-anchor="middle">message</text>
 </g>
@@ -116,19 +117,19 @@
 <text class="dg-small" x="156" y="123" text-anchor="middle">into digits of w bits</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="66" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="66" height="60"/>
 <rect class="dg-tile" x="21" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="41" y="180" text-anchor="middle">2</text>
 <text class="dg-item" x="41" y="209" text-anchor="middle">digit</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="74" y="154" width="66" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="74" y="154" width="66" height="60"/>
 <rect class="dg-tile" x="87" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="107" y="180" text-anchor="middle">0</text>
 <text class="dg-item" x="107" y="209" text-anchor="middle">digit</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="154" width="66" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="154" width="66" height="60"/>
 <rect class="dg-tile" x="153" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="173" y="180" text-anchor="middle">3</text>
 <text class="dg-item" x="173" y="209" text-anchor="middle">digit</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="206" y="154" width="66" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="206" y="154" width="66" height="60"/>
 <rect class="dg-tile" x="219" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="239" y="180" text-anchor="middle">…</text>
 <text class="dg-item" x="239" y="209" text-anchor="middle">more</text>
 </g>

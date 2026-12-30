@@ -11,6 +11,7 @@
   <meta name="description" content="UOV (Unbalanced Oil and Vinegar) is a multivariate post-quantum signature scheme with very short signatures. The cryptography, explained simply in pictures.">
   <link rel="canonical" href="https://assay-it.org/schemes/uov.html">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="Assay, explained">
   <meta property="og:title" content="UOV: Unbalanced Oil and Vinegar post-quantum signatures — Assay">
   <meta property="og:description" content="UOV (Unbalanced Oil and Vinegar) is a multivariate post-quantum signature scheme with very short signatures. The cryptography, explained simply in pictures.">
@@ -23,7 +24,7 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=cc3140840784">
+  <link rel="stylesheet" href="../css/assay.css?v=ee66f63f9d7b">
   <script src="../js/theme.js?v=a7065eeb4abd"></script>
   <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
 </head>
@@ -72,7 +73,7 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="246" viewBox="0 0 280 246" role="img" aria-labelledby="story-keys-1-figure-title story-keys-1-figure-desc">
 <title id="story-keys-1-figure-title">What the seed grows into</title><desc id="story-keys-1-figure-desc">A 32-byte secret seed is expanded into a secret matrix O and a public seed.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-seed" x="128" y="16" width="24" height="24"/>
 <text class="dg-item" x="140" y="63" text-anchor="middle">secret seed</text>
 <text class="dg-small" x="140" y="78" text-anchor="middle">32 bytes</text>
@@ -83,12 +84,12 @@
 <text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">expand it</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="132" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="54" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="62" y="173" width="24" height="24"/>
 <text class="dg-item" x="74" y="220" text-anchor="middle">matrix O</text>
 <text class="dg-small" x="74" y="235" text-anchor="middle">the secret split</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="165" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="165" width="132" height="75"/>
 <rect class="dg-tile dg-public dg-tint-public" x="186" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-seed" x="194" y="173" width="24" height="24"/>
 <text class="dg-item" x="206" y="220" text-anchor="middle">public seed</text>
 <text class="dg-small" x="206" y="235" text-anchor="middle">16 bytes</text>
@@ -109,12 +110,12 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="250" viewBox="0 0 280 250" role="img" aria-labelledby="story-keys-2-figure-title story-keys-2-figure-desc">
 <title id="story-keys-2-figure-title">One formula, completed</title><desc id="story-keys-2-figure-desc">The public seed gives the parts P₁ and P₂ of a formula. The secret matrix O and these parts give the last part, P₃, chosen so that the formula is zero on the secret subspace.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
 <rect class="dg-tile dg-hash dg-tint-hash" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-dice" x="62" y="16" width="24" height="24"/>
 <text class="dg-item" x="74" y="63" text-anchor="middle">P₁ and P₂</text>
 <text class="dg-small" x="74" y="78" text-anchor="middle">from the seed</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="194" y="16" width="24" height="24"/>
 <text class="dg-item" x="206" y="63" text-anchor="middle">matrix O</text>
 </g>
@@ -125,7 +126,7 @@
 <text class="dg-small" x="156" y="138" text-anchor="middle">zero on the secret subspace</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 151V165" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="264" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="264" height="75"/>
 <rect class="dg-tile dg-public dg-tint-public" x="120" y="169" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-curve" x="128" y="177" width="24" height="24"/>
 <text class="dg-item" x="140" y="224" text-anchor="middle">a formula</text>
 <text class="dg-small" x="140" y="239" text-anchor="middle">P₁, P₂, P₃</text>
@@ -150,7 +151,7 @@
 <text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Signer</text>
 <rect class="dg-lane" x="142" y="8" width="128" height="265" rx="8"/>
 <text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">Anyone</text>
-<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="60"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="54" y="44" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-seed" x="62" y="52" width="24" height="24"/>
 <text class="dg-item" x="74" y="99" text-anchor="middle">secret seed</text>
 </g>
@@ -187,11 +188,11 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="246" viewBox="0 0 280 246" role="img" aria-labelledby="story-sign-1-figure-title story-sign-1-figure-desc">
 <title id="story-sign-1-figure-title">From a message to a target</title><desc id="story-sign-1-figure-desc">The message and a fresh random salt are hashed. The result is a list of target values, one for each public formula.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
 <rect class="dg-tile" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="62" y="16" width="24" height="24"/>
 <text class="dg-item" x="74" y="63" text-anchor="middle">message</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
 <rect class="dg-tile dg-hash dg-tint-hash" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-dice" x="194" y="16" width="24" height="24"/>
 <text class="dg-item" x="206" y="63" text-anchor="middle">salt</text>
 <text class="dg-small" x="206" y="78" text-anchor="middle">16 bytes</text>
@@ -202,7 +203,7 @@
 <text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">hash</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="264" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="264" height="75"/>
 <rect class="dg-tile dg-public dg-tint-public" x="120" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-stamp" x="128" y="173" width="24" height="24"/>
 <text class="dg-item" x="140" y="220" text-anchor="middle">target t</text>
 <text class="dg-small" x="140" y="235" text-anchor="middle">one value each</text>
@@ -223,12 +224,12 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="217" viewBox="0 0 280 217" role="img" aria-labelledby="story-sign-2-figure-title story-sign-2-figure-desc">
 <title id="story-sign-2-figure-title">Fixing part of the unknowns</title><desc id="story-sign-2-figure-desc">The unknowns are split into vinegar and oil. The vinegar unknowns get random values. What is left in the formulas is linear in the oil unknowns.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
 <rect class="dg-tile dg-hash dg-tint-hash" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-dice" x="62" y="16" width="24" height="24"/>
 <text class="dg-item" x="74" y="63" text-anchor="middle">vinegar</text>
 <text class="dg-small" x="74" y="78" text-anchor="middle">picked</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-question" x="194" y="16" width="24" height="24"/>
 <text class="dg-item" x="206" y="63" text-anchor="middle">oil</text>
 <text class="dg-small" x="206" y="78" text-anchor="middle">unknown</text>
@@ -292,7 +293,7 @@
 <text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Signer</text>
 <rect class="dg-lane" x="142" y="8" width="128" height="280" rx="8"/>
 <text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">Anyone</text>
-<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="54" y="44" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="62" y="52" width="24" height="24"/>
 <text class="dg-item" x="74" y="99" text-anchor="middle">v and x</text>
 <text class="dg-small" x="74" y="114" text-anchor="middle">vinegar, oil</text>
@@ -330,21 +331,21 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="231" viewBox="0 0 280 231" role="img" aria-labelledby="story-verify-1-figure-title story-verify-1-figure-desc">
 <title id="story-verify-1-figure-title">The two sides of the check</title><desc id="story-verify-1-figure-desc">On one side, the signature’s numbers go into the public formulas. On the other, the message and the salt are hashed to the target. The two results must be equal.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="60"/>
 <rect class="dg-tile dg-public dg-tint-public" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope-open" x="62" y="16" width="24" height="24"/>
 <text class="dg-item" x="74" y="63" text-anchor="middle">signature</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="60"/>
 <rect class="dg-tile" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="194" y="16" width="24" height="24"/>
 <text class="dg-item" x="206" y="63" text-anchor="middle">message</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="88" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="88" width="132" height="75"/>
 <rect class="dg-tile" x="54" y="88" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-curve" x="62" y="96" width="24" height="24"/>
 <text class="dg-item" x="74" y="143" text-anchor="middle">formulas</text>
 <text class="dg-small" x="74" y="158" text-anchor="middle">evaluate</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="88" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="88" width="132" height="75"/>
 <rect class="dg-tile dg-hash dg-tint-hash" x="186" y="88" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-hash" x="194" y="96" width="24" height="24"/>
 <text class="dg-item" x="206" y="143" text-anchor="middle">hash</text>
 <text class="dg-small" x="206" y="158" text-anchor="middle">with the salt</text>
@@ -598,7 +599,7 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="367" viewBox="0 0 280 367" role="img" aria-labelledby="keygen-figure-title keygen-figure-desc">
 <title id="keygen-figure-title">From one seed to a key pair</title><desc id="keygen-figure-desc">A 32-byte seed is expanded to the secret matrix O and a public seed. The public seed gives P₁ and P₂. From O, P₁ and P₂ the block P₃ is computed.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="60"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-seed" x="128" y="16" width="24" height="24"/>
 <text class="dg-item" x="140" y="63" text-anchor="middle">secret seed</text>
 </g>
@@ -621,7 +622,7 @@
 <text class="dg-small" x="156" y="255" text-anchor="middle">with the secret O</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 268V282" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="286" width="264" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="286" width="264" height="75"/>
 <rect class="dg-tile dg-public dg-tint-public" x="120" y="286" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-lock" x="128" y="294" width="24" height="24"/>
 <text class="dg-item" x="140" y="341" text-anchor="middle">public key</text>
 <text class="dg-small" x="140" y="356" text-anchor="middle">seed and P₃</text>
@@ -669,7 +670,7 @@
 <text class="dg-step dg-step-label" x="156" y="227" text-anchor="middle">mix with O</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 246V260" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="264" width="264" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="264" width="264" height="75"/>
 <rect class="dg-tile dg-public dg-tint-public" x="120" y="264" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope" x="128" y="272" width="24" height="24"/>
 <text class="dg-item" x="140" y="319" text-anchor="middle">signature</text>
 <text class="dg-small" x="140" y="334" text-anchor="middle">s and salt</text>
@@ -693,15 +694,15 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="260" viewBox="0 0 280 260" role="img" aria-labelledby="verify-figure-title verify-figure-desc">
 <title id="verify-figure-title">Verification</title><desc id="verify-figure-desc">The formulas are evaluated at the signature, the message is hashed with the salt, and the two lists of values are compared.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="88" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="88" height="60"/>
 <rect class="dg-tile dg-public dg-tint-public" x="32" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope-open" x="40" y="16" width="24" height="24"/>
 <text class="dg-item" x="52" y="63" text-anchor="middle">s</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="96" y="8" width="88" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="96" y="8" width="88" height="60"/>
 <rect class="dg-tile dg-hash dg-tint-hash" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-dice" x="128" y="16" width="24" height="24"/>
 <text class="dg-item" x="140" y="63" text-anchor="middle">salt</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="184" y="8" width="88" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="184" y="8" width="88" height="60"/>
 <rect class="dg-tile" x="208" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="216" y="16" width="24" height="24"/>
 <text class="dg-item" x="228" y="63" text-anchor="middle">message</text>
 </g>
@@ -835,12 +836,12 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="221" viewBox="0 0 280 221" role="img" aria-labelledby="linear-system-figure-title linear-system-figure-desc">
 <title id="linear-system-figure-title">From quadratic to linear</title><desc id="linear-system-figure-desc">With the vinegar known, each formula is a constant plus a linear expression in the oil. Setting it equal to the target gives a square linear system, which elimination solves.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
 <rect class="dg-tile dg-hash dg-tint-hash" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-dice" x="62" y="16" width="24" height="24"/>
 <text class="dg-item" x="74" y="63" text-anchor="middle">vinegar v</text>
 <text class="dg-small" x="74" y="78" text-anchor="middle">known</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
 <rect class="dg-tile dg-public dg-tint-public" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-stamp" x="194" y="16" width="24" height="24"/>
 <text class="dg-item" x="206" y="63" text-anchor="middle">target t</text>
 </g>
@@ -874,15 +875,15 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="286" viewBox="0 0 280 286" role="img" aria-labelledby="field-figure-title field-figure-desc">
 <title id="field-figure-title">One step of arithmetic</title><desc id="field-figure-desc">Two bytes are multiplied in the field, giving a byte again. Adding is XOR.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="88" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="88" height="60"/>
 <rect class="dg-tile" x="32" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="40" y="16" width="24" height="24"/>
 <text class="dg-item" x="52" y="63" text-anchor="middle">a</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="96" y="8" width="88" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="96" y="8" width="88" height="60"/>
 <rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="128" y="16" width="24" height="24"/>
 <text class="dg-item" x="140" y="63" text-anchor="middle">b</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="184" y="8" width="88" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="184" y="8" width="88" height="60"/>
 <rect class="dg-tile" x="208" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="216" y="16" width="24" height="24"/>
 <text class="dg-item" x="228" y="63" text-anchor="middle">c</text>
 </g>
@@ -899,7 +900,7 @@
 <text class="dg-small" x="156" y="189" text-anchor="middle">adding is XOR</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 202V216" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="220" width="264" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="220" width="264" height="60"/>
 <rect class="dg-tile" x="120" y="220" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="128" y="228" width="24" height="24"/>
 <text class="dg-item" x="140" y="275" text-anchor="middle">one byte again</text>
 </g>
@@ -925,11 +926,11 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="231" viewBox="0 0 280 231" role="img" aria-labelledby="target-figure-title target-figure-desc">
 <title id="target-figure-title">From message to target</title><desc id="target-figure-desc">The message and the salt are hashed to a list of field elements, one for each formula.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
 <rect class="dg-tile" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="62" y="16" width="24" height="24"/>
 <text class="dg-item" x="74" y="63" text-anchor="middle">message</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
 <rect class="dg-tile dg-hash dg-tint-hash" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-dice" x="194" y="16" width="24" height="24"/>
 <text class="dg-item" x="206" y="63" text-anchor="middle">salt</text>
 <text class="dg-small" x="206" y="78" text-anchor="middle">16 bytes</text>
@@ -940,15 +941,15 @@
 <text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">SHAKE256</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="88" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="88" height="60"/>
 <rect class="dg-tile" x="32" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-stamp" x="40" y="173" width="24" height="24"/>
 <text class="dg-item" x="52" y="220" text-anchor="middle">t₁</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="96" y="165" width="88" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="96" y="165" width="88" height="60"/>
 <rect class="dg-tile" x="120" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-stamp" x="128" y="173" width="24" height="24"/>
 <text class="dg-item" x="140" y="220" text-anchor="middle">t₂</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="184" y="165" width="88" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="184" y="165" width="88" height="60"/>
 <rect class="dg-tile" x="208" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-stamp" x="216" y="173" width="24" height="24"/>
 <text class="dg-item" x="228" y="220" text-anchor="middle">… tₘ</text>
 </g>
@@ -970,12 +971,12 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="246" viewBox="0 0 280 246" role="img" aria-labelledby="vinegar-figure-title vinegar-figure-desc">
 <title id="vinegar-figure-title">Why vinegar must not repeat</title><desc id="vinegar-figure-desc">Two signatures made with the same vinegar differ by a vector of the oil space. That would reveal a piece of the secret.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
 <rect class="dg-tile" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope" x="62" y="16" width="24" height="24"/>
 <text class="dg-item" x="74" y="63" text-anchor="middle">signature 1</text>
 <text class="dg-small" x="74" y="78" text-anchor="middle">v + O·x, x</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
 <rect class="dg-tile" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope" x="194" y="16" width="24" height="24"/>
 <text class="dg-item" x="206" y="63" text-anchor="middle">signature 2</text>
 <text class="dg-small" x="206" y="78" text-anchor="middle">v + O·x′, x′</text>
@@ -986,7 +987,7 @@
 <text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">subtract: v cancels</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="264" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="264" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="120" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-key" x="128" y="173" width="24" height="24"/>
 <text class="dg-item" x="140" y="220" text-anchor="middle">an oil vector</text>
 <text class="dg-small" x="140" y="235" text-anchor="middle">secret leaks</text>
@@ -1010,7 +1011,7 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="286" viewBox="0 0 280 286" role="img" aria-labelledby="seeds-figure-title seeds-figure-desc">
 <title id="seeds-figure-title">Two expansions</title><desc id="seeds-figure-desc">The secret seed is expanded with SHAKE256. The public seed is expanded with AES-128 in counter mode.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="60"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-seed" x="128" y="16" width="24" height="24"/>
 <text class="dg-item" x="140" y="63" text-anchor="middle">secret seed</text>
 </g>
@@ -1021,7 +1022,7 @@
 <text class="dg-small" x="156" y="123" text-anchor="middle">→ O and the public seed</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="264" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="264" height="60"/>
 <rect class="dg-tile dg-public dg-tint-public" x="120" y="154" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-seed" x="128" y="162" width="24" height="24"/>
 <text class="dg-item" x="140" y="209" text-anchor="middle">public seed</text>
 </g>
@@ -1054,7 +1055,7 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="312" viewBox="0 0 280 312" role="img" aria-labelledby="forgery-figure-title forgery-figure-desc">
 <title id="forgery-figure-title">The two ways a forger can win</title><desc id="forgery-figure-desc">A forger who succeeds has either solved the public equations at a random target or learned something from the signatures it saw. The bound adds the chances of the two.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="75"/>
 <rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-person" x="128" y="16" width="24" height="24"/>
 <text class="dg-item" x="140" y="63" text-anchor="middle">a forger</text>
 <text class="dg-small" x="140" y="78" text-anchor="middle">sees signatures</text>
@@ -1065,12 +1066,12 @@
 <text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">a new valid signature</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="132" height="75"/>
 <rect class="dg-tile dg-public dg-tint-public" x="54" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-curve" x="62" y="173" width="24" height="24"/>
 <text class="dg-item" x="74" y="220" text-anchor="middle">it solved</text>
 <text class="dg-small" x="74" y="235" text-anchor="middle">the equations</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="165" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="165" width="132" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="186" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-eye" x="194" y="173" width="24" height="24"/>
 <text class="dg-item" x="206" y="220" text-anchor="middle">it learned</text>
 <text class="dg-small" x="206" y="235" text-anchor="middle">from signatures</text>
@@ -1100,12 +1101,12 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="155" viewBox="0 0 280 155" role="img" aria-labelledby="inversion-figure-title inversion-figure-desc">
 <title id="inversion-figure-title">The problem</title><desc id="inversion-figure-desc">Given public formulas and random target values, find numbers that give those values.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
 <rect class="dg-tile dg-public dg-tint-public" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-curve" x="62" y="16" width="24" height="24"/>
 <text class="dg-item" x="74" y="63" text-anchor="middle">formulas</text>
 <text class="dg-small" x="74" y="78" text-anchor="middle">a public key</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
 <rect class="dg-tile dg-hash dg-tint-hash" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-dice" x="194" y="16" width="24" height="24"/>
 <text class="dg-item" x="206" y="63" text-anchor="middle">target t</text>
 <text class="dg-small" x="206" y="78" text-anchor="middle">random</text>
@@ -1135,12 +1136,12 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="155" viewBox="0 0 280 155" role="img" aria-labelledby="leakage-figure-title leakage-figure-desc">
 <title id="leakage-figure-title">Which one is the signer?</title><desc id="leakage-figure-desc">The distinguisher sees a list of points with their values. Either the signer made them, or the points were drawn at random. The task is to say which.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-pen" x="62" y="16" width="24" height="24"/>
 <text class="dg-item" x="74" y="63" text-anchor="middle">signatures</text>
 <text class="dg-small" x="74" y="78" text-anchor="middle">by the signer</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
 <rect class="dg-tile dg-hash dg-tint-hash" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-dice" x="194" y="16" width="24" height="24"/>
 <text class="dg-item" x="206" y="63" text-anchor="middle">random points</text>
 <text class="dg-small" x="206" y="78" text-anchor="middle">with values</text>

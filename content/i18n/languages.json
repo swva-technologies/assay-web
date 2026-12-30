@@ -1,0 +1,11 @@
+{
+  "//": "The languages the site is published in besides English. dir is the folder its pages live in, tag the BCP 47 tag of the page, hreflang the one search engines match a reader against, og the Open Graph locale, name the language's own name. pages lists the pages published in it; every other link leads to the English page. See docs/TRANSLATIONS.md.",
+  "languages": [
+    { "dir": "zh", "tag": "zh-Hans", "hreflang": "zh-Hans", "og": "zh_CN", "name": "简体中文", "pages": ["index.html", "start.html", "schemes/index.html", "concepts/index.html"] },
+    { "dir": "hi", "tag": "hi", "hreflang": "hi", "og": "hi_IN", "name": "हिन्दी", "pages": ["index.html", "start.html", "schemes/index.html", "concepts/index.html"] },
+    { "dir": "es", "tag": "es", "hreflang": "es", "og": "es_ES", "name": "Español", "pages": ["index.html", "start.html", "schemes/index.html", "concepts/index.html"] },
+    { "dir": "ar", "tag": "ar", "hreflang": "ar", "og": "ar_AR", "name": "العربية", "rtl": true, "pages": ["index.html", "start.html", "schemes/index.html", "concepts/index.html"] },
+    { "dir": "fr", "tag": "fr", "hreflang": "fr", "og": "fr_FR", "name": "Français", "pages": ["index.html", "start.html", "schemes/index.html", "concepts/index.html"] },
+    { "dir": "pt", "tag": "pt-BR", "hreflang": "pt", "og": "pt_BR", "name": "Português (Brasil)", "pages": ["index.html", "start.html", "schemes/index.html", "concepts/index.html"] }
+  ]
+}

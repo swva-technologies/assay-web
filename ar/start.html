@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>التشفير ما بعد الكمومي للمبتدئين بشرح مبسّط — Assay</title>
+  <meta name="description" content="ما التوقيع الرقمي، ولماذا تستدعي الحواسيب الكمومية تشفيرًا جديدًا، والأفكار الثلاث وراء مخططات التوقيع ما بعد الكمومية، في خمس صور.">
+  <link rel="canonical" href="https://assay-it.org/ar/start.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/start.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/start.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/start.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/start.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/start.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/start.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/start.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/start.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:site_name" content="Assay بالشرح المبسّط">
+  <meta property="og:title" content="التشفير ما بعد الكمومي للمبتدئين بشرح مبسّط — Assay">
+  <meta property="og:description" content="ما التوقيع الرقمي، ولماذا تستدعي الحواسيب الكمومية تشفيرًا جديدًا، والأفكار الثلاث وراء مخططات التوقيع ما بعد الكمومية، في خمس صور.">
+  <meta property="og:url" content="https://assay-it.org/ar/start.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay بالشرح المبسّط: مخططات توقيع ما بعد كمومية مرسومة لبنة بلبنة، مع ما تحققت منه الآلة بشأن كل لبنة.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../css/assay.css?v=ee66f63f9d7b">
+  <script src="../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html"><img class="brand-logo on-light" src="../images/logo-light.png?v=c5f990b01b82" alt="Assay بالشرح المبسّط: الصفحة الرئيسية" width="77" height="120"><img class="brand-logo on-dark" src="../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay بالشرح المبسّط: الصفحة الرئيسية" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="الرئيسي">
+        <ul>
+          <li><a href="start.html" aria-current="page"><span class="nav-long">ابدأ من هنا</span><span class="nav-short">البداية</span></a></li>
+          <li><a href="schemes/index.html">المخططات</a></li>
+          <li><a href="concepts/index.html">المفاهيم</a></li>
+          <li><a href="../how-it-works.html" hreflang="en"><span class="nav-long">كيف يعمل Assay</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="المظهر الداكن"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="اللغة">
+    <div class="container">
+      <p class="translation-note">ترجمة آلية لم يراجعها بعد متقن للغة. عند الشك، المرجع هو الأصل: <a href="../start.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">اللغة: </span>العربية</summary>
+        <ul><li><a href="../start.html" hreflang="en" lang="en">English</a></li><li><a href="../zh/start.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../hi/start.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../es/start.html" hreflang="es" lang="es">Español</a></li><li><a href="../ar/start.html" hreflang="ar" lang="ar" aria-current="true">العربية</a></li><li><a href="../fr/start.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../pt/start.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-atom" viewBox="0 0 24 24"><path d="M3 12a9 3.8 0 0 0 18 0a9 3.8 0 0 0-18 0"/><path transform="rotate(60 12 12)" d="M3 12a9 3.8 0 0 0 18 0a9 3.8 0 0 0-18 0"/><path transform="rotate(-60 12 12)" d="M3 12a9 3.8 0 0 0 18 0a9 3.8 0 0 0-18 0"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-bits" viewBox="0 0 24 24"><path d="M7 4.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M12 4.3v6.4M17 4.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M7 13.3v6.4M12 13.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M17 13.3v6.4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M7.5 12.3l3 3 6-6.3"/></symbol><symbol id="i-dice" viewBox="0 0 24 24"><path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></symbol><symbol id="i-document" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></symbol><symbol id="i-envelope" viewBox="0 0 24 24"><path d="M4.5 6h15A1.5 1.5 0 0 1 21 7.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-10A1.5 1.5 0 0 1 4.5 6zM3.5 7L12 13.5 20.5 7"/><circle cx="12" cy="16" r="1.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-envelope-open" viewBox="0 0 24 24"><path d="M3 10v9.5h18V10M3 10l9-6.5 9 6.5M3 10l9 5.5 9-5.5"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14.5 6L18 9.5"/></symbol><symbol id="i-question" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M9.3 9.6a2.8 2.8 0 1 1 3.9 2.6c-.8.5-1.2 1-1.2 2"/><circle cx="12" cy="17.2" r="1" fill="currentColor" stroke="none"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3 8-7.5 9.5-4.5-1.5-7.5-5-7.5-9.5V6z"/></symbol><symbol id="i-stamp" viewBox="0 0 24 24"><path d="M6.5 9.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M8.8 14.1L7.5 21l4.5-2.5 4.5 2.5-1.3-6.9M9.7 9.6l1.7 1.7 3-3.2"/></symbol></defs></svg>
+<div class="container">
+      <header class="page-head">
+        <p class="eyebrow">ابدأ من هنا</p>
+        <h1>التواقيع الرقمية في خمس صور</h1>
+        <p class="lede">التشفير ما بعد الكمومي للمبتدئين، بلغة بسيطة. لا حاجة إلى أي معرفة سابقة: خمسة أقسام قصيرة، في كل منها صورة واحدة، تغطي ما تفترضه بقية الموقع معروفًا.</p>
+      </header>
+      <nav class="page-jump" aria-label="في هذه الصفحة"><ul><li><a href="#signature">التوقيع</a></li><li><a href="#quantum">ما بعد الكمومي</a></li><li><a href="#ideas">ثلاث أفكار</a></li><li><a href="#checked">ما جرى فحصه</a></li><li><a href="#reading">قراءة الصفحة</a></li></ul></nav>
+
+      <section class="primer" id="signature" aria-labelledby="signature-heading">
+        <div class="primer-text">
+          <h2 id="signature-heading"><span class="step-n">1</span> ما التوقيع الرقمي</h2>
+          <p>مخطط التوقيع ثلاث عمليات. <strong>توليد المفاتيح</strong> يصنع زوجًا من المفاتيح: مفتاحًا سريًا يحتفظ به الموقِّع، ومفتاحًا علنيًا يمكن أن يملكه أي شخص. و<strong>التوقيع</strong> يأخذ رسالة والمفتاح السري ويعطي توقيعًا. و<strong>التحقق</strong> يأخذ الرسالة والتوقيع والمفتاح العلني ويجيب بنعم أو لا.</p>
+          <p>الهدف ألا يستطيع صنع توقيع يجتاز التحقق إلا من يملك المفتاح السري، وألا يجتاز توقيعُ رسالةٍ التحققَ لأي رسالة أخرى. وينبغي ألا يساعد شيء في التوقيع أو المفتاح العلني أحدًا على إيجاد المفتاح السري.</p>
+        </div>
+        <div class="primer-picture">
+          <figure class="figure" id="figure-start-signature">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="530" viewBox="0 0 280 530" role="img" aria-labelledby="figure-start-signature-title figure-start-signature-desc">
+<title id="figure-start-signature-title">من يملك ماذا عند توقيع رسالة</title><desc id="figure-start-signature-desc">عمودان: الموقِّع وأي شخص آخر. يملك الموقِّع مفتاحًا سريًا ويرسل إلى الجميع المفتاح العلني المقابل له. ثم يوقّع رسالة مستعملًا المفتاح السري، ويرسل الرسالة مع توقيعها. ويمكن لأي شخص التحقق من التوقيع، ولا يلزم لذلك إلا المفتاح العلني.</desc>
+<rect class="dg-lane" x="10" y="8" width="128" height="514" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="74" y="26" text-anchor="middle">أي شخص</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="514" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="206" y="26" text-anchor="middle">الموقِّع</text>
+<g class="dg-node"><rect class="dg-slot" x="140" y="44" width="132" height="60"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="186" y="44" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-key" x="194" y="52" width="24" height="24"/>
+<text class="dg-item" x="206" y="99" text-anchor="middle">مفتاح سري</text>
+</g>
+<path class="dg-arrow dg-flow" d="M206 106V120" marker-end="url(#dg-head-s)"/>
+<rect class="dg-tile dg-public dg-tint-public" x="124" y="124" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-lock" x="128" y="128" width="24" height="24"/>
+<text class="dg-item" x="140" y="172" text-anchor="middle">مفتاح علني</text>
+<path class="dg-arrow dg-public" d="M226 183H54" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="210" width="132" height="60"/>
+<rect class="dg-tile" x="186" y="210" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="194" y="218" width="24" height="24"/>
+<text class="dg-item" x="206" y="265" text-anchor="middle">رسالة</text>
+</g>
+<path class="dg-arrow dg-flow" d="M206 272V286" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-secret dg-thick" x="144" y="290" width="124" height="60" rx="8"/>
+<use class="dg-icon" href="#i-pen" x="154" y="308" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="222" y="309" text-anchor="middle">توقيع</text>
+<text class="dg-small" x="222" y="325" text-anchor="middle">بالمفتاح</text>
+<text class="dg-small" x="222" y="341" text-anchor="middle">السري</text>
+</g>
+<path class="dg-arrow dg-flow" d="M206 354V368" marker-end="url(#dg-head-s)"/>
+<rect class="dg-tile" x="124" y="372" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-stamp" x="128" y="376" width="24" height="24"/>
+<text class="dg-item" x="140" y="420" text-anchor="middle">رسالة وتوقيع</text>
+<path class="dg-arrow" d="M226 431H54" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M74 440V454" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="458" width="124" height="60" rx="8"/>
+<use class="dg-icon" href="#i-check" x="22" y="476" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="90" y="477" text-anchor="middle">تحقق</text>
+<text class="dg-small" x="90" y="493" text-anchor="middle">بالمفتاح</text>
+<text class="dg-small" x="90" y="509" text-anchor="middle">العلني</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="الألوان في هذا الشكل"><li><span class="swatch swatch-secret"></span>سري</li><li><span class="swatch swatch-public"></span>علني</li><li><span class="swatch swatch-proof"></span>فحوص</li></ul>
+            <figcaption>اقرأ من الأعلى إلى الأسفل. لا يغادر المفتاح السري عمود الموقِّع أبدًا.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="primer" id="quantum" aria-labelledby="quantum-heading">
+        <div class="primer-text">
+          <h2 id="quantum-heading"><span class="step-n">2</span> ما معنى «ما بعد الكمومي»</h2>
+          <p>يعتمد كل مخطط توقيع على مسألة يسهل إعدادها ويُعتقد أن حلها غير ممكن عمليًا. وتعتمد المخططات الواسعة الاستعمال اليوم على تحليل الأعداد الكبيرة إلى عواملها أو على اللوغاريتمات المتقطعة، ومن شأن حاسوب كمومي كبير بما يكفي أن يحل كلتيهما.</p>
+          <p>يعتمد المخطط <em>ما بعد الكمومي</em> على نوع مختلف من المسائل لا تُعرف له خوارزمية سريعة، كمومية كانت أم لا. وهذا قول عمّا هو معروف. فلا يأتي أي مخطط في هذا الموقع، ولا أي مخطط مستعمل في أي مكان، ببرهان على أن مسألته صعبة.</p>
+        </div>
+        <div class="primer-picture">
+          <figure class="figure" id="figure-start-quantum">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="316" viewBox="0 0 280 316" role="img" aria-labelledby="figure-start-quantum-title figure-start-quantum-desc">
+<title id="figure-start-quantum-title">لماذا نحتاج إلى مخططات توقيع جديدة</title><desc id="figure-start-quantum-desc">التواقيع الواسعة الاستعمال اليوم، RSA والمنحنيات الإهليلجية، تعتمد على مسائل يستطيع حاسوب كمومي كبير حلها. وتعتمد المخططات ما بعد الكمومية على مسائل أخرى لا يُعرف لها هجوم كمومي سريع؛ وليس ذلك برهانًا على عدم وجوده.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="75"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-lock" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">RSA، منحنيات إهليلجية</text>
+<text class="dg-small" x="140" y="78" text-anchor="middle">واسعة الاستعمال اليوم</text>
+</g>
+<g class="dg-node"><rect class="dg-box-2 dg-secret dg-thick" x="12" y="103" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-atom" x="22" y="113" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="122" text-anchor="middle">حاسوب كمومي كبير</text>
+<text class="dg-small" x="156" y="138" text-anchor="middle">سيحل مسائلها</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="264" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="169" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-shield" x="128" y="177" width="24" height="24"/>
+<text class="dg-item" x="140" y="224" text-anchor="middle">مخططات ما بعد كمومية</text>
+<text class="dg-small" x="140" y="239" text-anchor="middle">تعتمد على مسائل أخرى</text>
+</g>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="264" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-question" x="22" y="274" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="283" text-anchor="middle">لا هجوم سريع معروف</text>
+<text class="dg-small" x="156" y="299" text-anchor="middle">ليس برهانًا على عدم وجوده</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="الألوان في هذا الشكل"><li><span class="swatch swatch-secret"></span>سري</li><li><span class="swatch swatch-public"></span>علني</li><li><span class="swatch swatch-hash"></span>التجزئة والعشوائية</li></ul>
+            <figcaption>تعتمد المخططات في هذا الموقع على الشيفرات المصححة للأخطاء، وعلى المعمّيات الكتلية مثل AES، وعلى دوال التجزئة، وعلى جمل المعادلات التربيعية.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="ideas" aria-labelledby="ideas-heading">
+        <h2 id="ideas-heading"><span class="step-n">3</span> ثلاث أفكار وراء هذه المخططات</h2>
+        <p>تقوم مخططات هذا الموقع على ثلاث أفكار: التجزئة والالتزام والتحدي. وطريقة الجمع بينها، مع مكوّن إضافي واحد، تنتج ثلاث عائلات.</p>
+        <div class="grid grid-3 primer-ideas">
+          <div class="card">
+            <h3><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-hash"/></svg> التجزئة</h3>
+            <figure class="figure" id="figure-start-hash">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="246" viewBox="0 0 280 246" role="img" aria-labelledby="figure-start-hash-title figure-start-hash-desc">
+<title id="figure-start-hash-title">التجزئة تحوّل أي رسالة إلى بصمة قصيرة</title><desc id="figure-start-hash-desc">تدخل رسالة بأي طول إلى دالة تجزئة، فتعطي بصمة قصيرة ثابتة الطول.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="75"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">رسالة ما</text>
+<text class="dg-small" x="140" y="78" text-anchor="middle">بأي طول</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="103" width="256" height="40" rx="8"/>
+<use class="dg-icon" href="#i-hash" x="22" y="111" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">تجزئة</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="264" height="75"/>
+<rect class="dg-tile dg-hash dg-tint-hash" x="120" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="128" y="173" width="24" height="24"/>
+<text class="dg-item" x="140" y="220" text-anchor="middle">بصمة</text>
+<text class="dg-small" x="140" y="235" text-anchor="middle">قصيرة وثابتة الطول</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="الألوان في هذا الشكل"><li><span class="swatch swatch-hash"></span>التجزئة والعشوائية</li></ul>
+            <figcaption>الرسالة نفسها تعطي دائمًا البصمة نفسها.</figcaption>
+          </figure>
+            <p>تحوّل دالة التجزئة رسالة بأي طول إلى بصمة قصيرة. وتُصمَّم الدالة الجيدة بحيث لا يستطيع أحد إيجاد رسالة لها بصمة معطاة، ولا رسالتين لهما البصمة نفسها.</p>
+          </div>
+          <div class="card">
+            <h3><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-envelope"/></svg> الالتزام</h3>
+            <figure class="figure" id="figure-start-commitment">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="302" viewBox="0 0 280 302" role="img" aria-labelledby="figure-start-commitment-title figure-start-commitment-desc">
+<title id="figure-start-commitment-title">التزم الآن وافتح لاحقًا</title><desc id="figure-start-commitment-desc">عمودان: الموقِّع وأي شخص آخر. يرسل الموقِّع أولًا التزامًا، كأنه ظرف مختوم. ثم يرسل لاحقًا القيمة وما يلزم لفتح الالتزام، ويفحص أي شخص أن القيمة هي التي خُتم عليها.</desc>
+<rect class="dg-lane" x="10" y="8" width="128" height="286" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="74" y="26" text-anchor="middle">أي شخص</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="286" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="206" y="26" text-anchor="middle">الموقِّع</text>
+<rect class="dg-tile dg-hash dg-tint-hash" x="124" y="44" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-envelope" x="128" y="48" width="24" height="24"/>
+<text class="dg-item" x="140" y="92" text-anchor="middle">التزام</text>
+<text class="dg-small" x="140" y="107" text-anchor="middle">أولًا</text>
+<path class="dg-arrow dg-hash" d="M226 118H54" marker-end="url(#dg-head-s)"/>
+<rect class="dg-tile" x="124" y="145" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-envelope-open" x="128" y="149" width="24" height="24"/>
+<text class="dg-item" x="140" y="193" text-anchor="middle">القيمة</text>
+<text class="dg-small" x="140" y="208" text-anchor="middle">لاحقًا</text>
+<path class="dg-arrow" d="M226 219H54" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M74 228V242" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="246" width="124" height="44" rx="8"/>
+<text class="dg-step dg-step-label" x="74" y="265" text-anchor="middle">القيمة نفسها؟</text>
+<text class="dg-small" x="74" y="281" text-anchor="middle">إذن يُقبل</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="الألوان في هذا الشكل"><li><span class="swatch swatch-secret"></span>سري</li><li><span class="swatch swatch-public"></span>علني</li><li><span class="swatch swatch-hash"></span>التجزئة والعشوائية</li><li><span class="swatch swatch-proof"></span>فحوص</li></ul>
+            <figcaption>كثيرًا ما يكون الالتزام تجزئة للقيمة مع بعض العشوائية.</figcaption>
+          </figure>
+            <p>يثبّت الالتزام قيمة الآن ويُظهرها لاحقًا. فبعد إرسالها لا يمكن تغيير القيمة، وقبل فتحها لا يمكن قراءتها.</p>
+            <p class="analogy"><strong>تشبيه.</strong> ظرف مختوم متروك على الطاولة.</p>
+          </div>
+          <div class="card">
+            <h3><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-dice"/></svg> التحدي</h3>
+            <figure class="figure" id="figure-start-challenge">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="373" viewBox="0 0 280 373" role="img" aria-labelledby="figure-start-challenge-title figure-start-challenge-desc">
+<title id="figure-start-challenge-title">برهان المعرفة بالإجابة عن تحدٍّ</title><desc id="figure-start-challenge-desc">عمودان: المبرهِن والمتحقِّق. يرسل المبرهِن التزامًا. فيرد المتحقِّق بتحدٍّ عشوائي. ثم يرسل المبرهِن استجابة تستعمل سرّه، ويفحص المتحقِّق الاستجابة بمقارنتها بالالتزام والتحدي والمفتاح العلني.</desc>
+<rect class="dg-lane" x="10" y="8" width="128" height="357" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="74" y="26" text-anchor="middle">المتحقِّق</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="357" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="206" y="26" text-anchor="middle">المبرهِن</text>
+<rect class="dg-tile dg-hash dg-tint-hash" x="124" y="44" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-envelope" x="128" y="48" width="24" height="24"/>
+<text class="dg-item" x="140" y="92" text-anchor="middle">التزام</text>
+<path class="dg-arrow dg-hash" d="M226 103H54" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M74 112V126" marker-end="url(#dg-head-s)"/>
+<rect class="dg-tile dg-hash dg-tint-hash" x="124" y="130" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-dice" x="128" y="134" width="24" height="24"/>
+<text class="dg-item" x="140" y="178" text-anchor="middle">تحدٍّ عشوائي</text>
+<path class="dg-arrow dg-hash" d="M54 189H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 198V212" marker-end="url(#dg-head-s)"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="124" y="216" width="32" height="32" rx="8"/><use class="dg-icon" href="#i-pen" x="128" y="220" width="24" height="24"/>
+<text class="dg-item" x="140" y="264" text-anchor="middle">استجابة</text>
+<text class="dg-small" x="140" y="279" text-anchor="middle">تستعمل السر</text>
+<path class="dg-arrow dg-secret" d="M226 290H54" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M74 299V313" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="317" width="124" height="44" rx="8"/>
+<text class="dg-step dg-step-label" x="74" y="336" text-anchor="middle">فحص</text>
+<text class="dg-small" x="74" y="352" text-anchor="middle">قبول أو رفض</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="الألوان في هذا الشكل"><li><span class="swatch swatch-secret"></span>سري</li><li><span class="swatch swatch-public"></span>علني</li><li><span class="swatch swatch-hash"></span>التجزئة والعشوائية</li><li><span class="swatch swatch-proof"></span>فحوص</li></ul>
+            <figcaption>من لا يعرف السر يستطيع الاستعداد لبعض التحديات، لا لكلها.</figcaption>
+          </figure>
+            <p>يلتزم المبرهِن، ويطرح المتحقِّق سؤالًا عشوائيًا، ثم يجيب المبرهِن. والمبرهِن الذي يعرف السر يستطيع الإجابة عن أي سؤال؛ أما من لا يعرفه فيُكشف باحتمال معلوم.</p>
+          </div>
+        </div>
+        <p>لا يوجد في التوقيع متحقِّق يطرح السؤال. وبدلًا من ذلك يُحسب السؤال بتجزئة الالتزام مع الرسالة، فلا يستطيع الموقِّع اختياره. تُسمى هذه الخطوة <a href="../concepts/fiat-shamir.html" hreflang="en">تحويل Fiat–Shamir</a>، وهي ما يربط التوقيع برسالته.</p>
+        <ul>
+          <li><strong>براهين المعرفة.</strong> يبرهن الموقِّع أنه يعرف المفتاح السري دون إظهاره: يلتزم، فتسأل التجزئة، فيجيب. هكذا يعمل <a href="../schemes/sdith.html" hreflang="en">SDitH</a> و<a href="../schemes/faest.html" hreflang="en">FAEST</a>.</li>
+          <li><strong>التواقيع القائمة على التجزئة.</strong> المفتاح العلني التزام، عن طريق التجزئة، بمخزون كبير من الأسرار. وتحدد تجزئة الرسالة أيها يُكشف. هكذا يعمل <a href="../schemes/slh-dsa.html" hreflang="en">SLH-DSA</a> و<a href="../schemes/lms.html" hreflang="en">LMS</a>، انطلاقًا من <a href="../concepts/hash-chains.html" hreflang="en">سلاسل التجزئة</a> و<a href="../concepts/merkle-trees.html" hreflang="en">أشجار Merkle</a>.</li>
+          <li><strong>التواقيع ذات الباب السري.</strong> المكوّن الإضافي <em>باب سري</em>: معادلات يستطيع أي شخص فحصها، ولا يستطيع حلها إلا من بناها. وتحدد تجزئة الرسالة القيم المطلوب بلوغها، والحل هو التوقيع. هكذا يعمل <a href="../schemes/uov.html" hreflang="en">UOV</a> و<a href="../schemes/mayo.html" hreflang="en">MAYO</a>، انطلاقًا من <a href="../concepts/oil-and-vinegar.html" hreflang="en">الزيت والخل</a>.</li>
+        </ul>
+      </section>
+
+      <section id="checked" aria-labelledby="checked-heading">
+        <h2 id="checked-heading"><span class="step-n">4</span> ما معنى «مفحوص» في هذا الموقع</h2>
+        <p>يكتب <a href="../how-it-works.html" hreflang="en">Assay</a> أجزاء من هذه المخططات بلغة Lean، وهي لغة يفحص فيها الحاسوب كل خطوة من البرهان. وتسرد كل لبنة من المخطط أهدافها، وبجانب كل هدف يذكر الموقع ما تثبته الأدلة بشأنه بإحدى هذه العبارات. العبرة بالكلمة، أما اللون فيكررها فقط.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">على الهدف</th><th scope="col">المعنى</th></tr></thead>
+            <tbody>
+              <tr><td><span class="vchip vchip-proved">مبرهَن</span></td><td>تثبت الهدفَ مبرهنةٌ فحصتها نواة Lean (البرنامج الصغير الذي يفحص كل برهان).</td></tr>
+              <tr><td><span class="vchip vchip-assumption">مبرهَن بافتراض</span></td><td>تثبته مبرهنة إذا صح افتراض مسمّى، كأن تكون مسألة ما صعبة. ويُذكر الافتراض دائمًا.</td></tr>
+              <tr><td><span class="vchip vchip-checked">مفحوص: مستوفٍ</span></td><td>حساب يعيده هذا الموقع من معاملات منشورة يعطي القيمة المذكورة.</td></tr>
+              <tr><td><span class="vchip vchip-tested">مختبَر</span></td><td>تجتاز الشيفرة القابلة للتنفيذ الاختبارات. والاختبار ليس برهانًا.</td></tr>
+              <tr><td><span class="vchip vchip-stated">منصوص عليه دون برهان</span></td><td>كُتب الهدف بدقة، ولا برهان عليه بعد.</td></tr>
+              <tr><td><span class="vchip vchip-none">لا دليل</span></td><td>لا شيء مما استُشهد به يتعلق بالهدف حتى الآن. وليس هذا إخفاقًا؛ بل يعني أن العمل لم يُنجز أو أنه غير متاح للعموم.</td></tr>
+              <tr><td><span class="vchip vchip-fails">يخفق</span></td><td>يخفق فحص أو اختبار مستشهد به، أو نُشر تفنيد.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout callout-warn">
+          <p>لا تقول مبرهنة الأمان أبدًا «لا يمكن كسر هذا المخطط». بل تقول إن كسر المخطط يتطلب حل مسألة مسمّاة. أما قراءة ذلك على أنه أمان فهي افتراض أن المسألة صعبة.</p>
+        </div>
+      </section>
+
+      <section id="reading" aria-labelledby="reading-heading">
+        <h2 id="reading-heading"><span class="step-n">5</span> كيف تقرأ صفحة مخطط</h2>
+        <ol class="next-steps">
+          <li><strong>بالصور.</strong> المخطط في بضعة فصول (صنع المفاتيح، التوقيع، التحقق)، صورة لكل خطوة.</li>
+          <li><strong>الأحجام.</strong> مم يتكون المفتاح العلني والتوقيع، مرسومين بمقياس صحيح.</li>
+          <li><strong>لبنات البناء.</strong> بطاقة لكل جزء. افتح البطاقة لترى صورته، وكيف يعمل، وما يبرهنه أو يفحصه Assay بشأنه.</li>
+          <li><strong>كيف تترابط.</strong> خريطة تبيّن أي لبنة تستعمل أي لبنة.</li>
+        </ol>
+        <p>يأتي كل شرح مرتين: <em>مبسّط</em> بالكلمات، و<em>دقيق</em> كما تنص عليه المواصفة. ومفتاح التبديل في كل صفحة، ويمكن أيضًا فتح شرح واحد على حدة.</p>
+        <p><a class="btn btn-primary" href="../schemes/faest.html" hreflang="en">شاهد FAEST بالصور</a> <a class="btn" href="schemes/index.html">كل المخططات</a> <a class="btn" href="concepts/index.html">أفكار مشتركة</a></p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>التشفير ما بعد الكمومي ومخططات التوقيع الرقمي، بشرح مبسّط ولغة واضحة وصور، للمبتدئين والخبراء. موقع مرافق لـ <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>: مواصفات تشفير مرجعية مفحوصة آليًا بلغة Lean 4. وتُذكر نتائج Assay مع تصريحاتها وحالتها عند الإيداع <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> من Assay، ومن مصادر منشورة فقط.</p>
+      <p>لا نصوص برمجية ولا خطوط ولا بيانات من مواقع أخرى. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">الشيفرة المصدرية</a> برخصة GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

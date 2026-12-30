@@ -20,7 +20,18 @@ export const ROLE_LABELS = {
    sets. The build's estimate is the fast first check; the browser probe
    measures the real text (scripts/smoke.mjs). */
 export const PX = { title: 8.2, text: 7.6, small: 6.6, mono: 7.3 };
-export const textWidth = (s, kind = 'small') => [...String(s)].length * PX[kind];
+/* Other scripts run wider or narrower than Latin at the same size: a Chinese
+   character fills a square, a combining mark takes no room of its own. The
+   factor is against the Latin average. */
+const SCRIPTS = [
+  [/^\p{Mn}$/u, 0],
+  [/^[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFF60]$/, 1.85],
+  [/^\p{Script=Devanagari}$/u, 1.1],
+];
+const advance = (c) => (c < '\u0300' ? 1 : SCRIPTS.find(([re]) => re.test(c))?.[1] ?? 1);
+/** A text's length in average Latin characters. */
+export const textLength = (s) => [...String(s)].reduce((n, c) => n + advance(c), 0);
+export const textWidth = (s, kind = 'small') => textLength(s) * PX[kind];
 
 export const MAX_WIDTH = 1600;
 export const MAX_HEIGHT = 2000;

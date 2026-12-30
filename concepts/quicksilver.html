@@ -11,6 +11,7 @@
   <meta name="description" content="QuickSilver checks a polynomial constraint on values the verifier cannot see. See in pictures how post-quantum signature schemes build on it.">
   <link rel="canonical" href="https://assay-it.org/concepts/quicksilver.html">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="Assay, explained">
   <meta property="og:title" content="QuickSilver proofs in post-quantum cryptography — Assay">
   <meta property="og:description" content="QuickSilver checks a polynomial constraint on values the verifier cannot see. See in pictures how post-quantum signature schemes build on it.">
@@ -23,7 +24,7 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=cc3140840784">
+  <link rel="stylesheet" href="../css/assay.css?v=ee66f63f9d7b">
   <script src="../js/theme.js?v=a7065eeb4abd"></script>
   <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
 </head>
@@ -70,11 +71,11 @@
 <text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Prover</text>
 <rect class="dg-lane" x="142" y="8" width="128" height="298" rx="8"/>
 <text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">Verifier</text>
-<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="60"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="54" y="44" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="70" text-anchor="middle">w</text>
 <text class="dg-item" x="74" y="99" text-anchor="middle">values and tags</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="44" width="132" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="44" width="132" height="60"/>
 <rect class="dg-tile" x="186" y="44" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-key" x="194" y="52" width="24" height="24"/>
 <text class="dg-item" x="206" y="99" text-anchor="middle">keys and Δ</text>
 </g>
@@ -121,7 +122,7 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="235" viewBox="0 0 280 235" role="img" aria-labelledby="soundness-figure-title soundness-figure-desc">
 <title id="soundness-figure-title">A false constraint passes for few values of Δ</title><desc id="soundness-figure-desc">If the constraint is false, the difference between the verifier’s value and the prover’s polynomial is a nonzero polynomial in Δ of degree at most d. It has at most d roots, so the check passes for at most d of the |F| values Δ can take.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="60"/>
 <rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-cross" x="128" y="16" width="24" height="24"/>
 <text class="dg-item" x="140" y="63" text-anchor="middle">a false constraint</text>
 </g>
@@ -131,12 +132,12 @@
 <text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">a nonzero polynomial</text>
 <text class="dg-small" x="156" y="123" text-anchor="middle">of degree at most d in Δ</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="132" height="75"/>
 <rect class="dg-tile" x="54" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="180" text-anchor="middle">≤d</text>
 <text class="dg-item" x="74" y="209" text-anchor="middle">values of Δ pass</text>
 <text class="dg-small" x="74" y="224" text-anchor="middle">its roots</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="154" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="154" width="132" height="75"/>
 <rect class="dg-tile" x="186" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="206" y="180" text-anchor="middle">|F|</text>
 <text class="dg-item" x="206" y="209" text-anchor="middle">values of Δ</text>
 <text class="dg-small" x="206" y="224" text-anchor="middle">in all</text>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>الأفكار وراء التشفير ما بعد الكمومي بالصور — Assay</title>
+  <meta name="description" content="أشجار Merkle وFiat–Shamir وفك ترميز المتلازمة وغيرها: التشفير الذي تشترك فيه مخططات التوقيع ما بعد الكمومية، مشروحًا بالصور.">
+  <link rel="canonical" href="https://assay-it.org/ar/concepts/">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:site_name" content="Assay بالشرح المبسّط">
+  <meta property="og:title" content="الأفكار وراء التشفير ما بعد الكمومي بالصور — Assay">
+  <meta property="og:description" content="أشجار Merkle وFiat–Shamir وفك ترميز المتلازمة وغيرها: التشفير الذي تشترك فيه مخططات التوقيع ما بعد الكمومية، مشروحًا بالصور.">
+  <meta property="og:url" content="https://assay-it.org/ar/concepts/">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay بالشرح المبسّط: مخططات توقيع ما بعد كمومية مرسومة لبنة بلبنة، مع ما تحققت منه الآلة بشأن كل لبنة.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=ee66f63f9d7b">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=f4eeb36435c5"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay بالشرح المبسّط: الصفحة الرئيسية" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay بالشرح المبسّط: الصفحة الرئيسية" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="الرئيسي">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">ابدأ من هنا</span><span class="nav-short">البداية</span></a></li>
+          <li><a href="../schemes/index.html">المخططات</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">المفاهيم</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">كيف يعمل Assay</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="المظهر الداكن"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="اللغة">
+    <div class="container">
+      <p class="translation-note">ترجمة آلية لم يراجعها بعد متقن للغة. عند الشك، المرجع هو الأصل: <a href="../../concepts/index.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">اللغة: </span>العربية</summary>
+        <ul><li><a href="../../concepts/index.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/index.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../../hi/concepts/index.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../../es/concepts/index.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/index.html" hreflang="ar" lang="ar" aria-current="true">العربية</a></li><li><a href="../../fr/concepts/index.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/index.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><symbol id="i-curve" viewBox="0 0 24 24"><path d="M4 4v16h16M5.5 16C9 4 12 20 15 12s3.5-6 4.5-6"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol><symbol id="i-seed" viewBox="0 0 24 24"><path d="M12 21V11M12 14c-4 0-6-2.5-6-6 4 0 6 2.5 6 6zM12 11c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6z"/></symbol><symbol id="i-tree" viewBox="0 0 24 24"><path d="M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M5 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M15 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M2.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M7.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M12.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M17.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M10.8 6.6L8.2 10.4M13.2 6.6l2.6 3.8M6.3 13.9L5 17.4M7.7 13.9L9 17.4M16.3 13.9L15 17.4M17.7 13.9l1.3 3.5"/></symbol><symbol id="i-xor" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M12 3.5v17M3.5 12h17"/></symbol></defs></svg>
+    <div class="container">
+      <header class="page-head">
+        <h1>المفاهيم</h1>
+        <p class="lede">للأفكار التي تشترك فيها عدة مخططات توقيع ما بعد كمومية صفحات خاصة بها، مع صورة لكل قسم. وتحيل لبنات كل مخطط إلى هنا بدلًا من إعادة شرح الفكرة.</p>
+      </header>
+      <div class="grid grid-3">
+          <a class="card-link" href="../../concepts/group-actions.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-repeat"/></svg></span><h3>أفعال الزمر وجولة إثبات الهوية</h3></div><p>كيف يبرهن الموقِّع أنه يعرف تطبيقًا سريًا بين كائنين علنيين، برمية عملة واحدة في كل مرة ودون إظهار التطبيق، مع تشغيل ذلك هنا على شيفرة مصغّرة للتوضيح.</p></div></a>
+          <a class="card-link" href="../../concepts/fiat-shamir.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-hash"/></svg></span><h3>Fiat–Shamir والتحديات ثابتة الوزن</h3></div><p>لا يوجد في التوقيع متحقِّق يرمي العملات، فترميها تجزئةُ الالتزامات والرسالة. وكثير من المخططات لا يفتح إلا بضع جولات من جولات كثيرة؛ وهنا بيان كيفية سحب هذه التحديات وعدّها.</p></div></a>
+          <a class="card-link" href="../../concepts/seed-trees.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-tree"/></svg></span><h3>أشجار البذور</h3></div><p>تنمو بذرة سرية قصيرة لتصبح شجرة أوراقها بذور كل الجولات. ولكشف أوراق كثيرة ينشر الموقِّع بدلًا منها بضع عقد داخلية.</p></div></a>
+          <a class="card-link" href="../../concepts/binary-fields.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-xor"/></svg></span><h3>الحقول الثنائية</h3></div><p>يمكن جمع البايتات وسلاسل البتات الأطول وضربها بحيث تبقى كل قواعد الحساب المعتاد صحيحة ويمكن القسمة على كل قيمة غير صفرية. يعمل AES في حقل كهذا، وكذلك FAEST وSDitH وUOV وMAYO.</p></div></a>
+          <a class="card-link" href="../../concepts/vole-from-seeds.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-seed"/></svg></span><h3>بناء VOLE من البذور</h3></div><p>يلتزم الموقِّع في أسلوب VOLE-in-the-head بسرّه ببذور أوراق شجرة. وفتح كل البذور ما عدا واحدة يعطي المتحقِّق مفاتيح تربط قيم المبرهِن بمفتاح لم يكن في وسع المبرهِن معرفته حين التزم.</p></div></a>
+          <a class="card-link" href="../../concepts/quicksilver.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-curve"/></svg></span><h3>QuickSilver</h3></div><p>يفحص المتحقِّق قيدًا على شكل كثير حدود على قيم لا يستطيع رؤيتها. القيد الصحيح ينجح دائمًا؛ والقيد الخاطئ لا ينجح إلا مع عدد من المفاتيح لا يتجاوز درجته.</p></div></a>
+          <a class="card-link" href="../../concepts/syndrome-decoding.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-grid"/></svg></span><h3>فك ترميز المتلازمة</h3></div><p>إيجاد متجه قليل المداخل غير الصفرية انطلاقًا من مصفوفة ومن حاصل ضربهما. وتضع صيغته المنتظمة مدخلًا غير صفري واحدًا بالضبط في كل كتلة، وليست أسهل، في حدود معامل محسوب.</p></div></a>
+          <a class="card-link" href="../../concepts/hash-chains.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-repeat"/></svg></span><h3>سلاسل التجزئة</h3></div><p>جزّئ سرًا مرة بعد مرة، واكشف نقطة في الطريق: هكذا يُوقَّع رقم واحد. وسلاسل كثيرة مع مجموع تحقق توقّع رسالة واحدة، مرة واحدة فقط.</p></div></a>
+          <a class="card-link" href="../../concepts/merkle-trees.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-tree"/></svg></span><h3>أشجار Merkle</h3></div><p>جزّئ قيمًا كثيرة اثنتين اثنتين حتى تصل إلى جذر واحد. يمثّل الجذر القيم كلها، ويبيّن مسار قصير أن قيمة ما من بينها.</p></div></a>
+          <a class="card-link" href="../../concepts/oil-and-vinegar.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-curve"/></svg></span><h3>الزيت والخل</h3></div><p>حل المعادلات التربيعية صعب عمومًا. وإذا قُسمت المجاهيل سرًا إلى نوعين صارت سهلة على من يعرف التقسيم.</p></div></a>
+        </div>
+      <h2>أي المخططات يستعمل ماذا</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">المفهوم</th><th scope="col">يستعمله</th></tr></thead>
+        <tbody>
+<tr><th scope="row"><a href="../../concepts/group-actions.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-repeat"/></svg> أفعال الزمر وجولة إثبات الهوية</a></th><td>—</td></tr>
+<tr><th scope="row"><a href="../../concepts/fiat-shamir.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-hash"/></svg> Fiat–Shamir والتحديات ثابتة الوزن</a></th><td>SDitH، FAEST</td></tr>
+<tr><th scope="row"><a href="../../concepts/seed-trees.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-tree"/></svg> أشجار البذور</a></th><td>SDitH، FAEST</td></tr>
+<tr><th scope="row"><a href="../../concepts/binary-fields.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-xor"/></svg> الحقول الثنائية</a></th><td>SDitH، FAEST، UOV، MAYO</td></tr>
+<tr><th scope="row"><a href="../../concepts/vole-from-seeds.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-seed"/></svg> بناء VOLE من البذور</a></th><td>SDitH، FAEST</td></tr>
+<tr><th scope="row"><a href="../../concepts/quicksilver.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-curve"/></svg> QuickSilver</a></th><td>SDitH، FAEST</td></tr>
+<tr><th scope="row"><a href="../../concepts/syndrome-decoding.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-grid"/></svg> فك ترميز المتلازمة</a></th><td>SDitH</td></tr>
+<tr><th scope="row"><a href="../../concepts/hash-chains.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-repeat"/></svg> سلاسل التجزئة</a></th><td>SLH-DSA، LMS</td></tr>
+<tr><th scope="row"><a href="../../concepts/merkle-trees.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-tree"/></svg> أشجار Merkle</a></th><td>SLH-DSA، LMS</td></tr>
+<tr><th scope="row"><a href="../../concepts/oil-and-vinegar.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-curve"/></svg> الزيت والخل</a></th><td>UOV، MAYO</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>التشفير ما بعد الكمومي ومخططات التوقيع الرقمي، بشرح مبسّط ولغة واضحة وصور، للمبتدئين والخبراء. موقع مرافق لـ <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>: مواصفات تشفير مرجعية مفحوصة آليًا بلغة Lean 4. وتُذكر نتائج Assay مع تصريحاتها وحالتها عند الإيداع <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> من Assay، ومن مصادر منشورة فقط.</p>
+      <p>لا نصوص برمجية ولا خطوط ولا بيانات من مواقع أخرى. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">الشيفرة المصدرية</a> برخصة GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

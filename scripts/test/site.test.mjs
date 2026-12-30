@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { buildSite, buildOutputs } from '../build.mjs';
 import { assetVersions, importsOf } from '../lib/assets.mjs';
 import { CSP } from '../lib/render.mjs';
+import { textLength } from '../lib/figures/common.mjs';
 import { STATUSES, TITLE_SUFFIX, SEARCH_BUDGETS, checkSearch } from '../lib/schema.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -16,7 +17,18 @@ const pages = await buildSite();
 const outputs = await buildOutputs();
 const site = JSON.parse(await readFile(join(ROOT, 'content/site.json'), 'utf8'));
 const BASE = new URL(site.url).pathname;
-const CANONICAL = /<link rel="canonical" href="[^"]*">/;
+// Addresses a page gives of itself, in every language; the browser fetches none of them.
+const OWN_ADDRESSES = /<link rel="(?:canonical|alternate)"[^>]*>/g;
+const { languages } = JSON.parse(await readFile(join(ROOT, 'content/i18n/languages.json'), 'utf8'));
+/** A page's language (null: English) and its path within that language. */
+const inLanguage = (path) => {
+  const l = languages.find((x) => path.startsWith(`${x.dir}/`));
+  return l ? [l, path.slice(l.dir.length + 1)] : [null, path];
+};
+const catalogues = new Map(await Promise.all(languages.map(async (l) => {
+  const dir = join(ROOT, 'content/i18n', l.dir);
+  return [l.dir, Object.assign({}, ...await Promise.all((await readdir(dir)).map(async (f) => JSON.parse(await readFile(join(dir, f), 'utf8')))))];
+})));
 const library = JSON.parse(await readFile(join(ROOT, 'content/assay.json'), 'utf8'));
 const manifests = await Promise.all((await readdir(join(ROOT, 'content/schemes')).catch(() => [])).filter((n) => n.endsWith('.json'))
   .map(async (n) => JSON.parse(await readFile(join(ROOT, 'content/schemes', n), 'utf8'))));
@@ -53,8 +65,7 @@ for (const [path, html] of pages) {
     assert.doesNotMatch(html, /\sstyle=/, 'no style attribute');
     assert.doesNotMatch(html, /\son[a-z]+=/i, 'no event-handler attribute');
     assert.doesNotMatch(html, /<(iframe|object|embed|form|base)\b/i);
-    // The canonical link names the page's own address; the browser fetches nothing for it.
-    for (const [, src] of html.replace(CANONICAL, '').matchAll(/<(?:script|link|img)[^>]+(?:src|href)="([^"]+)"/g)) {
+    for (const [, src] of html.replace(OWN_ADDRESSES, '').matchAll(/<(?:script|link|img)[^>]+(?:src|href)="([^"]+)"/g)) {
       assert.doesNotMatch(src, /^(https?:)?\/\//, `${src}: every subresource is same-origin`);
     }
   });
@@ -94,7 +105,8 @@ for (const [path, html] of pages) {
 
   test(`${path}: every cited claim shows its recorded status`, () => {
     for (const [, key, status, label] of html.matchAll(/<li data-claim="([^"]+)"><span class="status status-(\w+)">([^<]+)<\/span>/g)) {
-      assert.equal(STATUSES[status], label, key);
+      const [language] = inLanguage(path);
+      assert.equal(label, language ? catalogues.get(language.dir)[STATUSES[status]] : STATUSES[status], key);
       if (key.startsWith('assay:') || !key.includes(':')) {
         const id = key.replace(/^assay:/, '');
         assert.equal(library.claims[id].status, status, `${key} status`);
@@ -134,7 +146,7 @@ test('the example map’s challenge-space column is recomputed, not typed', () =
 test('every asset URL carries the version of what it names', async () => {
   const { versions } = await assetVersions(ROOT);
   for (const [path, html] of pages) {
-    for (const [, url] of html.replace(CANONICAL, '').matchAll(/<(?:script|link)[^>]+(?:src|href)="([^"]+)"/g)) {
+    for (const [, url] of html.replace(OWN_ADDRESSES, '').matchAll(/<(?:script|link)[^>]+(?:src|href)="([^"]+)"/g)) {
       const m = /^(?:\.\.\/)*([^?]+)\?v=([0-9a-f]{12})$/.exec(url.startsWith(BASE) ? url.slice(BASE.length) : url);
       assert.ok(m, `${path}: ${url} carries no version`);
       if (versions[m[1]]) assert.equal(m[2], versions[m[1]], `${path}: ${url} is stamped with a stale version`);
@@ -183,13 +195,13 @@ test('every page tells a search engine what it is: title, description, address, 
     assert.deepEqual(canonical, [new URL(path.replace(/(^|\/)index\.html$/, '$1'), site.url).href], path);
     const title = unescape(/<title>([^<]*)<\/title>/.exec(html)[1]);
     const description = unescape(/<meta name="description" content="([^"]*)">/.exec(html)[1]);
-    assert.ok(title.endsWith(TITLE_SUFFIX) && title.length <= SEARCH_BUDGETS.title + TITLE_SUFFIX.length, `${path}: title "${title}" (${title.length})`);
-    assert.ok(description.length >= SEARCH_BUDGETS.descriptionMin && description.length <= SEARCH_BUDGETS.description, `${path}: description is ${description.length} characters`);
+    assert.ok(title.endsWith(TITLE_SUFFIX) && textLength(title) <= SEARCH_BUDGETS.title + TITLE_SUFFIX.length, `${path}: title "${title}" (${textLength(title)})`);
+    assert.ok(textLength(description) >= SEARCH_BUDGETS.descriptionMin && textLength(description) <= SEARCH_BUDGETS.description, `${path}: description is ${textLength(description)} characters wide`);
     for (const [kind, text] of [['title', title], ['description', description]]) {
       assert.ok(!seen[kind].has(text), `${path} and ${seen[kind].get(text)} share a ${kind}`);
       seen[kind].set(text, path);
     }
-    const section = /^(schemes|concepts)\/(?!index\.html$)/.test(path);
+    const section = /^(schemes|concepts)\/(?!index\.html$)/.test(inLanguage(path)[1]);
     assert.equal(html.includes('itemtype="https://schema.org/BreadcrumbList"'), section, `${path}: breadcrumb`);
     if (!section) continue;
     assert.deepEqual([...html.matchAll(/<meta itemprop="position" content="(\d)">/g)].map((m) => m[1]), ['1', '2'], path);
@@ -198,8 +210,9 @@ test('every page tells a search engine what it is: title, description, address, 
   }
 });
 
-test('every page uses the words people search for, in its search text and on the page', () => {
+test('every English page uses the words people search for, in its search text and on the page', () => {
   for (const [path, html] of pages) {
+    if (inLanguage(path)[0]) continue;
     if (path === '404.html' || path === 'figures.html') continue;
     const [head, body] = html.split('<body>');
     const search = `${/<title>([^<]*)/.exec(head)[1]} ${/name="description" content="([^"]*)/.exec(head)[1]}`.toLowerCase();
@@ -209,6 +222,32 @@ test('every page uses the words people search for, in its search text and on the
       assert.ok(text.includes(word), `${path}: the page never says "${word}"`);
     }
     for (const word of ['explained simply', 'plain english', 'for beginners', 'digital signature']) assert.ok(text.includes(word), `${path}: the page never says "${word}"`);
+  }
+});
+
+test('a page and its translations name one another, and each says its language', () => {
+  const alternates = (html) => [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map((m) => `${m[1]} ${m[2]}`);
+  const byPath = new Map(pages);
+  for (const [path, html] of pages) {
+    const [language, own] = inLanguage(path);
+    const open = `<html lang="${language?.tag ?? 'en'}"${language?.rtl ? ' dir="rtl"' : ''}>`;
+    assert.ok(html.includes(open), `${path}: ${open}`);
+    const there = languages.filter((l) => l.pages.includes(own));
+    if (path === '404.html' || !there.length) { assert.deepEqual(alternates(html), [], path); continue; }
+    const address = (p) => new URL(p.replace(/(^|\/)index\.html$/, '$1'), site.url).href;
+    assert.deepEqual(alternates(html), [`en ${address(own)}`, `x-default ${address(own)}`, ...there.map((l) => `${l.hreflang} ${address(`${l.dir}/${own}`)}`)], path);
+    // The menu offers each of them, and marks the one being read.
+    const menu = /<details class="language-menu">[^]*?<\/details>/.exec(html)[0];
+    assert.equal([...menu.matchAll(/<li>/g)].length, there.length + 1, path);
+    assert.equal(/lang="([^"]+)" aria-current="true"/.exec(menu)[1], language?.tag ?? 'en', path);
+    if (!language) { assert.doesNotMatch(html, /translation-note/, path); continue; }
+    assert.ok(byPath.has(own));
+    assert.match(html, /<p class="translation-note">[^<]+<a href="[^"]+" hreflang="en" lang="en">English<\/a><\/p>/, `${path}: says it is a machine translation, and links to the original`);
+    // A link to a page this language lacks says that it is in English.
+    for (const [, href, rest] of html.slice(html.indexOf('<main')).matchAll(/<a\b[^>]*?\shref="([^"#:]+\.html)[^"]*"([^>]*)>/g)) {
+      const target = normalize(join(dirname(path), href));
+      assert.equal(!inLanguage(target)[0], rest.includes('hreflang="en"'), `${path}: ${href}`);
+    }
   }
 });
 

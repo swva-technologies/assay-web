@@ -15,6 +15,9 @@ checks about each block.
   (`content/maps/<id>.json`) or manifest (`content/schemes/<id>.json`) through
   an escaping text markup and a declarative diagram renderer, so scheme
   authors can submit pages safely.
+- **Seven languages.** English, and machine translations into Chinese, Hindi,
+  Spanish, Arabic, French and Portuguese, page by page, each labelled and linked
+  to its original. See [`docs/TRANSLATIONS.md`](docs/TRANSLATIONS.md).
 - **Every cited result is grounded.** A citation names a Lean declaration at a
   pinned commit of a public repository; `scripts/ground.mjs` checks it exists,
   and `scripts/ingest.mjs` reads Assay's modules, imports and CI results there.
@@ -48,6 +51,8 @@ index.html, start.html, how-it-works.html,
 figures.html, 404.html,
 schemes/, concepts/, sitemap.xml,
 robots.txt                              built files (generated; committed)
+zh/, hi/, es/, ar/, fr/, pt/            the translated pages (generated; committed)
+content/i18n/         the languages, and each one's translations
 content/pages/        hand-written page bodies
 content/schemes/      manifests for schemes without a map (none at present)
 content/concepts/     one page per idea several schemes share
