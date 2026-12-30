@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>Preuves QuickSilver et cryptographie post-quantique — Assay</title>
+  <meta name="description" content="QuickSilver contrôle une contrainte polynomiale sur des valeurs que le vérifieur ne voit pas. En images, son rôle dans les signatures post-quantiques.">
+  <link rel="canonical" href="https://assay-it.org/fr/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/quicksilver.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Assay, expliqué">
+  <meta property="og:title" content="Preuves QuickSilver et cryptographie post-quantique — Assay">
+  <meta property="og:description" content="QuickSilver contrôle une contrainte polynomiale sur des valeurs que le vérifieur ne voit pas. En images, son rôle dans les signatures post-quantiques.">
+  <meta property="og:url" content="https://assay-it.org/fr/concepts/quicksilver.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, expliqué : des schémas de signature post-quantiques dessinés bloc par bloc, avec ce qu’une machine a contrôlé pour chaque bloc.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay, expliqué : accueil" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, expliqué : accueil" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="Principal">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">Commencer ici</span><span class="nav-short">Guide</span></a></li>
+          <li><a href="../schemes/index.html">Schémas</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">Concepts</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">Comment fonctionne Assay</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="Thème sombre"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="Langue">
+    <div class="container">
+      <p class="translation-note">Traduction automatique, pas encore relue par une personne maîtrisant la langue. En cas de doute, l’original fait foi : <a href="../../concepts/quicksilver.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">Langue: </span>Français</summary>
+        <ul><li><a href="../../concepts/quicksilver.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/quicksilver.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../../hi/concepts/quicksilver.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../../es/concepts/quicksilver.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/quicksilver.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../../fr/concepts/quicksilver.html" hreflang="fr" lang="fr" aria-current="true">Français</a></li><li><a href="../../pt/concepts/quicksilver.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-cross" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M8.5 8.5l7 7M15.5 8.5l-7 7"/></symbol><symbol id="i-curve" viewBox="0 0 24 24"><path d="M4 4v16h16M5.5 16C9 4 12 20 15 12s3.5-6 4.5-6"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d’Ariane"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">Concepts</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">QuickSilver</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">Un concept de la cryptographie post-quantique</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-curve"/></svg></span> QuickSilver</h1>
+        <p class="lede">Le vérifieur contrôle une contrainte polynomiale sur des valeurs qu’il ne voit pas. Une contrainte vraie passe toujours ; une contrainte fausse ne passe que pour au plus autant de clés que son degré.</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="Niveau de lecture">
+            <span class="reading-level-label">Lecture</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">Simple</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">Précise</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="Sur cette page"><ul><li><a href="#check">1 Contrôler un produit qu’il ne voit pas</a></li><li><a href="#soundness">2 Pourquoi une contrainte fausse est détectée</a></li><li><a href="#used-by">Dans les schémas</a></li><li><a href="#limits">Limites</a></li><li><a href="#provenance">Sources</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="check" aria-labelledby="check-title">
+          <h2 class="section-title" id="check-title"><span class="step-n">1</span> Contrôler un produit qu’il ne voit pas</h2>
+          <p class="section-lead">Le vérifieur calcule une valeur à partir de ses clés et contrôle qu’elle est égale aux deux coefficients du prouveur, évalués en <span class="math">Δ</span>.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="check-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="314" viewBox="0 0 280 314" role="img" aria-labelledby="check-figure-title check-figure-desc">
+<title id="check-figure-title">Contrôler une multiplication</title><desc id="check-figure-desc">Le prouveur détient ses valeurs et ses étiquettes, et le vérifieur détient ses clés et Δ. Le prouveur calcule les deux coefficients A₀ et A₁ et les envoie. Le vérifieur calcule Q₁Q₂ − Q₃Δ à partir de ses clés et contrôle que cela est égal à A₀ + A₁Δ. Le masquage que le protocole ajoute aux coefficients n’est pas dessiné.</desc>
+<rect class="dg-lane" x="10" y="8" width="128" height="298" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Prouveur</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="298" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">Vérifieur</text>
+<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="60"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="54" y="44" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="70" text-anchor="middle">w</text>
+<text class="dg-item" x="74" y="99" text-anchor="middle">valeurs et étiquettes</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="44" width="132" height="60"/>
+<rect class="dg-tile" x="186" y="44" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-key" x="194" y="52" width="24" height="24"/>
+<text class="dg-item" x="206" y="99" text-anchor="middle">clés et Δ</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 106V120" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="124" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="74" y="143" text-anchor="middle">calculer A₀, A₁</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 156V170" marker-end="url(#dg-head-s)"/>
+<text class="dg-item" x="140" y="186" text-anchor="middle">A₀, A₁</text>
+<path class="dg-arrow" d="M54 197H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 206V220" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="144" y="224" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="206" y="243" text-anchor="middle">Q₁Q₂ − Q₃Δ</text>
+</g>
+<path class="dg-arrow dg-flow" d="M206 256V270" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="144" y="274" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="206" y="293" text-anchor="middle">= A₀ + A₁Δ ?</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Couleurs de cette figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-public"></span>public</li><li><span class="swatch swatch-proof"></span>contrôles</li></ul>
+            <figcaption>Une multiplication, sans le masquage que décrit le texte.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>Prenons une multiplication : le prouveur affirme que <span class="math">w<sub>1</sub> · w<sub>2</sub> = w<sub>3</sub></span>. Le vérifieur calcule <span class="math">Q<sub>1</sub> Q<sub>2</sub> − Q<sub>3</sub> Δ</span> à partir de ses clés. En remplaçant <span class="math">Q<sub>i</sub> = V<sub>i</sub> + w<sub>i</sub> Δ</span>, on obtient un polynôme en <span class="math">Δ</span> : <span class="math">V<sub>1</sub> V<sub>2</sub> + (V<sub>1</sub> w<sub>2</sub> + V<sub>2</sub> w<sub>1</sub> − V<sub>3</sub>) Δ + (w<sub>1</sub> w<sub>2</sub> − w<sub>3</sub>) Δ<sup>2</sup></span>.</p>
+<p>Le prouveur connaît ses valeurs et ses étiquettes ; il peut donc calculer les deux coefficients inférieurs, <span class="math">A<sub>0</sub> = V<sub>1</sub> V<sub>2</sub></span> et <span class="math">A<sub>1</sub> = V<sub>1</sub> w<sub>2</sub> + V<sub>2</sub> w<sub>1</sub> − V<sub>3</sub></span>, et les envoyer. Le vérifieur contrôle que sa valeur est égale à <span class="math">A<sub>0</sub> + A<sub>1</sub> Δ</span>. Si la multiplication est juste, le coefficient de <span class="math">Δ<sup>2</sup></span> est nul et le contrôle passe, quel que soit <span class="math">Δ</span>.</p>
+<p>Envoyés tels quels, <span class="math">A<sub>0</sub></span> et <span class="math">A<sub>1</sub></span> peuvent révéler les valeurs à un vérifieur qui détient <span class="math">Q</span> et <span class="math">Δ</span> : <span class="math">A<sub>0</sub> = (Q<sub>1</sub> − w<sub>1</sub> Δ)(Q<sub>2</sub> − w<sub>2</sub> Δ)</span> prend une valeur différente pour chaque hypothèse sur <span class="math">w<sub>1</sub>, w<sub>2</sub></span>.</p>
+<p>Le protocole ajoute donc à chaque coefficient une part d’une corrélation aléatoire, <span class="math">A<sup>*</sup><sub>0</sub> + A<sup>*</sup><sub>1</sub> Δ = B<sup>*</sup></span>, dont le prouveur détient <span class="math">A<sup>*</sup></span> et le vérifieur <span class="math">B<sup>*</sup></span> : les coefficients que reçoit le vérifieur paraissent uniformément aléatoires, et le contrôle reste le même, décalé de <span class="math">B<sup>*</sup></span>.</p></div>
+          <details class="precise" id="check-precise">
+            <summary>Précisément</summary>
+            <p>Pour une contrainte <span class="math">f</span> de degré total au plus <span class="math">d</span> en les valeurs, de parties homogènes <span class="math">f<sub>k</sub></span>, le vérifieur calcule <span class="math">Σ<sub>k ≤ d</sub> f<sub>k</sub>(Q) · Δ<sup>d − k</sup></span>. Sur des clés <span class="math">Q<sub>i</sub> = V<sub>i</sub> + w<sub>i</sub> Δ</span>, c’est <span class="math">P(Δ)</span> pour un polynôme <span class="math">P</span> de degré au plus <span class="math">d</span> que le prouveur peut calculer à partir de <span class="math">w</span> et <span class="math">V</span>, et le coefficient de <span class="math">Δ<sup>d</sup></span> dans <span class="math">P</span> est <span class="math">f(w)</span>.</p>
+<p><em>Complétude</em> : si <span class="math">f(w) = 0</span>, le prouveur envoie les <span class="math">d</span> coefficients inférieurs de <span class="math">P</span>, et la valeur du vérifieur leur est égale une fois évalués en <span class="math">Δ</span>, pour tout <span class="math">Δ</span>.</p>
+<p>Pour la divulgation nulle, le prouveur envoie <span class="math">U<sub>h</sub> = Σ<sub>i</sub> χ<sub>i</sub> A<sub>i,h</sub> + A<sup>*</sup><sub>h</sub></span> pour <span class="math">h &lt; d</span>, où <span class="math">χ</span> est la combinaison aléatoire des contraintes choisie par le vérifieur et <span class="math">Σ<sub>h</sub> A<sup>*</sup><sub>h</sub> Δ<sup>h</sup> = B<sup>*</sup></span> une corrélation aléatoire de degré <span class="math">d − 1</span> ; le vérifieur contrôle <span class="math">Σ<sub>i</sub> χ<sub>i</sub> B<sub>i</sub> + B<sup>*</sup> = Σ<sub>h</sub> U<sub>h</sub> Δ<sup>h</sup></span>, où <span class="math">B<sub>i</sub></span> est sa valeur pour la contrainte <span class="math">i</span>. Les résultats d’Assay portent sur le contrôle, pas sur le masquage.</p>
+            <p class="provenance">Source : <a href="https://eprint.iacr.org/2021/076" rel="noopener noreferrer">Yang, Sarkar, Weng and Wang, 2021</a> §5, figure 5 (étapes 3 à 6)</p>
+          </details>
+          <p class="provenance review">Pas encore relu.</p></div></div>
+          <div class="in-assay">
+            <h3>Ce qu’Assay démontre ou contrôle à ce sujet</h3>
+            <ul class="claims"><li data-claim="assay:quicksilver"><span class="status status-proved">Démontré</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/QuickSilver.lean#L186" rel="noopener noreferrer">Assay.Vole.check_complete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/QuickSilver.lean#L196" rel="noopener noreferrer">Assay.Vole.card_check_le</a></span> <span class="decl-module">(<code>Assay/Vole/QuickSilver.lean</code>)</span><br>QuickSilver est complet, et une contrainte fausse de degré au plus d passe pour au plus d valeurs de Δ.</div></li></ul>
+          </div>
+        </article>
+        <article class="block concept-section" id="soundness" aria-labelledby="soundness-title">
+          <h2 class="section-title" id="soundness-title"><span class="step-n">2</span> Pourquoi une contrainte fausse est détectée</h2>
+          <p class="section-lead">Une contrainte fausse laisse un polynôme non nul de degré au plus <span class="math">d</span>, et le contrôle ne passe que si <span class="math">Δ</span> est l’une de ses racines.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="soundness-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="235" viewBox="0 0 280 235" role="img" aria-labelledby="soundness-figure-title soundness-figure-desc">
+<title id="soundness-figure-title">Une contrainte fausse passe pour peu de valeurs de Δ</title><desc id="soundness-figure-desc">Si la contrainte est fausse, la différence entre la valeur du vérifieur et le polynôme du prouveur est un polynôme non nul en Δ de degré au plus d. Il a au plus d racines, donc le contrôle passe pour au plus d des |F| valeurs que Δ peut prendre.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="60"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-cross" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">une contrainte fausse</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="88" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-curve" x="22" y="98" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">un polynôme non nul</text>
+<text class="dg-small" x="156" y="123" text-anchor="middle">de degré ≤ d en Δ</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="132" height="75"/>
+<rect class="dg-tile" x="54" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="180" text-anchor="middle">≤d</text>
+<text class="dg-item" x="74" y="209" text-anchor="middle">valeurs de Δ passent</text>
+<text class="dg-small" x="74" y="224" text-anchor="middle">ses racines</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="154" width="132" height="75"/>
+<rect class="dg-tile" x="186" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="206" y="180" text-anchor="middle">|F|</text>
+<text class="dg-item" x="206" y="209" text-anchor="middle">valeurs de Δ</text>
+<text class="dg-small" x="206" y="224" text-anchor="middle">en tout</text>
+</g>
+</svg>
+            </div>
+            <figcaption>Pour la multiplication ci-dessus dans un corps à <span class="math">2<sup>128</sup></span> éléments : au plus 2 valeurs sur <span class="math">2<sup>128</sup></span>.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>Si la contrainte est fausse, le coefficient de <span class="math">Δ<sup>d</sup></span> n’est pas nul. Quels que soient les <span class="math">d</span> coefficients qu’envoie le prouveur, la différence entre la valeur du vérifieur et le polynôme du prouveur est alors un polynôme non nul de degré au plus <span class="math">d</span>, qui a au plus <span class="math">d</span> racines. Le contrôle ne passe que si <span class="math">Δ</span> est l’une d’elles.</p>
+<p>Dans la multiplication ci-dessus, un produit faux passe pour au plus 2 des valeurs de <span class="math">Δ</span> du corps. Avec <span class="math">Δ</span> uniforme dans un corps à <span class="math">2<sup>128</sup></span> éléments et choisi une fois les messages du prouveur fixés, cela fait une chance d’au plus <span class="math">2<sup>−127</sup></span>.</p></div>
+          <details class="precise" id="soundness-precise">
+            <summary>Précisément</summary>
+            <p><em>Robustesse</em> : si <span class="math">f(w) ≠ 0</span>, alors pour tous <span class="math">c<sub>0</sub>, …, c<sub>d−1</sub></span>, au plus <span class="math">d</span> valeurs de <span class="math">Δ</span> satisfont <span class="math">Σ<sub>k ≤ d</sub> f<sub>k</sub>(Q) · Δ<sup>d − k</sup> = Σ<sub>j &lt; d</sub> c<sub>j</sub> Δ<sup>j</sup></span> avec <span class="math">Q<sub>i</sub> = V<sub>i</sub> + w<sub>i</sub> Δ</span>. Avec <span class="math">Δ</span> uniforme sur <span class="math">F</span> et indépendant des messages du prouveur, une contrainte fausse passe avec une probabilité d’au plus <span class="math">d / |F|</span>.</p>
+<p>La référence contrôle <span class="math">t</span> contraintes à la fois, combinées avec des coefficients aléatoires, et énonce l’erreur de robustesse <span class="math">(d + t) / p<sup>r</sup></span> pour le corps à <span class="math">p<sup>r</sup></span> éléments : <span class="math">d</span> vient du degré, comme ici, et <span class="math">t</span> de la combinaison.</p>
+            <p class="provenance">Source : <a href="https://eprint.iacr.org/2021/076" rel="noopener noreferrer">Yang, Sarkar, Weng and Wang, 2021</a> §5, figure 5 et théorème 3</p>
+          </details>
+          <p class="provenance review">Pas encore relu.</p></div></div>
+          <div class="in-assay">
+            <h3>Ce qu’Assay démontre ou contrôle à ce sujet</h3>
+            <ul class="claims"><li data-claim="assay:quicksilver"><span class="status status-proved">Démontré</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/QuickSilver.lean#L186" rel="noopener noreferrer">Assay.Vole.check_complete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/QuickSilver.lean#L196" rel="noopener noreferrer">Assay.Vole.card_check_le</a></span> <span class="decl-module">(<code>Assay/Vole/QuickSilver.lean</code>)</span><br>QuickSilver est complet, et une contrainte fausse de degré au plus d passe pour au plus d valeurs de Δ.</div></li><li data-claim="assay:vole-protocol"><span class="status status-proved">Démontré</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/Protocol.lean#L249" rel="noopener noreferrer">Assay.Vole.accepts_honest</a></span> <span class="decl-module">(<code>Assay/Vole/Protocol.lean</code>)</span><br>La preuve générique VOLE-in-the-head de contraintes polynomiales est complète, dans le modèle du VOLE idéal.</div></li></ul>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">Où les schémas l’utilisent</h2>
+          <ul>
+            <li><a href="../../schemes/sdith.html#piop" hreflang="en">SDitH : Contrôle groupé</a></li>
+            <li><a href="../../schemes/faest.html#quicksilver" hreflang="en">FAEST : Contrôle QuickSilver</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">Ce que cette page n’affirme pas</h2><div class="callout callout-warn"><p>Assay démontre le décompte : une contrainte fausse de degré au plus <span class="math">d</span> passe pour au plus <span class="math">d</span> valeurs de <span class="math">Δ</span>. Pour y lire une probabilité, il faut que <span class="math">Δ</span> soit uniforme et indépendant des messages du prouveur, ce que donne le modèle du VOLE idéal et que supposent les résultats d’Assay sur le protocole entier. La divulgation nulle, que donne le masquage, ne fait pas partie de ces résultats.</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">D’où vient cette page</h2>
+          <dl>
+            <dt>Sources</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://eprint.iacr.org/2021/076" rel="noopener noreferrer">QuickSilver: Efficient and Affordable Zero-Knowledge Proofs for Circuits and Polynomials over Any Field (ACM CCS 2021; Cryptology ePrint Archive 2021/076)</a>, 2021</li></ul></dd>
+            <dt>Rédaction</dt><dd>Responsables du site Assay (première version, à relire)</dd>
+            <dt>Relecture</dt><dd>0 sections rédigées sur 2</dd>
+            <dt>Contenu</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/quicksilver.json" rel="noopener noreferrer"><code>content/concepts/quicksilver.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>La cryptographie post-quantique et les schémas de signature numérique, expliqués simplement, en mots clairs et en images, pour les débutants comme pour les experts. Un complément à <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, des spécifications cryptographiques de référence contrôlées par machine en Lean 4. Les résultats d’Assay sont cités avec leur déclaration et leur statut au commit <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> d’Assay, uniquement à partir de sources publiées.</p>
+      <p>Ni scripts, ni polices, ni données provenant d’autres sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Code source</a> sous licence GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

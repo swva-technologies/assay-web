@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>VOLE in the head en criptografía poscuántica, explicado — Assay</title>
+  <meta name="description" content="Con VOLE in the head, un esquema de firma poscuántico se compromete con su secreto mediante las semillas hoja de un árbol. Explicado en imágenes.">
+  <link rel="canonical" href="https://assay-it.org/es/concepts/vole-from-seeds.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/vole-from-seeds.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/vole-from-seeds.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/vole-from-seeds.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/vole-from-seeds.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/vole-from-seeds.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/vole-from-seeds.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/vole-from-seeds.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/vole-from-seeds.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="Assay, explicado">
+  <meta property="og:title" content="VOLE in the head en criptografía poscuántica, explicado — Assay">
+  <meta property="og:description" content="Con VOLE in the head, un esquema de firma poscuántico se compromete con su secreto mediante las semillas hoja de un árbol. Explicado en imágenes.">
+  <meta property="og:url" content="https://assay-it.org/es/concepts/vole-from-seeds.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, explicado: esquemas de firma poscuánticos dibujados bloque a bloque, con lo que una máquina ha comprobado sobre cada bloque.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay, explicado: página de inicio" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, explicado: página de inicio" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="Principal">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">Empezar aquí</span><span class="nav-short">Guía</span></a></li>
+          <li><a href="../schemes/index.html">Esquemas</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">Conceptos</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">Cómo funciona Assay</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="Tema oscuro"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="Idioma">
+    <div class="container">
+      <p class="translation-note">Traducción automática, aún sin revisión experta. En caso de duda, vale el original: <a href="../../concepts/vole-from-seeds.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">Idioma: </span>Español</summary>
+        <ul><li><a href="../../concepts/vole-from-seeds.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/vole-from-seeds.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../../hi/concepts/vole-from-seeds.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../../es/concepts/vole-from-seeds.html" hreflang="es" lang="es" aria-current="true">Español</a></li><li><a href="../../ar/concepts/vole-from-seeds.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../../fr/concepts/vole-from-seeds.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/vole-from-seeds.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><symbol id="i-equal" viewBox="0 0 24 24"><path d="M6 9.5h12M6 14.5h12"/></symbol><symbol id="i-seed" viewBox="0 0 24 24"><path d="M12 21V11M12 14c-4 0-6-2.5-6-6 4 0 6 2.5 6 6zM12 11c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6z"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Ruta de navegación"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">Conceptos</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">VOLE a partir de semillas</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">Un concepto de la criptografía poscuántica</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-seed"/></svg></span> VOLE a partir de semillas</h1>
+        <p class="lede">Un firmante de tipo VOLE-in-the-head se compromete con su secreto mediante las semillas de las hojas de un árbol. Abrir todas las semillas menos una da al verificador claves que atan los valores del probador a una clave que este no podía conocer al comprometerse.</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="Nivel de lectura">
+            <span class="reading-level-label">Lectura</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">Sencilla</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">Precisa</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="En esta página"><ul><li><a href="#rows">1 Todas las semillas menos una</a></li><li><a href="#correlation">2 Una clave que el probador no puede conocer</a></li><li><a href="#used-by">En los esquemas</a></li><li><a href="#limits">Límites</a></li><li><a href="#provenance">Fuentes</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="rows" aria-labelledby="rows-title">
+          <h2 class="section-title" id="rows-title"><span class="step-n">1</span> Todas las semillas menos una</h2>
+          <p class="section-lead">El verificador, que tiene la cadena de cada hoja menos una, las suma y obtiene las filas del probador, desplazadas en <span class="math">u</span> exactamente donde el rótulo de la hoja oculta tiene un 1.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="rows-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="235" height="204" viewBox="0 0 235 204" role="img" aria-labelledby="rows-figure-title rows-figure-desc">
+<title id="rows-figure-title">Qué cadenas entran en cada suma, con cuatro hojas</title><desc id="rows-figure-desc">Cuatro hojas con rótulos 00, 01, 10 y 11, donde el bit 0 es la cifra de la derecha; un signo más indica que la cadena de una hoja se suma. La u del probador suma las cuatro cadenas. Su fila v₀ suma las hojas cuyo bit 0 vale uno, 01 y 11, y su fila v₁ las que tienen el bit 1 a uno, 10 y 11. La hoja oculta es 10. La q₀ del verificador suma las hojas cuyo rótulo difiere de 10 en el bit 0, que son 01 y 11: las mismas cadenas que v₀, porque el bit 0 del rótulo oculto es 0. Su q₁ suma las hojas que difieren de 10 en el bit 1, que son 00 y 01: eso es v₁ más u, porque el bit 1 del rótulo oculto es 1. Ninguna de las sumas del verificador usa la cadena de la hoja oculta.</desc>
+<rect class="dg-region dg-secret" x="72" y="97" width="148" height="28" rx="4"/>
+<path class="dg-matrix-bracket" d="M75 36H69V156H75M217 36H223V156H217"/>
+<text class="dg-small" x="86" y="28" text-anchor="middle">u</text>
+<text class="dg-small" x="116" y="28" text-anchor="middle">v₀</text>
+<text class="dg-small" x="146" y="28" text-anchor="middle">v₁</text>
+<text class="dg-small" x="176" y="28" text-anchor="middle">q₀</text>
+<text class="dg-small" x="206" y="28" text-anchor="middle">q₁</text>
+<text class="dg-small" x="61" y="56" text-anchor="end">hoja 00</text>
+<text class="dg-small" x="61" y="86" text-anchor="end">hoja 01</text>
+<text class="dg-small" x="61" y="116" text-anchor="end">hoja 10</text>
+<text class="dg-small" x="61" y="146" text-anchor="end">hoja 11</text>
+<text class="dg-mono dg-cell" x="86" y="56" text-anchor="middle">+</text>
+<text class="dg-mono dg-cell" x="206" y="56" text-anchor="middle">+</text>
+<text class="dg-mono dg-cell" x="86" y="86" text-anchor="middle">+</text>
+<text class="dg-mono dg-cell" x="116" y="86" text-anchor="middle">+</text>
+<text class="dg-mono dg-cell" x="176" y="86" text-anchor="middle">+</text>
+<text class="dg-mono dg-cell" x="206" y="86" text-anchor="middle">+</text>
+<text class="dg-mono dg-cell" x="86" y="116" text-anchor="middle">+</text>
+<text class="dg-mono dg-cell" x="146" y="116" text-anchor="middle">+</text>
+<text class="dg-mono dg-cell" x="86" y="146" text-anchor="middle">+</text>
+<text class="dg-mono dg-cell" x="116" y="146" text-anchor="middle">+</text>
+<text class="dg-mono dg-cell" x="146" y="146" text-anchor="middle">+</text>
+<text class="dg-mono dg-cell" x="176" y="146" text-anchor="middle">+</text>
+<path class="dg-brace" d="M74 164V170H158V164"/>
+<text class="dg-small" x="116" y="186" text-anchor="middle">probador</text>
+<path class="dg-brace" d="M164 164V170H218V164"/>
+<text class="dg-small" x="191" y="186" text-anchor="middle">verificador</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colores de esta figura"><li><span class="swatch swatch-secret"></span>secreto</li></ul>
+            <figcaption>Cuatro hojas, con la hoja 10 oculta. Aquí <span class="math">q<sub>0</sub> = v<sub>0</sub></span> y <span class="math">q<sub>1</sub> = v<sub>1</sub> + u</span>, y ninguna usa la cadena de la hoja oculta.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>El probador hace crecer <span class="math">N</span> semillas hoja a partir de un <a href="seed-trees.html">árbol de semillas</a> y expande cada hoja <span class="math">x</span> en una cadena aleatoria <span class="math">r<sub>x</sub></span>.</p>
+<p>Cada hoja lleva un rótulo distinto de <span class="math">κ</span> bits (con <span class="math">N = 2<sup>κ</sup></span> hojas, cada rótulo se usa una vez).</p>
+<p>Las cadenas se suman bit a bit, con «o» exclusivo: <span class="math">u</span> es la suma de todas las cadenas, y la fila <span class="math">v<sub>j</sub></span> es la suma de las cadenas cuyo rótulo de hoja tiene el bit <span class="math">j</span> a uno.</p>
+<p>Después de que el probador se haya comprometido, el desafío Fiat–Shamir elige una hoja <span class="math">δ</span> que queda oculta, y el probador abre todas las demás semillas.</p>
+<p>El verificador, que tiene todas las cadenas menos <span class="math">r<sub>δ</sub></span>, suma las cadenas cuyo rótulo difiere del de <span class="math">δ</span> en el bit <span class="math">j</span> y llama <span class="math">q<sub>j</sub></span> al resultado. Nunca necesita <span class="math">r<sub>δ</sub></span>, porque el rótulo de <span class="math">δ</span> no difiere de sí mismo.</p>
+<p>Y sin embargo <span class="math">q<sub>j</sub></span> es o bien <span class="math">v<sub>j</sub></span> (donde el bit <span class="math">j</span> del rótulo de <span class="math">δ</span> es 0) o bien <span class="math">v<sub>j</sub> + u</span> (donde es 1): el verificador acaba teniendo las filas del probador, desplazadas en <span class="math">u</span> exactamente donde el rótulo de <span class="math">δ</span> tiene un 1.</p></div>
+          <details class="precise" id="rows-precise">
+            <summary>Con precisión</summary>
+            <p>Sea <span class="math">b<sub>j</sub>(x)</span> el bit <span class="math">j</span> del rótulo de la hoja <span class="math">x</span>, como entero 0 o 1. Para cadenas en cualquier grupo aditivo y cualquier etiquetado de las hojas, se pone <span class="math">u = Σ<sub>x</sub> r<sub>x</sub></span>, <span class="math">v<sub>j</sub> = Σ<sub>x</sub> b<sub>j</sub>(x) · r<sub>x</sub></span> y <span class="math">q<sub>j</sub> = Σ<sub>x</sub> (b<sub>j</sub>(x) − b<sub>j</sub>(δ)) · r<sub>x</sub></span>. Entonces <span class="math">q<sub>j</sub> = v<sub>j</sub> − b<sub>j</sub>(δ) · u</span>, y <span class="math">q<sub>j</sub></span> es igual para dos familias cualesquiera de cadenas que coincidan fuera de <span class="math">δ</span>, porque el peso de <span class="math">r<sub>δ</sub></span> es cero. Con cadenas de bits, donde <span class="math">−1 = 1</span>, <span class="math">q<sub>j</sub></span> es la suma de las cadenas de las hojas cuyo rótulo difiere del de <span class="math">δ</span> en el bit <span class="math">j</span>.</p>
+<p>La referencia lo enuncia sobre un cuerpo: las hojas son elementos <span class="math">x</span> del cuerpo, <span class="math">u = Σ<sub>x</sub> t<sub>x</sub></span>, <span class="math">v = −Σ<sub>x</sub> x · t<sub>x</sub></span>, y el valor del verificador es <span class="math">q = Σ<sub>x ≠ Δ</sub> (Δ − x) · t<sub>x</sub> = u Δ + v</span>. Leer las <span class="math">κ</span> filas de bits como un solo elemento de <span class="math">F<sub>2<sup>κ</sup></sub></span>, como hace la sección siguiente, convierte la identidad de las filas en esta: los signos difieren, y en característica dos coinciden.</p>
+            <p class="provenance">Fuente: <a href="https://eprint.iacr.org/2023/996" rel="noopener noreferrer">Baum et al., VOLE-in-the-head</a> §3.1 para el árbol de semillas; §5.1, figura 3 y ecuación (2), para la identidad</p>
+          </details>
+          <p class="provenance review">Aún sin revisar.</p></div></div>
+          <div class="in-assay">
+            <h3>Qué demuestra o comprueba Assay sobre esto</h3>
+            <ul class="claims"><li data-claim="assay:vole-from-seeds"><span class="status status-proved">Demostrado</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/Convert.lean#L73" rel="noopener noreferrer">Assay.Vole.voleQ_eq</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/Convert.lean#L81" rel="noopener noreferrer">Assay.Vole.voleQ_congr</a></span> <span class="decl-module">(<code>Assay/Vole/Convert.lean</code>)</span><br>La fila que el verificador obtiene de todas las hojas menos la oculta es v − [bit de δ] · u, y no depende de la hoja oculta.</div></li></ul>
+          </div>
+        </article>
+        <article class="block concept-section" id="correlation" aria-labelledby="correlation-title">
+          <h2 class="section-title" id="correlation-title"><span class="step-n">2</span> Una clave que el probador no puede conocer</h2>
+          <p class="section-lead">Leídas columna a columna, las filas se convierten en la correlación VOLE <span class="math">Q<sub>i</sub> = V<sub>i</sub> + u<sub>i</sub> · Δ</span>, bajo una clave <span class="math">Δ</span> que el probador no conoce cuando se compromete.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="correlation-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="260" viewBox="0 0 280 260" role="img" aria-labelledby="correlation-figure-title correlation-figure-desc">
+<title id="correlation-figure-title">Lo que tiene cada parte en una posición</title><desc id="correlation-figure-desc">En la posición i el probador tiene su bit uᵢ y la etiqueta Vᵢ. El verificador tiene la clave global Δ y la clave Qᵢ. Los cuatro valores cumplen Qᵢ = Vᵢ + uᵢ · Δ en todas las posiciones.</desc>
+<rect class="dg-lane" x="10" y="8" width="128" height="244" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Probador</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="244" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">Verificador</text>
+<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="60"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="54" y="44" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="70" text-anchor="middle">uᵢ</text>
+<text class="dg-item" x="74" y="99" text-anchor="middle">su bit</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="44" width="132" height="60"/>
+<rect class="dg-tile" x="186" y="44" width="40" height="40" rx="8"/><text class="dg-glyph" x="206" y="70" text-anchor="middle">Δ</text>
+<text class="dg-item" x="206" y="99" text-anchor="middle">clave global</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="8" y="124" width="132" height="60"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="54" y="124" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="150" text-anchor="middle">Vᵢ</text>
+<text class="dg-item" x="74" y="179" text-anchor="middle">etiqueta</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="124" width="132" height="60"/>
+<rect class="dg-tile" x="186" y="124" width="40" height="40" rx="8"/><text class="dg-glyph" x="206" y="150" text-anchor="middle">Qᵢ</text>
+<text class="dg-item" x="206" y="179" text-anchor="middle">clave</text>
+</g>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="204" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-equal" x="22" y="214" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="223" text-anchor="middle">Qᵢ = Vᵢ + uᵢ · Δ</text>
+<text class="dg-small" x="156" y="239" text-anchor="middle">en cada posición i</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colores de esta figura"><li><span class="swatch swatch-secret"></span>secreto</li><li><span class="swatch swatch-public"></span>público</li></ul>
+            <figcaption>La etiqueta <span class="math">V<sub>i</sub></span> corresponde al bit <span class="math">u<sub>i</sub></span> bajo la clave <span class="math">Δ</span>; otro bit necesitaría otra etiqueta.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>Lea las <span class="math">κ</span> filas columna a columna. En la posición <span class="math">i</span>, los <span class="math">κ</span> bits de las filas forman un elemento del cuerpo <span class="math">F<sub>2<sup>κ</sup></sub></span>: la <em>etiqueta</em> <span class="math">V<sub>i</sub></span> del probador y, del lado del verificador, la <em>clave</em> <span class="math">Q<sub>i</sub></span>.</p>
+<p>El rótulo de la hoja oculta, leído del mismo modo, es la <em>clave global</em> <span class="math">Δ</span>. La identidad de las filas se convierte en la correlación VOLE <span class="math">Q<sub>i</sub> = V<sub>i</sub> + u<sub>i</sub> · Δ</span> (en un cuerpo de característica dos, <span class="math">+</span> y <span class="math">−</span> son lo mismo).</p>
+<p>Esto hace de <span class="math">V<sub>i</sub></span> un código de autenticación de mensaje sobre el bit <span class="math">u<sub>i</sub></span> del probador bajo la clave <span class="math">Δ</span>.</p>
+<p>Para afirmar un bit distinto <span class="math">u&#39;<sub>i</sub></span>, el probador necesitaría una etiqueta <span class="math">V&#39;<sub>i</sub></span> con <span class="math">V&#39;<sub>i</sub> − V<sub>i</sub> = (u&#39;<sub>i</sub> − u<sub>i</sub>) · Δ</span>, es decir, necesitaría conocer <span class="math">Δ</span> al comprometerse. No lo conoce: <span class="math">Δ</span> es el rótulo de la hoja oculta, que el desafío Fiat–Shamir elige a partir de los compromisos del probador.</p>
+<p>El probador conoce <span class="math">Δ</span> cuando abre las demás semillas, pero para entonces aquello con lo que se comprometió ya está fijado. El verificador, que tiene <span class="math">Q</span> y <span class="math">Δ</span>, comprueba restricciones sobre <span class="math">u</span> con <a href="quicksilver.html">QuickSilver</a>.</p></div>
+          <details class="precise" id="correlation-precise">
+            <summary>Con precisión</summary>
+            <p>Con una familia <span class="math">β<sub>1</sub>, …, β<sub>κ</sub></span> de elementos de <span class="math">F</span> (una base de <span class="math">F<sub>2<sup>κ</sup></sub></span> sobre <span class="math">F<sub>2</sub></span> en los esquemas), sean <span class="math">V<sub>i</sub> = Σ<sub>j</sub> v<sub>j</sub>[i] · β<sub>j</sub></span>, <span class="math">Q<sub>i</sub> = Σ<sub>j</sub> q<sub>j</sub>[i] · β<sub>j</sub></span> y <span class="math">Δ = Σ<sub>j</sub> b<sub>j</sub>(δ) · β<sub>j</sub></span>. Entonces <span class="math">Q<sub>i</sub> = V<sub>i</sub> − u<sub>i</sub> · Δ</span> en toda posición <span class="math">i</span>, y las claves <span class="math">Q<sub>i</sub></span> no dependen de la cadena de la hoja oculta. En característica dos, esto es el <span class="math">Q = V + u Δ</span> de la referencia, con <span class="math">u</span> en el subcuerpo <span class="math">F<sub>2</sub></span>.</p>
+            <p class="provenance">Fuente: <a href="https://eprint.iacr.org/2023/996" rel="noopener noreferrer">Baum et al., VOLE-in-the-head</a> §5.1, figura 3 y ecuación (2)</p>
+          </details>
+          <p class="provenance review">Aún sin revisar.</p></div></div>
+          <div class="in-assay">
+            <h3>Qué demuestra o comprueba Assay sobre esto</h3>
+            <ul class="claims"><li data-claim="assay:vole-correlation"><span class="status status-proved">Demostrado</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/Correlation.lean#L67" rel="noopener noreferrer">Assay.Vole.key_eq</a></span> <span class="decl-module">(<code>Assay/Vole/Correlation.lean</code>)</span><br>Leídas a través de una base del cuerpo, las filas cumplen la correlación VOLE Q = V − u · Δ.</div></li><li data-claim="assay:vole-hash"><span class="status status-proved">Demostrado</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/Consistency.lean#L84" rel="noopener noreferrer">Assay.Vole.hashTags_key</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/Consistency.lean#L147" rel="noopener noreferrer">Assay.Vole.card_hashBits_eq_le</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/Consistency.lean#L173" rel="noopener noreferrer">Assay.Vole.card_identityHash_eq_zero_le</a></span> <span class="decl-module">(<code>Assay/Vole/Consistency.lean</code>)</span><br>Una aplicación lineal aplicada a valores correlacionados conserva la correlación (la comprobación es completa), y una matriz aleatoria de m filas, o una matriz sistemática aleatoria [I | M], envía un vector no nulo a un valor dado (a cero) con probabilidad a lo sumo |K|^-m.</div></li></ul>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">Dónde lo usan los esquemas</h2>
+          <ul>
+            <li><a href="../../schemes/sdith.html#lines" hreflang="en">SDitH: Rectas a partir de semillas</a></li>
+            <li><a href="../../schemes/faest.html#to-vole" hreflang="en">FAEST: VOLE a partir de semillas</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">Lo que esta página no afirma</h2><div class="callout callout-warn"><p>Assay demuestra las identidades: las claves del verificador se obtienen de las semillas abiertas, cumplen la correlación VOLE y no dependen de la cadena de la hoja oculta. Otras dos propiedades vienen de otra parte. Que la semilla de la hoja oculta siga siendo secreta, de modo que los valores abiertos no revelen nada sobre <span class="math">r<sub>δ</sub></span>, es una propiedad de la expansión de semillas y de los compromisos. Que el probador no pueda adaptarse a <span class="math">Δ</span> viene del orden del protocolo: el hash fija sus mensajes antes de que el desafío elija <span class="math">δ</span>. Las cotas de Assay para la prueba entera se enuncian en el modelo de VOLE ideal, donde la correlación está dada en vez de construirse a partir de semillas.</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">De dónde sale esta página</h2>
+          <dl>
+            <dt>Fuentes</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://eprint.iacr.org/2023/996" rel="noopener noreferrer">Publicly Verifiable Zero-Knowledge and Post-Quantum Signatures From VOLE-in-the-Head (Cryptology ePrint Archive 2023/996, revision of the CRYPTO 2023 paper)</a>, 2023</li></ul></dd>
+            <dt>Escrita por</dt><dd>Responsables de la web de Assay (primer borrador, pendiente de revisión)</dd>
+            <dt>Revisión</dt><dd>0 de 2 secciones escritas</dd>
+            <dt>Contenido</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/vole-from-seeds.json" rel="noopener noreferrer"><code>content/concepts/vole-from-seeds.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Criptografía poscuántica y esquemas de firma digital, explicados de forma sencilla, con palabras claras e imágenes, para principiantes y expertos. Un complemento de <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, especificaciones criptográficas de referencia comprobadas por máquina en Lean 4. Los resultados de Assay se citan con su declaración y su estado en el commit <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> de Assay, solo a partir de fuentes publicadas.</p>
+      <p>Sin scripts, fuentes tipográficas ni datos de otros sitios. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Código fuente</a> bajo la licencia GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

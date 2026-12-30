@@ -50,10 +50,11 @@ async function walk(root, dir, out) {
 }
 
 /** Versions of every asset under css/ and js/, and the stamped text of each
-    module. Returns { versions: {path: hash}, files: [[path, text]] }. */
-export async function assetVersions(root) {
-  const paths = [...await walk(root, 'css', []), ...await walk(root, 'js', [])].sort();
-  const text = Object.fromEntries(await Promise.all(paths.map(async (p) => [p, await readFile(join(root, p), 'utf8')])));
+    module. `written` is the text of the modules the build writes itself.
+    Returns { versions: {path: hash}, files: [[path, text]] }. */
+export async function assetVersions(root, written = {}) {
+  const paths = [...new Set([...await walk(root, 'css', []), ...await walk(root, 'js', []), ...Object.keys(written)])].sort();
+  const text = Object.fromEntries(await Promise.all(paths.map(async (p) => [p, written[p] ?? await readFile(join(root, p), 'utf8')])));
   const versions = {};
   const visiting = new Set();
   const version = (p) => {

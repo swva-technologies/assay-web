@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>Assinaturas Fiat–Shamir na criptografia pós-quântica — Assay</title>
+  <meta name="description" content="Fiat–Shamir transforma uma prova interativa em assinatura digital: um hash substitui as moedas do verificador. Como os esquemas pós-quânticos usam isso.">
+  <link rel="canonical" href="https://assay-it.org/pt/concepts/fiat-shamir.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/fiat-shamir.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/fiat-shamir.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/fiat-shamir.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/fiat-shamir.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/fiat-shamir.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/fiat-shamir.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/fiat-shamir.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/fiat-shamir.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Assay, explicado">
+  <meta property="og:title" content="Assinaturas Fiat–Shamir na criptografia pós-quântica — Assay">
+  <meta property="og:description" content="Fiat–Shamir transforma uma prova interativa em assinatura digital: um hash substitui as moedas do verificador. Como os esquemas pós-quânticos usam isso.">
+  <meta property="og:url" content="https://assay-it.org/pt/concepts/fiat-shamir.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, explicado: esquemas de assinatura pós-quânticos desenhados bloco a bloco, com o que uma máquina já conferiu sobre cada bloco.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Pular para o conteúdo</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay, explicado: página inicial" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, explicado: página inicial" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="Principal">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">Comece aqui</span><span class="nav-short">Início</span></a></li>
+          <li><a href="../schemes/index.html">Esquemas</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">Conceitos</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">Como o Assay funciona</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="Tema escuro"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="Idioma">
+    <div class="container">
+      <p class="translation-note">Tradução automática, ainda não revisada por uma pessoa fluente. Em caso de dúvida, vale o original: <a href="../../concepts/fiat-shamir.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">Idioma: </span>Português (Brasil)</summary>
+        <ul><li><a href="../../concepts/fiat-shamir.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/fiat-shamir.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../../hi/concepts/fiat-shamir.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../../es/concepts/fiat-shamir.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/fiat-shamir.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../../fr/concepts/fiat-shamir.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/fiat-shamir.html" hreflang="pt" lang="pt-BR" aria-current="true">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-dice" viewBox="0 0 24 24"><path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></symbol><symbol id="i-document" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></symbol><symbol id="i-envelope" viewBox="0 0 24 24"><path d="M4.5 6h15A1.5 1.5 0 0 1 21 7.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-10A1.5 1.5 0 0 1 4.5 6zM3.5 7L12 13.5 20.5 7"/><circle cx="12" cy="16" r="1.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-envelope-open" viewBox="0 0 24 24"><path d="M3 10v9.5h18V10M3 10l9-6.5 9 6.5M3 10l9 5.5 9-5.5"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14.5 6L18 9.5"/></symbol><symbol id="i-stamp" viewBox="0 0 24 24"><path d="M6.5 9.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M8.8 14.1L7.5 21l4.5-2.5 4.5 2.5-1.3-6.9M9.7 9.6l1.7 1.7 3-3.2"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Trilha de navegação"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">Conceitos</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">Fiat–Shamir e desafios de peso fixo</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">Um conceito da criptografia pós-quântica</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-hash"/></svg></span> Fiat–Shamir e desafios de peso fixo</h1>
+        <p class="lede">Uma assinatura não tem um verificador para tirar cara ou coroa, então um hash dos compromissos e da mensagem faz isso. Muitos esquemas abrem só algumas de muitas rodadas; veja como esses desafios são sorteados e contados.</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="Nível de leitura">
+            <span class="reading-level-label">Leitura</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">Simples</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">Precisa</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="Nesta página"><ul><li><a href="#hash">1 O hash faz o papel do verificador</a></li><li><a href="#fixed-weight">2 Abrir umas poucas rodadas entre muitas</a></li><li><a href="#multi-round">3 Em várias rodadas</a></li><li><a href="#used-by">Nos esquemas</a></li><li><a href="#limits">Limites</a></li><li><a href="#provenance">Fontes</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="hash" aria-labelledby="hash-title">
+          <h2 class="section-title" id="hash-title"><span class="step-n">1</span> O hash faz o papel do verificador</h2>
+          <p class="section-lead">O signatário tira as moedas do verificador de um hash de todos os compromissos e da mensagem.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="hash-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="403" viewBox="0 0 280 403" role="img" aria-labelledby="hash-figure-title hash-figure-desc">
+<title id="hash-figure-title">O hash joga as moedas</title><desc id="hash-figure-desc">Os compromissos de todas as rodadas e a mensagem entram em um hash. A saída dele são as moedas: o desafio. O signatário responde ao desafio, e a assinatura são os compromissos junto com as respostas. Um verificador recalcula o hash para obter as mesmas moedas.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope" x="62" y="16" width="24" height="24"/>
+<text class="dg-item" x="74" y="63" text-anchor="middle">compromissos</text>
+<text class="dg-small" x="74" y="78" text-anchor="middle">de cada rodada</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="194" y="16" width="24" height="24"/>
+<text class="dg-item" x="206" y="63" text-anchor="middle">mensagem</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="103" width="256" height="40" rx="8"/>
+<use class="dg-icon" href="#i-hash" x="22" y="111" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">hash de tudo junto</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="264" height="75"/>
+<rect class="dg-tile dg-hash dg-tint-hash" x="120" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-dice" x="128" y="173" width="24" height="24"/>
+<text class="dg-item" x="140" y="220" text-anchor="middle">as moedas</text>
+<text class="dg-small" x="140" y="235" text-anchor="middle">o desafio</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 242V256" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="260" width="256" height="40" rx="8"/>
+<use class="dg-icon" href="#i-pen" x="22" y="268" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="285" text-anchor="middle">responder ao desafio</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 304V318" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="322" width="264" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="322" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-stamp" x="128" y="330" width="24" height="24"/>
+<text class="dg-item" x="140" y="377" text-anchor="middle">assinatura</text>
+<text class="dg-small" x="140" y="392" text-anchor="middle">compromissos e respostas</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Cores desta figura"><li><span class="swatch swatch-public"></span>público</li><li><span class="swatch swatch-hash"></span>hash e aleatoriedade</li></ul>
+            <figcaption>As moedas são calculadas depois que os compromissos estão fixados, e dependem da mensagem.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>Uma rodada de identificação precisa de um verificador que jogue uma moeda depois de ver o compromisso.</p>
+<p>Uma assinatura precisa poder ser verificada por qualquer pessoa, mais tarde; por isso o signatário executa muitas rodadas de uma vez e tira as moedas de um hash de todos os compromissos e da mensagem.</p>
+<p>Como o hash é calculado depois que os compromissos estão fixados, o signatário não pode escolher compromissos que convenham às moedas; e como a mensagem entra no hash, as moedas, e portanto a assinatura, pertencem a essa mensagem.</p></div>
+          <details class="precise" id="hash-precise">
+            <summary>Com precisão</summary>
+            <p>Em um protocolo de três mensagens com compromisso <span class="math">a</span>, desafio <span class="math">c</span> e resposta <span class="math">r</span>, a assinatura de <span class="math">m</span> é <span class="math">(a, r)</span> com <span class="math">c = H(a ‖ m)</span>, e a verificação recalcula <span class="math">c</span>. No modelo do oráculo aleatório, um falsificador que faz <span class="math">q<sub>H</sub></span> consultas ao hash e <span class="math">q<sub>S</sub></span> consultas de assinatura é transformado em um algoritmo que recupera o segredo, rebobinando-o na consulta que fixou seu desafio (o lema da bifurcação). Para <span class="math">t</span> repetições paralelas da rodada de um bit, a cota do Assay diz: com <span class="math">ε&#39; = ε − q<sub>S</sub> (q<sub>S</sub> + q<sub>H</sub>) (k / |G|)<sup>t</sup></span>, <span class="math">ε&#39; (ε&#39; / (q<sub>H</sub> + 1) − 2<sup>−t</sup>) ≤</span> a probabilidade de sucesso do algoritmo de recuperação, em que <span class="math">k</span> limita todos os estabilizadores.</p>
+            <p class="provenance">Fonte: <a href="https://doi.org/10.1007/3-540-47721-7_12" rel="noopener noreferrer">Fiat and Shamir, 1986</a> para a transformação</p>
+          </details>
+          <p class="provenance review">Ainda não revisado.</p></div></div>
+          <div class="in-assay">
+            <h3>O que o Assay prova ou confere sobre isso</h3>
+            <ul class="claims"><li data-claim="assay:ga-signature"><span class="status status-proved">Provado</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Signature.lean#L163" rel="noopener noreferrer">Assay.gaSignature_euf_cma_bound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Signature.lean#L245" rel="noopener noreferrer">Assay.gaSignatureFixedWeight_euf_cma_bound</a></span> <span class="decl-module">(<code>Assay/Signature.lean</code>)</span><br>Cotas EUF-CMA no modelo do oráculo aleatório para assinaturas Fiat–Shamir sobre a rodada de ação de grupo, com termo de desafio <span class="math">2<sup>−t</sup></span> para <span class="math">t</span> rodadas e <span class="math">1 / C(t, w)</span> para desafios de peso fixo. São cotas pelo lema da bifurcação, em função do sucesso de um algoritmo explícito que recupera o movimento secreto; a segurança vale sob a hipótese de que isso é difícil para a distribuição de chaves.<br><span class="table-status">Tabela do Assay: Provado (uma cota; veja acima)</span></div></li><li data-claim="assay:multikey-canon-bound"><span class="status status-proved">Provado</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Signature.lean#L862" rel="noopener noreferrer">Assay.mkCanonSignatureSparse_euf_cma_bound</a></span> <span class="decl-module">(<code>Assay/Signature.lean</code>)</span><br>Cota EUF-CMA no modelo do oráculo aleatório para assinaturas com várias chaves, compromissos em forma canônica e desafios de peso fixo, com termo de desafio 1 / (C(t, w) · n^w). Ela limita a falsificação pelo problema de múltiplos alvos módulo a segunda ação; a segurança vale sob a hipótese de que esse problema é difícil para a distribuição de chaves.<br><span class="table-status">Tabela do Assay: Provado (uma cota sobre o problema de múltiplos alvos módulo <code>H</code>)</span></div></li></ul>
+          </div>
+        </article>
+        <article class="block concept-section" id="fixed-weight" aria-labelledby="fixed-weight-title">
+          <h2 class="section-title" id="fixed-weight-title"><span class="step-n">2</span> Abrir umas poucas rodadas entre muitas</h2>
+          <p class="section-lead">Uma assinatura pode executar muitas rodadas e abrir só algumas, e um falsificador que se compromete antes precisa torcer para que o hash escolha o padrão que ele preparou.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="fixed-weight-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="236" height="80" viewBox="0 0 236 80" role="img" aria-labelledby="fixed-weight-figure-title fixed-weight-figure-desc">
+<title id="fixed-weight-figure-title">Um desafio de peso fixo</title><desc id="fixed-weight-figure-desc">Uma fileira de oito rodadas, numeradas de 1 a 8. As rodadas 3 e 7 estão abertas: a rodada 3 contra a chave 2 e a rodada 7 contra a chave 3. As outras seis rodadas levam 0 e só revelam suas sementes. Duas de oito posições podem ser escolhidas de 28 maneiras, e uma chave de 1 a 3 para cada uma, de 9 maneiras, então há 252 desafios dessa forma.</desc>
+<rect class="dg-region dg-hash" x="67" y="37" width="24" height="28" rx="4"/>
+<rect class="dg-region dg-hash" x="171" y="37" width="24" height="28" rx="4"/>
+<path class="dg-matrix-bracket" d="M18 36H12V66H18M218 36H224V66H218"/>
+<text class="dg-small" x="27" y="28" text-anchor="middle">1</text>
+<text class="dg-small" x="53" y="28" text-anchor="middle">2</text>
+<text class="dg-small" x="79" y="28" text-anchor="middle">3</text>
+<text class="dg-small" x="105" y="28" text-anchor="middle">4</text>
+<text class="dg-small" x="131" y="28" text-anchor="middle">5</text>
+<text class="dg-small" x="157" y="28" text-anchor="middle">6</text>
+<text class="dg-small" x="183" y="28" text-anchor="middle">7</text>
+<text class="dg-small" x="209" y="28" text-anchor="middle">8</text>
+<text class="dg-mono dg-cell" x="27" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="53" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="79" y="56" text-anchor="middle">2</text>
+<text class="dg-mono dg-cell" x="105" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="131" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="157" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="183" y="56" text-anchor="middle">3</text>
+<text class="dg-mono dg-cell" x="209" y="56" text-anchor="middle">0</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Cores desta figura"><li><span class="swatch swatch-hash"></span>hash e aleatoriedade</li></ul>
+            <figcaption>Um desafio com <span class="math">t = 8</span> rodadas, <span class="math">w = 2</span> abertas e <span class="math">n = 3</span> chaves, entre <span class="math">C(8, 2) · 3<sup>2</sup> = 252</span>. A figura abaixo sorteia desafios de verdade.</figcaption>
+          </figure><figure class="interactive" data-figure="fiat-shamir">
+            <p class="readout">Figura interativa: uma mensagem transformada por hash em um desafio de peso fixo, e a contagem dos desafios. Ela precisa de JavaScript; o texto abaixo explica a mesma coisa.</p>
+          </figure></div><div class="block-text"><div class="plain"><p>Na rodada de um bit, a resposta a 0 não custa quase nada para enviar: seu movimento é aleatório, então pode vir de uma semente curta. A resposta a 1 custa um movimento inteiro.</p>
+<p>Assim, uma assinatura pode executar mais rodadas, <span class="math">t</span>, e abrir exatamente <span class="math">w</span> delas, cada uma contra uma de várias chaves públicas, enquanto as outras <span class="math">t − w</span> rodadas só revelam suas sementes, que uma <a href="seed-trees.html">árvore de sementes</a> comprime.</p>
+<p>Um falsificador que se compromete antes precisa torcer para que o hash escolha exatamente o padrão que ele preparou: quais <span class="math">w</span> rodadas, e qual chave para cada uma.</p>
+<p>Há <span class="math">C(t, w) · n<sup>w</sup></span> padrões, ou seja, uma chance nessa quantidade a cada hash que ele tenta. Os conjuntos de parâmetros escolhem <span class="math">t</span> e <span class="math">w</span> para que esse número chegue a <span class="math">2<sup>128</sup></span>, <span class="math">2<sup>192</sup></span> ou <span class="math">2<sup>256</sup></span>.</p>
+<p>Mude um único bit da mensagem e o hash muda de forma imprevisível, e com ele o conjunto de rodadas abertas. Experimente na figura: inverta um bit e compare os dois desafios.</p></div>
+          <details class="precise" id="fixed-weight-precise">
+            <summary>Com precisão</summary>
+            <p>Um desafio de peso fixo é um vetor em <span class="math">{0, …, n}<sup>t</sup></span> com exatamente <span class="math">w</span> entradas diferentes de zero: escolhem-se as <span class="math">w</span> posições abertas, de <span class="math">C(t, w)</span> maneiras, e depois uma chave em <span class="math">1..n</span> para cada uma, de <span class="math">n<sup>w</sup></span> maneiras. Com <span class="math">s</span> chaves públicas, <span class="math">n = s − 1</span>.</p>
+<p>O termo do desafio na cota de falsificação é o inverso do número de desafios: <span class="math">1 / C(t, w)</span> para a assinatura de peso fixo com uma chave e <span class="math">1 / (C(t, w) · n<sup>w</sup>)</span> com várias chaves. É um termo da cota, não o nível de segurança, que depende também da dificuldade do problema da chave e do hash.</p>
+<p>A expansão da figura é própria deste site: SHA3-256 de um texto no lugar dos compromissos e da mensagem, e depois SHAKE-128 do resumo, lido de dois em dois bytes para posições distintas e byte a byte para as chaves, nos dois casos com amostragem por rejeição. Cada esquema fixa sua própria expansão.</p>
+            <p class="provenance">Fonte: <a href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/FixedWeight.lean" rel="noopener noreferrer">Assay, FixedWeight.lean</a> para o conjunto de desafios e sua contagem</p>
+          </details>
+          <p class="provenance review">Ainda não revisado.</p></div></div>
+          <div class="in-assay">
+            <h3>O que o Assay prova ou confere sobre isso</h3>
+            <ul class="claims"><li data-claim="assay:sparse-challenge"><span class="status status-proved">Provado</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/FixedWeight.lean#L103" rel="noopener noreferrer">Assay.SparseChallenge.card</a></span> <span class="decl-module">(<code>Assay/Sigma/FixedWeight.lean</code>)</span><br>Há C(t, w) · n^w desafios que abrem w de t rodadas, cada uma contra uma de n chaves.</div></li><li data-claim="assay:ga-signature"><span class="status status-proved">Provado</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Signature.lean#L163" rel="noopener noreferrer">Assay.gaSignature_euf_cma_bound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Signature.lean#L245" rel="noopener noreferrer">Assay.gaSignatureFixedWeight_euf_cma_bound</a></span> <span class="decl-module">(<code>Assay/Signature.lean</code>)</span><br>Cotas EUF-CMA no modelo do oráculo aleatório para assinaturas Fiat–Shamir sobre a rodada de ação de grupo, com termo de desafio <span class="math">2<sup>−t</sup></span> para <span class="math">t</span> rodadas e <span class="math">1 / C(t, w)</span> para desafios de peso fixo. São cotas pelo lema da bifurcação, em função do sucesso de um algoritmo explícito que recupera o movimento secreto; a segurança vale sob a hipótese de que isso é difícil para a distribuição de chaves.<br><span class="table-status">Tabela do Assay: Provado (uma cota; veja acima)</span></div></li><li data-claim="assay:multikey-canon-bound"><span class="status status-proved">Provado</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Signature.lean#L862" rel="noopener noreferrer">Assay.mkCanonSignatureSparse_euf_cma_bound</a></span> <span class="decl-module">(<code>Assay/Signature.lean</code>)</span><br>Cota EUF-CMA no modelo do oráculo aleatório para assinaturas com várias chaves, compromissos em forma canônica e desafios de peso fixo, com termo de desafio 1 / (C(t, w) · n^w). Ela limita a falsificação pelo problema de múltiplos alvos módulo a segunda ação; a segurança vale sob a hipótese de que esse problema é difícil para a distribuição de chaves.<br><span class="table-status">Tabela do Assay: Provado (uma cota sobre o problema de múltiplos alvos módulo <code>H</code>)</span></div></li></ul>
+          </div>
+        </article>
+        <article class="block concept-section stub" id="multi-round" aria-labelledby="multi-round-title">
+          <h2 class="section-title" id="multi-round-title"><span class="step-n">3</span> Em várias rodadas <span class="status status-planned">Esboço</span></h2>
+          <p class="section-lead">Com várias rodadas de desafio, cada desafio é um hash de tudo o que foi enviado antes dele.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="multi-round-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="366" viewBox="0 0 280 366" role="img" aria-labelledby="multi-round-figure-title multi-round-figure-desc">
+<title id="multi-round-figure-title">Cada desafio é um hash de tudo o que veio antes</title><desc id="multi-round-figure-desc">A primeira mensagem do signatário passa pelo hash e dá o primeiro desafio. Vem a segunda mensagem, e o segundo desafio é um hash de tudo o que foi enviado até ali. A última mensagem responde a ele. Dois desafios estão desenhados; um esquema pode ter mais.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="60"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">primeira mensagem</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="88" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-hash" x="22" y="98" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">desafio 1</text>
+<text class="dg-small" x="156" y="123" text-anchor="middle">hash de tudo até aqui</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="264" height="60"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="154" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope" x="128" y="162" width="24" height="24"/>
+<text class="dg-item" x="140" y="209" text-anchor="middle">segunda mensagem</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 216V230" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="234" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-hash" x="22" y="244" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="253" text-anchor="middle">desafio 2</text>
+<text class="dg-small" x="156" y="269" text-anchor="middle">hash de tudo até aqui</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 282V296" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="300" width="264" height="60"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="300" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope-open" x="128" y="308" width="24" height="24"/>
+<text class="dg-item" x="140" y="355" text-anchor="middle">última mensagem</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Cores desta figura"><li><span class="swatch swatch-public"></span>público</li><li><span class="swatch swatch-hash"></span>hash e aleatoriedade</li></ul>
+            <figcaption>Dois desafios estão desenhados; um esquema pode ter mais.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>Esquemas construídos sobre VOLE in the head (FAEST, SDitH) são protocolos de várias rodadas de desafio, e não de uma só. Fiat–Shamir continua valendo: cada desafio é um hash de tudo o que foi enviado antes dele.</p>
+<p>O argumento de segurança deles vai rodada a rodada: em cada uma, é raro um desafio que deixe passar um trapaceiro.</p>
+<p>O Assay limita a falsificação nesse formato pela probabilidade de recuperar a chave, mais o erro rodada a rodada vezes o número de consultas ao hash e de rodadas, mais o custo de simular assinaturas.</p></div>
+          
+          </div></div>
+          <div class="in-assay">
+            <h3>O que o Assay prova ou confere sobre isso</h3>
+            <ul class="claims"><li data-claim="assay:multiround-cma"><span class="status status-proved">Provado</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/MultiRound.lean#L205" rel="noopener noreferrer">Assay.MultiRound.unforgeableAdvantage_le</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/MultiRound.lean#L325" rel="noopener noreferrer">Assay.MultiRound.unforgeableAdvantage_fsChainSignatureAlg_le</a></span> <span class="decl-module">(<code>Assay/MultiRound.lean</code>)</span><br>EUF-CMA de assinaturas Fiat–Shamir de várias rodadas, com hash de todo o contexto ou encadeado, limitada pela recuperação da chave, pelo erro de conhecimento rodada a rodada e pelo custo de simular o signatário. A segurança vale sob a hipótese de que recuperar a chave é difícil e sob uma hipótese sobre a proximidade do simulador.<br><span class="table-status">Tabela do Assay: Provado (uma cota sobre a recuperação da chave sob as hipóteses de simulação) (<code>unforgeableAdvantage_le</code>); Provado (uma cota sobre a recuperação da chave e a proximidade <code>ζ</code> do simulador) (<code>unforgeableAdvantage_fsChainSignatureAlg_le</code>)</span></div></li></ul>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">Onde os esquemas o usam</h2>
+          <ul>
+            <li><a href="../../schemes/sdith.html#fiat-shamir" hreflang="en">SDitH: Fiat–Shamir</a></li>
+            <li><a href="../../schemes/faest.html#fiat-shamir" hreflang="en">FAEST: Fiat–Shamir</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">O que esta página não afirma</h2><div class="callout callout-warn"><p>As cotas são no modelo do oráculo aleatório: o hash é tratado como uma função realmente aleatória. Cada uma limita um falsificador por um algoritmo explícito para um problema nomeado; lida como segurança, ela precisa da hipótese de que o problema é difícil para a distribuição de chaves. A expansão do desafio na figura é uma ilustração e não é a de nenhum esquema.</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">De onde vem esta página</h2>
+          <dl>
+            <dt>Fontes</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://doi.org/10.1007/3-540-47721-7_12" rel="noopener noreferrer">How To Prove Yourself: Practical Solutions to Identification and Signature Problems (CRYPTO ’86)</a>, 1986</li><li><a href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/FixedWeight.lean" rel="noopener noreferrer">Assay, Assay/Sigma/FixedWeight.lean</a>, 2026-12-16</li></ul></dd>
+            <dt>Escrita por</dt><dd>Mantenedores do site do Assay (primeiro rascunho, para revisão)</dd>
+            <dt>Revisão</dt><dd>0 de 2 seções escritas</dd>
+            <dt>Conteúdo</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/fiat-shamir.json" rel="noopener noreferrer"><code>content/concepts/fiat-shamir.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Criptografia pós-quântica e esquemas de assinatura digital, explicados de forma simples, em linguagem clara e imagens, para iniciantes e especialistas. Um complemento do <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, especificações criptográficas de referência verificadas por máquina em Lean 4. Os resultados do Assay são citados com sua declaração e seu status no commit <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> do Assay, apenas a partir de fontes publicadas.</p>
+      <p>Sem scripts, fontes ou dados de outros sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Código-fonte</a> sob a licença GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

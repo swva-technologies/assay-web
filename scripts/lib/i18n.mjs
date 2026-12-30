@@ -31,11 +31,30 @@ const translated = () => active.language !== ENGLISH;
 
 const fill = (text, vars) => (vars ? text.replace(/\{([a-z]\w*)\}/gi, (whole, k) => (Object.hasOwn(vars, k) ? String(vars[k]) : whole)) : text);
 
+/* What a formula written in plain text holds and prose does not. */
+const OPERATOR = /[=^·−+⊕×≤≥]| \/ | \| |\|\w+\|/u;
+const [LRI, PDI] = ['\u2066', '\u2069'];
+
+/** In a right-to-left sentence, a formula in plain text ("Q = V − u · Δ")
+    would be laid out from right to left around its operators, which changes
+    what it says. This puts each one in a left-to-right isolate. Formulas
+    between dollars, code and tags are left alone: the page isolates those. */
+export function isolateFormulas(text) {
+  if (!/\p{Script=Arabic}/u.test(text)) return text;
+  return text.split(/(\$[^$]*\$|`[^`]*`|<[^>]*>|\]\([^)]*\))/).map((part, i) => (i % 2 ? part
+    : part.replace(/[^\p{Script=Arabic}\u064B-\u0670،؛؟]+/gu, (run) => {
+      const [, lead, body, tail] = /^([\s:.,)\]«»*]*)([^]*?)([\s:.,([«»*]*)$/.exec(run);
+      return OPERATOR.test(body) && body.length > 2 ? `${lead}${LRI}${body}${PDI}${tail}` : run;
+    }))).join('');
+}
+const isolated = (found) => (typeof found === 'string' ? isolateFormulas(found)
+  : Object.fromEntries(Object.entries(found).map(([k, v]) => [k, isolateFormulas(v)])));
+
 function lookup(text) {
   const found = active.catalogue.strings.get(text);
   if (found !== undefined) active.catalogue.used.add(text);
-  if (found === undefined && !active.catalogue.values.has(text) && needsTranslation(text)) active.missing.add(text);
-  return found;
+  if (found === undefined && !active.catalogue.values.has(text.replace(/[\u2066\u2069]/g, '')) && needsTranslation(text)) active.missing.add(text);
+  return found !== undefined && active.language.rtl ? isolated(found) : found;
 }
 
 /** The text in the language being rendered, its {names} filled in. */
@@ -61,16 +80,19 @@ export function listOf(items) {
   return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 }
 
+/* A reference cited by its key, as a specRef does: "[rfc] §4". */
+const CITED = /\[[a-z][a-z0-9-]*\](?!\()/g;
+
 /** Whether a string has words to translate, once its code, formulas and the
     names that stay as they are have been taken out. */
 export function needsTranslation(text) {
-  const rest = text.replace(/`[^`]*`/g, ' ').replace(/(?<!\\)\$[^$]*\$/g, ' ').replace(/<[^>]*>/g, ' ').replace(NAME, ' ').replace(/https?:\S+/g, ' ');
+  const rest = text.replace(/`[^`]*`/g, ' ').replace(/(?<!\\)\$[^$]*\$/g, ' ').replace(/<[^>]*>/g, ' ').replace(NAME, ' ').replace(CITED, ' ').replace(/https?:\S+/g, ' ');
   return /\p{L}{2,}/u.test(rest);
 }
 
 /* Fields of a content file that hold ids, names of files and the like,
    never words a reader sees. */
-const NOT_TEXT = new Set(['id', 'type', 'icon', 'role', 'roles', 'glyph', 'at', 'from', 'to', 'key', 'url', 'schema', 'status', 'kind', 'module', 'commit', 'repository']);
+const NOT_TEXT = new Set(['id', 'type', 'icon', 'role', 'roles', 'glyph', 'at', 'from', 'to', 'key', 'url', 'schema', 'status', 'kind', 'module', 'commit', 'repository', 'interactive', 'concept', 'claims']);
 
 /** A copy of a content value with every text in it translated. */
 export function translateContent(value, key = '') {
@@ -145,6 +167,28 @@ export function languageLinks(html, path) {
   });
 }
 
+/* ---------- Words written by script ---------- */
+
+/** The texts a module writes through js/lib/say.js. They are read from its
+    source, so each is a literal in single quotes. */
+export function scriptTexts(source, path) {
+  const calls = [...source.matchAll(/\bsay(Count)?\(/g)].length;
+  const found = [...source.matchAll(/\bsay\('([^'\\]+)'|\bsayCount\([^']*'[^'\\]+', '([^'\\]+)'/g)].map((m) => m[1] ?? m[2]);
+  if (found.length !== calls) throw new Error(`${path}: every say() and sayCount() takes its text as a literal in single quotes`);
+  return found;
+}
+
+/** The module js/lib/say.js loads for a language: those texts, translated. */
+export function scriptCatalogue(language, catalogue, texts, missing) {
+  return withLanguage(language, catalogue, missing, () => {
+    const lines = [...new Set(texts)].sort().flatMap((text) => {
+      const found = lookup(text);
+      return found === undefined ? [] : [`  ${JSON.stringify(text)}: ${JSON.stringify(found)},\n`];
+    });
+    return `/* Written by scripts/build.mjs from content/i18n/${language.dir}/: do not edit. */\nexport default {\n${lines.join('')}};\n`;
+  });
+}
+
 /* ---------- Checks ---------- */
 
 /** Names a translation keeps as they are. */
@@ -163,10 +207,13 @@ export function checkTranslation(source, text) {
   const problems = [];
   const same = (what, a, b) => { if (a.join('\u0000') !== b.join('\u0000')) problems.push(`${what}: the English has ${a.join(' ') || 'none'}, the translation ${b.join(' ') || 'none'}`); };
   same('placeholders', all(source, /\{[a-z]\w*\}/gi), all(text, /\{[a-z]\w*\}/gi));
-  same('tags', all(source, /<[^>]*>?/g), all(text, /<[^>]*>?/g));
+  // A formula's or a code span's "<" opens no tag; both are compared below.
+  const prose = (x) => x.replace(/`[^`]*`|(?<!\\)\$[^$]*\$/g, ' ');
+  same('tags', all(prose(source), /<[^>]*>?/g), all(prose(text), /<[^>]*>?/g));
   same('code', all(source, /`[^`]*`/g), all(text, /`[^`]*`/g));
   same('formulas', all(source, /(?<!\\)\$[^$]*\$/g), all(text, /(?<!\\)\$[^$]*\$/g));
   same('links', all(source, /\]\(([^)]*)\)/g, 1), all(text, /\]\(([^)]*)\)/g, 1));
+  same('references', all(source, CITED), all(text, CITED));
   // Digits only, so that a language may write 1,200 its own way.
   const numbers = (s) => sorted((s.replace(/<[^>]*>|`[^`]*`|\$[^$]*\$|\]\([^)]*\)/g, ' ').match(/\d(?:[.,\u00a0\u202f]?\d)*/g) ?? []).map((n) => n.replace(/\D/g, '')));
   // A language may write the month of a date as a number.
@@ -176,7 +223,7 @@ export function checkTranslation(source, text) {
     if (at >= 0 && wrote.length > numbers(source).length) wrote.splice(at, 1);
   }
   same('numbers', numbers(source), wrote);
-  const words = (s) => s.split(/<[^>]*>/).join(' ');
+  const words = (s) => prose(s).split(/<[^>]*>/).join(' ');
   const kept = words(text);
   for (const [name] of words(source).matchAll(NAME)) if (!kept.includes(name)) problems.push(`the name ${name} is gone`);
   if (/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/.test(text)) problems.push('holds a bidirectional override or an invisible character');

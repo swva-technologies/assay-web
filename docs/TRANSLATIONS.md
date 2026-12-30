@@ -39,6 +39,10 @@ maps an English text to its translation:
   or one per CLDR plural category of the language.
 - The `lines` of a figure's box are one key, joined with `|`
   (`uses the|secret key`); the translation puts its own `|` where a line ends.
+- The words an interactive figure writes go through `say('…')` and
+  `sayCount(n, '…', '…')` (`js/lib/say.js`), with the text as a literal. The
+  build reads them from `js/figures/`, and writes their translations to
+  `js/i18n/<dir>.js`, which a translated page's figure loads.
 - A hand-written page (`content/pages/`) is translated paragraph by paragraph,
   with the inline tags inside the text.
 - A link to a page the language does not have yet leads to the English page and
@@ -56,7 +60,8 @@ node scripts/build.mjs                           # checks and builds
 
 1. Add the page to the language's `pages` in `content/i18n/languages.json`.
 2. Run `translations.mjs --missing <dir> <page>` and fill in the texts, in the
-   file that fits (`site.json` holds the shell and the hand-written pages).
+   file that fits (`site.json` holds the shell and the hand-written pages, `figures.json` the
+   interactive figures, `concepts.json` the concept pages).
 3. Remove the entries it reports as unused.
 4. Build, run the checks, and look at the page at 320 pixels.
 
@@ -65,8 +70,8 @@ its catalogue, and its "Show" and "Hide" in the stylesheet.
 
 ## What the build checks
 
-A translation keeps its source's numbers, `code`, formulas, links, tags,
-placeholders and names (`NAMES` in `scripts/lib/i18n.mjs`: schemes, standards,
+A translation keeps its source's numbers, `code`, formulas, links, references
+(`[rfc]`), tags, placeholders and names (`NAMES` in `scripts/lib/i18n.mjs`: schemes, standards,
 tools). It holds no invisible or bidirectional control character and no straight
 double quote where the source has none. A figure's labels must fit their boxes
 in every language. These checks cannot tell whether the sentence is right: that
@@ -94,6 +99,10 @@ takes a reader.
 | trapdoor | 陷门 | ट्रैपडोर | trampilla | باب سري | trappe | alçapão |
 | oil and vinegar | 油与醋 | तेल और सिरका | aceite y vinagre | الزيت والخل | huile et vinaigre | óleo e vinagre |
 | building block | 构件 | खंड | bloque | لبنة | bloc | bloco |
+| round (of a protocol) | 轮 | दौर | ronda | جولة | ronde | rodada |
+| leaf, root (of a tree) | 叶子、根 | पत्ती, मूल | hoja, raíz | ورقة، جذر | feuille, racine | folha, raiz |
+| move (of a group action) | 变换 | रूपांतरण | movimiento | تحويل | déplacement | movimento |
+| label of a leaf / tag of a bit (VOLE) | 标号 / 标签 | लेबल / टैग | rótulo / etiqueta | تسمية / وسم | libellé / étiquette | rótulo / etiqueta |
 | assumption | 假设 | मान्यता | hipótesis | افتراض | hypothèse | hipótese |
 | Proved | 已证明 | सिद्ध | Demostrado | مبرهَن | Démontré | Provado |
 | Checked | 已核算 | जाँचा गया | Comprobado | مفحوص | Contrôlé | Conferido |
@@ -106,7 +115,9 @@ takes a reader.
 the page. When it is drawn for a right-to-left language, a scene's or a
 sequence's parties start from the right (`mirrored` in `scripts/lib/figure.mjs`);
 byte strings, matrices, trees and maps keep the order the specifications give
-them, and code and formulas read left to right.
+them, and code and formulas read left to right. A formula written in plain
+text, as in a claim, is put in a left-to-right isolate by the build
+(`isolateFormulas`); write it whole, with no Arabic word inside it.
 
 The four entries of the header must fit a 320-pixel phone with 12 pixels to
 spare in every language: the short form of a label has its own key (`Start`).

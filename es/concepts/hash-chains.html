@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>Cadenas de hash y firmas de un solo uso en criptografía — Assay</title>
+  <meta name="description" content="Una cadena de hash aplica el hash a un secreto una y otra vez; con muchas cadenas se firma un mensaje, una vez. Así empiezan las firmas poscuánticas con hash.">
+  <link rel="canonical" href="https://assay-it.org/es/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/hash-chains.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="Assay, explicado">
+  <meta property="og:title" content="Cadenas de hash y firmas de un solo uso en criptografía — Assay">
+  <meta property="og:description" content="Una cadena de hash aplica el hash a un secreto una y otra vez; con muchas cadenas se firma un mensaje, una vez. Así empiezan las firmas poscuánticas con hash.">
+  <meta property="og:url" content="https://assay-it.org/es/concepts/hash-chains.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, explicado: esquemas de firma poscuánticos dibujados bloque a bloque, con lo que una máquina ha comprobado sobre cada bloque.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay, explicado: página de inicio" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, explicado: página de inicio" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="Principal">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">Empezar aquí</span><span class="nav-short">Guía</span></a></li>
+          <li><a href="../schemes/index.html">Esquemas</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">Conceptos</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">Cómo funciona Assay</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="Tema oscuro"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="Idioma">
+    <div class="container">
+      <p class="translation-note">Traducción automática, aún sin revisión experta. En caso de duda, vale el original: <a href="../../concepts/hash-chains.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">Idioma: </span>Español</summary>
+        <ul><li><a href="../../concepts/hash-chains.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/hash-chains.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../../hi/concepts/hash-chains.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../../es/concepts/hash-chains.html" hreflang="es" lang="es" aria-current="true">Español</a></li><li><a href="../../ar/concepts/hash-chains.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../../fr/concepts/hash-chains.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/hash-chains.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-document" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Ruta de navegación"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">Conceptos</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">Cadenas de hash</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">Un concepto de la criptografía poscuántica</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-repeat"/></svg></span> Cadenas de hash</h1>
+        <p class="lede">Aplicar un hash a un secreto una y otra vez y publicar un punto del camino: así se firma un dígito. Muchas cadenas y una suma de control firman un mensaje, una sola vez.</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="Nivel de lectura">
+            <span class="reading-level-label">Lectura</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">Sencilla</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">Precisa</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="En esta página"><ul><li><a href="#chain">1 Una cadena firma un dígito</a></li><li><a href="#digits">2 Muchas cadenas firman un hash</a></li><li><a href="#checksum">3 La suma de control</a></li><li><a href="#once">4 Una sola vez</a></li><li><a href="#used-by">En los esquemas</a></li><li><a href="#limits">Límites</a></li><li><a href="#provenance">Fuentes</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="chain" aria-labelledby="chain-title">
+          <h2 class="section-title" id="chain-title"><span class="step-n">1</span> Una cadena firma un dígito</h2>
+          <p class="section-lead">El secreto es el principio, la clave pública es el final, y una firma del dígito <span class="math">a</span> es el valor tras <span class="math">a</span> pasos.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="chain-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="148" height="114" viewBox="0 0 148 114" role="img" aria-labelledby="chain-figure-title chain-figure-desc">
+<title id="chain-figure-title">Una cadena de tres pasos</title><desc id="chain-figure-desc">Una cadena con posiciones de 0 a 3. La posición 0 es el principio secreto, la posición 2 se publica para firmar el dígito 2, y la posición 3 es el final público.</desc>
+<rect class="dg-region dg-secret" x="15" y="37" width="58" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="75" y="37" width="28" height="28" rx="4"/>
+<path class="dg-matrix-bracket" d="M18 36H12V66H18M130 36H136V66H130"/>
+<text class="dg-small" x="29" y="28" text-anchor="middle">0</text>
+<text class="dg-small" x="59" y="28" text-anchor="middle">1</text>
+<text class="dg-small" x="89" y="28" text-anchor="middle">2</text>
+<text class="dg-small" x="119" y="28" text-anchor="middle">3</text>
+<text class="dg-mono dg-cell" x="29" y="56" text-anchor="middle">x₀</text>
+<text class="dg-mono dg-cell" x="59" y="56" text-anchor="middle">x₁</text>
+<text class="dg-mono dg-cell" x="89" y="56" text-anchor="middle">x₂</text>
+<text class="dg-mono dg-cell" x="119" y="56" text-anchor="middle">x₃</text>
+<path class="dg-brace" d="M17 74V80H71V74"/>
+<text class="dg-small" x="44" y="96" text-anchor="middle">secreto</text>
+<path class="dg-brace" d="M107 74V80H131V74"/>
+<text class="dg-small" x="119" y="96" text-anchor="middle">final</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colores de esta figura"><li><span class="swatch swatch-secret"></span>secreto</li><li><span class="swatch swatch-public"></span>público</li></ul>
+            <figcaption>Firmar el dígito 2 publica la posición 2. Un paso más da el final público; nadie puede retroceder a las posiciones 0 y 1.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>Tome un valor secreto y aplíquele el hash varias veces, usando cada resultado como entrada del siguiente. Publique solo el último valor. Para firmar el dígito 2, publique el valor tras dos pasos. Cualquiera puede seguir aplicando el hash y ver que termina en el valor publicado.</p>
+<p>Avanzar es fácil, porque calcular un hash lo es. Retroceder supondría encontrar una entrada a partir de su hash, y una buena función hash no lo permite.</p></div>
+          <details class="precise" id="chain-precise">
+            <summary>Con precisión</summary>
+            <p>Con dígitos en <span class="math">{0, …, 2<sup>w</sup> − 1}</span>, una cadena tiene <span class="math">2<sup>w</sup> − 1</span> pasos: <span class="math">x<sub>j+1</sub> = F<sub>j</sub>(x<sub>j</sub>)</span>. El secreto es <span class="math">x<sub>0</sub></span>, el valor público <span class="math">x<sub>2<sup>w</sup>−1</sub></span>, la firma de <span class="math">a</span> es <span class="math">x<sub>a</sub></span>, y la verificación hace los <span class="math">2<sup>w</sup> − 1 − a</span> pasos restantes. Los esquemas dan a cada paso su propio prefijo o dirección, para que no haya dos pasos que calculen la misma función.</p>
+            <p class="provenance">Fuente: <a href="https://doi.org/10.1007/0-387-34805-0_21" rel="noopener noreferrer">Merkle, 1989</a> para las cadenas de Winternitz; <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §4.3–§4.6; <a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §5</p>
+          </details>
+          <p class="provenance review">Aún sin revisar.</p></div></div>
+          <div class="in-assay">
+            <h3>Qué demuestra o comprueba Assay sobre esto</h3>
+            <p class="provenance">Todavía no se cita ningún resultado de Assay en esta sección.</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="digits" aria-labelledby="digits-title">
+          <h2 class="section-title" id="digits-title"><span class="step-n">2</span> Muchas cadenas firman un hash</h2>
+          <p class="section-lead">El hash de un mensaje se corta en dígitos, y cada dígito tiene su propia cadena.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="digits-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="282" viewBox="0 0 280 282" role="img" aria-labelledby="digits-figure-title digits-figure-desc">
+<title id="digits-figure-title">De un mensaje a un valor por cadena</title><desc id="digits-figure-desc">Se calcula el hash del mensaje, el hash se corta en dígitos, y para cada dígito se publica un valor en su propia cadena.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="60"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">mensaje</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="88" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-hash" x="22" y="98" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">hash y corte</text>
+<text class="dg-small" x="156" y="123" text-anchor="middle">en dígitos de w bits</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="66" height="60"/>
+<rect class="dg-tile" x="21" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="41" y="180" text-anchor="middle">2</text>
+<text class="dg-item" x="41" y="209" text-anchor="middle">dígito</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="74" y="154" width="66" height="60"/>
+<rect class="dg-tile" x="87" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="107" y="180" text-anchor="middle">0</text>
+<text class="dg-item" x="107" y="209" text-anchor="middle">dígito</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="154" width="66" height="60"/>
+<rect class="dg-tile" x="153" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="173" y="180" text-anchor="middle">3</text>
+<text class="dg-item" x="173" y="209" text-anchor="middle">dígito</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="206" y="154" width="66" height="60"/>
+<rect class="dg-tile" x="219" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="239" y="180" text-anchor="middle">…</text>
+<text class="dg-item" x="239" y="209" text-anchor="middle">más</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 216V230" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-public dg-thick" x="12" y="234" width="256" height="40" rx="8"/>
+<use class="dg-icon" href="#i-repeat" x="22" y="242" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="259" text-anchor="middle">un valor por cadena</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colores de esta figura"><li><span class="swatch swatch-public"></span>público</li><li><span class="swatch swatch-hash"></span>hash y aleatoriedad</li></ul>
+            <figcaption>Los dígitos 2, 0 y 3 publican la posición 2, la posición 0 y la posición 3 de tres cadenas.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>Un dígito son solo unos pocos bits, así que primero se reduce el mensaje a una longitud fija con un hash, y el hash se corta en dígitos. Cada dígito se firma en su propia cadena.</p>
+<p>Dígitos mayores significan menos cadenas y una firma más corta, pero cadenas más largas: con dígitos de 8 bits cada cadena tiene 255 pasos, frente a 15 con 4 bits.</p></div>
+          <details class="precise" id="digits-precise">
+            <summary>Con precisión</summary>
+            <p>Un hash de <span class="math">n</span> bytes da <span class="math">⌈8n/w⌉</span> dígitos. Con <span class="math">n = 32</span> son 64 dígitos si <span class="math">w = 4</span> y 32 si <span class="math">w = 8</span>, antes de la suma de control. La firma contiene un valor de <span class="math">n</span> bytes por cadena.</p>
+            <p class="provenance">Fuente: <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §4.1 y apéndice B; <a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §5</p>
+          </details>
+          <p class="provenance review">Aún sin revisar.</p></div></div>
+          <div class="in-assay">
+            <h3>Qué demuestra o comprueba Assay sobre esto</h3>
+            <p class="provenance">Todavía no se cita ningún resultado de Assay en esta sección.</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="checksum" aria-labelledby="checksum-title">
+          <h2 class="section-title" id="checksum-title"><span class="step-n">3</span> La suma de control</h2>
+          <p class="section-lead">Unos dígitos adicionales cuentan los pasos que faltan hasta los finales, de modo que bajan siempre que sube un dígito del mensaje.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="checksum-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="218" height="200" viewBox="0 0 218 200" role="img" aria-labelledby="checksum-figure-title checksum-figure-desc">
+<title id="checksum-figure-title">Cadenas para tres dígitos y una suma de control</title><desc id="checksum-figure-desc">Cinco cadenas con posiciones de 0 a 3. Los dígitos del mensaje son 2, 0 y 3, y los de la suma de control son 1 y 0. Cada cadena muestra la posición publicada; las posiciones anteriores son secretas y las posteriores las puede calcular cualquiera.</desc>
+<rect class="dg-region dg-public" x="145" y="37" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="85" y="67" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="175" y="97" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="115" y="127" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="85" y="157" width="28" height="28" rx="4"/>
+<path class="dg-matrix-bracket" d="M88 36H82V186H88M200 36H206V186H200"/>
+<text class="dg-small" x="99" y="28" text-anchor="middle">0</text>
+<text class="dg-small" x="129" y="28" text-anchor="middle">1</text>
+<text class="dg-small" x="159" y="28" text-anchor="middle">2</text>
+<text class="dg-small" x="189" y="28" text-anchor="middle">3</text>
+<text class="dg-small" x="74" y="56" text-anchor="end">dígito 2</text>
+<text class="dg-small" x="74" y="86" text-anchor="end">dígito 0</text>
+<text class="dg-small" x="74" y="116" text-anchor="end">dígito 3</text>
+<text class="dg-small" x="74" y="146" text-anchor="end">control 1</text>
+<text class="dg-small" x="74" y="176" text-anchor="end">control 0</text>
+<text class="dg-mono dg-cell" x="99" y="56" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="129" y="56" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="159" y="56" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="189" y="56" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="99" y="86" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="129" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="159" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="189" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="99" y="116" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="129" y="116" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="159" y="116" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="189" y="116" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="99" y="146" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="129" y="146" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="159" y="146" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="189" y="146" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="99" y="176" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="129" y="176" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="159" y="176" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="189" y="176" text-anchor="middle">→</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colores de esta figura"><li><span class="swatch swatch-public"></span>público</li></ul>
+            <figcaption>● está publicado, ? es secreto, → es lo que cualquiera puede calcular. Los pasos que faltan son 1 + 3 + 0 = 4, que en base 4 es 1, 0.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>Hay un hueco que cerrar. Con los valores de los dígitos 2, 0, 3, cualquiera puede avanzar y obtener valores para 3, 1, 3. Por eso el firmante firma también el número total de pasos que faltan en las cadenas del mensaje.</p>
+<p>Si algún dígito sube, ese total baja, y entonces baja al menos uno de sus propios dígitos. En esa cadena un falsificador tendría que retroceder. Así, los dígitos de un mensaje nunca igualan o superan a los de otro en todas las posiciones.</p></div>
+          <details class="precise" id="checksum-precise">
+            <summary>Con precisión</summary>
+            <p>Para dígitos <span class="math">a<sub>1</sub>, …, a<sub>u</sub></span> la suma de control es <span class="math">Σ<sub>i</sub> (2<sup>w</sup> − 1 − a<sub>i</sub>)</span>, escrita en base <span class="math">2<sup>w</sup></span> con <span class="math">v</span> dígitos. Si <span class="math">a ≠ a′</span> y <span class="math">a′<sub>i</sub> ≥ a<sub>i</sub></span> para todos los dígitos del mensaje, la suma de control de <span class="math">a′</span> es estrictamente menor, así que algún dígito de la suma de control es menor. El conjunto de las cadenas completas de dígitos es una <em>anticadena</em>: no hay dos comparables.</p>
+            <p class="provenance">Fuente: <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §4.4 y §9.3; <a href="https://doi.org/10.1007/0-387-34805-0_21" rel="noopener noreferrer">Merkle, 1989</a> para la idea</p>
+          </details>
+          <p class="provenance review">Aún sin revisar.</p></div></div>
+          <div class="in-assay">
+            <h3>Qué demuestra o comprueba Assay sobre esto</h3>
+            <p class="provenance">Todavía no se cita ningún resultado de Assay en esta sección.</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="once" aria-labelledby="once-title">
+          <h2 class="section-title" id="once-title"><span class="step-n">4</span> Una sola vez</h2>
+          <p class="section-lead">Una segunda firma con las mismas cadenas revela otros puntos, y un falsificador puede usar el más bajo de los dos en cada cadena.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="once-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="191" height="200" viewBox="0 0 191 200" role="img" aria-labelledby="once-figure-title once-figure-desc">
+<title id="once-figure-title">Después de dos firmas</title><desc id="once-figure-desc">Las mismas cinco cadenas después de dos firmas, con dígitos 2, 0, 3, 1, 0 y 0, 3, 1, 1, 1. Las posiciones conocidas más bajas son ahora 0, 0, 1, 1 y 0. Todo lo que hay a partir de ahí se puede calcular.</desc>
+<rect class="dg-region dg-secret" x="58" y="37" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-secret" x="58" y="67" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-secret" x="88" y="97" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-secret" x="88" y="127" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-secret" x="58" y="157" width="28" height="28" rx="4"/>
+<path class="dg-matrix-bracket" d="M61 36H55V186H61M173 36H179V186H173"/>
+<text class="dg-small" x="72" y="28" text-anchor="middle">0</text>
+<text class="dg-small" x="102" y="28" text-anchor="middle">1</text>
+<text class="dg-small" x="132" y="28" text-anchor="middle">2</text>
+<text class="dg-small" x="162" y="28" text-anchor="middle">3</text>
+<text class="dg-small" x="47" y="56" text-anchor="end">2 y 0</text>
+<text class="dg-small" x="47" y="86" text-anchor="end">0 y 3</text>
+<text class="dg-small" x="47" y="116" text-anchor="end">3 y 1</text>
+<text class="dg-small" x="47" y="146" text-anchor="end">1 y 1</text>
+<text class="dg-small" x="47" y="176" text-anchor="end">0 y 1</text>
+<text class="dg-mono dg-cell" x="72" y="56" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="102" y="56" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="132" y="56" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="162" y="56" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="72" y="86" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="102" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="132" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="162" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="72" y="116" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="102" y="116" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="132" y="116" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="162" y="116" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="72" y="146" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="102" y="146" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="132" y="146" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="162" y="146" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="72" y="176" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="102" y="176" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="132" y="176" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="162" y="176" text-anchor="middle">→</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Colores de esta figura"><li><span class="swatch swatch-secret"></span>secreto</li></ul>
+            <figcaption>La posición más baja publicada en cada cadena tras firmar dos veces. Quedan muchas menos posiciones secretas.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>El argumento de la suma de control compara una falsificación con una sola firma. Después de dos, un falsificador puede partir en cada cadena del más bajo de los dos puntos publicados, y puede haber mensajes cuyos dígitos estén todos en esos puntos o por encima.</p>
+<p>Por eso un juego de cadenas es una clave <em>de un solo uso</em>. Para firmar muchos mensajes, un esquema necesita muchos juegos y una manera de publicarlos todos en una sola clave corta: un <a href="merkle-trees.html">árbol de Merkle</a>.</p></div>
+          <details class="precise" id="once-precise">
+            <summary>Con precisión</summary>
+            <p>A partir de firmas de las cadenas de dígitos <span class="math">a</span> y <span class="math">b</span> se puede firmar toda cadena de dígitos <span class="math">c</span> con <span class="math">c<sub>i</sub> ≥ min(a<sub>i</sub>, b<sub>i</sub>)</span> en todas las posiciones. Cuántas de ellas provienen de mensajes depende de los parámetros. Los enunciados de seguridad de los esquemas son para una firma por clave como máximo.</p>
+            <p class="provenance">Fuente: <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §4 y §9.2; <a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §5</p>
+          </details>
+          <p class="provenance review">Aún sin revisar.</p></div></div>
+          <div class="in-assay">
+            <h3>Qué demuestra o comprueba Assay sobre esto</h3>
+            <p class="provenance">Todavía no se cita ningún resultado de Assay en esta sección.</p>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">Dónde lo usan los esquemas</h2>
+          <ul>
+            <li><a href="../../schemes/slh-dsa.html#wots" hreflang="en">SLH-DSA: Firma de un solo uso</a></li>
+            <li><a href="../../schemes/lms.html#chains" hreflang="en">LMS: Cadenas de hash</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">Lo que esta página no afirma</h2><div class="callout callout-warn"><p>Las cadenas de las figuras son de juguete: los conjuntos de parámetros reales tienen entre 26 y 265 cadenas (en RFC 8554 y RFC 9858) y 1, 3, 15 o 255 pasos.</p>
+<p>Que no se pueda retroceder en una cadena es una hipótesis sobre la función hash, no un resultado.</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">De dónde sale esta página</h2>
+          <dl>
+            <dt>Fuentes</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://doi.org/10.1007/0-387-34805-0_21" rel="noopener noreferrer">A Certified Digital Signature (CRYPTO ’89)</a>, 1989</li><li><a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">Leighton-Micali Hash-Based Signatures (RFC 8554)</a>, 2019-04</li><li><a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">Stateless Hash-Based Digital Signature Standard (FIPS 205)</a>, 2024-08-13</li></ul></dd>
+            <dt>Escrita por</dt><dd>Responsables de la web de Assay (primer borrador, pendiente de revisión)</dd>
+            <dt>Revisión</dt><dd>0 de 4 secciones escritas</dd>
+            <dt>Contenido</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/hash-chains.json" rel="noopener noreferrer"><code>content/concepts/hash-chains.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Criptografía poscuántica y esquemas de firma digital, explicados de forma sencilla, con palabras claras e imágenes, para principiantes y expertos. Un complemento de <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, especificaciones criptográficas de referencia comprobadas por máquina en Lean 4. Los resultados de Assay se citan con su declaración y su estado en el commit <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> de Assay, solo a partir de fuentes publicadas.</p>
+      <p>Sin scripts, fuentes tipográficas ni datos de otros sitios. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Código fuente</a> bajo la licencia GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>Décodage par syndrome et cryptographie post-quantique — Assay</title>
+  <meta name="description" content="Le décodage par syndrome est le problème difficile des signatures post-quantiques fondées sur les codes : trouver un vecteur à peu d’entrées non nulles.">
+  <link rel="canonical" href="https://assay-it.org/fr/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/syndrome-decoding.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Assay, expliqué">
+  <meta property="og:title" content="Décodage par syndrome et cryptographie post-quantique — Assay">
+  <meta property="og:description" content="Le décodage par syndrome est le problème difficile des signatures post-quantiques fondées sur les codes : trouver un vecteur à peu d’entrées non nulles.">
+  <meta property="og:url" content="https://assay-it.org/fr/concepts/syndrome-decoding.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, expliqué : des schémas de signature post-quantiques dessinés bloc par bloc, avec ce qu’une machine a contrôlé pour chaque bloc.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay, expliqué : accueil" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, expliqué : accueil" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="Principal">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">Commencer ici</span><span class="nav-short">Guide</span></a></li>
+          <li><a href="../schemes/index.html">Schémas</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">Concepts</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">Comment fonctionne Assay</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="Thème sombre"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="Langue">
+    <div class="container">
+      <p class="translation-note">Traduction automatique, pas encore relue par une personne maîtrisant la langue. En cas de doute, l’original fait foi : <a href="../../concepts/syndrome-decoding.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">Langue: </span>Français</summary>
+        <ul><li><a href="../../concepts/syndrome-decoding.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/syndrome-decoding.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../../hi/concepts/syndrome-decoding.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../../es/concepts/syndrome-decoding.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/syndrome-decoding.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../../fr/concepts/syndrome-decoding.html" hreflang="fr" lang="fr" aria-current="true">Français</a></li><li><a href="../../pt/concepts/syndrome-decoding.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol><symbol id="i-sum" viewBox="0 0 24 24"><path d="M17.5 6V4.5h-11L13 12l-6.5 7.5h11V18"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Fil d’Ariane"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">Concepts</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">Décodage par syndrome</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">Un concept de la cryptographie post-quantique</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-grid"/></svg></span> Décodage par syndrome</h1>
+        <p class="lede">Trouver un vecteur ayant peu d’entrées non nulles à partir d’une matrice et du produit des deux. Sa variante régulière place exactement une entrée non nulle dans chaque bloc, et n’est pas plus facile, à un facteur calculé près.</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="Niveau de lecture">
+            <span class="reading-level-label">Lecture</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">Simple</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">Précise</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="Sur cette page"><ul><li><a href="#problem">1 Le problème</a></li><li><a href="#regular">2 Une entrée non nulle par bloc</a></li><li><a href="#used-by">Dans les schémas</a></li><li><a href="#limits">Limites</a></li><li><a href="#provenance">Sources</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="problem" aria-labelledby="problem-title">
+          <h2 class="section-title" id="problem-title"><span class="step-n">1</span> Le problème</h2>
+          <p class="section-lead">Calculer le syndrome <span class="math">y = H x</span> est un produit par une matrice ; trouver un <span class="math">x</span> de poids <span class="math">w</span> à partir de <span class="math">H</span> et <span class="math">y</span> est le problème.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="problem-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="250" viewBox="0 0 280 250" role="img" aria-labelledby="problem-figure-title problem-figure-desc">
+<title id="problem-figure-title">D’un vecteur à son syndrome</title><desc id="problem-figure-desc">Une matrice H à c lignes et n colonnes et un vecteur x ayant exactement w entrées non nulles sont multipliés. Le résultat est le syndrome y, un vecteur de longueur c. H et y sont publics ; x est le secret.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="62" y="16" width="24" height="24"/>
+<text class="dg-item" x="74" y="63" text-anchor="middle">matrice H</text>
+<text class="dg-small" x="74" y="78" text-anchor="middle">c lignes, n colonnes</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="186" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="206" y="34" text-anchor="middle">x</text>
+<text class="dg-item" x="206" y="63" text-anchor="middle">vecteur x</text>
+<text class="dg-small" x="206" y="78" text-anchor="middle">w entrées non nulles</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="103" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-sum" x="22" y="113" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="122" text-anchor="middle">multiplier</text>
+<text class="dg-small" x="156" y="138" text-anchor="middle">y = H x</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 151V165" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="264" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="169" width="40" height="40" rx="8"/><text class="dg-glyph" x="140" y="195" text-anchor="middle">y</text>
+<text class="dg-item" x="140" y="224" text-anchor="middle">syndrome y</text>
+<text class="dg-small" x="140" y="239" text-anchor="middle">longueur c</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Couleurs de cette figure"><li><span class="swatch swatch-secret"></span>secret</li><li><span class="swatch swatch-public"></span>public</li></ul>
+            <figcaption>Dans un sens, c’est un produit par une matrice. Dans l’autre, de <span class="math">H</span> et <span class="math">y</span> à un <span class="math">x</span> de poids <span class="math">w</span>, c’est le problème.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>Une matrice de contrôle <span class="math">H</span> à <span class="math">c</span> lignes et <span class="math">n</span> colonnes sur un corps fini envoie un vecteur <span class="math">x</span> de longueur <span class="math">n</span> sur son <em>syndrome</em> <span class="math">y = H x</span>, un vecteur de longueur <span class="math">c</span>. Dans ce sens, c’est un produit par une matrice. L’autre sens est le problème : étant donné <span class="math">H</span> et <span class="math">y</span>, trouver un <span class="math">x</span> tel que <span class="math">H x = y</span> et ayant exactement <span class="math">w</span> entrées non nulles (poids de Hamming <span class="math">w</span>).</p>
+<p>Sans la condition de poids, l’algèbre linéaire le résout aussitôt. Avec elle, les meilleurs algorithmes connus pour des instances aléatoires prennent un temps exponentiel, et un schéma de signature peut prendre <span class="math">(H, y)</span> comme clé publique et <span class="math">x</span> comme secret.</p></div>
+          <details class="precise" id="problem-precise">
+            <summary>Précisément</summary>
+            <p>Une instance est une matrice <span class="math">H ∈ F<sup>c × n</sup></span> et un syndrome <span class="math">y ∈ F<sup>c</sup></span> ; une solution est <span class="math">x ∈ F<sup>n</sup></span> avec <span class="math">H x = y</span> et de poids de Hamming <span class="math">w</span>. Dans le problème sur lequel repose un schéma, <span class="math">H</span> est tirée d’une distribution, <span class="math">x</span> est uniforme parmi les vecteurs de poids <span class="math">w</span>, et l’instance est <span class="math">(H, H x)</span>.</p>
+<p>La version décisionnelle pour les codes binaires est NP-complète. C’est un énoncé sur le pire cas ; que les instances aléatoires soient difficiles est une hypothèse, pas une conséquence.</p>
+            <p class="provenance">Source : <a href="https://doi.org/10.1109/TIT.1978.1055873" rel="noopener noreferrer">Berlekamp, McEliece and van Tilborg, 1978</a> pour la NP-complétude du problème de décision</p>
+          </details>
+          <p class="provenance review">Pas encore relu.</p></div></div>
+          <div class="in-assay">
+            <h3>Ce qu’Assay démontre ou contrôle à ce sujet</h3>
+            <p class="provenance">Aucun résultat d’Assay n’est encore cité pour cette section.</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="regular" aria-labelledby="regular-title">
+          <h2 class="section-title" id="regular-title"><span class="step-n">2</span> Une entrée non nulle par bloc</h2>
+          <p class="section-lead">Dans la variante régulière, le vecteur a exactement une entrée non nulle dans chacun de ses <span class="math">w</span> blocs de <span class="math">m</span> positions.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="regular-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-bits" width="279" height="122" viewBox="0 0 279 122" role="img" aria-labelledby="regular-figure-title regular-figure-desc">
+<title id="regular-figure-title">Un vecteur régulier : une entrée non nulle par bloc</title><desc id="regular-figure-desc">Un vecteur de douze positions découpé en trois blocs de quatre positions consécutives. Chaque bloc a exactement une entrée non nulle : la deuxième position du premier bloc, la quatrième du deuxième et la première du troisième.</desc>
+<g class="dg-node"><rect class="dg-box dg-secret dg-thick" x="16" y="16" width="80" height="64" rx="3"/>
+<text class="dg-step dg-secret-text" x="56" y="36" text-anchor="middle">bloc 1</text>
+<text class="dg-mono" x="56" y="54" text-anchor="middle">0 1 0 0</text>
+<text class="dg-small" x="56" y="72" text-anchor="middle">m = 4</text>
+</g>
+<text class="dg-small" x="16" y="98" text-anchor="middle">0</text>
+<g class="dg-node"><rect class="dg-box dg-secret dg-thick" x="96" y="16" width="80" height="64" rx="3"/>
+<text class="dg-step dg-secret-text" x="136" y="36" text-anchor="middle">bloc 2</text>
+<text class="dg-mono" x="136" y="54" text-anchor="middle">0 0 0 1</text>
+<text class="dg-small" x="136" y="72" text-anchor="middle">m = 4</text>
+</g>
+<text class="dg-small" x="96" y="98" text-anchor="middle">4</text>
+<g class="dg-node"><rect class="dg-box dg-secret dg-thick" x="176" y="16" width="80" height="64" rx="3"/>
+<text class="dg-step dg-secret-text" x="216" y="36" text-anchor="middle">bloc 3</text>
+<text class="dg-mono" x="216" y="54" text-anchor="middle">1 0 0 0</text>
+<text class="dg-small" x="216" y="72" text-anchor="middle">m = 4</text>
+</g>
+<text class="dg-small" x="176" y="98" text-anchor="middle">8</text>
+<text class="dg-small" x="256" y="98" text-anchor="middle">12</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Couleurs de cette figure"><li><span class="swatch swatch-secret"></span>secret</li></ul>
+            <figcaption>Un vecteur régulier avec <span class="math">w = 3</span> et <span class="math">m = 4</span>. Sur les 220 façons de placer trois entrées non nulles dans douze positions, 64 sont régulières.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>Dans la variante <em>régulière</em>, les <span class="math">n = w m</span> positions sont découpées en <span class="math">w</span> blocs de <span class="math">m</span> positions consécutives, et <span class="math">x</span> doit avoir exactement une entrée non nulle dans chaque bloc. Un vecteur régulier est de poids <span class="math">w</span>, donc une solution régulière est aussi une solution du problème ordinaire.</p>
+<p>Dans l’autre sens, il faut un mélange. Étant donné une instance ordinaire, on permute les colonnes de <span class="math">H</span> au hasard et on la confie à un algorithme qui résout le problème régulier ; le secret est permuté avec elles.</p>
+<p>Sur les <span class="math">C(w m, w)</span> façons (le coefficient binomial) de placer <span class="math">w</span> entrées non nulles, <span class="math">m<sup>w</sup></span> sont régulières ; le secret mélangé est donc régulier avec probabilité <span class="math">m<sup>w</sup> / C(w m, w)</span>. Avec <span class="math">w = 3</span> et <span class="math">m = 4</span>, cela fait <span class="math">64 / 220</span>, un peu moins de 30 %. Quand il est régulier, la réponse de l’algorithme, permutée en sens inverse, résout l’instance d’origine.</p></div>
+          <details class="precise" id="regular-precise">
+            <summary>Précisément</summary>
+            <p>Un support de taille <span class="math">w</span> dans <span class="math">w m</span> positions est régulier quand il rencontre chaque bloc une fois ; il y en a <span class="math">m<sup>w</sup></span>. Pour une distribution de <span class="math">H</span> invariante par permutation des colonnes (une <span class="math">H</span> uniforme, par exemple), la réduction qui permute les colonnes au hasard, lance un algorithme pour SD régulier et permute sa réponse en sens inverse résout SD avec une probabilité d’au moins <span class="math">m<sup>w</sup> / C(w m, w)</span> fois la probabilité de succès de l’algorithme sur SD régulier. SD régulier n’est donc pas plus facile que SD, au facteur <span class="math">C(w m, w) / m<sup>w</sup></span> près, avec le même nombre d’équations de parité des deux côtés.</p>
+<p>Le décodage par syndrome régulier est énoncé, avec sa NP-complétude pour les codes binaires, dans la référence qui l’a introduit.</p>
+            <p class="provenance">Source : <a href="https://doi.org/10.1007/11554868_6" rel="noopener noreferrer">Augot, Finiasz and Sendrier, 2005</a> §2.2 (définition 1, mots réguliers), §3.1 et annexe A (le problème et sa NP-complétude)</p>
+          </details>
+          <p class="provenance review">Pas encore relu.</p></div></div>
+          <div class="in-assay">
+            <h3>Ce qu’Assay démontre ou contrôle à ce sujet</h3>
+            <ul class="claims"><li data-claim="assay:sd-to-rsd"><span class="status status-proved">Démontré</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Problem/SyndromeDecoding.lean#L191" rel="noopener noreferrer">Assay.sdReduction_bound</a></span> <span class="decl-module">(<code>Assay/Problem/SyndromeDecoding.lean</code>)</span><br>Pour une distribution de matrices invariante par permutation des colonnes, SD se réduit à SD régulier, avec une perte d’un facteur C(w m, w) / m^w.</div></li><li data-claim="assay:sd-systematic"><span class="status status-proved">Démontré</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Problem/Systematic.lean#L353" rel="noopener noreferrer">Assay.sdReduction_systematic_bound</a></span> <span class="decl-module">(<code>Assay/Problem/Systematic.lean</code>)</span><br>SD avec une matrice uniforme se réduit à SD régulier avec une matrice systématique, avec une perte supplémentaire de 1 / p, p étant la probabilité qu’une matrice carrée uniforme soit inversible.</div></li><li data-claim="assay:sd-truncation"><span class="status status-proved">Démontré</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Problem/Truncation.lean#L338" rel="noopener noreferrer">Assay.truncReduction_bound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Problem/Truncation.lean#L113" rel="noopener noreferrer">Assay.truncReduction_planted_bound</a></span> <span class="decl-module">(<code>Assay/Problem/Truncation.lean</code>)</span><br>La réduction du théorème 5.1 de la spécification de SDitH, qui abandonne des équations de parité, avec un terme additif de collision à la place de son facteur heuristique ; sans contenu quand le succès sur RSD est inférieur à ce terme.<br><span class="table-status">Tableau d’Assay : Démontré ; sans contenu quand le succès sur RSD est inférieur au terme de collision</span></div></li></ul>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">Où les schémas l’utilisent</h2>
+          <ul>
+            <li><a href="../../schemes/sdith.html#sd" hreflang="en">SDitH : Décodage par syndrome</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">Ce que cette page n’affirme pas</h2><div class="callout callout-warn"><p>Assay ne suppose aucun problème difficile. Ses réductions bornent le succès d’un algorithme pour un problème par le succès d’un algorithme pour un autre ; un énoncé de sécurité bâti sur elles suppose donc toujours le décodage par syndrome difficile pour la distribution du schéma. La NP-complétude est un résultat dans le pire cas et n’indique jamais que des instances aléatoires sont difficiles.</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">D’où vient cette page</h2>
+          <dl>
+            <dt>Sources</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://doi.org/10.1109/TIT.1978.1055873" rel="noopener noreferrer">On the Inherent Intractability of Certain Coding Problems (IEEE Transactions on Information Theory 24(3), 384–386)</a>, 1978</li><li><a href="https://doi.org/10.1007/11554868_6" rel="noopener noreferrer">A Family of Fast Syndrome Based Cryptographic Hash Functions (Mycrypt 2005)</a>, 2005</li></ul></dd>
+            <dt>Rédaction</dt><dd>Responsables du site Assay (première version, à relire)</dd>
+            <dt>Relecture</dt><dd>0 sections rédigées sur 2</dd>
+            <dt>Contenu</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/syndrome-decoding.json" rel="noopener noreferrer"><code>content/concepts/syndrome-decoding.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>La cryptographie post-quantique et les schémas de signature numérique, expliqués simplement, en mots clairs et en images, pour les débutants comme pour les experts. Un complément à <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, des spécifications cryptographiques de référence contrôlées par machine en Lean 4. Les résultats d’Assay sont cités avec leur déclaration et leur statut au commit <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> d’Assay, uniquement à partir de sources publiées.</p>
+      <p>Ni scripts, ni polices, ni données provenant d’autres sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Code source</a> sous licence GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

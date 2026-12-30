@@ -32,9 +32,9 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=ee66f63f9d7b">
+  <link rel="stylesheet" href="../css/assay.css?v=bd741fcae107">
   <script src="../js/theme.js?v=a7065eeb4abd"></script>
-  <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
+  <script type="module" src="../js/app.js?v=fa8081411914"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -257,11 +257,11 @@
             <p>证明者作出承诺，验证者随机提问，证明者回答。知道秘密的证明者能回答任何问题；不知道秘密的证明者会以一个已知的概率被识破。</p>
           </div>
         </div>
-        <p>签名时没有验证者来提问。取而代之的是，把承诺和消息一起取哈希来算出问题，因此签名者无法自行选择问题。这一步称为 <a href="../concepts/fiat-shamir.html" hreflang="en">Fiat–Shamir 变换</a>，正是它把签名与消息绑定在一起。</p>
+        <p>签名时没有验证者来提问。取而代之的是，把承诺和消息一起取哈希来算出问题，因此签名者无法自行选择问题。这一步称为 <a href="concepts/fiat-shamir.html">Fiat–Shamir 变换</a>，正是它把签名与消息绑定在一起。</p>
         <ul>
           <li><strong>知识证明。</strong>签名者证明自己知道私钥，而不把它展示出来：签名者作出承诺，哈希提问，签名者回答。<a href="../schemes/sdith.html" hreflang="en">SDitH</a> 和 <a href="../schemes/faest.html" hreflang="en">FAEST</a> 就是这样工作的。</li>
-          <li><strong>基于哈希的签名。</strong>公钥是用哈希对一大批秘密作出的承诺。消息的哈希决定揭示其中哪些秘密。<a href="../schemes/slh-dsa.html" hreflang="en">SLH-DSA</a> 和 <a href="../schemes/lms.html" hreflang="en">LMS</a> 就是这样工作的，它们由<a href="../concepts/hash-chains.html" hreflang="en">哈希链</a>和 <a href="../concepts/merkle-trees.html" hreflang="en">Merkle 树</a>构成。</li>
-          <li><strong>陷门签名。</strong>另一种成分是<em>陷门</em>：任何人都能检查、但只有构造者才能求解的方程。消息的哈希决定要达到哪些值，方程的一个解就是签名。<a href="../schemes/uov.html" hreflang="en">UOV</a> 和 <a href="../schemes/mayo.html" hreflang="en">MAYO</a> 就是这样工作的，它们由<a href="../concepts/oil-and-vinegar.html" hreflang="en">油与醋</a>构成。</li>
+          <li><strong>基于哈希的签名。</strong>公钥是用哈希对一大批秘密作出的承诺。消息的哈希决定揭示其中哪些秘密。<a href="../schemes/slh-dsa.html" hreflang="en">SLH-DSA</a> 和 <a href="../schemes/lms.html" hreflang="en">LMS</a> 就是这样工作的，它们由<a href="concepts/hash-chains.html">哈希链</a>和 <a href="concepts/merkle-trees.html">Merkle 树</a>构成。</li>
+          <li><strong>陷门签名。</strong>另一种成分是<em>陷门</em>：任何人都能检查、但只有构造者才能求解的方程。消息的哈希决定要达到哪些值，方程的一个解就是签名。<a href="../schemes/uov.html" hreflang="en">UOV</a> 和 <a href="../schemes/mayo.html" hreflang="en">MAYO</a> 就是这样工作的，它们由<a href="concepts/oil-and-vinegar.html">油与醋</a>构成。</li>
         </ul>
       </section>
 

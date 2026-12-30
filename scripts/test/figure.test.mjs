@@ -29,8 +29,12 @@ test('figures are checked before they are drawn', () => {
 });
 
 test('figure text is escaped', () => {
-  const svg = renderFigure({ ...ok, title: '</title><script>x</script>', nodes: [{ ...ok.nodes[0], title: '<b>' }, ok.nodes[1]] }, 'f');
-  assert.doesNotMatch(svg, /<script>|<b>/);
+  const draw = (title, box) => renderFigure({ ...ok, title, nodes: [{ ...ok.nodes[0], title: box }, ok.nodes[1]] }, 'f');
+  const svg = draw('</title><SCRIPT src="x">x</script >', '<b>');
+  assert.ok(svg.includes('&lt;/title&gt;&lt;SCRIPT src=&quot;x&quot;&gt;x&lt;/script &gt;') && svg.includes('&lt;b&gt;'));
+  // No tag of any spelling gets through: the markup has as many as with plain words.
+  const tags = (text) => text.split('<').length;
+  assert.equal(tags(svg), tags(draw('Title', 'b')));
 });
 
 /* The computed types: each gallery example passes, each type refuses what it

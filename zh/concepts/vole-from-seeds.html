@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>图解后量子密码学中的 VOLE in the head — Assay</title>
+  <meta name="description" content="VOLE in the head 让后量子签名方案用一棵树的叶子种子对自己的秘密作出承诺。用图画讲解其中的密码学。">
+  <link rel="canonical" href="https://assay-it.org/zh/concepts/vole-from-seeds.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/vole-from-seeds.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/vole-from-seeds.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/vole-from-seeds.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/vole-from-seeds.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/vole-from-seeds.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/vole-from-seeds.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/vole-from-seeds.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/vole-from-seeds.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="Assay 图解">
+  <meta property="og:title" content="图解后量子密码学中的 VOLE in the head — Assay">
+  <meta property="og:description" content="VOLE in the head 让后量子签名方案用一棵树的叶子种子对自己的秘密作出承诺。用图画讲解其中的密码学。">
+  <meta property="og:url" content="https://assay-it.org/zh/concepts/vole-from-seeds.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay 图解：逐个构件画出后量子签名方案，并说明每个构件有哪些内容经过机器检查。">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay 图解：首页" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay 图解：首页" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">从这里开始</span><span class="nav-short">入门</span></a></li>
+          <li><a href="../schemes/index.html">签名方案</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">概念</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">Assay 如何工作</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="深色主题"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="语言">
+    <div class="container">
+      <p class="translation-note">机器翻译，尚未经通晓该语言的人审校。如有疑问，请以原文为准： <a href="../../concepts/vole-from-seeds.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">语言: </span>简体中文</summary>
+        <ul><li><a href="../../concepts/vole-from-seeds.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/vole-from-seeds.html" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">简体中文</a></li><li><a href="../../hi/concepts/vole-from-seeds.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../../es/concepts/vole-from-seeds.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/vole-from-seeds.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../../fr/concepts/vole-from-seeds.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/vole-from-seeds.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><symbol id="i-equal" viewBox="0 0 24 24"><path d="M6 9.5h12M6 14.5h12"/></symbol><symbol id="i-seed" viewBox="0 0 24 24"><path d="M12 21V11M12 14c-4 0-6-2.5-6-6 4 0 6 2.5 6 6zM12 11c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6z"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">概念</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">由种子得到 VOLE</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">后量子密码学中的一个概念</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-seed"/></svg></span> 由种子得到 VOLE</h1>
+        <p class="lede">VOLE-in-the-head 的签名者用一棵树的叶子种子对自己的秘密作出承诺。除一个种子外全部打开，就把密钥交给了验证者；这些密钥把证明者的值绑定到一个证明者在承诺时不可能知道的密钥上。</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="阅读层次">
+            <span class="reading-level-label">阅读方式</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">通俗</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">精确</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="本页内容"><ul><li><a href="#rows">1 除一个之外的所有种子</a></li><li><a href="#correlation">2 证明者无法知道的密钥</a></li><li><a href="#used-by">在各方案中</a></li><li><a href="#limits">局限</a></li><li><a href="#provenance">资料来源</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="rows" aria-labelledby="rows-title">
+          <h2 class="section-title" id="rows-title"><span class="step-n">1</span> 除一个之外的所有种子</h2>
+          <p class="section-lead">验证者持有除一片叶子之外的所有叶子的串，把它们加起来就得到证明者的各行；恰在隐藏叶子的标号为 1 之处，平移了 <span class="math">u</span>。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="rows-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="233" height="204" viewBox="0 0 233 204" role="img" aria-labelledby="rows-figure-title rows-figure-desc">
+<title id="rows-figure-title">四片叶子时，哪些串加入哪个和</title><desc id="rows-figure-desc">四片叶子的标号为 00、01、10 和 11，其中比特 0 是右边的那一位；加号表示某片叶子的串加入某个和。证明者的 u 把四个串全部相加。它的行 v₀ 把比特 0 为一的叶子 01 和 11 相加，行 v₁ 把比特 1 为一的叶子 10 和 11 相加。隐藏的叶子是 10。验证者的 q₀ 把标号在比特 0 处与 10 不同的叶子相加，即 01 和 11：与 v₀ 是同样的串，因为隐藏标号的比特 0 是 0。它的 q₁ 把在比特 1 处与 10 不同的叶子相加，即 00 和 01：这等于 v₁ 加 u，因为隐藏标号的比特 1 是 1。验证者的两个和都没有用到隐藏叶子的串。</desc>
+<rect class="dg-region dg-secret" x="70" y="97" width="148" height="28" rx="4"/>
+<path class="dg-matrix-bracket" d="M73 36H67V156H73M215 36H221V156H215"/>
+<text class="dg-small" x="84" y="28" text-anchor="middle">u</text>
+<text class="dg-small" x="114" y="28" text-anchor="middle">v₀</text>
+<text class="dg-small" x="144" y="28" text-anchor="middle">v₁</text>
+<text class="dg-small" x="174" y="28" text-anchor="middle">q₀</text>
+<text class="dg-small" x="204" y="28" text-anchor="middle">q₁</text>
+<text class="dg-small" x="59" y="56" text-anchor="end">叶子 00</text>
+<text class="dg-small" x="59" y="86" text-anchor="end">叶子 01</text>
+<text class="dg-small" x="59" y="116" text-anchor="end">叶子 10</text>
+<text class="dg-small" x="59" y="146" text-anchor="end">叶子 11</text>
+<text class="dg-mono dg-cell" x="84" y="56" text-anchor="middle">+</text>
+<text class="dg-mono dg-cell" x="204" y="56" text-anchor="middle">+</text>
+<text class="dg-mono dg-cell" x="84" y="86" text-anchor="middle">+</text>
+<text class="dg-mono dg-cell" x="114" y="86" text-anchor="middle">+</text>
+<text class="dg-mono dg-cell" x="174" y="86" text-anchor="middle">+</text>
+<text class="dg-mono dg-cell" x="204" y="86" text-anchor="middle">+</text>
+<text class="dg-mono dg-cell" x="84" y="116" text-anchor="middle">+</text>
+<text class="dg-mono dg-cell" x="144" y="116" text-anchor="middle">+</text>
+<text class="dg-mono dg-cell" x="84" y="146" text-anchor="middle">+</text>
+<text class="dg-mono dg-cell" x="114" y="146" text-anchor="middle">+</text>
+<text class="dg-mono dg-cell" x="144" y="146" text-anchor="middle">+</text>
+<text class="dg-mono dg-cell" x="174" y="146" text-anchor="middle">+</text>
+<path class="dg-brace" d="M72 164V170H156V164"/>
+<text class="dg-small" x="114" y="186" text-anchor="middle">证明者</text>
+<path class="dg-brace" d="M162 164V170H216V164"/>
+<text class="dg-small" x="189" y="186" text-anchor="middle">验证者</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-secret"></span>秘密</li></ul>
+            <figcaption>四片叶子，其中叶子 10 隐藏。这里 <span class="math">q<sub>0</sub> = v<sub>0</sub></span>，<span class="math">q<sub>1</sub> = v<sub>1</sub> + u</span>，两者都没有用到隐藏叶子的串。</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>证明者从一棵<a href="seed-trees.html">种子树</a>生成 <span class="math">N</span> 个叶子种子，并把每片叶子 <span class="math">x</span> 扩展成一个随机串 <span class="math">r<sub>x</sub></span>。</p>
+<p>每片叶子带有一个互不相同的 <span class="math">κ</span> 比特标号（当有 <span class="math">N = 2<sup>κ</sup></span> 片叶子时，每个标号恰好用一次）。</p>
+<p>串与串逐比特相加，即异或：<span class="math">u</span> 是所有串的和，行 <span class="math">v<sub>j</sub></span> 是叶子标号中比特 <span class="math">j</span> 为一的那些串的和。</p>
+<p>证明者作出承诺之后，Fiat–Shamir 挑战选出一片要保持隐藏的叶子 <span class="math">δ</span>，证明者打开其他所有种子。</p>
+<p>验证者持有除 <span class="math">r<sub>δ</sub></span> 之外的所有串，把标号在比特 <span class="math">j</span> 处与 <span class="math">δ</span> 的标号不同的那些串加起来，记作 <span class="math">q<sub>j</sub></span>。它从来不需要 <span class="math">r<sub>δ</sub></span>，因为 <span class="math">δ</span> 的标号与自身没有不同。</p>
+<p>然而 <span class="math">q<sub>j</sub></span> 要么是 <span class="math">v<sub>j</sub></span>（<span class="math">δ</span> 的标号的比特 <span class="math">j</span> 为 0 时），要么是 <span class="math">v<sub>j</sub> + u</span>（为 1 时）：验证者最终持有证明者的各行，恰在 <span class="math">δ</span> 的标号为 1 之处平移了 <span class="math">u</span>。</p></div>
+          <details class="precise" id="rows-precise">
+            <summary>精确表述</summary>
+            <p>用 <span class="math">b<sub>j</sub>(x)</span> 表示叶子 <span class="math">x</span> 的标号的比特 <span class="math">j</span>，看作整数 0 或 1。对于任意加法群中的串和任意的叶子标号方式，令 <span class="math">u = Σ<sub>x</sub> r<sub>x</sub></span>，<span class="math">v<sub>j</sub> = Σ<sub>x</sub> b<sub>j</sub>(x) · r<sub>x</sub></span>，<span class="math">q<sub>j</sub> = Σ<sub>x</sub> (b<sub>j</sub>(x) − b<sub>j</sub>(δ)) · r<sub>x</sub></span>。则 <span class="math">q<sub>j</sub> = v<sub>j</sub> − b<sub>j</sub>(δ) · u</span>，并且对于除 <span class="math">δ</span> 之外都相同的任意两族串，<span class="math">q<sub>j</sub></span> 是相同的，因为 <span class="math">r<sub>δ</sub></span> 的权为零。对于比特串，有 <span class="math">−1 = 1</span>，<span class="math">q<sub>j</sub></span> 就是标号在比特 <span class="math">j</span> 处与 <span class="math">δ</span> 的标号不同的那些叶子的串之和。</p>
+<p>参考文献在一个域上陈述它：叶子是域元素 <span class="math">x</span>，<span class="math">u = Σ<sub>x</sub> t<sub>x</sub></span>，<span class="math">v = −Σ<sub>x</sub> x · t<sub>x</sub></span>，验证者的值是 <span class="math">q = Σ<sub>x ≠ Δ</sub> (Δ − x) · t<sub>x</sub> = u Δ + v</span>。像下一节那样把 <span class="math">κ</span> 行比特读作 <span class="math">F<sub>2<sup>κ</sup></sub></span> 的一个元素，就把各行的恒等式变成了这个恒等式：两者符号不同，而在特征为二时一致。</p>
+            <p class="provenance">来源：<a href="https://eprint.iacr.org/2023/996" rel="noopener noreferrer">Baum et al., VOLE-in-the-head</a> §3.1，关于种子树；§5.1、图 3 和等式 (2)，关于该恒等式</p>
+          </details>
+          <p class="provenance review">尚未审校。</p></div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <ul class="claims"><li data-claim="assay:vole-from-seeds"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/Convert.lean#L73" rel="noopener noreferrer">Assay.Vole.voleQ_eq</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/Convert.lean#L81" rel="noopener noreferrer">Assay.Vole.voleQ_congr</a></span> <span class="decl-module">(<code>Assay/Vole/Convert.lean</code>)</span><br>验证者由除隐藏叶子之外的所有叶子得到的行是 v − [δ 的比特] · u，并且不依赖于隐藏的叶子。</div></li></ul>
+          </div>
+        </article>
+        <article class="block concept-section" id="correlation" aria-labelledby="correlation-title">
+          <h2 class="section-title" id="correlation-title"><span class="step-n">2</span> 证明者无法知道的密钥</h2>
+          <p class="section-lead">逐列来读，这些行就成为 VOLE 相关 <span class="math">Q<sub>i</sub> = V<sub>i</sub> + u<sub>i</sub> · Δ</span>，其中的密钥 <span class="math">Δ</span> 是证明者在作出承诺时不知道的。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="correlation-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="260" viewBox="0 0 280 260" role="img" aria-labelledby="correlation-figure-title correlation-figure-desc">
+<title id="correlation-figure-title">双方在一个位置上各持有什么</title><desc id="correlation-figure-desc">在位置 i，证明者持有自己的比特 uᵢ 和标签 Vᵢ。验证者持有全局密钥 Δ 和密钥 Qᵢ。这四个值在每个位置上都满足 Qᵢ = Vᵢ + uᵢ · Δ。</desc>
+<rect class="dg-lane" x="10" y="8" width="128" height="244" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">证明者</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="244" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">验证者</text>
+<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="60"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="54" y="44" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="70" text-anchor="middle">uᵢ</text>
+<text class="dg-item" x="74" y="99" text-anchor="middle">它的比特</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="44" width="132" height="60"/>
+<rect class="dg-tile" x="186" y="44" width="40" height="40" rx="8"/><text class="dg-glyph" x="206" y="70" text-anchor="middle">Δ</text>
+<text class="dg-item" x="206" y="99" text-anchor="middle">全局密钥</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="8" y="124" width="132" height="60"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="54" y="124" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="150" text-anchor="middle">Vᵢ</text>
+<text class="dg-item" x="74" y="179" text-anchor="middle">标签</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="124" width="132" height="60"/>
+<rect class="dg-tile" x="186" y="124" width="40" height="40" rx="8"/><text class="dg-glyph" x="206" y="150" text-anchor="middle">Qᵢ</text>
+<text class="dg-item" x="206" y="179" text-anchor="middle">密钥</text>
+</g>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="204" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-equal" x="22" y="214" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="223" text-anchor="middle">Qᵢ = Vᵢ + uᵢ · Δ</text>
+<text class="dg-small" x="156" y="239" text-anchor="middle">在每个位置 i</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-secret"></span>秘密</li><li><span class="swatch swatch-public"></span>公开</li></ul>
+            <figcaption>标签 <span class="math">V<sub>i</sub></span> 在密钥 <span class="math">Δ</span> 下与比特 <span class="math">u<sub>i</sub></span> 相配；换一个比特就需要另一个标签。</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>逐列来读这 <span class="math">κ</span> 行。在位置 <span class="math">i</span>，各行的 <span class="math">κ</span> 个比特组成域 <span class="math">F<sub>2<sup>κ</sup></sub></span> 的一个元素：在证明者一方是<em>标签</em> <span class="math">V<sub>i</sub></span>，在验证者一方是<em>密钥</em> <span class="math">Q<sub>i</sub></span>。</p>
+<p>用同样的方式来读隐藏叶子的标号，就是<em>全局密钥</em> <span class="math">Δ</span>。各行的恒等式变成 VOLE 相关 <span class="math">Q<sub>i</sub> = V<sub>i</sub> + u<sub>i</sub> · Δ</span>（在特征为二的域中，<span class="math">+</span> 和 <span class="math">−</span> 是一回事）。</p>
+<p>这使 <span class="math">V<sub>i</sub></span> 成为在密钥 <span class="math">Δ</span> 下对证明者的比特 <span class="math">u<sub>i</sub></span> 的消息认证码。</p>
+<p>要声称另一个比特 <span class="math">u&#39;<sub>i</sub></span>，证明者就需要一个满足 <span class="math">V&#39;<sub>i</sub> − V<sub>i</sub> = (u&#39;<sub>i</sub> − u<sub>i</sub>) · Δ</span> 的标签 <span class="math">V&#39;<sub>i</sub></span>，也就是说，它在作出承诺时就得知道 <span class="math">Δ</span>。但它并不知道：<span class="math">Δ</span> 是隐藏叶子的标号，由 Fiat–Shamir 挑战根据证明者的承诺选出。</p>
+<p>证明者在打开其他种子时得知 <span class="math">Δ</span>，但那时它所承诺的内容已经固定。验证者持有 <span class="math">Q</span> 和 <span class="math">Δ</span>，用 <a href="quicksilver.html">QuickSilver</a> 检查 <span class="math">u</span> 上的约束。</p></div>
+          <details class="precise" id="correlation-precise">
+            <summary>精确表述</summary>
+            <p>取 <span class="math">F</span> 中的一族元素 <span class="math">β<sub>1</sub>, …, β<sub>κ</sub></span>（在各方案中是 <span class="math">F<sub>2<sup>κ</sup></sub></span> 在 <span class="math">F<sub>2</sub></span> 上的一组基），令 <span class="math">V<sub>i</sub> = Σ<sub>j</sub> v<sub>j</sub>[i] · β<sub>j</sub></span>，<span class="math">Q<sub>i</sub> = Σ<sub>j</sub> q<sub>j</sub>[i] · β<sub>j</sub></span>，<span class="math">Δ = Σ<sub>j</sub> b<sub>j</sub>(δ) · β<sub>j</sub></span>。则在每个位置 <span class="math">i</span> 都有 <span class="math">Q<sub>i</sub> = V<sub>i</sub> − u<sub>i</sub> · Δ</span>，并且密钥 <span class="math">Q<sub>i</sub></span> 不依赖于隐藏叶子处的串。在特征为二时，这就是参考文献中的 <span class="math">Q = V + u Δ</span>，其中 <span class="math">u</span> 在子域 <span class="math">F<sub>2</sub></span> 中。</p>
+            <p class="provenance">来源：<a href="https://eprint.iacr.org/2023/996" rel="noopener noreferrer">Baum et al., VOLE-in-the-head</a> §5.1、图 3 和等式 (2)</p>
+          </details>
+          <p class="provenance review">尚未审校。</p></div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <ul class="claims"><li data-claim="assay:vole-correlation"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/Correlation.lean#L67" rel="noopener noreferrer">Assay.Vole.key_eq</a></span> <span class="decl-module">(<code>Assay/Vole/Correlation.lean</code>)</span><br>通过域的一组基来读，这些行满足 VOLE 相关 Q = V − u · Δ。</div></li><li data-claim="assay:vole-hash"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/Consistency.lean#L84" rel="noopener noreferrer">Assay.Vole.hashTags_key</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/Consistency.lean#L147" rel="noopener noreferrer">Assay.Vole.card_hashBits_eq_le</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/Consistency.lean#L173" rel="noopener noreferrer">Assay.Vole.card_identityHash_eq_zero_le</a></span> <span class="decl-module">(<code>Assay/Vole/Consistency.lean</code>)</span><br>对相关联的值施加线性映射，相关仍然保持（检查是完备的）；而有 m 行的随机矩阵，或随机的系统形矩阵 [I | M]，把一个非零向量映射到给定值（映射到零）的概率至多为 |K|^-m。</div></li></ul>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">哪些方案用到它</h2>
+          <ul>
+            <li><a href="../../schemes/sdith.html#lines" hreflang="en">SDitH：由种子得到直线</a></li>
+            <li><a href="../../schemes/faest.html#to-vole" hreflang="en">FAEST：由种子得到 VOLE</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">本页不作哪些断言</h2><div class="callout callout-warn"><p>Assay 证明了这些恒等式：验证者的密钥可由打开的种子得出，满足 VOLE 相关，并且不依赖于隐藏叶子的串。另外两条性质来自别处。隐藏叶子的种子保持秘密，从而打开的值不透露关于 <span class="math">r<sub>δ</sub></span> 的任何信息，这是种子扩展和承诺的性质。证明者无法针对 <span class="math">Δ</span> 作出调整，这来自协议的顺序：在挑战选出 <span class="math">δ</span> 之前，它的消息已被哈希固定。Assay 关于整个证明的界是在理想 VOLE 模型中陈述的，在该模型中相关是给定的，而不是由种子构造的。</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">本页的来源</h2>
+          <dl>
+            <dt>资料来源</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://eprint.iacr.org/2023/996" rel="noopener noreferrer">Publicly Verifiable Zero-Knowledge and Post-Quantum Signatures From VOLE-in-the-Head (Cryptology ePrint Archive 2023/996, revision of the CRYPTO 2023 paper)</a>, 2023</li></ul></dd>
+            <dt>撰写</dt><dd>Assay 网站维护者（初稿，待审校）</dd>
+            <dt>审校</dt><dd>已撰写的 2 节中有 0 节</dd>
+            <dt>内容文件</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/vole-from-seeds.json" rel="noopener noreferrer"><code>content/concepts/vole-from-seeds.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>用通俗的语言和图画讲解后量子密码学与数字签名方案，适合初学者和专家。 本站是 <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a> 的配套网站；Assay 是用 Lean 4 编写、经机器检查的密码学参考规范。所引用的 Assay 结果均注明其声明，以及在 Assay 提交 <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> 时的状态，且只来自已公开的来源。</p>
+      <p>不使用其他网站的脚本、字体或数据。 <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">源代码</a>以 GNU GPL v3 许可发布。</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>الحقول الثنائية في التشفير، بالصور — Assay</title>
+  <meta name="description" content="تتيح الحقول الثنائية جمع البايتات وضربها وقسمتها: حساب AES ومخططات التوقيع ما بعد الكمومية مثل FAEST وSDitH وUOV وMAYO.">
+  <link rel="canonical" href="https://assay-it.org/ar/concepts/binary-fields.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/binary-fields.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/binary-fields.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/binary-fields.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/binary-fields.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/binary-fields.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/binary-fields.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/binary-fields.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/binary-fields.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:site_name" content="Assay بالشرح المبسّط">
+  <meta property="og:title" content="الحقول الثنائية في التشفير، بالصور — Assay">
+  <meta property="og:description" content="تتيح الحقول الثنائية جمع البايتات وضربها وقسمتها: حساب AES ومخططات التوقيع ما بعد الكمومية مثل FAEST وSDitH وUOV وMAYO.">
+  <meta property="og:url" content="https://assay-it.org/ar/concepts/binary-fields.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay بالشرح المبسّط: مخططات توقيع ما بعد كمومية مرسومة لبنة بلبنة، مع ما تحققت منه الآلة بشأن كل لبنة.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay بالشرح المبسّط: الصفحة الرئيسية" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay بالشرح المبسّط: الصفحة الرئيسية" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="الرئيسي">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">ابدأ من هنا</span><span class="nav-short">البداية</span></a></li>
+          <li><a href="../schemes/index.html">المخططات</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">المفاهيم</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">كيف يعمل Assay</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="المظهر الداكن"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="اللغة">
+    <div class="container">
+      <p class="translation-note">ترجمة آلية لم يراجعها بعد متقن للغة. عند الشك، المرجع هو الأصل: <a href="../../concepts/binary-fields.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">اللغة: </span>العربية</summary>
+        <ul><li><a href="../../concepts/binary-fields.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/binary-fields.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../../hi/concepts/binary-fields.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../../es/concepts/binary-fields.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/binary-fields.html" hreflang="ar" lang="ar" aria-current="true">العربية</a></li><li><a href="../../fr/concepts/binary-fields.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/binary-fields.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-bits" viewBox="0 0 24 24"><path d="M7 4.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M12 4.3v6.4M17 4.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M7 13.3v6.4M12 13.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M17 13.3v6.4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M7.5 12.3l3 3 6-6.3"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol><symbol id="i-xor" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M12 3.5v17M3.5 12h17"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="مسار التصفح"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">المفاهيم</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">الحقول الثنائية</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">مفهوم من التشفير ما بعد الكمومي</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-xor"/></svg></span> الحقول الثنائية</h1>
+        <p class="lede">يمكن جمع البايتات وسلاسل البتات الأطول وضربها بحيث تبقى كل قواعد الحساب المعتاد صحيحة ويمكن القسمة على كل قيمة غير صفرية. يعمل AES في حقل كهذا، وكذلك FAEST وSDitH وUOV وMAYO.</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="مستوى القراءة">
+            <span class="reading-level-label">القراءة</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">مبسّط</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">دقيق</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="في هذه الصفحة"><ul><li><a href="#polynomials">1 البايتات بوصفها كثيرات حدود</a></li><li><a href="#multiply">2 الضرب: ناتج ضرب ثم باقٍ</a></li><li><a href="#moduli">3 لماذا يجب أن يكون المقياس غير قابل للاختزال</a></li><li><a href="#used-by">في المخططات</a></li><li><a href="#provenance">المصادر</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="polynomials" aria-labelledby="polynomials-title">
+          <h2 class="section-title" id="polynomials-title"><span class="step-n">1</span> البايتات بوصفها كثيرات حدود</h2>
+          <p class="section-lead">يُقرأ البايت بوصفه كثير حدود معاملاته الثمانية هي بتاته، وجمع بايتين هو XOR.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="polynomials-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="293" height="140" viewBox="0 0 293 140" role="img" aria-labelledby="polynomials-figure-title polynomials-figure-desc">
+<title id="polynomials-figure-title">بايتان بوصفهما كثيري حدود، ومجموعهما</title><desc id="polynomials-figure-desc">ثلاثة صفوف من ثمانية بتات تحت القوى من x⁷ نزولًا إلى x⁰. بتات البايت 0x57 هي 01010111، وهي معاملات ⁦x⁶ + x⁴ + x² + x + 1⁩. وبتات البايت 0x83 هي 10000011. جمع الصفين عمودًا عمودًا بمقياس 2 يعطي 11010100، أي البايت 0xd4، وهو XOR البايتين.</desc>
+<rect class="dg-region dg-public" x="72" y="97" width="206" height="28" rx="4"/>
+<path class="dg-matrix-bracket" d="M75 36H69V126H75M275 36H281V126H275"/>
+<text class="dg-small" x="84" y="28" text-anchor="middle">x⁷</text>
+<text class="dg-small" x="110" y="28" text-anchor="middle">x⁶</text>
+<text class="dg-small" x="136" y="28" text-anchor="middle">x⁵</text>
+<text class="dg-small" x="162" y="28" text-anchor="middle">x⁴</text>
+<text class="dg-small" x="188" y="28" text-anchor="middle">x³</text>
+<text class="dg-small" x="214" y="28" text-anchor="middle">x²</text>
+<text class="dg-small" x="240" y="28" text-anchor="middle">x</text>
+<text class="dg-small" x="266" y="28" text-anchor="middle">1</text>
+<text class="dg-small" x="61" y="56" text-anchor="end">0x57</text>
+<text class="dg-small" x="61" y="86" text-anchor="end">0x83</text>
+<text class="dg-small" x="61" y="116" text-anchor="end">المجموع</text>
+<text class="dg-mono dg-cell" x="84" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="110" y="56" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="136" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="162" y="56" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="188" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="214" y="56" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="240" y="56" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="266" y="56" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="84" y="86" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="110" y="86" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="136" y="86" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="162" y="86" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="188" y="86" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="214" y="86" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="240" y="86" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="266" y="86" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="84" y="116" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="110" y="116" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="136" y="116" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="162" y="116" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="188" y="116" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="214" y="116" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="240" y="116" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="266" y="116" text-anchor="middle">0</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="الألوان في هذا الشكل"><li><span class="swatch swatch-public"></span>علني</li></ul>
+            <figcaption>يُجمع كل عمود على حدة بمقياس 2، فلا يوجد حمل.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>اقرأ البتات الثمانية للبايت بوصفها معاملات كثير حدود: البت <span class="math">i</span> هو معامل <span class="math">x<sup>i</sup></span>، وكل معامل هو 0 أو 1. البايت <code>0x57</code>، وبتاته <code>01010111</code>، هو <span class="math">x<sup>6</sup> + x<sup>4</sup> + x<sup>2</sup> + x + 1</span>.</p>
+<p>تُجمع المعاملات بمقياس 2، ولذلك <span class="math">1 + 1 = 0</span>، وجمع بايتين هو XOR بينهما: لا حمل أبدًا.</p></div>
+          <details class="precise" id="polynomials-precise">
+            <summary>بصياغة دقيقة</summary>
+            <p><span class="math">F<sub>2</sub> = {0, 1}</span> مع الحساب بمقياس 2. العدد الأصغر من <span class="math">2<sup>bits</sup></span> يمثّل كثير الحدود <span class="math">∑ b<sub>i</sub> x<sup>i</sup></span> على <span class="math">F<sub>2</sub></span>، حيث <span class="math">b<sub>i</sub></span> هو بته رقم <span class="math">i</span>؛ ومجموع كثيري حدود كهذين هو كثير الحدود المقابل لناتج XOR بينهما.</p>
+            <p class="provenance">المصدر: <a href="https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.197.pdf" rel="noopener noreferrer">FIPS 197</a> §3.2 و§4.1</p>
+          </details>
+          <p class="provenance review">لم تُراجَع بعد.</p></div></div>
+          <div class="in-assay">
+            <h3>ماذا يبرهن Assay أو يفحص بشأن هذا</h3>
+            <p class="provenance">لم يُستشهد بعد بأي نتيجة من Assay في هذا القسم.</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="multiply" aria-labelledby="multiply-title">
+          <h2 class="section-title" id="multiply-title"><span class="step-n">2</span> الضرب: ناتج ضرب ثم باقٍ</h2>
+          <p class="section-lead">يُضرب البايتان بوصفهما كثيري حدود، ثم يُطوى الناتج ليعود إلى ثمانية بتات بالقاعدة التي يحددها AES.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="multiply-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="411" viewBox="0 0 280 411" role="img" aria-labelledby="multiply-figure-title multiply-figure-desc">
+<title id="multiply-figure-title">ضرب بايتين: ناتج ضرب ثم باقٍ</title><desc id="multiply-figure-desc">يُضرب البايت 0x57، أي كثير الحدود ⁦x⁶ + x⁴ + x² + x + 1⁩، في 0x83، أي كثير الحدود ⁦x⁷ + x + 1⁩، بالإزاحة وXOR: هذا ضرب بلا حمل. الناتج 0x2b79 فيه حدود حتى x¹³ ولا يتسع له بايت واحد. فيُطوى بالقاعدة ⁦x⁸ = x⁴ + x³ + x + 1⁩ حتى تبقى ثمانية بتات: البايت 0xc1.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
+<rect class="dg-tile" x="54" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="34" text-anchor="middle">83</text>
+<text class="dg-item" x="74" y="63" text-anchor="middle">البايت الثاني</text>
+<text class="dg-small" x="74" y="78" text-anchor="middle">x⁷+x+1</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
+<rect class="dg-tile" x="186" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="206" y="34" text-anchor="middle">57</text>
+<text class="dg-item" x="206" y="63" text-anchor="middle">البايت الأول</text>
+<text class="dg-small" x="206" y="78" text-anchor="middle">x⁶+x⁴+x²+x+1</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="103" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-xor" x="22" y="113" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="122" text-anchor="middle">إزاحة وXOR</text>
+<text class="dg-small" x="156" y="138" text-anchor="middle">ضرب بلا حمل</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 151V165" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="264" height="75"/>
+<rect class="dg-tile" x="120" y="169" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="128" y="177" width="24" height="24"/>
+<text class="dg-item" x="140" y="224" text-anchor="middle">0x2b79</text>
+<text class="dg-small" x="140" y="239" text-anchor="middle">حدود حتى x¹³</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 246V260" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="264" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-repeat" x="22" y="274" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="283" text-anchor="middle">الطي من x⁸ نزولًا</text>
+<text class="dg-small" x="156" y="299" text-anchor="middle">x⁸ = x⁴ + x³ + x + 1</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 312V326" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="330" width="264" height="75"/>
+<rect class="dg-tile" x="120" y="330" width="40" height="40" rx="8"/><text class="dg-glyph" x="140" y="356" text-anchor="middle">c1</text>
+<text class="dg-item" x="140" y="385" text-anchor="middle">الناتج</text>
+<text class="dg-small" x="140" y="400" text-anchor="middle">ثمانية بتات مجددًا</text>
+</g>
+</svg>
+            </div>
+            <figcaption>مثال FIPS 197: <span class="math">{57} · {83} = {c1}</span>. تحسبه الصورة أدناه خطوة خطوة.</figcaption>
+          </figure><figure class="interactive" data-figure="binary-field">
+            <p class="readout">صورة تفاعلية: عملية ضرب في ⁦F_2^8⁩، حقل AES، خطوة خطوة. تحتاج إلى JavaScript؛ والنص أدناه يشرح الأمر نفسه.</p>
+          </figure></div><div class="block-text"><div class="plain"><p>لضرب بايتين اضرب كثيري الحدود الخاصين بهما: أزح الأول إلى اليسار مرة لكل بت مضبوط في الثاني، واجمع النسخ بعملية XOR (ضرب بلا حمل).</p>
+<p>قد يصل الناتج إلى <span class="math">x<sup>14</sup></span>، وهذا أكبر من أن يتسع له بايت، ولذلك يُختزل: يحدد AES أن <span class="math">x<sup>8</sup> = x<sup>4</sup> + x<sup>3</sup> + x + 1</span>، فيُطوى الجزء عند <span class="math">x<sup>8</sup></span> وما فوقه إلى الأسفل حتى يتسع الباقي في ثمانية بتات.</p>
+<p>تنفّذ الصورة الأمرين خطوة خطوة، بالطريقة نفسها التي يعمل بها الحساب القابل للتنفيذ في Assay.</p></div>
+          <details class="precise" id="multiply-precise">
+            <summary>بصياغة دقيقة</summary>
+            <p><span class="math">F<sub>2<sup>8</sup></sub> = F<sub>2</sub>[x] / (m)</span> حيث <span class="math">m = x<sup>8</sup> + x<sup>4</sup> + x<sup>3</sup> + x + 1</span>. ناتج الضرب <span class="math">a · b</span> هو <span class="math">(a b) mod m</span>: الضرب بلا حمل ثم الباقي بمقياس <span class="math">m</span>. إذا كُتبت قيمة على الصورة <span class="math">h · x<sup>8</sup> + l</span> حيث <span class="math">l</span> أدنى من <span class="math">x<sup>8</sup></span>، فهي تطابق <span class="math">l + h · (x<sup>4</sup> + x<sup>3</sup> + x + 1)</span>؛ وتكرار ذلك ما دامت في القيمة حدود عند <span class="math">x<sup>8</sup></span> أو فوقه يترك الباقي. مثال FIPS 197: <span class="math">{57} · {83} = {c1}</span>.</p>
+<p>حساب Assay مكتوب على الأعداد الطبيعية من أجل السرعة (<code>Assay.clmul</code> و<code>Assay.BinaryField.reduce</code> و<code>mul</code>)، وقد بُرهن أنه يساوي الجبر: الضرب بلا حمل هو الضرب في <span class="math">F<sub>2</sub>[x]</span>، والاختزال هو الباقي بمقياس كثير الحدود المقياس، والناتج هو الضرب في حلقة القسمة.</p>
+            <p class="provenance">المصدر: <a href="https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.197.pdf" rel="noopener noreferrer">FIPS 197</a> §4.2</p>
+          </details>
+          <p class="provenance review">لم تُراجَع بعد.</p></div></div>
+          <div class="in-assay">
+            <h3>ماذا يبرهن Assay أو يفحص بشأن هذا</h3>
+            <ul class="claims"><li data-claim="assay:binary-field-arith"><span class="status status-proved">مبرهَن</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Algebra.lean#L196" rel="noopener noreferrer">Assay.toPoly_clmul</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Algebra.lean#L341" rel="noopener noreferrer">Assay.BinaryField.toPoly_reduce</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Algebra.lean#L351" rel="noopener noreferrer">Assay.BinaryField.toPoly_mul</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Algebra.lean#L571" rel="noopener noreferrer">Assay.BinaryField.elem_mul</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Algebra.lean#L793" rel="noopener noreferrer">Assay.BinaryField.nonempty_algEquiv_galoisField</a></span> <span class="decl-module">(<code>Assay/BinaryField/Algebra.lean</code>)</span><br>حساب الحقول الثنائية القابل للتنفيذ في Assay هو الجبر نفسه: الضرب بلا حمل هو ضرب كثيرات الحدود على <span class="math">F<sub>2</sub></span>، والاختزال هو الباقي بمقياس كثير الحدود المقياس، والضرب هو الضرب في <span class="math">F<sub>2</sub>[x]</span> بهذا المقياس، ومع مقياس غير قابل للاختزال تكون هذه الحلقة حقل غالوا الذي فيه <span class="math">2<sup>bits</sup></span> عنصرًا.</div></li></ul>
+          </div>
+        </article>
+        <article class="block concept-section" id="moduli" aria-labelledby="moduli-title">
+          <h2 class="section-title" id="moduli-title"><span class="step-n">3</span> لماذا يجب أن يكون المقياس غير قابل للاختزال</h2>
+          <p class="section-lead">لا يكون لكل قيمة غير صفرية معكوس إلا إذا تعذّر تحليل المقياس إلى كثيري حدود أصغر.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="moduli-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="235" viewBox="0 0 280 235" role="img" aria-labelledby="moduli-figure-title moduli-figure-desc">
+<title id="moduli-figure-title">المقياس غير القابل للاختزال يعطي حقلًا</title><desc id="moduli-figure-desc">أربعة أحجام للحقول: 8 بتات، وهو حقل AES، و128 و192 و256 بتًا، وهي الحقول الأكبر التي يعمل فيها FAEST وSDitH. في كل حالة يتعذّر تحليل المقياس إلى كثيري حدود أصغر: فهو غير قابل للاختزال. ولذلك يكون لكل قيمة غير صفرية معكوس.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="66" height="60"/>
+<rect class="dg-tile" x="21" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="41" y="34" text-anchor="middle">256</text>
+<text class="dg-item" x="41" y="63" text-anchor="middle">بتات</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="74" y="8" width="66" height="60"/>
+<rect class="dg-tile" x="87" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="107" y="34" text-anchor="middle">192</text>
+<text class="dg-item" x="107" y="63" text-anchor="middle">بتات</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="66" height="60"/>
+<rect class="dg-tile" x="153" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="173" y="34" text-anchor="middle">128</text>
+<text class="dg-item" x="173" y="63" text-anchor="middle">بتات</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="206" y="8" width="66" height="60"/>
+<rect class="dg-tile" x="219" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="239" y="34" text-anchor="middle">8</text>
+<text class="dg-item" x="239" y="63" text-anchor="middle">بتات</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="88" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-check" x="22" y="98" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">مقياس غير مختزل</text>
+<text class="dg-small" x="156" y="123" text-anchor="middle">لا يقبل التحليل</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="264" height="75"/>
+<rect class="dg-tile" x="120" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="140" y="180" text-anchor="middle">a⁻¹</text>
+<text class="dg-item" x="140" y="209" text-anchor="middle">كل قيمة غير صفرية</text>
+<text class="dg-small" x="140" y="224" text-anchor="middle">لها معكوس</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="الألوان في هذا الشكل"><li><span class="swatch swatch-proof"></span>فحوص</li></ul>
+            <figcaption>أحجام الحقول الأربعة: 8 بتات من أجل AES، و128 و192 و256 بتًا للحقول الأكبر.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>لا يكون لكل بايت غير صفري معكوس (أي بايت ناتج ضربهما 1) إلا إذا تعذّر تحليل المقياس إلى كثيري حدود أصغر، تمامًا كما أن لكل عدد غير صفري معكوسًا بمقياس عدد أولي.</p>
+<p>كثير الحدود <span class="math">x<sup>8</sup> + x<sup>4</sup> + x<sup>3</sup> + x + 1</span> في AES لا يقبل التحليل، وصندوق S-box في AES مبني على إيجاد المعكوس في هذا الحقل.</p>
+<p>يعمل FAEST وSDitH في حقول أكبر من النوع نفسه، حجمها 128 أو 192 أو 256 بتًا، ومقاييسها غير قابلة للاختزال أيضًا. ويستعمل UOV وMAYO كذلك حقلًا أصغر فيه 16 قيمة، كل منها من 4 بتات. وتفحص نواة Lean كل واحد من هذه المقاييس.</p></div>
+          <details class="precise" id="moduli-precise">
+            <summary>بصياغة دقيقة</summary>
+            <p>عندما يكون <span class="math">m</span> غير قابل للاختزال ودرجته <span class="math">bits</span>، يكون <span class="math">F<sub>2</sub>[x] / (m)</span> حقلًا فيه <span class="math">2<sup>bits</sup></span> عنصرًا، وهو حقل غالوا <span class="math">GF(2<sup>bits</sup>)</span>. المقاييس التي يفحصها Assay هي <span class="math">x<sup>4</sup> + x + 1</span>؛ و<span class="math">x<sup>8</sup> + x<sup>4</sup> + x<sup>3</sup> + x + 1</span>؛ و<span class="math">x<sup>128</sup> + x<sup>7</sup> + x<sup>2</sup> + x + 1</span>؛ و<span class="math">x<sup>192</sup> + x<sup>7</sup> + x<sup>2</sup> + x + 1</span>؛ و<span class="math">x<sup>256</sup> + x<sup>10</sup> + x<sup>5</sup> + x<sup>2</sup> + 1</span>، وقد بُرهن أن كلًا منها غير قابل للاختزال باختبار Rabin بشهادات تفحصها النواة.</p>
+            <p class="provenance">المصدر: <a href="https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.197.pdf" rel="noopener noreferrer">FIPS 197</a> §4.2، لمقياس AES والمعكوسات</p>
+          </details>
+          <p class="provenance review">لم تُراجَع بعد.</p></div></div>
+          <div class="in-assay">
+            <h3>ماذا يبرهن Assay أو يفحص بشأن هذا</h3>
+            <ul class="claims"><li data-claim="assay:binary-field-moduli"><span class="status status-proved">مبرهَن</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Moduli.lean#L89" rel="noopener noreferrer">Assay.BinaryField.irreducible_field8</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Moduli.lean#L121" rel="noopener noreferrer">Assay.BinaryField.irreducible_field128</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Moduli.lean#L164" rel="noopener noreferrer">Assay.BinaryField.irreducible_field192</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Moduli.lean#L224" rel="noopener noreferrer">Assay.BinaryField.irreducible_field256</a></span> <span class="decl-module">(<code>Assay/BinaryField/Moduli.lean</code>)</span><br>مقاييس حقل AES وهو ⁦F_{2^8}⁩، والحقول ⁦F_{2^128}⁩ و⁦F_{2^192}⁩ و⁦F_{2^256}⁩ التي يستعملها FAEST وSDitH، غير قابلة للاختزال.</div></li><li data-claim="assay:binary-field-sixteen"><span class="status status-proved">مبرهَن</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Moduli.lean#L58" rel="noopener noreferrer">Assay.BinaryField.irreducible_field4</a></span> <span class="decl-module">(<code>Assay/BinaryField/Moduli.lean</code>)</span><br>المقياس <span class="math">x<sup>4</sup> + x + 1</span> للحقل ذي 16 عنصرًا في UOV وMAYO غير قابل للاختزال على <span class="math">F<sub>2</sub></span>.</div></li><li data-claim="assay:binary-field-arith"><span class="status status-proved">مبرهَن</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Algebra.lean#L196" rel="noopener noreferrer">Assay.toPoly_clmul</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Algebra.lean#L341" rel="noopener noreferrer">Assay.BinaryField.toPoly_reduce</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Algebra.lean#L351" rel="noopener noreferrer">Assay.BinaryField.toPoly_mul</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Algebra.lean#L571" rel="noopener noreferrer">Assay.BinaryField.elem_mul</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Algebra.lean#L793" rel="noopener noreferrer">Assay.BinaryField.nonempty_algEquiv_galoisField</a></span> <span class="decl-module">(<code>Assay/BinaryField/Algebra.lean</code>)</span><br>حساب الحقول الثنائية القابل للتنفيذ في Assay هو الجبر نفسه: الضرب بلا حمل هو ضرب كثيرات الحدود على <span class="math">F<sub>2</sub></span>، والاختزال هو الباقي بمقياس كثير الحدود المقياس، والضرب هو الضرب في <span class="math">F<sub>2</sub>[x]</span> بهذا المقياس، ومع مقياس غير قابل للاختزال تكون هذه الحلقة حقل غالوا الذي فيه <span class="math">2<sup>bits</sup></span> عنصرًا.</div></li></ul>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">أين تستعمله المخططات</h2>
+          <ul>
+            <li><a href="../../schemes/sdith.html#fields" hreflang="en">SDitH: الحقول الثنائية</a></li>
+            <li><a href="../../schemes/faest.html#aes" hreflang="en">FAEST: قيود AES</a></li>
+            <li><a href="../../schemes/faest.html#fields" hreflang="en">FAEST: الحقول الثنائية</a></li>
+            <li><a href="../../schemes/uov.html#field" hreflang="en">UOV: حقول صغيرة</a></li>
+            <li><a href="../../schemes/mayo.html#field" hreflang="en">MAYO: حقل من 16 عنصرًا</a></li>
+          </ul>
+        </section>
+        
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">من أين جاءت هذه الصفحة</h2>
+          <dl>
+            <dt>المصادر</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.197.pdf" rel="noopener noreferrer">Advanced Encryption Standard (AES), FIPS PUB 197</a>، الإصدار of 26 November 2001, 2001-11-26</li></ul></dd>
+            <dt>كتبها</dt><dd>القائمون على موقع Assay (مسودة أولى للمراجعة)</dd>
+            <dt>المراجعة</dt><dd>كُتب 0 من أصل 3 من الأقسام</dd>
+            <dt>المحتوى</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/binary-fields.json" rel="noopener noreferrer"><code>content/concepts/binary-fields.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>التشفير ما بعد الكمومي ومخططات التوقيع الرقمي، بشرح مبسّط ولغة واضحة وصور، للمبتدئين والخبراء. موقع مرافق لـ <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>: مواصفات تشفير مرجعية مفحوصة آليًا بلغة Lean 4. وتُذكر نتائج Assay مع تصريحاتها وحالتها عند الإيداع <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> من Assay، ومن مصادر منشورة فقط.</p>
+      <p>لا نصوص برمجية ولا خطوط ولا بيانات من مواقع أخرى. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">الشيفرة المصدرية</a> برخصة GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

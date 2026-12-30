@@ -2,7 +2,7 @@
    text with no translation shows in English. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { withLanguage, t, plural, listOf, translateContent, translateHtml, languageLinks, checkTranslation, readCatalogue, checkLanguages, needsTranslation } from '../lib/i18n.mjs';
+import { withLanguage, t, plural, listOf, translateContent, translateHtml, languageLinks, checkTranslation, readCatalogue, checkLanguages, needsTranslation, scriptTexts, scriptCatalogue, isolateFormulas } from '../lib/i18n.mjs';
 import { mirrored } from '../lib/figure.mjs';
 
 const ES = { dir: 'es', tag: 'es', hreflang: 'es', og: 'es_ES', name: 'Español', pages: ['index.html', 'schemes/index.html'] };
@@ -91,6 +91,21 @@ test('a translation may not change numbers, code, formulas, links, tags, names o
   bad('A word.', ' ', /empty/);
   bad('A word.', 'Una\u202E palabra.', /invisible/);
   bad('A word.', 'Una "palabra".', /straight double quote/);
+  // A "<" in a formula or a code span opens no tag; a reference is kept.
+  ok('For $h < d$ and $k > 1$, a sum.', 'Para $h < d$ y $k > 1$, una suma.');
+  bad('For $h < d$, a sum.', 'Para $h > d$, una suma.', /formulas/);
+  ok('[rfc] and [fips]', '[rfc] y [fips]');
+  bad('[rfc] for the chains', '[fips] para las cadenas', /references/);
+});
+
+test('a figure\'s module gives its texts as literals, and its language module holds their translations', () => {
+  assert.deepEqual(scriptTexts("say('Key'); sayCount(n, '{n} round', '{n} rounds'); say('Rounds t', { t });", 'x.js'), ['Key', '{n} rounds', 'Rounds t']);
+  assert.throws(() => scriptTexts('say(text)', 'x.js'), /x\.js: .*literal/);
+  const missing = new Set();
+  const js = scriptCatalogue(ES, catalogue(ES, { Key: 'Clave', '{n} rounds': { one: '{n} ronda', other: '{n} rondas' } }), ['{n} rounds', 'Key', 'Key', 'Gone'], missing);
+  const strings = JSON.parse(js.slice(js.indexOf('export default') + 15).replace(/,\n};\n$/, '\n}'));
+  assert.deepEqual(strings, { Key: 'Clave', '{n} rounds': { one: '{n} ronda', other: '{n} rondas' } });
+  assert.deepEqual([...missing], ['Gone']);
 });
 
 test('one text has one translation in a language', () => {
@@ -118,4 +133,12 @@ test('right to left, the parties of a scene start from the right; a tree keeps i
 test('what needs translating is words, not formulas, code or names', () => {
   for (const s of ['$n - k$', '`keygen`', 'SHAKE256', '128', 'https://a.b/c']) assert.equal(needsTranslation(s), false, s);
   for (const s of ['round', 'the $n$ rounds']) assert.equal(needsTranslation(s), true, s);
+});
+
+test('a formula in plain Arabic text keeps its order; words, code and $formulas$ are left alone', () => {
+  const show = (s) => isolateFormulas(s).replace(/\u2066/g, '<').replace(/\u2069/g, '>');
+  assert.equal(show('وهو Q = V − u · Δ.'), 'وهو <Q = V − u · Δ>.');
+  assert.equal(show('العدد 1 / (C(t, w) · n^w). ثم'), 'العدد <1 / (C(t, w) · n^w)>. ثم');
+  assert.equal(show('مصفوفة [I | M]، باحتمال |K|^-m'), 'مصفوفة <[I | M]>، باحتمال <|K|^-m>');
+  for (const same of ['Q = V − u · Δ', 'حيث $a + b$ و`x = 1` عدد', 'بناء VOLE من Fiat–Shamir', 'سطر|XOR']) assert.equal(isolateFormulas(same), same);
 });

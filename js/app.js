@@ -9,10 +9,10 @@ const LEVELS = ['plain', 'precise'];
 /* Interactive figures, by the name in data-figure. A fixed table, so no
    module path is ever built from page content. */
 const FIGURES = {
-  'seed-tree': () => import('./figures/seed-tree.js?v=07a0334f8fae'),
-  'identification-round': () => import('./figures/identification-round.js?v=4cb6b9a10e1f'),
-  'fiat-shamir': () => import('./figures/fiat-shamir.js?v=48835a13b0e3'),
-  'binary-field': () => import('./figures/binary-field.js?v=4fe764389e4c'),
+  'seed-tree': () => import('./figures/seed-tree.js?v=20e5dd94b16d'),
+  'identification-round': () => import('./figures/identification-round.js?v=a36fe2ce6664'),
+  'fiat-shamir': () => import('./figures/fiat-shamir.js?v=ea717a7117ee'),
+  'binary-field': () => import('./figures/binary-field.js?v=74f549d30d81'),
   'kat-record': () => import('./figures/kat-record.js?v=5800357dbee6'),
   'security-level': () => import('./figures/security-level.js?v=7ae9c8d6e4cf'),
 };

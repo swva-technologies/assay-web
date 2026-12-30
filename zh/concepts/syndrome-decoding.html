@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>后量子密码学中的校验子译码 — Assay</title>
+  <meta name="description" content="校验子译码是基于编码的后量子签名方案背后的困难问题：找出一个只有少数非零分量的向量。用图画讲解。">
+  <link rel="canonical" href="https://assay-it.org/zh/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/syndrome-decoding.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="Assay 图解">
+  <meta property="og:title" content="后量子密码学中的校验子译码 — Assay">
+  <meta property="og:description" content="校验子译码是基于编码的后量子签名方案背后的困难问题：找出一个只有少数非零分量的向量。用图画讲解。">
+  <meta property="og:url" content="https://assay-it.org/zh/concepts/syndrome-decoding.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay 图解：逐个构件画出后量子签名方案，并说明每个构件有哪些内容经过机器检查。">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay 图解：首页" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay 图解：首页" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">从这里开始</span><span class="nav-short">入门</span></a></li>
+          <li><a href="../schemes/index.html">签名方案</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">概念</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">Assay 如何工作</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="深色主题"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="语言">
+    <div class="container">
+      <p class="translation-note">机器翻译，尚未经通晓该语言的人审校。如有疑问，请以原文为准： <a href="../../concepts/syndrome-decoding.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">语言: </span>简体中文</summary>
+        <ul><li><a href="../../concepts/syndrome-decoding.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/syndrome-decoding.html" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">简体中文</a></li><li><a href="../../hi/concepts/syndrome-decoding.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../../es/concepts/syndrome-decoding.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/syndrome-decoding.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../../fr/concepts/syndrome-decoding.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/syndrome-decoding.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol><symbol id="i-sum" viewBox="0 0 24 24"><path d="M17.5 6V4.5h-11L13 12l-6.5 7.5h11V18"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">概念</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">校验子译码</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">后量子密码学中的一个概念</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-grid"/></svg></span> 校验子译码</h1>
+        <p class="lede">已知一个矩阵以及它与某向量的乘积，求这个非零元素很少的向量。它的正则变体在每个分块中恰好放一个非零元素；除去一个可以算出的因子之外，它并不更容易。</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="阅读层次">
+            <span class="reading-level-label">阅读方式</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">通俗</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">精确</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="本页内容"><ul><li><a href="#problem">1 问题本身</a></li><li><a href="#regular">2 每块一个非零分量</a></li><li><a href="#used-by">在各方案中</a></li><li><a href="#limits">局限</a></li><li><a href="#provenance">资料来源</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="problem" aria-labelledby="problem-title">
+          <h2 class="section-title" id="problem-title"><span class="step-n">1</span> 问题本身</h2>
+          <p class="section-lead">计算校验子 <span class="math">y = H x</span> 只是一次矩阵乘法；由 <span class="math">H</span> 和 <span class="math">y</span> 找出重量为 <span class="math">w</span> 的 <span class="math">x</span>，才是问题所在。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="problem-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="250" viewBox="0 0 280 250" role="img" aria-labelledby="problem-figure-title problem-figure-desc">
+<title id="problem-figure-title">从向量到它的校验子</title><desc id="problem-figure-desc">把一个 c 行 n 列的矩阵 H 与一个恰有 w 个非零分量的向量 x 相乘。结果是校验子 y，一个长度为 c 的向量。H 和 y 是公开的；x 是秘密。</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="62" y="16" width="24" height="24"/>
+<text class="dg-item" x="74" y="63" text-anchor="middle">矩阵 H</text>
+<text class="dg-small" x="74" y="78" text-anchor="middle">c 行，n 列</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="186" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="206" y="34" text-anchor="middle">x</text>
+<text class="dg-item" x="206" y="63" text-anchor="middle">向量 x</text>
+<text class="dg-small" x="206" y="78" text-anchor="middle">w 个非零分量</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="103" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-sum" x="22" y="113" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="122" text-anchor="middle">相乘</text>
+<text class="dg-small" x="156" y="138" text-anchor="middle">y = H x</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 151V165" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="264" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="169" width="40" height="40" rx="8"/><text class="dg-glyph" x="140" y="195" text-anchor="middle">y</text>
+<text class="dg-item" x="140" y="224" text-anchor="middle">校验子 y</text>
+<text class="dg-small" x="140" y="239" text-anchor="middle">长度 c</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-secret"></span>秘密</li><li><span class="swatch swatch-public"></span>公开</li></ul>
+            <figcaption>正向是一次矩阵乘法。反向，即由 <span class="math">H</span> 和 <span class="math">y</span> 找出重量为 <span class="math">w</span> 的 <span class="math">x</span>，才是问题所在。</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>有限域上一个 <span class="math">c</span> 行 <span class="math">n</span> 列的校验矩阵 <span class="math">H</span> 把长度为 <span class="math">n</span> 的向量 <span class="math">x</span> 映射到它的<em>校验子</em> <span class="math">y = H x</span>，即一个长度为 <span class="math">c</span> 的向量。正向是一次矩阵乘法。反向则是问题所在：给定 <span class="math">H</span> 和 <span class="math">y</span>，找出满足 <span class="math">H x = y</span> 且恰有 <span class="math">w</span> 个非零分量（汉明重量为 <span class="math">w</span>）的 <span class="math">x</span>。</p>
+<p>如果没有重量条件，用线性代数立刻就能求解。有了它，对随机实例来说，已知最好的算法需要指数时间，于是签名方案可以用 <span class="math">(H, y)</span> 作公钥，用 <span class="math">x</span> 作秘密。</p></div>
+          <details class="precise" id="problem-precise">
+            <summary>精确表述</summary>
+            <p>一个实例由矩阵 <span class="math">H ∈ F<sup>c × n</sup></span> 和校验子 <span class="math">y ∈ F<sup>c</sup></span> 组成；解是满足 <span class="math">H x = y</span> 且汉明重量为 <span class="math">w</span> 的 <span class="math">x ∈ F<sup>n</sup></span>。在方案所依赖的问题中，<span class="math">H</span> 从某个分布中抽取，<span class="math">x</span> 在重量为 <span class="math">w</span> 的向量中均匀分布，实例为 <span class="math">(H, H x)</span>。</p>
+<p>二元码的判定版本是 NP 完全的。这是关于最坏情况的陈述；随机实例是困难的，这是一个假设，而不是它的推论。</p>
+            <p class="provenance">来源：<a href="https://doi.org/10.1109/TIT.1978.1055873" rel="noopener noreferrer">Berlekamp, McEliece and van Tilborg, 1978</a>，关于判定问题的 NP 完全性</p>
+          </details>
+          <p class="provenance review">尚未审校。</p></div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <p class="provenance">本节尚未引用 Assay 的任何结果。</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="regular" aria-labelledby="regular-title">
+          <h2 class="section-title" id="regular-title"><span class="step-n">2</span> 每块一个非零分量</h2>
+          <p class="section-lead">在正则变体中，向量分成 <span class="math">w</span> 块，每块 <span class="math">m</span> 个位置，每块中恰有一个非零分量。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="regular-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-bits" width="279" height="122" viewBox="0 0 279 122" role="img" aria-labelledby="regular-figure-title regular-figure-desc">
+<title id="regular-figure-title">正则向量：每块一个非零分量</title><desc id="regular-figure-desc">一个有十二个位置的向量，切成三块，每块四个相邻位置。每块恰有一个非零分量：第一块的第二个位置、第二块的第四个位置和第三块的第一个位置。</desc>
+<g class="dg-node"><rect class="dg-box dg-secret dg-thick" x="16" y="16" width="80" height="64" rx="3"/>
+<text class="dg-step dg-secret-text" x="56" y="36" text-anchor="middle">块 1</text>
+<text class="dg-mono" x="56" y="54" text-anchor="middle">0 1 0 0</text>
+<text class="dg-small" x="56" y="72" text-anchor="middle">m = 4</text>
+</g>
+<text class="dg-small" x="16" y="98" text-anchor="middle">0</text>
+<g class="dg-node"><rect class="dg-box dg-secret dg-thick" x="96" y="16" width="80" height="64" rx="3"/>
+<text class="dg-step dg-secret-text" x="136" y="36" text-anchor="middle">块 2</text>
+<text class="dg-mono" x="136" y="54" text-anchor="middle">0 0 0 1</text>
+<text class="dg-small" x="136" y="72" text-anchor="middle">m = 4</text>
+</g>
+<text class="dg-small" x="96" y="98" text-anchor="middle">4</text>
+<g class="dg-node"><rect class="dg-box dg-secret dg-thick" x="176" y="16" width="80" height="64" rx="3"/>
+<text class="dg-step dg-secret-text" x="216" y="36" text-anchor="middle">块 3</text>
+<text class="dg-mono" x="216" y="54" text-anchor="middle">1 0 0 0</text>
+<text class="dg-small" x="216" y="72" text-anchor="middle">m = 4</text>
+</g>
+<text class="dg-small" x="176" y="98" text-anchor="middle">8</text>
+<text class="dg-small" x="256" y="98" text-anchor="middle">12</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-secret"></span>秘密</li></ul>
+            <figcaption><span class="math">w = 3</span>、<span class="math">m = 4</span> 的正则向量。在十二个位置中放置三个非零分量共有 220 种方式，其中 64 种是正则的。</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>在<em>正则</em>变体中，<span class="math">n = w m</span> 个位置切成 <span class="math">w</span> 块，每块 <span class="math">m</span> 个相邻位置，<span class="math">x</span> 在每块中必须恰有一个非零分量。正则向量的重量为 <span class="math">w</span>，所以正则解也是普通问题的解。</p>
+<p>反过来则需要打乱。给定一个普通实例，随机置换 <span class="math">H</span> 的各列，再把它交给正则问题的求解器；秘密也随着各列一起被置换。</p>
+<p>放置 <span class="math">w</span> 个非零分量共有 <span class="math">C(w m, w)</span> 种方式（二项式系数），其中 <span class="math">m<sup>w</sup></span> 种是正则的，所以打乱后的秘密是正则的概率为 <span class="math">m<sup>w</sup> / C(w m, w)</span>。当 <span class="math">w = 3</span>、<span class="math">m = 4</span> 时，它等于 <span class="math">64 / 220</span>，略低于 30%。当它是正则的时候，把求解器的答案置换回去，就解出了原来的实例。</p></div>
+          <details class="precise" id="regular-precise">
+            <summary>精确表述</summary>
+            <p><span class="math">w m</span> 个位置中大小为 <span class="math">w</span> 的支撑集，如果与每块恰好相交一次，就是正则的；这样的支撑集有 <span class="math">m<sup>w</sup></span> 个。对于在列置换下不变的 <span class="math">H</span> 的分布（例如均匀的 <span class="math">H</span>），该归约随机置换各列，运行正则 SD 的求解器，再把答案置换回去；它解出 SD 的概率至少是 <span class="math">m<sup>w</sup> / C(w m, w)</span> 乘以求解器在正则 SD 上的成功概率。所以，除了因子 <span class="math">C(w m, w) / m<sup>w</sup></span> 之外，正则 SD 不比 SD 容易，且两边的校验方程个数相同。</p>
+<p>正则校验子译码及其在二元码情形下的 NP 完全性，由首次提出它的文献给出。</p>
+            <p class="provenance">来源：<a href="https://doi.org/10.1007/11554868_6" rel="noopener noreferrer">Augot, Finiasz and Sendrier, 2005</a> §2.2（定义 1，正则字）、§3.1 和附录 A（该问题及其 NP 完全性）</p>
+          </details>
+          <p class="provenance review">尚未审校。</p></div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <ul class="claims"><li data-claim="assay:sd-to-rsd"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Problem/SyndromeDecoding.lean#L191" rel="noopener noreferrer">Assay.sdReduction_bound</a></span> <span class="decl-module">(<code>Assay/Problem/SyndromeDecoding.lean</code>)</span><br>对于在列置换下不变的矩阵分布，SD 归约到正则 SD，损失因子为 C(w m, w) / m^w。</div></li><li data-claim="assay:sd-systematic"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Problem/Systematic.lean#L353" rel="noopener noreferrer">Assay.sdReduction_systematic_bound</a></span> <span class="decl-module">(<code>Assay/Problem/Systematic.lean</code>)</span><br>使用均匀矩阵的 SD 归约到使用系统形矩阵的正则 SD，另外还损失 1 / p，其中 p 是均匀随机方阵可逆的概率。</div></li><li data-claim="assay:sd-truncation"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Problem/Truncation.lean#L338" rel="noopener noreferrer">Assay.truncReduction_bound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Problem/Truncation.lean#L113" rel="noopener noreferrer">Assay.truncReduction_planted_bound</a></span> <span class="decl-module">(<code>Assay/Problem/Truncation.lean</code>)</span><br>SDitH 规范中定理 5.1 的归约，它丢弃一些校验方程，并以一个相加的碰撞项代替其中的启发式因子；当 RSD 的成功概率低于该项时，结论没有内容。<br><span class="table-status">Assay 的表格：已证明；当 RSD 的成功概率低于碰撞项时，结论没有内容</span></div></li></ul>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">哪些方案用到它</h2>
+          <ul>
+            <li><a href="../../schemes/sdith.html#sd" hreflang="en">SDitH：校验子译码</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">本页不作哪些断言</h2><div class="callout callout-warn"><p>Assay 不假设任何问题是困难的。它的归约用一个问题的求解器的成功概率来约束另一个问题的求解器的成功概率，因此建立在它们之上的安全性陈述仍然要假设校验子译码对方案所用的分布是困难的。NP 完全性是最坏情况的结果，绝不能作为随机实例困难的证据。</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">本页的来源</h2>
+          <dl>
+            <dt>资料来源</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://doi.org/10.1109/TIT.1978.1055873" rel="noopener noreferrer">On the Inherent Intractability of Certain Coding Problems (IEEE Transactions on Information Theory 24(3), 384–386)</a>, 1978</li><li><a href="https://doi.org/10.1007/11554868_6" rel="noopener noreferrer">A Family of Fast Syndrome Based Cryptographic Hash Functions (Mycrypt 2005)</a>, 2005</li></ul></dd>
+            <dt>撰写</dt><dd>Assay 网站维护者（初稿，待审校）</dd>
+            <dt>审校</dt><dd>已撰写的 2 节中有 0 节</dd>
+            <dt>内容文件</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/syndrome-decoding.json" rel="noopener noreferrer"><code>content/concepts/syndrome-decoding.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>用通俗的语言和图画讲解后量子密码学与数字签名方案，适合初学者和专家。 本站是 <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a> 的配套网站；Assay 是用 Lean 4 编写、经机器检查的密码学参考规范。所引用的 Assay 结果均注明其声明，以及在 Assay 提交 <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> 时的状态，且只来自已公开的来源。</p>
+      <p>不使用其他网站的脚本、字体或数据。 <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">源代码</a>以 GNU GPL v3 许可发布。</p>
+    </div>
+  </footer>
+</body>
+</html>

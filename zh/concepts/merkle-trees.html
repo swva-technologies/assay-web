@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>图解后量子密码学中的 Merkle 树 — Assay</title>
+  <meta name="description" content="Merkle 树把许多值哈希成一个根，一条短路径就能说明某个值在其中。看图了解后量子签名方案如何使用它。">
+  <link rel="canonical" href="https://assay-it.org/zh/concepts/merkle-trees.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/merkle-trees.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/merkle-trees.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/merkle-trees.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/merkle-trees.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/merkle-trees.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/merkle-trees.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/merkle-trees.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/merkle-trees.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="Assay 图解">
+  <meta property="og:title" content="图解后量子密码学中的 Merkle 树 — Assay">
+  <meta property="og:description" content="Merkle 树把许多值哈希成一个根，一条短路径就能说明某个值在其中。看图了解后量子签名方案如何使用它。">
+  <meta property="og:url" content="https://assay-it.org/zh/concepts/merkle-trees.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay 图解：逐个构件画出后量子签名方案，并说明每个构件有哪些内容经过机器检查。">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay 图解：首页" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay 图解：首页" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">从这里开始</span><span class="nav-short">入门</span></a></li>
+          <li><a href="../schemes/index.html">签名方案</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">概念</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">Assay 如何工作</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="深色主题"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="语言">
+    <div class="container">
+      <p class="translation-note">机器翻译，尚未经通晓该语言的人审校。如有疑问，请以原文为准： <a href="../../concepts/merkle-trees.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">语言: </span>简体中文</summary>
+        <ul><li><a href="../../concepts/merkle-trees.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/merkle-trees.html" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">简体中文</a></li><li><a href="../../hi/concepts/merkle-trees.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../../es/concepts/merkle-trees.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/merkle-trees.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../../fr/concepts/merkle-trees.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/merkle-trees.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-document" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol><symbol id="i-stamp" viewBox="0 0 24 24"><path d="M6.5 9.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M8.8 14.1L7.5 21l4.5-2.5 4.5 2.5-1.3-6.9M9.7 9.6l1.7 1.7 3-3.2"/></symbol><symbol id="i-tree" viewBox="0 0 24 24"><path d="M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M5 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M15 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M2.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M7.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M12.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M17.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M10.8 6.6L8.2 10.4M13.2 6.6l2.6 3.8M6.3 13.9L5 17.4M7.7 13.9L9 17.4M16.3 13.9L15 17.4M17.7 13.9l1.3 3.5"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">概念</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">Merkle 树</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">后量子密码学中的一个概念</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-tree"/></svg></span> Merkle 树</h1>
+        <p class="lede">把许多值两两取哈希，直到得到一个根。这个根代表所有的值，而一条短路径就能说明某个值在其中。</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="阅读层次">
+            <span class="reading-level-label">阅读方式</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">通俗</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">精确</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="本页内容"><ul><li><a href="#root">1 许多值共用一个根</a></li><li><a href="#path">2 一条路径说明一个值</a></li><li><a href="#many-time">3 从一次性密钥到长期密钥</a></li><li><a href="#trees-of-trees">4 签署树的树</a></li><li><a href="#used-by">在各方案中</a></li><li><a href="#limits">局限</a></li><li><a href="#provenance">资料来源</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="root" aria-labelledby="root-title">
+          <h2 class="section-title" id="root-title"><span class="step-n">1</span> 许多值共用一个根</h2>
+          <p class="section-lead">每个节点都是它的两个子节点的哈希，所以根取决于每一片叶子。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="root-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-tree" width="280" height="240" viewBox="0 0 280 240" role="img" aria-labelledby="root-figure-title root-figure-desc">
+<title id="root-figure-title">八个值上的一棵树</title><desc id="root-figure-desc">一棵深度为 3 的二叉树。叶子编号为 0 到 7，是八个值的哈希。上面的每个节点都是它的两个子节点的哈希，顶部的根是公开的。</desc>
+<path class="dg-tree-edge" d="M140 38L76 68"/>
+<path class="dg-tree-edge" d="M140 38L204 68"/>
+<path class="dg-tree-edge" d="M76 94L44 124"/>
+<path class="dg-tree-edge" d="M76 94L108 124"/>
+<path class="dg-tree-edge" d="M204 94L172 124"/>
+<path class="dg-tree-edge" d="M204 94L236 124"/>
+<path class="dg-tree-edge" d="M44 150L28 180"/>
+<path class="dg-tree-edge" d="M44 150L60 180"/>
+<path class="dg-tree-edge" d="M108 150L92 180"/>
+<path class="dg-tree-edge" d="M108 150L124 180"/>
+<path class="dg-tree-edge" d="M172 150L156 180"/>
+<path class="dg-tree-edge" d="M172 150L188 180"/>
+<path class="dg-tree-edge" d="M236 150L220 180"/>
+<path class="dg-tree-edge" d="M236 150L252 180"/>
+<g class="dg-node" data-node="1"><rect class="dg-box dg-public dg-thick dg-fill-public" x="128" y="12" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="2"><rect class="dg-box" x="64" y="68" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="3"><rect class="dg-box" x="192" y="68" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="4"><rect class="dg-box" x="32" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="5"><rect class="dg-box" x="96" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="6"><rect class="dg-box" x="160" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="7"><rect class="dg-box" x="224" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="8"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="16" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="9"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="48" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="10"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="80" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="11"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="112" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="12"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="144" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="13"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="176" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="14"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="208" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="15"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="240" y="180" width="24" height="26" rx="5"/>
+</g>
+<text class="dg-small" x="28" y="222" text-anchor="middle">0</text>
+<text class="dg-small" x="60" y="222" text-anchor="middle">1</text>
+<text class="dg-small" x="92" y="222" text-anchor="middle">2</text>
+<text class="dg-small" x="124" y="222" text-anchor="middle">3</text>
+<text class="dg-small" x="156" y="222" text-anchor="middle">4</text>
+<text class="dg-small" x="188" y="222" text-anchor="middle">5</text>
+<text class="dg-small" x="220" y="222" text-anchor="middle">6</text>
+<text class="dg-small" x="252" y="222" text-anchor="middle">7</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-public"></span>公开</li><li><span class="swatch swatch-hash"></span>哈希与随机性</li></ul>
+            <figcaption>公开根就固定了全部八片叶子。</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>对每个值取哈希得到叶子。然后把叶子两两取哈希，再把结果两两取哈希，直到只剩一个值：根。</p>
+<p>只要改动任何一片叶子，根就会改变，除非途中出现两个哈希相同的不同输入。所以谁公开了根，谁就被所有的叶子约束住了。</p></div>
+          <details class="precise" id="root-precise">
+            <summary>精确表述</summary>
+            <p>高度为 <span class="math">h</span> 的树有 <span class="math">2<sup>h</sup></span> 片叶子，叶子之上需要 <span class="math">2<sup>h</sup> − 1</span> 次哈希。如果两组不同的叶子给出同一个根，那么从根往下走，就会有一个节点，在那里哈希相同而输入不同：这就是碰撞。各方案把节点的位置加入每次哈希，使攻击者必须命中指定的某个地方。</p>
+            <p class="provenance">来源：<a href="https://doi.org/10.1007/0-387-34805-0_21" rel="noopener noreferrer">Merkle, 1989</a>; <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §5.3; <a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §6.1</p>
+          </details>
+          <p class="provenance review">尚未审校。</p></div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <p class="provenance">本节尚未引用 Assay 的任何结果。</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="path" aria-labelledby="path-title">
+          <h2 class="section-title" id="path-title"><span class="step-n">2</span> 一条路径说明一个值</h2>
+          <p class="section-lead">每层只需一个邻居，任何人都能从单独一片叶子重新算出根。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="path-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-tree" width="280" height="240" viewBox="0 0 280 240" role="img" aria-labelledby="path-figure-title path-figure-desc">
+<title id="path-figure-title">叶子 2 的路径</title><desc id="path-figure-desc">一棵有八片叶子的树。对叶子 2 来说，路径是叶子 3、叶子 0 和 1 的父节点，以及叶子 4 到 7 的父节点。叶子 2 上方的节点由它们算出，一直到根。</desc>
+<path class="dg-tree-edge" d="M140 38L76 68"/>
+<path class="dg-tree-edge" d="M140 38L204 68"/>
+<path class="dg-tree-edge" d="M76 94L44 124"/>
+<path class="dg-tree-edge" d="M76 94L108 124"/>
+<path class="dg-tree-edge" d="M204 94L172 124"/>
+<path class="dg-tree-edge" d="M204 94L236 124"/>
+<path class="dg-tree-edge" d="M44 150L28 180"/>
+<path class="dg-tree-edge" d="M44 150L60 180"/>
+<path class="dg-tree-edge" d="M108 150L92 180"/>
+<path class="dg-tree-edge" d="M108 150L124 180"/>
+<path class="dg-tree-edge" d="M172 150L156 180"/>
+<path class="dg-tree-edge" d="M172 150L188 180"/>
+<path class="dg-tree-edge" d="M236 150L220 180"/>
+<path class="dg-tree-edge" d="M236 150L252 180"/>
+<g class="dg-node" data-node="1"><rect class="dg-box dg-public dg-thick dg-fill-public" x="128" y="12" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="2"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="64" y="68" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="3"><rect class="dg-box dg-proof dg-thick dg-fill-proof" x="192" y="68" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="4"><rect class="dg-box dg-proof dg-thick dg-fill-proof" x="32" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="5"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="96" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="6"><rect class="dg-box" x="160" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="7"><rect class="dg-box" x="224" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="8"><rect class="dg-box" x="16" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="9"><rect class="dg-box" x="48" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="10"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="80" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="11"><rect class="dg-box dg-proof dg-thick dg-fill-proof" x="112" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="12"><rect class="dg-box" x="144" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="13"><rect class="dg-box" x="176" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="14"><rect class="dg-box" x="208" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="15"><rect class="dg-box" x="240" y="180" width="24" height="26" rx="5"/>
+</g>
+<text class="dg-small" x="28" y="222" text-anchor="middle">0</text>
+<text class="dg-small" x="60" y="222" text-anchor="middle">1</text>
+<text class="dg-small" x="92" y="222" text-anchor="middle">2</text>
+<text class="dg-small" x="124" y="222" text-anchor="middle">3</text>
+<text class="dg-small" x="156" y="222" text-anchor="middle">4</text>
+<text class="dg-small" x="188" y="222" text-anchor="middle">5</text>
+<text class="dg-small" x="220" y="222" text-anchor="middle">6</text>
+<text class="dg-small" x="252" y="222" text-anchor="middle">7</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-public"></span>公开</li><li><span class="swatch swatch-hash"></span>哈希与随机性</li><li><span class="swatch swatch-proof"></span>检查</li></ul>
+            <figcaption>八片叶子只需要三个邻居。验证者自己算出中间的节点。</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>要说明某个值是叶子 2，就列出向上途中每个节点的邻居：先是叶子 3，然后是叶子 0 和 1 上方的节点，再然后是叶子 4 到 7 上方的节点。验证者一路向上取哈希，并把结果与根比较。</p>
+<p>这个列表很短：一千片叶子只需 10 个哈希，一百万片叶子只需 20 个。</p></div>
+          <details class="precise" id="path-precise">
+            <summary>精确表述</summary>
+            <p>在高度 <span class="math">i</span> 处，叶子 <span class="math">q</span> 上方节点的邻居编号为 <span class="math">⌊q/2<sup>i</sup>⌋ ⊕ 1</span>。比特 <span class="math">⌊q/2<sup>i</sup>⌋ mod 2</span> 说明当前值放在左边还是右边。路径共含 <span class="math">h</span> 个值。</p>
+            <p class="provenance">来源：<a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §5.4；<a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §6.2 和 §6.3</p>
+          </details>
+          <p class="provenance review">尚未审校。</p></div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <p class="provenance">本节尚未引用 Assay 的任何结果。</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="many-time" aria-labelledby="many-time-title">
+          <h2 class="section-title" id="many-time-title"><span class="step-n">3</span> 从一次性密钥到长期密钥</h2>
+          <p class="section-lead">在每片叶子下放一把一次性密钥：于是根就成为可用于 <span class="math">2<sup>h</sup></span> 次签名的公钥。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="many-time-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="301" viewBox="0 0 280 301" role="img" aria-labelledby="many-time-figure-title many-time-figure-desc">
+<title id="many-time-figure-title">一棵树下的签名</title><desc id="many-time-figure-desc">一把一次性密钥签署消息。路径说明这把密钥在根之下。根就是公钥。</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="60"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">消息</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="88" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-stamp" x="22" y="98" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">一次性密钥签名</text>
+<text class="dg-small" x="156" y="123" text-anchor="middle">某片叶子的密钥</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="154" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-tree" x="22" y="164" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="173" text-anchor="middle">到根的路径</text>
+<text class="dg-small" x="156" y="189" text-anchor="middle">说明密钥属于此树</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 202V216" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="220" width="264" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="220" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-lock" x="128" y="228" width="24" height="24"/>
+<text class="dg-item" x="140" y="275" text-anchor="middle">公钥</text>
+<text class="dg-small" x="140" y="290" text-anchor="middle">根</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-public"></span>公开</li><li><span class="swatch swatch-proof"></span>检查</li></ul>
+            <figcaption>每片叶子只签名一次。验证者从签名中得到一次性密钥，并凭借路径信任它。</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>单独一把<a href="hash-chains.html">一次性密钥</a>用处不大。在一棵树下，成千上万把一次性密钥共用一把短公钥：签名就是一个一次性签名，加上它那片叶子的路径。</p>
+<p>签名者绝不能把一片叶子用两次。要么像 LMS 那样维护一个计数器；要么像 SLH-DSA 那样，从极多的叶子中随机选一片，使重复很少发生，并在叶子处放置能承受少数几次重复的密钥。</p></div>
+          <details class="precise" id="many-time-precise">
+            <summary>精确表述</summary>
+            <p>有些一次性签名可以让验证者重新算出一次性公钥，这时就不必发送公钥本身：它的哈希就是路径起点处的叶子。构建根需要全部 <span class="math">2<sup>h</sup></span> 把一次性密钥，这正是 <span class="math">h</span> 受到限制的原因。</p>
+            <p class="provenance">来源：<a href="https://doi.org/10.1007/0-387-34805-0_21" rel="noopener noreferrer">Merkle, 1989</a>; <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §5; <a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §6</p>
+          </details>
+          <p class="provenance review">尚未审校。</p></div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <p class="provenance">本节尚未引用 Assay 的任何结果。</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="trees-of-trees" aria-labelledby="trees-of-trees-title">
+          <h2 class="section-title" id="trees-of-trees-title"><span class="step-n">4</span> 签署树的树</h2>
+          <p class="section-lead">一片叶子可以签署另一棵树的根，所以几棵小树就能达到极多的叶子。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="trees-of-trees-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-stack" width="320" height="268" viewBox="0 0 320 268" role="img" aria-labelledby="trees-of-trees-figure-title trees-of-trees-figure-desc">
+<title id="trees-of-trees-figure-title">三层小树</title><desc id="trees-of-trees-figure-desc">三层。最上面的树有公开的根。顶层树的一片叶子签署中间层某棵树的根，那棵树的一片叶子再签署底层某棵树的根，而底层树的叶子签署消息。</desc>
+<path class="dg-arrow" d="M160 64C160 87 160 87 160 106" marker-end="url(#dg-head)"/>
+<path class="dg-arrow" d="M160 158C160 181 160 181 160 200" marker-end="url(#dg-head)"/>
+<g class="dg-node" data-node="top"><rect class="dg-box dg-public dg-thick" x="16" y="16" width="288" height="48" rx="8"/>
+<text class="dg-title dg-public-text" x="160" y="37" text-anchor="middle">顶层树</text>
+<text class="dg-small" x="160" y="55" text-anchor="middle">它的根是公开的</text>
+</g>
+<g class="dg-node" data-node="middle"><rect class="dg-box" x="16" y="110" width="288" height="48" rx="8"/>
+<text class="dg-title" x="160" y="131" text-anchor="middle">一棵中间层的树</text>
+<text class="dg-small" x="160" y="149" text-anchor="middle">根由上层签署</text>
+</g>
+<g class="dg-node" data-node="bottom"><rect class="dg-box" x="16" y="204" width="288" height="48" rx="8"/>
+<text class="dg-title" x="160" y="225" text-anchor="middle">一棵底层的树</text>
+<text class="dg-small" x="160" y="243" text-anchor="middle">根由上层签署</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-public"></span>公开</li></ul>
+            <figcaption>只需要计算通往所用叶子途中的那些树。</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>构建一棵有 <span class="math">2<sup>60</sup></span> 片叶子的树是不可能的。取而代之的是，顶层树的叶子签署其下各树的根，依此类推。签名时，每一层只需存在一棵树。</p>
+<p>这样，签名中每一层都带有一个一次性签名和一条路径，所以层数越多，签名过程越快，而签名越长。</p></div>
+          <details class="precise" id="trees-of-trees-precise">
+            <summary>精确表述</summary>
+            <p>若有 <span class="math">d</span> 层、每层高 <span class="math">h′</span>，则底层共有 <span class="math">2<sup>dh′</sup></span> 片叶子，而一次签名只需要 <span class="math">d</span> 棵各有 <span class="math">2<sup>h′</sup></span> 片叶子的树。HSS 最多有八层，每层有自己的密钥；SLH-DSA 把这种结构称为<em>超树</em>，并从一个秘密种子导出其中所有的树。</p>
+            <p class="provenance">来源：<a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §6; <a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §7</p>
+          </details>
+          <p class="provenance review">尚未审校。</p></div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <p class="provenance">本节尚未引用 Assay 的任何结果。</p>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">哪些方案用到它</h2>
+          <ul>
+            <li><a href="../../schemes/slh-dsa.html#hypertree" hreflang="en">SLH-DSA：超树</a></li>
+            <li><a href="../../schemes/slh-dsa.html#xmss" hreflang="en">SLH-DSA：一棵树</a></li>
+            <li><a href="../../schemes/lms.html#merkle" hreflang="en">LMS：Merkle 树</a></li>
+            <li><a href="../../schemes/lms.html#path" hreflang="en">LMS：认证路径</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">本页不作哪些断言</h2><div class="callout callout-warn"><p>不会出现两个哈希相同的输入，这是关于哈希函数的假设，而不是结果。</p>
+<p>图中的树只是玩具。本站各方案中的树，每棵有 <span class="math">2<sup>3</sup></span> 到 <span class="math">2<sup>25</sup></span> 片叶子。</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">本页的来源</h2>
+          <dl>
+            <dt>资料来源</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://doi.org/10.1007/0-387-34805-0_21" rel="noopener noreferrer">A Certified Digital Signature (CRYPTO ’89)</a>, 1989</li><li><a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">Leighton-Micali Hash-Based Signatures (RFC 8554)</a>, 2019-04</li><li><a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">Stateless Hash-Based Digital Signature Standard (FIPS 205)</a>, 2024-08-13</li></ul></dd>
+            <dt>撰写</dt><dd>Assay 网站维护者（初稿，待审校）</dd>
+            <dt>审校</dt><dd>已撰写的 4 节中有 0 节</dd>
+            <dt>内容文件</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/merkle-trees.json" rel="noopener noreferrer"><code>content/concepts/merkle-trees.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>用通俗的语言和图画讲解后量子密码学与数字签名方案，适合初学者和专家。 本站是 <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a> 的配套网站；Assay 是用 Lean 4 编写、经机器检查的密码学参考规范。所引用的 Assay 结果均注明其声明，以及在 Assay 提交 <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> 时的状态，且只来自已公开的来源。</p>
+      <p>不使用其他网站的脚本、字体或数据。 <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">源代码</a>以 GNU GPL v3 许可发布。</p>
+    </div>
+  </footer>
+</body>
+</html>

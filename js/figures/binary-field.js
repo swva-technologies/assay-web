@@ -4,6 +4,7 @@
    Mounted by js/app.js on <figure data-figure="binary-field">. */
 
 import { h } from '../lib/svg.js?v=207e5c0fa6bc';
+import { say } from '../lib/say.js?v=8de074735063';
 import { AES, clmulSteps, reduceSteps, polynomial, hex, binary } from '../lib/gf2n.js?v=b2e3cff1128e';
 
 const WIDE = 15; // a product of two bytes has degree at most 14
@@ -29,7 +30,7 @@ export function mount(figure) {
   const controls = h('div', { class: 'controls' }, [
     h('label', { for: 'bf-a' }, ['a = 0x', aIn]),
     h('label', { for: 'bf-b' }, ['b = 0x', bIn]),
-    h('p', { id: 'bf-hint', class: 'readout' }, ['Two hexadecimal digits each. FIPS 197’s example is 57 · 83 = c1.']),
+    h('p', { id: 'bf-hint', class: 'readout' }, [say('Two hexadecimal digits each. FIPS 197’s example is 57 · 83 = c1.')]),
   ]);
   const out = h('div', { class: 'figure-scroll' });
   const readout = h('p', { class: 'readout', 'aria-live': 'polite' });
@@ -45,30 +46,30 @@ export function mount(figure) {
     const a = parse(aIn);
     const b = parse(bIn);
     if (a === null || b === null) {
-      readout.replaceChildren('Enter two hexadecimal digits for each byte.');
+      readout.replaceChildren(say('Enter two hexadecimal digits for each byte.'));
       return;
     }
     const { product, rows } = clmulSteps(a, b);
     const { result, steps } = reduceSteps(product, AES);
     const body = [
-      h('tr', { class: 'section' }, [h('th', { colspan: '4', scope: 'colgroup' }, ['Carry-less product: a shifted by each set bit of b, added with XOR'])]),
+      h('tr', { class: 'section' }, [h('th', { colspan: '4', scope: 'colgroup' }, [say('Carry-less product: a shifted by each set bit of b, added with XOR')])]),
       ...rows.map((r) => row(`a · x^${r.bit}`, r.value)),
       ...(rows.length ? [] : [row('(b = 0)', 0)]),
       row('a · b', product, null, 'total'),
-      h('tr', { class: 'section' }, [h('th', { colspan: '4', scope: 'colgroup' }, ['Reduction: x^8 = x^4 + x^3 + x + 1, so fold the part from x^8 up back down'])]),
+      h('tr', { class: 'section' }, [h('th', { colspan: '4', scope: 'colgroup' }, [say('Reduction: x^8 = x^4 + x^3 + x + 1, so fold the part from x^8 up back down')])]),
       ...steps.flatMap((s, i) => [
-        row(`high part ${i + 1}`, s.hi << 8, `${polynomial(s.hi)}, times x^8`),
-        row('folded', s.fold, `(${polynomial(s.hi)}) · (x^4 + x^3 + x + 1)`),
-        row('low part', s.lo),
-        row('sum', s.next, null, 'total'),
+        row(say('high part {n}', { n: i + 1 }), s.hi << 8, say('{polynomial}, times x^8', { polynomial: polynomial(s.hi) })),
+        row(say('folded'), s.fold, `(${polynomial(s.hi)}) · (x^4 + x^3 + x + 1)`),
+        row(say('low part'), s.lo),
+        row(say('sum'), s.next, null, 'total'),
       ]),
-      ...(steps.length ? [] : [h('tr', {}, [h('td', { colspan: '4' }, ['Nothing to fold: the product is already below x^8.'])])]),
+      ...(steps.length ? [] : [h('tr', {}, [h('td', { colspan: '4' }, [say('Nothing to fold: the product is already below x^8.')])])]),
     ];
     out.replaceChildren(h('table', { class: 'bit-table' }, [
-      h('thead', {}, [h('tr', {}, ['Step', 'Bits, x^14 … x^0', 'Hex', 'Polynomial'].map((t) => h('th', { scope: 'col' }, [t])))]),
+      h('thead', {}, [h('tr', {}, [say('Step'), say('Bits, x^14 … x^0'), say('Hex'), say('Polynomial')].map((t) => h('th', { scope: 'col' }, [t])))]),
       h('tbody', {}, body),
     ]));
-    readout.replaceChildren(h('strong', {}, [`0x${hex(a)} · 0x${hex(b)} = 0x${hex(result)}`]), ` in F_2^8, that is ${polynomial(result)}.`);
+    readout.replaceChildren(h('strong', {}, [h('bdi', {}, [`0x${hex(a)} · 0x${hex(b)} = 0x${hex(result)}`])]), ' ', say('in F_2^8, that is {polynomial}.', { polynomial: polynomial(result) }));
   };
 
   aIn.addEventListener('input', render);

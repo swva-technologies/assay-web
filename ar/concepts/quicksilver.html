@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>براهين QuickSilver في التشفير ما بعد الكمومي — Assay</title>
+  <meta name="description" content="يفحص QuickSilver قيدًا كثير الحدود على قيم لا يراها المتحقِّق. هكذا تعتمد عليه مخططات التوقيع ما بعد الكمومية، بالصور.">
+  <link rel="canonical" href="https://assay-it.org/ar/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/quicksilver.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:site_name" content="Assay بالشرح المبسّط">
+  <meta property="og:title" content="براهين QuickSilver في التشفير ما بعد الكمومي — Assay">
+  <meta property="og:description" content="يفحص QuickSilver قيدًا كثير الحدود على قيم لا يراها المتحقِّق. هكذا تعتمد عليه مخططات التوقيع ما بعد الكمومية، بالصور.">
+  <meta property="og:url" content="https://assay-it.org/ar/concepts/quicksilver.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay بالشرح المبسّط: مخططات توقيع ما بعد كمومية مرسومة لبنة بلبنة، مع ما تحققت منه الآلة بشأن كل لبنة.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay بالشرح المبسّط: الصفحة الرئيسية" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay بالشرح المبسّط: الصفحة الرئيسية" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="الرئيسي">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">ابدأ من هنا</span><span class="nav-short">البداية</span></a></li>
+          <li><a href="../schemes/index.html">المخططات</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">المفاهيم</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">كيف يعمل Assay</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="المظهر الداكن"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="اللغة">
+    <div class="container">
+      <p class="translation-note">ترجمة آلية لم يراجعها بعد متقن للغة. عند الشك، المرجع هو الأصل: <a href="../../concepts/quicksilver.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">اللغة: </span>العربية</summary>
+        <ul><li><a href="../../concepts/quicksilver.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/quicksilver.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../../hi/concepts/quicksilver.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../../es/concepts/quicksilver.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/quicksilver.html" hreflang="ar" lang="ar" aria-current="true">العربية</a></li><li><a href="../../fr/concepts/quicksilver.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/quicksilver.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-cross" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M8.5 8.5l7 7M15.5 8.5l-7 7"/></symbol><symbol id="i-curve" viewBox="0 0 24 24"><path d="M4 4v16h16M5.5 16C9 4 12 20 15 12s3.5-6 4.5-6"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="مسار التصفح"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">المفاهيم</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">QuickSilver</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">مفهوم من التشفير ما بعد الكمومي</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-curve"/></svg></span> QuickSilver</h1>
+        <p class="lede">يفحص المتحقِّق قيدًا على شكل كثير حدود على قيم لا يستطيع رؤيتها. القيد الصحيح ينجح دائمًا؛ والقيد الخاطئ لا ينجح إلا مع عدد من المفاتيح لا يتجاوز درجته.</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="مستوى القراءة">
+            <span class="reading-level-label">القراءة</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">مبسّط</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">دقيق</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="في هذه الصفحة"><ul><li><a href="#check">1 فحص جداء لا تراه</a></li><li><a href="#soundness">2 لماذا يُكشف القيد الخاطئ</a></li><li><a href="#used-by">في المخططات</a></li><li><a href="#limits">حدود النتائج</a></li><li><a href="#provenance">المصادر</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="check" aria-labelledby="check-title">
+          <h2 class="section-title" id="check-title"><span class="step-n">1</span> فحص جداء لا تراه</h2>
+          <p class="section-lead">يحسب المتحقِّق قيمة من مفاتيحه، ويفحص أنها تساوي معاملي المبرهِن محسوبين عند <span class="math">Δ</span>.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="check-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="314" viewBox="0 0 280 314" role="img" aria-labelledby="check-figure-title check-figure-desc">
+<title id="check-figure-title">فحص عملية ضرب واحدة</title><desc id="check-figure-desc">لدى المبرهِن قيمه ووسومه، ولدى المتحقِّق مفاتيحه وΔ. يحسب المبرهِن المعاملين A₀ وA₁ ويرسلهما. ويحسب المتحقِّق ⁦Q₁Q₂ − Q₃Δ⁩ من مفاتيحه ويفحص أنه يساوي ⁦A₀ + A₁Δ⁩. ولم يُرسم القناع الذي يضيفه البروتوكول إلى المعاملين.</desc>
+<rect class="dg-lane" x="10" y="8" width="128" height="298" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="74" y="26" text-anchor="middle">المتحقِّق</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="298" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="206" y="26" text-anchor="middle">المبرهِن</text>
+<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="60"/>
+<rect class="dg-tile" x="54" y="44" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-key" x="62" y="52" width="24" height="24"/>
+<text class="dg-item" x="74" y="99" text-anchor="middle">مفاتيح وΔ</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="44" width="132" height="60"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="186" y="44" width="40" height="40" rx="8"/><text class="dg-glyph" x="206" y="70" text-anchor="middle">w</text>
+<text class="dg-item" x="206" y="99" text-anchor="middle">قيم ووسوم</text>
+</g>
+<path class="dg-arrow dg-flow" d="M206 106V120" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="144" y="124" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="206" y="143" text-anchor="middle">حساب A₀, A₁</text>
+</g>
+<path class="dg-arrow dg-flow" d="M206 156V170" marker-end="url(#dg-head-s)"/>
+<text class="dg-item" x="140" y="186" text-anchor="middle">A₀, A₁</text>
+<path class="dg-arrow" d="M226 197H54" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M74 206V220" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="224" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="74" y="243" text-anchor="middle">Q₁Q₂ − Q₃Δ</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 256V270" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="274" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="74" y="293" text-anchor="middle">= A₀ + A₁Δ ?</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="الألوان في هذا الشكل"><li><span class="swatch swatch-secret"></span>سري</li><li><span class="swatch swatch-public"></span>علني</li><li><span class="swatch swatch-proof"></span>فحوص</li></ul>
+            <figcaption>عملية ضرب واحدة، دون القناع الذي يصفه النص.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>خذ عملية ضرب واحدة: يدّعي المبرهِن أن <span class="math">w<sub>1</sub> · w<sub>2</sub> = w<sub>3</sub></span>. يحسب المتحقِّق <span class="math">Q<sub>1</sub> Q<sub>2</sub> − Q<sub>3</sub> Δ</span> من مفاتيحه. وبالتعويض عن <span class="math">Q<sub>i</sub> = V<sub>i</sub> + w<sub>i</sub> Δ</span> يكون هذا كثير حدود في <span class="math">Δ</span>: <span class="math">V<sub>1</sub> V<sub>2</sub> + (V<sub>1</sub> w<sub>2</sub> + V<sub>2</sub> w<sub>1</sub> − V<sub>3</sub>) Δ + (w<sub>1</sub> w<sub>2</sub> − w<sub>3</sub>) Δ<sup>2</sup></span>.</p>
+<p>يعرف المبرهِن قيمه ووسومه، فيستطيع حساب المعاملين الأدنيين <span class="math">A<sub>0</sub> = V<sub>1</sub> V<sub>2</sub></span> و<span class="math">A<sub>1</sub> = V<sub>1</sub> w<sub>2</sub> + V<sub>2</sub> w<sub>1</sub> − V<sub>3</sub></span> وإرسالهما. ويفحص المتحقِّق أن قيمته تساوي <span class="math">A<sub>0</sub> + A<sub>1</sub> Δ</span>. إذا كان الضرب صحيحًا كان معامل <span class="math">Δ<sup>2</sup></span> صفرًا ونجح الفحص أيًا كانت <span class="math">Δ</span>.</p>
+<p>لو أُرسل <span class="math">A<sub>0</sub></span> و<span class="math">A<sub>1</sub></span> كما هما لأمكن أن يكشفا القيم لمتحقِّق يملك <span class="math">Q</span> و<span class="math">Δ</span>: فالمقدار <span class="math">A<sub>0</sub> = (Q<sub>1</sub> − w<sub>1</sub> Δ)(Q<sub>2</sub> − w<sub>2</sub> Δ)</span> يأخذ قيمة مختلفة لكل تخمين لـ<span class="math">w<sub>1</sub>, w<sub>2</sub></span>.</p>
+<p>ولذلك يضيف البروتوكول إلى كل معامل حصة من ارتباط عشوائي، <span class="math">A<sup>*</sup><sub>0</sub> + A<sup>*</sup><sub>1</sub> Δ = B<sup>*</sup></span>، يملك المبرهِن منه <span class="math">A<sup>*</sup></span> ويملك المتحقِّق <span class="math">B<sup>*</sup></span>: فتبدو المعاملات التي يتلقاها المتحقِّق عشوائية بانتظام، ويبقى الفحص كما هو مع إزاحة بمقدار <span class="math">B<sup>*</sup></span>.</p></div>
+          <details class="precise" id="check-precise">
+            <summary>بصياغة دقيقة</summary>
+            <p>لقيد <span class="math">f</span> درجته الكلية في القيم لا تتجاوز <span class="math">d</span>، وأجزاؤه المتجانسة <span class="math">f<sub>k</sub></span>، يحسب المتحقِّق <span class="math">Σ<sub>k ≤ d</sub> f<sub>k</sub>(Q) · Δ<sup>d − k</sup></span>. وعلى المفاتيح <span class="math">Q<sub>i</sub> = V<sub>i</sub> + w<sub>i</sub> Δ</span> يكون هذا <span class="math">P(Δ)</span> لكثير حدود <span class="math">P</span> درجته لا تتجاوز <span class="math">d</span> يستطيع المبرهِن حسابه من <span class="math">w</span> و<span class="math">V</span>، ومعامل <span class="math">Δ<sup>d</sup></span> في <span class="math">P</span> هو <span class="math">f(w)</span>.</p>
+<p><em>الاكتمال</em>: إذا كان <span class="math">f(w) = 0</span> أرسل المبرهِن المعاملات الدنيا من <span class="math">P</span> وعددها <span class="math">d</span>، وقيمة المتحقِّق تساويها محسوبةً عند <span class="math">Δ</span> لكل <span class="math">Δ</span>.</p>
+<p>من أجل انعدام المعرفة يرسل المبرهِن <span class="math">U<sub>h</sub> = Σ<sub>i</sub> χ<sub>i</sub> A<sub>i,h</sub> + A<sup>*</sup><sub>h</sub></span> لكل <span class="math">h &lt; d</span>، حيث <span class="math">χ</span> هو تركيب المتحقِّق العشوائي للقيود و<span class="math">Σ<sub>h</sub> A<sup>*</sup><sub>h</sub> Δ<sup>h</sup> = B<sup>*</sup></span> ارتباط عشوائي درجته <span class="math">d − 1</span>؛ ويفحص المتحقِّق <span class="math">Σ<sub>i</sub> χ<sub>i</sub> B<sub>i</sub> + B<sup>*</sup> = Σ<sub>h</sub> U<sub>h</sub> Δ<sup>h</sup></span>، حيث <span class="math">B<sub>i</sub></span> قيمته للقيد <span class="math">i</span>. ونتائج Assay تخص الفحص لا القناع.</p>
+            <p class="provenance">المصدر: <a href="https://eprint.iacr.org/2021/076" rel="noopener noreferrer">Yang, Sarkar, Weng and Wang, 2021</a> §5، الشكل 5 (الخطوات 3 إلى 6)</p>
+          </details>
+          <p class="provenance review">لم تُراجَع بعد.</p></div></div>
+          <div class="in-assay">
+            <h3>ماذا يبرهن Assay أو يفحص بشأن هذا</h3>
+            <ul class="claims"><li data-claim="assay:quicksilver"><span class="status status-proved">مبرهَن</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/QuickSilver.lean#L186" rel="noopener noreferrer">Assay.Vole.check_complete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/QuickSilver.lean#L196" rel="noopener noreferrer">Assay.Vole.card_check_le</a></span> <span class="decl-module">(<code>Assay/Vole/QuickSilver.lean</code>)</span><br>QuickSilver مكتمل، وينجح القيد الخاطئ الذي لا تتجاوز درجته d عند d على الأكثر من قيم Δ.</div></li></ul>
+          </div>
+        </article>
+        <article class="block concept-section" id="soundness" aria-labelledby="soundness-title">
+          <h2 class="section-title" id="soundness-title"><span class="step-n">2</span> لماذا يُكشف القيد الخاطئ</h2>
+          <p class="section-lead">يترك القيد الخاطئ كثير حدود غير صفري درجته لا تتجاوز <span class="math">d</span>، ولا ينجح الفحص إلا إذا كانت <span class="math">Δ</span> جذرًا له.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="soundness-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="235" viewBox="0 0 280 235" role="img" aria-labelledby="soundness-figure-title soundness-figure-desc">
+<title id="soundness-figure-title">ينجح القيد الخاطئ عند قلة من قيم Δ</title><desc id="soundness-figure-desc">إذا كان القيد خاطئًا فالفرق بين قيمة المتحقِّق وكثير حدود المبرهِن كثير حدود غير صفري في Δ درجته لا تتجاوز d. وله d من الجذور على الأكثر، فينجح الفحص عند d على الأكثر من القيم التي يمكن أن تأخذها Δ وعددها ⁦|F|⁩.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="60"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-cross" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">قيد خاطئ</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="88" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-curve" x="22" y="98" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">كثير حدود غير صفري</text>
+<text class="dg-small" x="156" y="123" text-anchor="middle">في Δ بدرجة ⁦≤ d⁩</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="132" height="75"/>
+<rect class="dg-tile" x="54" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="180" text-anchor="middle">|F|</text>
+<text class="dg-item" x="74" y="209" text-anchor="middle">قيم Δ</text>
+<text class="dg-small" x="74" y="224" text-anchor="middle">إجمالًا</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="154" width="132" height="75"/>
+<rect class="dg-tile" x="186" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="206" y="180" text-anchor="middle">≤d</text>
+<text class="dg-item" x="206" y="209" text-anchor="middle">قيم Δ الناجحة</text>
+<text class="dg-small" x="206" y="224" text-anchor="middle">أي جذوره</text>
+</g>
+</svg>
+            </div>
+            <figcaption>للضرب أعلاه في حقل فيه <span class="math">2<sup>128</sup></span> عنصرًا: قيمتان على الأكثر (2) من <span class="math">2<sup>128</sup></span>.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>إذا كان القيد خاطئًا فمعامل <span class="math">Δ<sup>d</sup></span> ليس صفرًا. وأيًا كانت المعاملات التي يرسلها المبرهِن وعددها <span class="math">d</span>، فإن الفرق بين قيمة المتحقِّق وكثير حدود المبرهِن كثير حدود غير صفري درجته لا تتجاوز <span class="math">d</span>، وله <span class="math">d</span> من الجذور على الأكثر. ولا ينجح الفحص إلا إذا كانت <span class="math">Δ</span> واحدًا منها.</p>
+<p>في الضرب أعلاه ينجح الجداء الخاطئ عند 2 على الأكثر من قيم <span class="math">Δ</span> في الحقل. وإذا كانت <span class="math">Δ</span> منتظمة في حقل فيه <span class="math">2<sup>128</sup></span> عنصرًا واختيرت بعد تثبيت رسائل المبرهِن، فالفرصة لا تتجاوز <span class="math">2<sup>−127</sup></span>.</p></div>
+          <details class="precise" id="soundness-precise">
+            <summary>بصياغة دقيقة</summary>
+            <p><em>السلامة</em>: إذا كان <span class="math">f(w) ≠ 0</span>، فلأي <span class="math">c<sub>0</sub>, …, c<sub>d−1</sub></span> تحقق <span class="math">d</span> على الأكثر من قيم <span class="math">Δ</span> المساواة <span class="math">Σ<sub>k ≤ d</sub> f<sub>k</sub>(Q) · Δ<sup>d − k</sup> = Σ<sub>j &lt; d</sub> c<sub>j</sub> Δ<sup>j</sup></span> مع <span class="math">Q<sub>i</sub> = V<sub>i</sub> + w<sub>i</sub> Δ</span>. وإذا كانت <span class="math">Δ</span> منتظمة على <span class="math">F</span> ومستقلة عن رسائل المبرهِن، نجح القيد الخاطئ باحتمال لا يتجاوز <span class="math">d / |F|</span>.</p>
+<p>يفحص المرجع <span class="math">t</span> من القيود دفعة واحدة بعد جمعها بمعاملات عشوائية، ويذكر خطأ السلامة <span class="math">(d + t) / p<sup>r</sup></span> للحقل الذي فيه <span class="math">p<sup>r</sup></span> عنصرًا: يأتي <span class="math">d</span> من الدرجة كما هنا، ويأتي <span class="math">t</span> من الجمع.</p>
+            <p class="provenance">المصدر: <a href="https://eprint.iacr.org/2021/076" rel="noopener noreferrer">Yang, Sarkar, Weng and Wang, 2021</a> §5، الشكل 5 والمبرهنة 3</p>
+          </details>
+          <p class="provenance review">لم تُراجَع بعد.</p></div></div>
+          <div class="in-assay">
+            <h3>ماذا يبرهن Assay أو يفحص بشأن هذا</h3>
+            <ul class="claims"><li data-claim="assay:quicksilver"><span class="status status-proved">مبرهَن</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/QuickSilver.lean#L186" rel="noopener noreferrer">Assay.Vole.check_complete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/QuickSilver.lean#L196" rel="noopener noreferrer">Assay.Vole.card_check_le</a></span> <span class="decl-module">(<code>Assay/Vole/QuickSilver.lean</code>)</span><br>QuickSilver مكتمل، وينجح القيد الخاطئ الذي لا تتجاوز درجته d عند d على الأكثر من قيم Δ.</div></li><li data-claim="assay:vole-protocol"><span class="status status-proved">مبرهَن</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/Protocol.lean#L249" rel="noopener noreferrer">Assay.Vole.accepts_honest</a></span> <span class="decl-module">(<code>Assay/Vole/Protocol.lean</code>)</span><br>برهان VOLE-in-the-head العام للقيود كثيرة الحدود مكتمل في نموذج VOLE المثالي.</div></li></ul>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">أين تستعمله المخططات</h2>
+          <ul>
+            <li><a href="../../schemes/sdith.html#piop" hreflang="en">SDitH: فحص مجمّع</a></li>
+            <li><a href="../../schemes/faest.html#quicksilver" hreflang="en">FAEST: فحص QuickSilver</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">ما الذي لا تدّعيه هذه الصفحة</h2><div class="callout callout-warn"><p>يبرهن Assay العدّ: ينجح القيد الخاطئ الذي لا تتجاوز درجته <span class="math">d</span> عند <span class="math">d</span> على الأكثر من قيم <span class="math">Δ</span>. وقراءة ذلك بوصفه احتمالًا تتطلب أن تكون <span class="math">Δ</span> منتظمة ومستقلة عن رسائل المبرهِن، وهو ما يوفره نموذج VOLE المثالي وتفترضه نتائج Assay عن البروتوكول كله. أما انعدام المعرفة الذي يوفره القناع فليس من بين تلك النتائج.</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">من أين جاءت هذه الصفحة</h2>
+          <dl>
+            <dt>المصادر</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://eprint.iacr.org/2021/076" rel="noopener noreferrer">QuickSilver: Efficient and Affordable Zero-Knowledge Proofs for Circuits and Polynomials over Any Field (ACM CCS 2021; Cryptology ePrint Archive 2021/076)</a>, 2021</li></ul></dd>
+            <dt>كتبها</dt><dd>القائمون على موقع Assay (مسودة أولى للمراجعة)</dd>
+            <dt>المراجعة</dt><dd>كُتب 0 من أصل 2 من الأقسام</dd>
+            <dt>المحتوى</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/quicksilver.json" rel="noopener noreferrer"><code>content/concepts/quicksilver.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>التشفير ما بعد الكمومي ومخططات التوقيع الرقمي، بشرح مبسّط ولغة واضحة وصور، للمبتدئين والخبراء. موقع مرافق لـ <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>: مواصفات تشفير مرجعية مفحوصة آليًا بلغة Lean 4. وتُذكر نتائج Assay مع تصريحاتها وحالتها عند الإيداع <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> من Assay، ومن مصادر منشورة فقط.</p>
+      <p>لا نصوص برمجية ولا خطوط ولا بيانات من مواقع أخرى. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">الشيفرة المصدرية</a> برخصة GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

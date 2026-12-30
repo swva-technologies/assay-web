@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>后量子密码学中的 Fiat–Shamir 签名 — Assay</title>
+  <meta name="description" content="Fiat–Shamir 把交互式证明变成数字签名：用哈希代替验证者抛硬币。看看后量子签名方案如何使用它。">
+  <link rel="canonical" href="https://assay-it.org/zh/concepts/fiat-shamir.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/fiat-shamir.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/fiat-shamir.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/fiat-shamir.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/fiat-shamir.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/fiat-shamir.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/fiat-shamir.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/fiat-shamir.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/fiat-shamir.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="Assay 图解">
+  <meta property="og:title" content="后量子密码学中的 Fiat–Shamir 签名 — Assay">
+  <meta property="og:description" content="Fiat–Shamir 把交互式证明变成数字签名：用哈希代替验证者抛硬币。看看后量子签名方案如何使用它。">
+  <meta property="og:url" content="https://assay-it.org/zh/concepts/fiat-shamir.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay 图解：逐个构件画出后量子签名方案，并说明每个构件有哪些内容经过机器检查。">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay 图解：首页" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay 图解：首页" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">从这里开始</span><span class="nav-short">入门</span></a></li>
+          <li><a href="../schemes/index.html">签名方案</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">概念</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">Assay 如何工作</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="深色主题"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="语言">
+    <div class="container">
+      <p class="translation-note">机器翻译，尚未经通晓该语言的人审校。如有疑问，请以原文为准： <a href="../../concepts/fiat-shamir.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">语言: </span>简体中文</summary>
+        <ul><li><a href="../../concepts/fiat-shamir.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/fiat-shamir.html" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">简体中文</a></li><li><a href="../../hi/concepts/fiat-shamir.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../../es/concepts/fiat-shamir.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/fiat-shamir.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../../fr/concepts/fiat-shamir.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/fiat-shamir.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-dice" viewBox="0 0 24 24"><path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></symbol><symbol id="i-document" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></symbol><symbol id="i-envelope" viewBox="0 0 24 24"><path d="M4.5 6h15A1.5 1.5 0 0 1 21 7.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-10A1.5 1.5 0 0 1 4.5 6zM3.5 7L12 13.5 20.5 7"/><circle cx="12" cy="16" r="1.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-envelope-open" viewBox="0 0 24 24"><path d="M3 10v9.5h18V10M3 10l9-6.5 9 6.5M3 10l9 5.5 9-5.5"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14.5 6L18 9.5"/></symbol><symbol id="i-stamp" viewBox="0 0 24 24"><path d="M6.5 9.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M8.8 14.1L7.5 21l4.5-2.5 4.5 2.5-1.3-6.9M9.7 9.6l1.7 1.7 3-3.2"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">概念</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">Fiat–Shamir 与固定重量挑战</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">后量子密码学中的一个概念</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-hash"/></svg></span> Fiat–Shamir 与固定重量挑战</h1>
+        <p class="lede">签名时没有验证者来抛硬币，于是由承诺和消息的哈希来抛。许多方案在大量轮次中只打开少数几轮；这里说明这些挑战如何抽取、如何计数。</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="阅读层次">
+            <span class="reading-level-label">阅读方式</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">通俗</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">精确</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="本页内容"><ul><li><a href="#hash">1 由哈希扮演验证者</a></li><li><a href="#fixed-weight">2 许多轮中只打开几轮</a></li><li><a href="#multi-round">3 跨越多轮</a></li><li><a href="#used-by">在各方案中</a></li><li><a href="#limits">局限</a></li><li><a href="#provenance">资料来源</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="hash" aria-labelledby="hash-title">
+          <h2 class="section-title" id="hash-title"><span class="step-n">1</span> 由哈希扮演验证者</h2>
+          <p class="section-lead">签名者从所有承诺和消息的哈希中取得验证者的硬币结果。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="hash-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="403" viewBox="0 0 280 403" role="img" aria-labelledby="hash-figure-title hash-figure-desc">
+<title id="hash-figure-title">由哈希来抛硬币</title><desc id="hash-figure-desc">所有轮的承诺和消息一起输入哈希。它的输出就是硬币结果，也就是挑战。签名者回答挑战，签名由承诺和回答组成。验证者重新计算哈希，得到同样的硬币结果。</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope" x="62" y="16" width="24" height="24"/>
+<text class="dg-item" x="74" y="63" text-anchor="middle">承诺</text>
+<text class="dg-small" x="74" y="78" text-anchor="middle">来自每一轮</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="194" y="16" width="24" height="24"/>
+<text class="dg-item" x="206" y="63" text-anchor="middle">消息</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="103" width="256" height="40" rx="8"/>
+<use class="dg-icon" href="#i-hash" x="22" y="111" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">一起取哈希</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="264" height="75"/>
+<rect class="dg-tile dg-hash dg-tint-hash" x="120" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-dice" x="128" y="173" width="24" height="24"/>
+<text class="dg-item" x="140" y="220" text-anchor="middle">硬币结果</text>
+<text class="dg-small" x="140" y="235" text-anchor="middle">即挑战</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 242V256" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="260" width="256" height="40" rx="8"/>
+<use class="dg-icon" href="#i-pen" x="22" y="268" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="285" text-anchor="middle">回答挑战</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 304V318" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="322" width="264" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="322" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-stamp" x="128" y="330" width="24" height="24"/>
+<text class="dg-item" x="140" y="377" text-anchor="middle">签名</text>
+<text class="dg-small" x="140" y="392" text-anchor="middle">承诺和回答</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-public"></span>公开</li><li><span class="swatch swatch-hash"></span>哈希与随机性</li></ul>
+            <figcaption>硬币结果是在承诺固定之后才算出的，并且取决于消息。</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>一个识别轮需要验证者在看到承诺之后抛一枚硬币。</p>
+<p>签名必须能让任何人在以后检查，因此签名者一次运行许多轮，并从所有承诺和消息的哈希中取得硬币结果。</p>
+<p>由于哈希是在承诺固定之后计算的，签名者无法挑选迎合硬币结果的承诺；又由于消息也输入了哈希，硬币结果以及整个签名都只属于这条消息。</p></div>
+          <details class="precise" id="hash-precise">
+            <summary>精确表述</summary>
+            <p>对于承诺为 <span class="math">a</span>、挑战为 <span class="math">c</span>、响应为 <span class="math">r</span> 的三步协议，消息 <span class="math">m</span> 的签名是 <span class="math">(a, r)</span>，其中 <span class="math">c = H(a ‖ m)</span>，验证时重新计算 <span class="math">c</span>。在随机预言机模型中，对于做 <span class="math">q<sub>H</sub></span> 次哈希查询和 <span class="math">q<sub>S</sub></span> 次签名查询的伪造者，可以把它倒回到固定其挑战的那次查询，从而把它变成一个恢复秘密的算法（分叉引理）。对于单比特轮的 <span class="math">t</span> 次并行重复，Assay 的界是：令 <span class="math">ε&#39; = ε − q<sub>S</sub> (q<sub>S</sub> + q<sub>H</sub>) (k / |G|)<sup>t</sup></span>，则 <span class="math">ε&#39; (ε&#39; / (q<sub>H</sub> + 1) − 2<sup>−t</sup>) ≤</span> 恢复算法的成功概率，其中 <span class="math">k</span> 是所有稳定子大小的上界。</p>
+            <p class="provenance">来源：<a href="https://doi.org/10.1007/3-540-47721-7_12" rel="noopener noreferrer">Fiat and Shamir, 1986</a>，关于该变换</p>
+          </details>
+          <p class="provenance review">尚未审校。</p></div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <ul class="claims"><li data-claim="assay:ga-signature"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Signature.lean#L163" rel="noopener noreferrer">Assay.gaSignature_euf_cma_bound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Signature.lean#L245" rel="noopener noreferrer">Assay.gaSignatureFixedWeight_euf_cma_bound</a></span> <span class="decl-module">(<code>Assay/Signature.lean</code>)</span><br>随机预言机模型中，基于群作用轮的 Fiat–Shamir 签名的 EUF-CMA 界；<span class="math">t</span> 轮时挑战项为 <span class="math">2<sup>−t</sup></span>，固定重量挑战时为 <span class="math">1 / C(t, w)</span>。它们是由分叉引理得到的界，以一个恢复秘密变换的显式算法的成功概率表示；安全性成立的假设是，这对密钥分布是困难的。<br><span class="table-status">Assay 的表格：已证明（一个界；见上文）</span></div></li><li data-claim="assay:multikey-canon-bound"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Signature.lean#L862" rel="noopener noreferrer">Assay.mkCanonSignatureSparse_euf_cma_bound</a></span> <span class="decl-module">(<code>Assay/Signature.lean</code>)</span><br>随机预言机模型中，采用规范形承诺和固定重量挑战的多密钥签名的 EUF-CMA 界，挑战项为 1 / (C(t, w) · n^w)。它用模第二个作用的多目标问题来约束伪造；安全性成立的假设是，该问题对密钥分布是困难的。<br><span class="table-status">Assay 的表格：已证明（关于模 <code>H</code> 的多目标问题的界）</span></div></li></ul>
+          </div>
+        </article>
+        <article class="block concept-section" id="fixed-weight" aria-labelledby="fixed-weight-title">
+          <h2 class="section-title" id="fixed-weight-title"><span class="step-n">2</span> 许多轮中只打开几轮</h2>
+          <p class="section-lead">签名可以运行许多轮而只打开其中几轮；先作出承诺的伪造者只能指望哈希恰好选中自己准备好的模式。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="fixed-weight-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="236" height="80" viewBox="0 0 236 80" role="img" aria-labelledby="fixed-weight-figure-title fixed-weight-figure-desc">
+<title id="fixed-weight-figure-title">一个固定重量挑战</title><desc id="fixed-weight-figure-desc">一行八轮，编号从 1 到 8。第 3 轮和第 7 轮被打开：第 3 轮针对密钥 2，第 7 轮针对密钥 3。其余六轮为 0，只公开种子。从八个位置中选两个有 28 种方式，再为每个位置从 1 到 3 中选一把密钥有 9 种方式，所以这种形状的挑战共有 252 个。</desc>
+<rect class="dg-region dg-hash" x="67" y="37" width="24" height="28" rx="4"/>
+<rect class="dg-region dg-hash" x="171" y="37" width="24" height="28" rx="4"/>
+<path class="dg-matrix-bracket" d="M18 36H12V66H18M218 36H224V66H218"/>
+<text class="dg-small" x="27" y="28" text-anchor="middle">1</text>
+<text class="dg-small" x="53" y="28" text-anchor="middle">2</text>
+<text class="dg-small" x="79" y="28" text-anchor="middle">3</text>
+<text class="dg-small" x="105" y="28" text-anchor="middle">4</text>
+<text class="dg-small" x="131" y="28" text-anchor="middle">5</text>
+<text class="dg-small" x="157" y="28" text-anchor="middle">6</text>
+<text class="dg-small" x="183" y="28" text-anchor="middle">7</text>
+<text class="dg-small" x="209" y="28" text-anchor="middle">8</text>
+<text class="dg-mono dg-cell" x="27" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="53" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="79" y="56" text-anchor="middle">2</text>
+<text class="dg-mono dg-cell" x="105" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="131" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="157" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="183" y="56" text-anchor="middle">3</text>
+<text class="dg-mono dg-cell" x="209" y="56" text-anchor="middle">0</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-hash"></span>哈希与随机性</li></ul>
+            <figcaption>一个挑战，<span class="math">t = 8</span> 轮，打开 <span class="math">w = 2</span> 轮，<span class="math">n = 3</span> 把密钥，属于 <span class="math">C(8, 2) · 3<sup>2</sup> = 252</span> 个挑战之一。下面的图会抽取真正的挑战。</figcaption>
+          </figure><figure class="interactive" data-figure="fiat-shamir">
+            <p class="readout">交互图：把一条消息哈希成一个固定重量挑战，并计算挑战的个数。它需要 JavaScript；下面的文字说明的是同样的内容。</p>
+          </figure></div><div class="block-text"><div class="plain"><p>在单比特轮中，对挑战 0 的回答几乎不占发送成本：它的变换是随机的，因此可以由一个短种子生成。对挑战 1 的回答则要发送一整个变换。</p>
+<p>所以签名可以运行更多的轮，即 <span class="math">t</span> 轮，并恰好打开其中 <span class="math">w</span> 轮，每一轮针对若干公钥中的一把；其余 <span class="math">t − w</span> 轮只公开种子，而这些种子可以用<a href="seed-trees.html">种子树</a>压缩。</p>
+<p>先作出承诺的伪造者只能指望哈希恰好选中自己准备好的模式：哪 <span class="math">w</span> 轮，以及每一轮用哪把密钥。</p>
+<p>共有 <span class="math">C(t, w) · n<sup>w</sup></span> 种模式，所以每试一次哈希，成功的机会就是这个数目分之一。各参数集选择 <span class="math">t</span> 和 <span class="math">w</span>，使这个数目达到 <span class="math">2<sup>128</sup></span>、<span class="math">2<sup>192</sup></span> 或 <span class="math">2<sup>256</sup></span>。</p>
+<p>只要改动消息的一个比特，哈希就会以不可预测的方式改变，被打开的那些轮也随之改变。在图中试一试：翻转一个比特，比较两个挑战。</p></div>
+          <details class="precise" id="fixed-weight-precise">
+            <summary>精确表述</summary>
+            <p>固定重量挑战是 <span class="math">{0, …, n}<sup>t</sup></span> 中恰有 <span class="math">w</span> 个非零分量的向量：先选 <span class="math">w</span> 个打开的位置，有 <span class="math">C(t, w)</span> 种方式，再为每个位置从 <span class="math">1..n</span> 中选一把密钥，有 <span class="math">n<sup>w</sup></span> 种方式。若有 <span class="math">s</span> 把公钥，则 <span class="math">n = s − 1</span>。</p>
+<p>伪造界中的挑战项是挑战个数的倒数：单密钥固定重量签名为 <span class="math">1 / C(t, w)</span>，多密钥时为 <span class="math">1 / (C(t, w) · n<sup>w</sup>)</span>。它只是界中的一项，并不是安全级别；安全级别还取决于密钥问题的困难性和哈希。</p>
+<p>图中的扩展方式是本站自己的：先对承诺的占位文本和消息计算 SHA3-256，再对摘要使用 SHAKE-128，每次读两个字节来取互不相同的位置，每次读一个字节来取密钥，两者都用拒绝采样。每个方案都规定自己的扩展方式。</p>
+            <p class="provenance">来源：<a href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/FixedWeight.lean" rel="noopener noreferrer">Assay, FixedWeight.lean</a>，关于挑战集合及其计数</p>
+          </details>
+          <p class="provenance review">尚未审校。</p></div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <ul class="claims"><li data-claim="assay:sparse-challenge"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/FixedWeight.lean#L103" rel="noopener noreferrer">Assay.SparseChallenge.card</a></span> <span class="decl-module">(<code>Assay/Sigma/FixedWeight.lean</code>)</span><br>在 t 轮中打开 w 轮、每轮针对 n 把密钥之一的挑战共有 C(t, w) · n^w 个。</div></li><li data-claim="assay:ga-signature"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Signature.lean#L163" rel="noopener noreferrer">Assay.gaSignature_euf_cma_bound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Signature.lean#L245" rel="noopener noreferrer">Assay.gaSignatureFixedWeight_euf_cma_bound</a></span> <span class="decl-module">(<code>Assay/Signature.lean</code>)</span><br>随机预言机模型中，基于群作用轮的 Fiat–Shamir 签名的 EUF-CMA 界；<span class="math">t</span> 轮时挑战项为 <span class="math">2<sup>−t</sup></span>，固定重量挑战时为 <span class="math">1 / C(t, w)</span>。它们是由分叉引理得到的界，以一个恢复秘密变换的显式算法的成功概率表示；安全性成立的假设是，这对密钥分布是困难的。<br><span class="table-status">Assay 的表格：已证明（一个界；见上文）</span></div></li><li data-claim="assay:multikey-canon-bound"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Signature.lean#L862" rel="noopener noreferrer">Assay.mkCanonSignatureSparse_euf_cma_bound</a></span> <span class="decl-module">(<code>Assay/Signature.lean</code>)</span><br>随机预言机模型中，采用规范形承诺和固定重量挑战的多密钥签名的 EUF-CMA 界，挑战项为 1 / (C(t, w) · n^w)。它用模第二个作用的多目标问题来约束伪造；安全性成立的假设是，该问题对密钥分布是困难的。<br><span class="table-status">Assay 的表格：已证明（关于模 <code>H</code> 的多目标问题的界）</span></div></li></ul>
+          </div>
+        </article>
+        <article class="block concept-section stub" id="multi-round" aria-labelledby="multi-round-title">
+          <h2 class="section-title" id="multi-round-title"><span class="step-n">3</span> 跨越多轮 <span class="status status-planned">提纲</span></h2>
+          <p class="section-lead">当有多个挑战轮时，每个挑战都是此前发送的全部内容的哈希。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="multi-round-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="366" viewBox="0 0 280 366" role="img" aria-labelledby="multi-round-figure-title multi-round-figure-desc">
+<title id="multi-round-figure-title">每个挑战都对此前的一切取哈希</title><desc id="multi-round-figure-desc">对签名者的第一条消息取哈希，得到第一个挑战。接着是第二条消息，第二个挑战是到此为止发送的全部内容的哈希。最后一条消息回答它。图中画了两个挑战；方案可以有更多。</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="60"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">第一条消息</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="88" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-hash" x="22" y="98" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">挑战 1</text>
+<text class="dg-small" x="156" y="123" text-anchor="middle">此前全部内容的哈希</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="264" height="60"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="154" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope" x="128" y="162" width="24" height="24"/>
+<text class="dg-item" x="140" y="209" text-anchor="middle">第二条消息</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 216V230" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="234" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-hash" x="22" y="244" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="253" text-anchor="middle">挑战 2</text>
+<text class="dg-small" x="156" y="269" text-anchor="middle">此前全部内容的哈希</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 282V296" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="300" width="264" height="60"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="300" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope-open" x="128" y="308" width="24" height="24"/>
+<text class="dg-item" x="140" y="355" text-anchor="middle">最后一条消息</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-public"></span>公开</li><li><span class="swatch swatch-hash"></span>哈希与随机性</li></ul>
+            <figcaption>图中画了两个挑战；方案可以有更多。</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>建立在 VOLE in the head 之上的方案（FAEST、SDitH）是有多个挑战轮的协议，而不是只有一个。Fiat–Shamir 仍然适用：每个挑战都是此前发送的全部内容的哈希。</p>
+<p>它们的安全性论证逐轮进行：在每一轮中，能让作弊者过关的挑战都很少见。</p>
+<p>对于这种形式，Assay 给出的伪造概率的界是：密钥恢复的成功概率，加上逐轮误差乘以哈希查询次数与轮数，再加上模拟签名的代价。</p></div>
+          
+          </div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <ul class="claims"><li data-claim="assay:multiround-cma"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/MultiRound.lean#L205" rel="noopener noreferrer">Assay.MultiRound.unforgeableAdvantage_le</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/MultiRound.lean#L325" rel="noopener noreferrer">Assay.MultiRound.unforgeableAdvantage_fsChainSignatureAlg_le</a></span> <span class="decl-module">(<code>Assay/MultiRound.lean</code>)</span><br>多轮 Fiat–Shamir 签名（对全部上下文取哈希或链式哈希）的 EUF-CMA，以密钥恢复、逐轮知识误差和模拟签名者的代价为界。安全性成立的假设是：密钥恢复是困难的，并且模拟器足够接近。<br><span class="table-status">Assay 的表格：已证明（在模拟假设下关于密钥恢复的界） (<code>unforgeableAdvantage_le</code>); 已证明（关于密钥恢复和模拟器接近程度 <code>ζ</code> 的界） (<code>unforgeableAdvantage_fsChainSignatureAlg_le</code>)</span></div></li></ul>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">哪些方案用到它</h2>
+          <ul>
+            <li><a href="../../schemes/sdith.html#fiat-shamir" hreflang="en">SDitH：Fiat–Shamir</a></li>
+            <li><a href="../../schemes/faest.html#fiat-shamir" hreflang="en">FAEST：Fiat–Shamir</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">本页不作哪些断言</h2><div class="callout callout-warn"><p>这些界都在随机预言机模型中：把哈希当作真正随机的函数。每个界都通过一个针对指明问题的显式算法来约束伪造者；要把它解读为安全性，还需要假设该问题对密钥分布是困难的。图中的挑战扩展只是示意，并不是任何方案的做法。</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">本页的来源</h2>
+          <dl>
+            <dt>资料来源</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://doi.org/10.1007/3-540-47721-7_12" rel="noopener noreferrer">How To Prove Yourself: Practical Solutions to Identification and Signature Problems (CRYPTO ’86)</a>, 1986</li><li><a href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/FixedWeight.lean" rel="noopener noreferrer">Assay, Assay/Sigma/FixedWeight.lean</a>, 2026-12-16</li></ul></dd>
+            <dt>撰写</dt><dd>Assay 网站维护者（初稿，待审校）</dd>
+            <dt>审校</dt><dd>已撰写的 2 节中有 0 节</dd>
+            <dt>内容文件</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/fiat-shamir.json" rel="noopener noreferrer"><code>content/concepts/fiat-shamir.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>用通俗的语言和图画讲解后量子密码学与数字签名方案，适合初学者和专家。 本站是 <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a> 的配套网站；Assay 是用 Lean 4 编写、经机器检查的密码学参考规范。所引用的 Assay 结果均注明其声明，以及在 Assay 提交 <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> 时的状态，且只来自已公开的来源。</p>
+      <p>不使用其他网站的脚本、字体或数据。 <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">源代码</a>以 GNU GPL v3 许可发布。</p>
+    </div>
+  </footer>
+</body>
+</html>

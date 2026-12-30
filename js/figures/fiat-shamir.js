@@ -6,6 +6,7 @@
    <figure data-figure="fiat-shamir">. */
 
 import { h } from '../lib/svg.js?v=207e5c0fa6bc';
+import { say, sayCount } from '../lib/say.js?v=8de074735063';
 import { challengeCount, log2Big, expandChallenge, digestOf, flipBit } from '../lib/challenge.js?v=2aa801052aa8';
 import { toHex } from '../lib/keccak.js?v=91bacdae7643';
 
@@ -22,7 +23,7 @@ function challengeRow(vector, other, label) {
     const changed = other && other[i] !== k;
     return h('li', {
       class: `${k ? 'is-opened' : 'is-revealed'}${changed ? ' is-changed' : ''}`,
-      title: `Round ${i + 1}: ${k ? `opened against key ${k}` : 'revealed'}`,
+      title: k ? say('Round {n}: opened against key {k}', { n: i + 1, k }) : say('Round {n}: revealed', { n: i + 1 }),
     }, [k ? String(k) : '·']);
   }));
 }
@@ -34,11 +35,11 @@ export function mount(figure) {
   const caption = figure.querySelector('figcaption');
 
   // Part 1: hash to a challenge.
-  const message = h('input', { id: 'fs-message', type: 'text', value: 'Pay Bob 10 coins', maxlength: '64', autocomplete: 'off', spellcheck: 'false' });
+  const message = h('input', { id: 'fs-message', type: 'text', value: say('Pay Bob 10 coins'), maxlength: '64', autocomplete: 'off', spellcheck: 'false' });
   const bit = number('fs-bit', 0, 0, 127);
   const hashControls = h('div', { class: 'controls' }, [
-    h('label', { for: 'fs-message' }, ['Message ', message]),
-    h('label', { for: 'fs-bit' }, ['Flip bit ', bit]),
+    h('label', { for: 'fs-message' }, [`${say('Message')} `, message]),
+    h('label', { for: 'fs-bit' }, [`${say('Flip bit')} `, bit]),
   ]);
   const hashOut = h('div', { class: 'fs-out', 'aria-live': 'polite' });
 
@@ -47,22 +48,22 @@ export function mount(figure) {
   const wIn = number('fs-w', 32, 0, 1024);
   const nIn = number('fs-n', 3, 1, 255);
   const countControls = h('div', { class: 'controls' }, [
-    h('label', { for: 'fs-t' }, ['Rounds t ', tIn]),
-    h('label', { for: 'fs-w' }, ['Opened w ', wIn]),
-    h('label', { for: 'fs-n' }, ['Keys n ', nIn]),
+    h('label', { for: 'fs-t' }, [`${say('Rounds t')} `, tIn]),
+    h('label', { for: 'fs-w' }, [`${say('Opened w')} `, wIn]),
+    h('label', { for: 'fs-n' }, [`${say('Keys n')} `, nIn]),
   ]);
   const countOut = h('p', { class: 'readout', 'aria-live': 'polite' });
 
   figure.replaceChildren(...[
-    h('h4', {}, ['Hashing to a challenge']), hashControls, hashOut,
-    h('h4', {}, ['Counting the challenges']), countControls, countOut,
+    h('h4', {}, [say('Hashing to a challenge')]), hashControls, hashOut,
+    h('h4', {}, [say('Counting the challenges')]), countControls, countOut,
     caption,
   ].filter(Boolean));
 
   const renderHash = () => {
     const bytes = new TextEncoder().encode(message.value);
     if (bytes.length === 0) {
-      hashOut.replaceChildren(h('p', { class: 'readout' }, ['Type a message to hash.']));
+      hashOut.replaceChildren(h('p', { class: 'readout' }, [say('Type a message to hash.')]));
       return;
     }
     const k = clamp(Number.parseInt(bit.value, 10), 0, 8 * bytes.length - 1);
@@ -75,12 +76,12 @@ export function mount(figure) {
     const changedRounds = c1.filter((v, i) => v !== c2[i]).length;
     const changedDigits = [...x1].filter((ch, i) => ch !== x2[i]).length;
     hashOut.replaceChildren(
-      h('p', { class: 'label' }, ['The message as typed']),
-      digestLine(x1), challengeRow(c1, null, 'Challenge for the message as typed'),
-      h('p', { class: 'label' }, [`With bit ${k} flipped (byte ${k >> 3}, now ${JSON.stringify(new TextDecoder().decode(flipped))})`]),
-      digestLine(x2, x1), challengeRow(c2, c1, 'Challenge with one bit flipped'),
-      h('p', { class: 'readout' }, [h('strong', {}, [`${changedDigits} of 64 hex digits and ${changedRounds} of ${SHOWN.t} rounds changed. `]),
-        `Each row is a challenge for ${SHOWN.t} rounds: a number is a round opened against that key, a dot a round whose seed is only revealed.`]),
+      h('p', { class: 'label' }, [say('The message as typed')]),
+      digestLine(x1), challengeRow(c1, null, say('Challenge for the message as typed')),
+      h('p', { class: 'label' }, [say('With bit {bit} flipped (byte {byte}), it reads:', { bit: k, byte: k >> 3 }), ' ', h('bdi', {}, [JSON.stringify(new TextDecoder().decode(flipped))])]),
+      digestLine(x2, x1), challengeRow(c2, c1, say('Challenge with one bit flipped')),
+      h('p', { class: 'readout' }, [h('strong', {}, [say('{digits} of 64 hex digits and {rounds} of {t} rounds changed.', { digits: changedDigits, rounds: changedRounds, t: SHOWN.t })]), ' ',
+        say('Each row is a challenge for {t} rounds: a number is a round opened against that key, a dot a round whose seed is only revealed.', { t: SHOWN.t })]),
     );
   };
 
@@ -91,8 +92,9 @@ export function mount(figure) {
     const count = challengeCount(t, w, n);
     const digits = count.toString();
     countOut.replaceChildren(
-      h('strong', {}, [`C(${t}, ${w}) · ${n}^${w} = ${digits.length > 40 ? `${digits.slice(0, 12)}… (${digits.length} digits)` : digits}`]),
-      `, about 2^${log2Big(count).toFixed(2)}. A forger who fixes its commitments and hopes the hash lands on a challenge it can answer has one chance in that many for each hash it tries: this is the challenge term of the bound, not the security level.`,
+      h('strong', {}, [h('bdi', {}, [`C(${t}, ${w}) · ${n}^${w} = ${digits.length > 40 ? sayCount(digits.length, '{start}… ({n} digit)', '{start}… ({n} digits)', { start: digits.slice(0, 12) }) : digits}`])]),
+      ' ', say('That is about {size}.', { size: `2^${log2Big(count).toFixed(2)}` }), ' ',
+      say('A forger who fixes its commitments and hopes the hash lands on a challenge it can answer has one chance in that many for each hash it tries: this is the challenge term of the bound, not the security level.'),
     );
   };
 

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>पोस्ट-क्वांटम क्रिप्टोग्राफ़ी में सिंड्रोम डिकोडिंग — Assay</title>
+  <meta name="description" content="सिंड्रोम डिकोडिंग कोड-आधारित पोस्ट-क्वांटम हस्ताक्षरों की कठिन समस्या है: कम शून्येतर प्रविष्टियों वाला सदिश खोजना। चित्रों में।">
+  <link rel="canonical" href="https://assay-it.org/hi/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/syndrome-decoding.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="hi_IN">
+  <meta property="og:site_name" content="Assay, आसान व्याख्या">
+  <meta property="og:title" content="पोस्ट-क्वांटम क्रिप्टोग्राफ़ी में सिंड्रोम डिकोडिंग — Assay">
+  <meta property="og:description" content="सिंड्रोम डिकोडिंग कोड-आधारित पोस्ट-क्वांटम हस्ताक्षरों की कठिन समस्या है: कम शून्येतर प्रविष्टियों वाला सदिश खोजना। चित्रों में।">
+  <meta property="og:url" content="https://assay-it.org/hi/concepts/syndrome-decoding.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, आसान व्याख्या: पोस्ट-क्वांटम हस्ताक्षर योजनाएँ खंड-दर-खंड चित्रों में, और हर खंड के बारे में मशीन ने क्या जाँचा है।">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">सीधे सामग्री पर जाएँ</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay, आसान व्याख्या: मुखपृष्ठ" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, आसान व्याख्या: मुखपृष्ठ" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="मुख्य">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">यहाँ से शुरू करें</span><span class="nav-short">शुरुआत</span></a></li>
+          <li><a href="../schemes/index.html">योजनाएँ</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">अवधारणाएँ</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">Assay कैसे काम करता है</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="गहरा रंग-रूप"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="भाषा">
+    <div class="container">
+      <p class="translation-note">मशीनी अनुवाद, अभी किसी भाषा के जानकार ने नहीं जाँचा। संदेह हो तो मूल पृष्ठ को सही मानें: <a href="../../concepts/syndrome-decoding.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">भाषा: </span>हिन्दी</summary>
+        <ul><li><a href="../../concepts/syndrome-decoding.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/syndrome-decoding.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../../hi/concepts/syndrome-decoding.html" hreflang="hi" lang="hi" aria-current="true">हिन्दी</a></li><li><a href="../../es/concepts/syndrome-decoding.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/syndrome-decoding.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../../fr/concepts/syndrome-decoding.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/syndrome-decoding.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol><symbol id="i-sum" viewBox="0 0 24 24"><path d="M17.5 6V4.5h-11L13 12l-6.5 7.5h11V18"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="पृष्ठ का स्थान"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">अवधारणाएँ</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">सिंड्रोम डिकोडिंग</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">पोस्ट-क्वांटम क्रिप्टोग्राफ़ी का एक विचार</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-grid"/></svg></span> सिंड्रोम डिकोडिंग</h1>
+        <p class="lede">एक मैट्रिक्स और उसके साथ किसी सदिश के गुणनफल से वह सदिश खोजिए जिसमें बहुत कम शून्येतर प्रविष्टियाँ हैं। इसका नियमित रूप हर खंड में ठीक एक शून्येतर प्रविष्टि रखता है, और एक गिने हुए गुणक को छोड़ दें तो वह आसान नहीं है।</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="पढ़ने का स्तर">
+            <span class="reading-level-label">पढ़ना</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">सरल</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">सटीक</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="इस पृष्ठ पर"><ul><li><a href="#problem">1 समस्या</a></li><li><a href="#regular">2 हर खंड में एक शून्येतर प्रविष्टि</a></li><li><a href="#used-by">योजनाओं में</a></li><li><a href="#limits">सीमाएँ</a></li><li><a href="#provenance">स्रोत</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="problem" aria-labelledby="problem-title">
+          <h2 class="section-title" id="problem-title"><span class="step-n">1</span> समस्या</h2>
+          <p class="section-lead">सिंड्रोम <span class="math">y = H x</span> निकालना एक मैट्रिक्स गुणनफल है; <span class="math">H</span> और <span class="math">y</span> से <span class="math">w</span> भार वाला <span class="math">x</span> खोजना समस्या है।</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="problem-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="250" viewBox="0 0 280 250" role="img" aria-labelledby="problem-figure-title problem-figure-desc">
+<title id="problem-figure-title">सदिश से उसके सिंड्रोम तक</title><desc id="problem-figure-desc">c पंक्तियों और n स्तंभों वाला मैट्रिक्स H, और ठीक w शून्येतर प्रविष्टियों वाला सदिश x, गुणा किए जाते हैं। परिणाम सिंड्रोम y है, लंबाई c का सदिश। H और y सार्वजनिक हैं; x गुप्त है।</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="62" y="16" width="24" height="24"/>
+<text class="dg-item" x="74" y="63" text-anchor="middle">मैट्रिक्स H</text>
+<text class="dg-small" x="74" y="78" text-anchor="middle">c पंक्ति, n स्तंभ</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="186" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="206" y="34" text-anchor="middle">x</text>
+<text class="dg-item" x="206" y="63" text-anchor="middle">सदिश x</text>
+<text class="dg-small" x="206" y="78" text-anchor="middle">w शून्येतर अंक</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="103" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-sum" x="22" y="113" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="122" text-anchor="middle">गुणा करें</text>
+<text class="dg-small" x="156" y="138" text-anchor="middle">y = H x</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 151V165" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="264" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="169" width="40" height="40" rx="8"/><text class="dg-glyph" x="140" y="195" text-anchor="middle">y</text>
+<text class="dg-item" x="140" y="224" text-anchor="middle">सिंड्रोम y</text>
+<text class="dg-small" x="140" y="239" text-anchor="middle">लंबाई c</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="इस चित्र के रंग"><li><span class="swatch swatch-secret"></span>गुप्त</li><li><span class="swatch swatch-public"></span>सार्वजनिक</li></ul>
+            <figcaption>आगे की दिशा एक मैट्रिक्स गुणनफल है। पीछे की दिशा, यानी <span class="math">H</span> और <span class="math">y</span> से <span class="math">w</span> भार वाले <span class="math">x</span> तक, समस्या है।</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>परिमित फ़ील्ड पर <span class="math">c</span> पंक्तियों और <span class="math">n</span> स्तंभों वाला पैरिटी-जाँच मैट्रिक्स <span class="math">H</span>, लंबाई <span class="math">n</span> के सदिश <span class="math">x</span> को उसके <em>सिंड्रोम</em> <span class="math">y = H x</span> पर भेजता है, जो लंबाई <span class="math">c</span> का सदिश है। आगे जाना एक मैट्रिक्स गुणनफल है। पीछे जाना समस्या है: <span class="math">H</span> और <span class="math">y</span> दिए हों, तो <span class="math">H x = y</span> वाला ऐसा <span class="math">x</span> खोजें जिसमें ठीक <span class="math">w</span> शून्येतर प्रविष्टियाँ हों (हैमिंग भार <span class="math">w</span>)।</p>
+<p>भार की शर्त न हो तो रैखिक बीजगणित इसे तुरंत हल कर देता है। शर्त के साथ, यादृच्छिक उदाहरणों के लिए सबसे अच्छे ज्ञात एल्गोरिद्म चरघातांकी समय लेते हैं, और हस्ताक्षर योजना <span class="math">(H, y)</span> को सार्वजनिक कुंजी और <span class="math">x</span> को गुप्त मान बना सकती है।</p></div>
+          <details class="precise" id="problem-precise">
+            <summary>सटीक रूप में</summary>
+            <p>एक उदाहरण मैट्रिक्स <span class="math">H ∈ F<sup>c × n</sup></span> और सिंड्रोम <span class="math">y ∈ F<sup>c</sup></span> है; हल <span class="math">H x = y</span> और हैमिंग भार <span class="math">w</span> वाला <span class="math">x ∈ F<sup>n</sup></span> है। योजना जिस समस्या पर टिकती है, उसमें <span class="math">H</span> किसी वितरण से निकाला जाता है और <span class="math">x</span>, <span class="math">w</span> भार वाले सदिशों में समान रूप से यादृच्छिक है, और उदाहरण <span class="math">(H, H x)</span> है।</p>
+<p>द्विआधारी कोडों के लिए निर्णय वाला रूप NP-पूर्ण है। यह सबसे कठिन स्थिति के बारे में कथन है; यादृच्छिक उदाहरणों का कठिन होना एक मान्यता है, इसका परिणाम नहीं।</p>
+            <p class="provenance">स्रोत: <a href="https://doi.org/10.1109/TIT.1978.1055873" rel="noopener noreferrer">Berlekamp, McEliece and van Tilborg, 1978</a>, निर्णय समस्या की NP-पूर्णता के लिए</p>
+          </details>
+          <p class="provenance review">अभी समीक्षा नहीं हुई है।</p></div></div>
+          <div class="in-assay">
+            <h3>इसके बारे में Assay क्या सिद्ध करता या जाँचता है</h3>
+            <p class="provenance">इस अनुभाग के लिए अभी Assay का कोई परिणाम उद्धृत नहीं है।</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="regular" aria-labelledby="regular-title">
+          <h2 class="section-title" id="regular-title"><span class="step-n">2</span> हर खंड में एक शून्येतर प्रविष्टि</h2>
+          <p class="section-lead">नियमित प्रकार में, सदिश के <span class="math">m</span> स्थानों वाले <span class="math">w</span> खंडों में से हर एक में ठीक एक शून्येतर प्रविष्टि होती है।</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="regular-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-bits" width="279" height="122" viewBox="0 0 279 122" role="img" aria-labelledby="regular-figure-title regular-figure-desc">
+<title id="regular-figure-title">नियमित सदिश: हर खंड में एक शून्येतर प्रविष्टि</title><desc id="regular-figure-desc">बारह स्थानों का सदिश, जो चार-चार लगातार स्थानों के तीन खंडों में कटा है। हर खंड में ठीक एक शून्येतर प्रविष्टि है: पहले खंड का दूसरा स्थान, दूसरे का चौथा, और तीसरे का पहला।</desc>
+<g class="dg-node"><rect class="dg-box dg-secret dg-thick" x="16" y="16" width="80" height="64" rx="3"/>
+<text class="dg-step dg-secret-text" x="56" y="36" text-anchor="middle">खंड 1</text>
+<text class="dg-mono" x="56" y="54" text-anchor="middle">0 1 0 0</text>
+<text class="dg-small" x="56" y="72" text-anchor="middle">m = 4</text>
+</g>
+<text class="dg-small" x="16" y="98" text-anchor="middle">0</text>
+<g class="dg-node"><rect class="dg-box dg-secret dg-thick" x="96" y="16" width="80" height="64" rx="3"/>
+<text class="dg-step dg-secret-text" x="136" y="36" text-anchor="middle">खंड 2</text>
+<text class="dg-mono" x="136" y="54" text-anchor="middle">0 0 0 1</text>
+<text class="dg-small" x="136" y="72" text-anchor="middle">m = 4</text>
+</g>
+<text class="dg-small" x="96" y="98" text-anchor="middle">4</text>
+<g class="dg-node"><rect class="dg-box dg-secret dg-thick" x="176" y="16" width="80" height="64" rx="3"/>
+<text class="dg-step dg-secret-text" x="216" y="36" text-anchor="middle">खंड 3</text>
+<text class="dg-mono" x="216" y="54" text-anchor="middle">1 0 0 0</text>
+<text class="dg-small" x="216" y="72" text-anchor="middle">m = 4</text>
+</g>
+<text class="dg-small" x="176" y="98" text-anchor="middle">8</text>
+<text class="dg-small" x="256" y="98" text-anchor="middle">12</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="इस चित्र के रंग"><li><span class="swatch swatch-secret"></span>गुप्त</li></ul>
+            <figcaption><span class="math">w = 3</span> और <span class="math">m = 4</span> वाला नियमित सदिश। बारह स्थानों पर तीन शून्येतर प्रविष्टियाँ रखने के 220 तरीकों में से 64 नियमित हैं।</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p><em>नियमित</em> प्रकार में <span class="math">n = w m</span> स्थान <span class="math">m</span> लगातार स्थानों वाले <span class="math">w</span> खंडों में काटे जाते हैं, और <span class="math">x</span> के हर खंड में ठीक एक शून्येतर प्रविष्टि होनी चाहिए। नियमित सदिश का भार <span class="math">w</span> होता है, इसलिए नियमित हल सामान्य समस्या का भी हल है।</p>
+<p>उल्टी दिशा में फेंटना पड़ता है। सामान्य उदाहरण दिया हो, तो <span class="math">H</span> के स्तंभों को यादृच्छिक रूप से क्रमचयित करें और उसे नियमित समस्या के हलकर्ता को दें; गुप्त सदिश भी साथ में क्रमचयित हो जाता है।</p>
+<p><span class="math">w</span> शून्येतर प्रविष्टियाँ रखने के <span class="math">C(w m, w)</span> तरीकों (द्विपद गुणांक) में से <span class="math">m<sup>w</sup></span> नियमित हैं, इसलिए फेंटा हुआ गुप्त सदिश <span class="math">m<sup>w</sup> / C(w m, w)</span> प्रायिकता से नियमित होता है। <span class="math">w = 3</span> और <span class="math">m = 4</span> पर यह <span class="math">64 / 220</span> है, यानी 30% से थोड़ा कम। जब वह नियमित होता है, तब हलकर्ता का उत्तर, क्रमचय उलटने पर, मूल उदाहरण को हल करता है।</p></div>
+          <details class="precise" id="regular-precise">
+            <summary>सटीक रूप में</summary>
+            <p><span class="math">w m</span> स्थानों में <span class="math">w</span> आकार का आधार नियमित है जब वह हर खंड से एक बार मिले; ऐसे <span class="math">m<sup>w</sup></span> हैं। स्तंभ क्रमचय के अधीन अपरिवर्ती <span class="math">H</span> वितरण के लिए (उदाहरण के लिए समान रूप से यादृच्छिक <span class="math">H</span>), वह न्यूनीकरण जो स्तंभों को यादृच्छिक रूप से क्रमचयित करता है, नियमित SD का हलकर्ता चलाता है और उत्तर का क्रमचय उलटता है, SD को कम से कम <span class="math">m<sup>w</sup> / C(w m, w)</span> गुणा नियमित SD पर हलकर्ता की सफलता की प्रायिकता से हल करता है। इसलिए <span class="math">C(w m, w) / m<sup>w</sup></span> गुणक तक, नियमित SD, SD से आसान नहीं है, और दोनों ओर पैरिटी-जाँचों की संख्या समान है।</p>
+<p>नियमित सिंड्रोम डिकोडिंग, और द्विआधारी कोडों के लिए उसकी NP-पूर्णता, उस संदर्भ में दी गई है जिसने इसे प्रस्तुत किया।</p>
+            <p class="provenance">स्रोत: <a href="https://doi.org/10.1007/11554868_6" rel="noopener noreferrer">Augot, Finiasz and Sendrier, 2005</a> §2.2 (परिभाषा 1, नियमित शब्द), §3.1 और परिशिष्ट A (समस्या और उसकी NP-पूर्णता)</p>
+          </details>
+          <p class="provenance review">अभी समीक्षा नहीं हुई है।</p></div></div>
+          <div class="in-assay">
+            <h3>इसके बारे में Assay क्या सिद्ध करता या जाँचता है</h3>
+            <ul class="claims"><li data-claim="assay:sd-to-rsd"><span class="status status-proved">सिद्ध</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Problem/SyndromeDecoding.lean#L191" rel="noopener noreferrer">Assay.sdReduction_bound</a></span> <span class="decl-module">(<code>Assay/Problem/SyndromeDecoding.lean</code>)</span><br>स्तंभ क्रमचय के अधीन अपरिवर्ती मैट्रिक्स वितरण के लिए, SD, C(w m, w) / m^w गुणक की हानि के साथ नियमित SD में बदलता है।</div></li><li data-claim="assay:sd-systematic"><span class="status status-proved">सिद्ध</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Problem/Systematic.lean#L353" rel="noopener noreferrer">Assay.sdReduction_systematic_bound</a></span> <span class="decl-module">(<code>Assay/Problem/Systematic.lean</code>)</span><br>समान रूप से यादृच्छिक मैट्रिक्स वाला SD, व्यवस्थित मैट्रिक्स वाले नियमित SD में बदलता है, 1 / p की अतिरिक्त हानि के साथ, जहाँ p समान रूप से यादृच्छिक वर्ग मैट्रिक्स के व्युत्क्रमणीय होने की प्रायिकता है।</div></li><li data-claim="assay:sd-truncation"><span class="status status-proved">सिद्ध</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Problem/Truncation.lean#L338" rel="noopener noreferrer">Assay.truncReduction_bound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Problem/Truncation.lean#L113" rel="noopener noreferrer">Assay.truncReduction_planted_bound</a></span> <span class="decl-module">(<code>Assay/Problem/Truncation.lean</code>)</span><br>SDitH विनिर्देश के प्रमेय 5.1 का न्यूनीकरण, जो कुछ पैरिटी-जाँचें छोड़ देता है, और जिसमें अनुमानी गुणक की जगह टकराव का एक योगात्मक पद है; जब RSD में सफलता उस पद से कम हो, तब यह कुछ नहीं कहता।<br><span class="table-status">Assay की तालिका: सिद्ध; जब RSD में सफलता टकराव वाले पद से कम हो, तब यह कुछ नहीं कहता</span></div></li></ul>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">योजनाएँ इसे कहाँ इस्तेमाल करती हैं</h2>
+          <ul>
+            <li><a href="../../schemes/sdith.html#sd" hreflang="en">SDitH: सिंड्रोम डिकोडिंग</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">यह पृष्ठ किन बातों का दावा नहीं करता</h2><div class="callout callout-warn"><p>Assay किसी समस्या को कठिन नहीं मानता। उसके न्यूनीकरण एक समस्या के हलकर्ता की सफलता को दूसरी के हलकर्ता की सफलता से बाँधते हैं, इसलिए उन पर बना सुरक्षा कथन फिर भी यह मान्यता लेता है कि सिंड्रोम डिकोडिंग योजना के वितरण के लिए कठिन है। NP-पूर्णता सबसे कठिन स्थिति का परिणाम है और कभी इस बात का साक्ष्य नहीं कि यादृच्छिक उदाहरण कठिन हैं।</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">यह पृष्ठ कहाँ से आया</h2>
+          <dl>
+            <dt>स्रोत</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://doi.org/10.1109/TIT.1978.1055873" rel="noopener noreferrer">On the Inherent Intractability of Certain Coding Problems (IEEE Transactions on Information Theory 24(3), 384–386)</a>, 1978</li><li><a href="https://doi.org/10.1007/11554868_6" rel="noopener noreferrer">A Family of Fast Syndrome Based Cryptographic Hash Functions (Mycrypt 2005)</a>, 2005</li></ul></dd>
+            <dt>लेखक</dt><dd>Assay साइट के अनुरक्षक (पहला मसौदा, समीक्षा के लिए)</dd>
+            <dt>समीक्षा</dt><dd>2 में से 0 अनुभाग लिखे गए</dd>
+            <dt>सामग्री</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/syndrome-decoding.json" rel="noopener noreferrer"><code>content/concepts/syndrome-decoding.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>पोस्ट-क्वांटम क्रिप्टोग्राफ़ी और डिजिटल हस्ताक्षर योजनाएँ, सरल भाषा और चित्रों में, शुरुआती पाठकों और विशेषज्ञों दोनों के लिए। <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a> की सहायक साइट: Lean 4 में मशीन से जाँचे गए क्रिप्टोग्राफ़िक संदर्भ विनिर्देश। Assay के परिणाम उनकी घोषणा और Assay कमिट <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> के समय की स्थिति के साथ उद्धृत किए जाते हैं, और केवल प्रकाशित स्रोतों से।</p>
+      <p>दूसरी साइटों से कोई स्क्रिप्ट, फ़ॉन्ट या डेटा नहीं। <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">स्रोत कोड</a> GNU GPL v3 के अंतर्गत।</p>
+    </div>
+  </footer>
+</body>
+</html>

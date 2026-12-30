@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>图解密码学中的二元域 — Assay</title>
+  <meta name="description" content="二元域让字节可以相加、相乘和相除：这是 AES 以及 FAEST、SDitH、UOV、MAYO 等后量子签名方案所用的算术。">
+  <link rel="canonical" href="https://assay-it.org/zh/concepts/binary-fields.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/binary-fields.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/binary-fields.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/binary-fields.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/binary-fields.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/binary-fields.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/binary-fields.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/binary-fields.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/binary-fields.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="Assay 图解">
+  <meta property="og:title" content="图解密码学中的二元域 — Assay">
+  <meta property="og:description" content="二元域让字节可以相加、相乘和相除：这是 AES 以及 FAEST、SDitH、UOV、MAYO 等后量子签名方案所用的算术。">
+  <meta property="og:url" content="https://assay-it.org/zh/concepts/binary-fields.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay 图解：逐个构件画出后量子签名方案，并说明每个构件有哪些内容经过机器检查。">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay 图解：首页" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay 图解：首页" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">从这里开始</span><span class="nav-short">入门</span></a></li>
+          <li><a href="../schemes/index.html">签名方案</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">概念</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">Assay 如何工作</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="深色主题"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="语言">
+    <div class="container">
+      <p class="translation-note">机器翻译，尚未经通晓该语言的人审校。如有疑问，请以原文为准： <a href="../../concepts/binary-fields.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">语言: </span>简体中文</summary>
+        <ul><li><a href="../../concepts/binary-fields.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/binary-fields.html" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">简体中文</a></li><li><a href="../../hi/concepts/binary-fields.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../../es/concepts/binary-fields.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/binary-fields.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../../fr/concepts/binary-fields.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/binary-fields.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-bits" viewBox="0 0 24 24"><path d="M7 4.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M12 4.3v6.4M17 4.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M7 13.3v6.4M12 13.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M17 13.3v6.4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M7.5 12.3l3 3 6-6.3"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol><symbol id="i-xor" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M12 3.5v17M3.5 12h17"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">概念</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">二元域</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">后量子密码学中的一个概念</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-xor"/></svg></span> 二元域</h1>
+        <p class="lede">字节和更长的比特串可以相加和相乘，并且满足普通算术的所有规则，还可以除以任何非零值。AES 就建立在这样的域上，FAEST、SDitH、UOV 和 MAYO 也是如此。</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="阅读层次">
+            <span class="reading-level-label">阅读方式</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">通俗</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">精确</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="本页内容"><ul><li><a href="#polynomials">1 把字节看作多项式</a></li><li><a href="#multiply">2 乘法：先求乘积，再取余式</a></li><li><a href="#moduli">3 为什么模多项式必须不可约</a></li><li><a href="#used-by">在各方案中</a></li><li><a href="#provenance">资料来源</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="polynomials" aria-labelledby="polynomials-title">
+          <h2 class="section-title" id="polynomials-title"><span class="step-n">1</span> 把字节看作多项式</h2>
+          <p class="section-lead">一个字节可以读作一个多项式，它的八个系数就是这个字节的比特；两个字节相加就是 XOR。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="polynomials-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="273" height="140" viewBox="0 0 273 140" role="img" aria-labelledby="polynomials-figure-title polynomials-figure-desc">
+<title id="polynomials-figure-title">两个写成多项式的字节，以及它们的和</title><desc id="polynomials-figure-desc">在从 x⁷ 到 x⁰ 的各次幂下面有三行，每行八个比特。字节 0x57 的比特是 01010111，即 x⁶ + x⁴ + x² + x + 1 的系数。字节 0x83 的比特是 10000011。两行逐列模 2 相加，得到 11010100，即字节 0xd4，也就是两个字节的 XOR。</desc>
+<rect class="dg-region dg-public" x="52" y="97" width="206" height="28" rx="4"/>
+<path class="dg-matrix-bracket" d="M55 36H49V126H55M255 36H261V126H255"/>
+<text class="dg-small" x="64" y="28" text-anchor="middle">x⁷</text>
+<text class="dg-small" x="90" y="28" text-anchor="middle">x⁶</text>
+<text class="dg-small" x="116" y="28" text-anchor="middle">x⁵</text>
+<text class="dg-small" x="142" y="28" text-anchor="middle">x⁴</text>
+<text class="dg-small" x="168" y="28" text-anchor="middle">x³</text>
+<text class="dg-small" x="194" y="28" text-anchor="middle">x²</text>
+<text class="dg-small" x="220" y="28" text-anchor="middle">x</text>
+<text class="dg-small" x="246" y="28" text-anchor="middle">1</text>
+<text class="dg-small" x="41" y="56" text-anchor="end">0x57</text>
+<text class="dg-small" x="41" y="86" text-anchor="end">0x83</text>
+<text class="dg-small" x="41" y="116" text-anchor="end">和</text>
+<text class="dg-mono dg-cell" x="64" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="90" y="56" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="116" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="142" y="56" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="168" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="194" y="56" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="220" y="56" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="246" y="56" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="64" y="86" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="90" y="86" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="116" y="86" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="142" y="86" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="168" y="86" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="194" y="86" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="220" y="86" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="246" y="86" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="64" y="116" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="90" y="116" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="116" y="116" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="142" y="116" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="168" y="116" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="194" y="116" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="220" y="116" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="246" y="116" text-anchor="middle">0</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-public"></span>公开</li></ul>
+            <figcaption>每一列单独模 2 相加，因此没有进位。</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>把一个字节的八个比特读作一个多项式的系数：比特 <span class="math">i</span> 是 <span class="math">x<sup>i</sup></span> 的系数，每个系数为 0 或 1。字节 <code>0x57</code> 的比特是 <code>01010111</code>，对应 <span class="math">x<sup>6</sup> + x<sup>4</sup> + x<sup>2</sup> + x + 1</span>。</p>
+<p>系数按模 2 相加，所以 <span class="math">1 + 1 = 0</span>，两个字节相加就是 XOR：永远没有进位。</p></div>
+          <details class="precise" id="polynomials-precise">
+            <summary>精确表述</summary>
+            <p><span class="math">F<sub>2</sub> = {0, 1}</span>，按模 2 运算。小于 <span class="math">2<sup>bits</sup></span> 的数代表 <span class="math">F<sub>2</sub></span> 上的多项式 <span class="math">∑ b<sub>i</sub> x<sup>i</sup></span>，其中 <span class="math">b<sub>i</sub></span> 是它的第 <span class="math">i</span> 个比特；两个这样的多项式之和，就是它们的 XOR 所代表的多项式。</p>
+            <p class="provenance">来源：<a href="https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.197.pdf" rel="noopener noreferrer">FIPS 197</a> §3.2 和 §4.1</p>
+          </details>
+          <p class="provenance review">尚未审校。</p></div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <p class="provenance">本节尚未引用 Assay 的任何结果。</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="multiply" aria-labelledby="multiply-title">
+          <h2 class="section-title" id="multiply-title"><span class="step-n">2</span> 乘法：先求乘积，再取余式</h2>
+          <p class="section-lead">两个字节作为多项式相乘，再按 AES 规定的规则把结果折叠回八个比特。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="multiply-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="411" viewBox="0 0 280 411" role="img" aria-labelledby="multiply-figure-title multiply-figure-desc">
+<title id="multiply-figure-title">两个字节相乘：先求乘积，再取余式</title><desc id="multiply-figure-desc">字节 0x57（多项式 x⁶ + x⁴ + x² + x + 1）与 0x83（多项式 x⁷ + x + 1）通过移位和 XOR 相乘，这就是无进位乘积。结果 0x2b79 含有最高到 x¹³ 的项，一个字节放不下。用 x⁸ = x⁴ + x³ + x + 1 不断往下折叠，直到剩下八个比特：字节 0xc1。</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
+<rect class="dg-tile" x="54" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="34" text-anchor="middle">57</text>
+<text class="dg-item" x="74" y="63" text-anchor="middle">第一个字节</text>
+<text class="dg-small" x="74" y="78" text-anchor="middle">x⁶+x⁴+x²+x+1</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
+<rect class="dg-tile" x="186" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="206" y="34" text-anchor="middle">83</text>
+<text class="dg-item" x="206" y="63" text-anchor="middle">第二个字节</text>
+<text class="dg-small" x="206" y="78" text-anchor="middle">x⁷+x+1</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="103" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-xor" x="22" y="113" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="122" text-anchor="middle">移位和 XOR</text>
+<text class="dg-small" x="156" y="138" text-anchor="middle">无进位乘积</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 151V165" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="264" height="75"/>
+<rect class="dg-tile" x="120" y="169" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="128" y="177" width="24" height="24"/>
+<text class="dg-item" x="140" y="224" text-anchor="middle">0x2b79</text>
+<text class="dg-small" x="140" y="239" text-anchor="middle">最高到 x¹³ 的项</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 246V260" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="264" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-repeat" x="22" y="274" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="283" text-anchor="middle">从 x⁸ 往下折叠</text>
+<text class="dg-small" x="156" y="299" text-anchor="middle">x⁸ = x⁴ + x³ + x + 1</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 312V326" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="330" width="264" height="75"/>
+<rect class="dg-tile" x="120" y="330" width="40" height="40" rx="8"/><text class="dg-glyph" x="140" y="356" text-anchor="middle">c1</text>
+<text class="dg-item" x="140" y="385" text-anchor="middle">乘积</text>
+<text class="dg-small" x="140" y="400" text-anchor="middle">又是八个比特</text>
+</g>
+</svg>
+            </div>
+            <figcaption>FIPS 197 中的例子：<span class="math">{57} · {83} = {c1}</span>。下面的图一步一步地计算它。</figcaption>
+          </figure><figure class="interactive" data-figure="binary-field">
+            <p class="readout">交互图：在 AES 的域 F_2^8 中一步一步地做一次乘法。它需要 JavaScript；下面的文字说明的是同样的内容。</p>
+          </figure></div><div class="block-text"><div class="plain"><p>要把两个字节相乘，就把它们的多项式相乘：对第二个字节的每个置位比特，把第一个字节左移一次，再把这些副本 XOR 在一起（无进位乘积）。</p>
+<p>结果最高可达 <span class="math">x<sup>14</sup></span>，一个字节放不下，所以要约简：AES 规定 <span class="math">x<sup>8</sup> = x<sup>4</sup> + x<sup>3</sup> + x + 1</span>，把 <span class="math">x<sup>8</sup></span> 及以上的部分往下折叠，直到剩下的部分能放进八个比特。</p>
+<p>这幅图一步一步地完成这两件事，与 Assay 的可执行算术做法相同。</p></div>
+          <details class="precise" id="multiply-precise">
+            <summary>精确表述</summary>
+            <p><span class="math">F<sub>2<sup>8</sup></sub> = F<sub>2</sub>[x] / (m)</span>，其中 <span class="math">m = x<sup>8</sup> + x<sup>4</sup> + x<sup>3</sup> + x + 1</span>。乘积 <span class="math">a · b</span> 等于 <span class="math">(a b) mod m</span>：先求无进位乘积，再求模 <span class="math">m</span> 的余式。把一个值写成 <span class="math">h · x<sup>8</sup> + l</span>，其中 <span class="math">l</span> 低于 <span class="math">x<sup>8</sup></span>，它就同余于 <span class="math">l + h · (x<sup>4</sup> + x<sup>3</sup> + x + 1)</span>；只要这个值还有 <span class="math">x<sup>8</sup></span> 或更高次的项就重复，最后剩下的就是余式。FIPS 197 中的例子：<span class="math">{57} · {83} = {c1}</span>。</p>
+<p>为了速度，Assay 的算术写在自然数上（<code>Assay.clmul</code>、<code>Assay.BinaryField.reduce</code>、<code>mul</code>），并且已证明它等于代数运算：无进位乘积就是 <span class="math">F<sub>2</sub>[x]</span> 中的乘积，约简就是对模多项式取余，结果就是商环中的乘法。</p>
+            <p class="provenance">来源：<a href="https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.197.pdf" rel="noopener noreferrer">FIPS 197</a> §4.2</p>
+          </details>
+          <p class="provenance review">尚未审校。</p></div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <ul class="claims"><li data-claim="assay:binary-field-arith"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Algebra.lean#L196" rel="noopener noreferrer">Assay.toPoly_clmul</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Algebra.lean#L341" rel="noopener noreferrer">Assay.BinaryField.toPoly_reduce</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Algebra.lean#L351" rel="noopener noreferrer">Assay.BinaryField.toPoly_mul</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Algebra.lean#L571" rel="noopener noreferrer">Assay.BinaryField.elem_mul</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Algebra.lean#L793" rel="noopener noreferrer">Assay.BinaryField.nonempty_algEquiv_galoisField</a></span> <span class="decl-module">(<code>Assay/BinaryField/Algebra.lean</code>)</span><br>Assay 的可执行二元域算术就是相应的代数：无进位乘积是 <span class="math">F<sub>2</sub></span> 上多项式的乘积，约简是对模多项式取余，乘法是 <span class="math">F<sub>2</sub>[x]</span> 中对模多项式取模的乘法；当模多项式不可约时，这个环就是有 <span class="math">2<sup>bits</sup></span> 个元素的伽罗瓦域。</div></li></ul>
+          </div>
+        </article>
+        <article class="block concept-section" id="moduli" aria-labelledby="moduli-title">
+          <h2 class="section-title" id="moduli-title"><span class="step-n">3</span> 为什么模多项式必须不可约</h2>
+          <p class="section-lead">只有当模多项式不能分解成两个更小的多项式时，每个非零值才都有逆元。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="moduli-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="235" viewBox="0 0 280 235" role="img" aria-labelledby="moduli-figure-title moduli-figure-desc">
+<title id="moduli-figure-title">不可约的模多项式给出一个域</title><desc id="moduli-figure-desc">四种域的大小：8 比特，即 AES 的域；以及 128、192 和 256 比特，即 FAEST 和 SDitH 所用的较大的域。在每种情况下，模多项式都不能分解成两个更小的多项式：它是不可约的。于是每个非零值都有逆元。</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="66" height="60"/>
+<rect class="dg-tile" x="21" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="41" y="34" text-anchor="middle">8</text>
+<text class="dg-item" x="41" y="63" text-anchor="middle">比特</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="74" y="8" width="66" height="60"/>
+<rect class="dg-tile" x="87" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="107" y="34" text-anchor="middle">128</text>
+<text class="dg-item" x="107" y="63" text-anchor="middle">比特</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="66" height="60"/>
+<rect class="dg-tile" x="153" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="173" y="34" text-anchor="middle">192</text>
+<text class="dg-item" x="173" y="63" text-anchor="middle">比特</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="206" y="8" width="66" height="60"/>
+<rect class="dg-tile" x="219" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="239" y="34" text-anchor="middle">256</text>
+<text class="dg-item" x="239" y="63" text-anchor="middle">比特</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="88" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-check" x="22" y="98" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">模多项式不可约</text>
+<text class="dg-small" x="156" y="123" text-anchor="middle">不能分解</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="264" height="75"/>
+<rect class="dg-tile" x="120" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="140" y="180" text-anchor="middle">a⁻¹</text>
+<text class="dg-item" x="140" y="209" text-anchor="middle">每个非零值</text>
+<text class="dg-small" x="140" y="224" text-anchor="middle">都有逆元</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-proof"></span>检查</li></ul>
+            <figcaption>四种域的大小：AES 用 8 比特，较大的域用 128、192 和 256 比特。</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>只有当模多项式不能分解成两个更小的多项式时，每个非零字节才都有逆元（与它相乘得 1 的字节），这就像每个非零数对素数取模时都有逆元一样。</p>
+<p>AES 的 <span class="math">x<sup>8</sup> + x<sup>4</sup> + x<sup>3</sup> + x + 1</span> 不能分解，而 AES 的 S 盒正是建立在这个域的求逆之上。</p>
+<p>FAEST 和 SDitH 使用同类的更大的域，大小为 128、192 或 256 比特，它们的模多项式也都不可约。UOV 和 MAYO 还使用一个较小的域，有 16 个值，每个 4 比特。Lean 的内核检查了其中每一个模多项式。</p></div>
+          <details class="precise" id="moduli-precise">
+            <summary>精确表述</summary>
+            <p>当 <span class="math">m</span> 是次数为 <span class="math">bits</span> 的不可约多项式时，<span class="math">F<sub>2</sub>[x] / (m)</span> 是一个有 <span class="math">2<sup>bits</sup></span> 个元素的域，即伽罗瓦域 <span class="math">GF(2<sup>bits</sup>)</span>。Assay 检查的模多项式有 <span class="math">x<sup>4</sup> + x + 1</span>；<span class="math">x<sup>8</sup> + x<sup>4</sup> + x<sup>3</sup> + x + 1</span>；<span class="math">x<sup>128</sup> + x<sup>7</sup> + x<sup>2</sup> + x + 1</span>；<span class="math">x<sup>192</sup> + x<sup>7</sup> + x<sup>2</sup> + x + 1</span>；以及 <span class="math">x<sup>256</sup> + x<sup>10</sup> + x<sup>5</sup> + x<sup>2</sup> + 1</span>。每一个都用 Rabin 判别法证明为不可约，所用的证书由内核检查。</p>
+            <p class="provenance">来源：<a href="https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.197.pdf" rel="noopener noreferrer">FIPS 197</a> §4.2，关于 AES 的模多项式与逆元</p>
+          </details>
+          <p class="provenance review">尚未审校。</p></div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <ul class="claims"><li data-claim="assay:binary-field-moduli"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Moduli.lean#L89" rel="noopener noreferrer">Assay.BinaryField.irreducible_field8</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Moduli.lean#L121" rel="noopener noreferrer">Assay.BinaryField.irreducible_field128</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Moduli.lean#L164" rel="noopener noreferrer">Assay.BinaryField.irreducible_field192</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Moduli.lean#L224" rel="noopener noreferrer">Assay.BinaryField.irreducible_field256</a></span> <span class="decl-module">(<code>Assay/BinaryField/Moduli.lean</code>)</span><br>AES 的域 F_{2^8} 以及 FAEST 和 SDitH 使用的 F_{2^128}、F_{2^192}、F_{2^256} 的模多项式都是不可约的。</div></li><li data-claim="assay:binary-field-sixteen"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Moduli.lean#L58" rel="noopener noreferrer">Assay.BinaryField.irreducible_field4</a></span> <span class="decl-module">(<code>Assay/BinaryField/Moduli.lean</code>)</span><br>UOV 和 MAYO 使用的 16 元域的模多项式 <span class="math">x<sup>4</sup> + x + 1</span> 在 <span class="math">F<sub>2</sub></span> 上不可约。</div></li><li data-claim="assay:binary-field-arith"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Algebra.lean#L196" rel="noopener noreferrer">Assay.toPoly_clmul</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Algebra.lean#L341" rel="noopener noreferrer">Assay.BinaryField.toPoly_reduce</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Algebra.lean#L351" rel="noopener noreferrer">Assay.BinaryField.toPoly_mul</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Algebra.lean#L571" rel="noopener noreferrer">Assay.BinaryField.elem_mul</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/BinaryField/Algebra.lean#L793" rel="noopener noreferrer">Assay.BinaryField.nonempty_algEquiv_galoisField</a></span> <span class="decl-module">(<code>Assay/BinaryField/Algebra.lean</code>)</span><br>Assay 的可执行二元域算术就是相应的代数：无进位乘积是 <span class="math">F<sub>2</sub></span> 上多项式的乘积，约简是对模多项式取余，乘法是 <span class="math">F<sub>2</sub>[x]</span> 中对模多项式取模的乘法；当模多项式不可约时，这个环就是有 <span class="math">2<sup>bits</sup></span> 个元素的伽罗瓦域。</div></li></ul>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">哪些方案用到它</h2>
+          <ul>
+            <li><a href="../../schemes/sdith.html#fields" hreflang="en">SDitH：二元域</a></li>
+            <li><a href="../../schemes/faest.html#aes" hreflang="en">FAEST：AES 约束</a></li>
+            <li><a href="../../schemes/faest.html#fields" hreflang="en">FAEST：二元域</a></li>
+            <li><a href="../../schemes/uov.html#field" hreflang="en">UOV：小域</a></li>
+            <li><a href="../../schemes/mayo.html#field" hreflang="en">MAYO：16 元域</a></li>
+          </ul>
+        </section>
+        
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">本页的来源</h2>
+          <dl>
+            <dt>资料来源</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.197.pdf" rel="noopener noreferrer">Advanced Encryption Standard (AES), FIPS PUB 197</a>，版本 of 26 November 2001, 2001-11-26</li></ul></dd>
+            <dt>撰写</dt><dd>Assay 网站维护者（初稿，待审校）</dd>
+            <dt>审校</dt><dd>已撰写的 3 节中有 0 节</dd>
+            <dt>内容文件</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/binary-fields.json" rel="noopener noreferrer"><code>content/concepts/binary-fields.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>用通俗的语言和图画讲解后量子密码学与数字签名方案，适合初学者和专家。 本站是 <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a> 的配套网站；Assay 是用 Lean 4 编写、经机器检查的密码学参考规范。所引用的 Assay 结果均注明其声明，以及在 Assay 提交 <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> 时的状态，且只来自已公开的来源。</p>
+      <p>不使用其他网站的脚本、字体或数据。 <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">源代码</a>以 GNU GPL v3 许可发布。</p>
+    </div>
+  </footer>
+</body>
+</html>

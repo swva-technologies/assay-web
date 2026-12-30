@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>क्रिप्टोग्राफ़ी में हैश शृंखलाएँ और एकबारगी हस्ताक्षर — Assay</title>
+  <meta name="description" content="हैश शृंखला एक गुप्त मान को बार-बार हैश करती है; चेकसम के साथ कई शृंखलाएँ संदेश पर एक बार हस्ताक्षर करती हैं। हैश-आधारित हस्ताक्षर यहीं से शुरू होते हैं।">
+  <link rel="canonical" href="https://assay-it.org/hi/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/hash-chains.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="hi_IN">
+  <meta property="og:site_name" content="Assay, आसान व्याख्या">
+  <meta property="og:title" content="क्रिप्टोग्राफ़ी में हैश शृंखलाएँ और एकबारगी हस्ताक्षर — Assay">
+  <meta property="og:description" content="हैश शृंखला एक गुप्त मान को बार-बार हैश करती है; चेकसम के साथ कई शृंखलाएँ संदेश पर एक बार हस्ताक्षर करती हैं। हैश-आधारित हस्ताक्षर यहीं से शुरू होते हैं।">
+  <meta property="og:url" content="https://assay-it.org/hi/concepts/hash-chains.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, आसान व्याख्या: पोस्ट-क्वांटम हस्ताक्षर योजनाएँ खंड-दर-खंड चित्रों में, और हर खंड के बारे में मशीन ने क्या जाँचा है।">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">सीधे सामग्री पर जाएँ</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay, आसान व्याख्या: मुखपृष्ठ" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, आसान व्याख्या: मुखपृष्ठ" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="मुख्य">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">यहाँ से शुरू करें</span><span class="nav-short">शुरुआत</span></a></li>
+          <li><a href="../schemes/index.html">योजनाएँ</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">अवधारणाएँ</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">Assay कैसे काम करता है</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="गहरा रंग-रूप"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="भाषा">
+    <div class="container">
+      <p class="translation-note">मशीनी अनुवाद, अभी किसी भाषा के जानकार ने नहीं जाँचा। संदेह हो तो मूल पृष्ठ को सही मानें: <a href="../../concepts/hash-chains.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">भाषा: </span>हिन्दी</summary>
+        <ul><li><a href="../../concepts/hash-chains.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/hash-chains.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../../hi/concepts/hash-chains.html" hreflang="hi" lang="hi" aria-current="true">हिन्दी</a></li><li><a href="../../es/concepts/hash-chains.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/hash-chains.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../../fr/concepts/hash-chains.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/hash-chains.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-document" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="पृष्ठ का स्थान"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">अवधारणाएँ</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">हैश शृंखलाएँ</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">पोस्ट-क्वांटम क्रिप्टोग्राफ़ी का एक विचार</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-repeat"/></svg></span> हैश शृंखलाएँ</h1>
+        <p class="lede">किसी रहस्य को बार-बार हैश करें और रास्ते का एक बिंदु प्रकट करें: इससे एक अंक पर हस्ताक्षर हो जाता है। कई शृंखलाएँ और एक चेकसम मिलकर एक संदेश पर हस्ताक्षर करते हैं, केवल एक बार।</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="पढ़ने का स्तर">
+            <span class="reading-level-label">पढ़ना</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">सरल</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">सटीक</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="इस पृष्ठ पर"><ul><li><a href="#chain">1 एक शृंखला एक अंक पर हस्ताक्षर करती है</a></li><li><a href="#digits">2 कई शृंखलाएँ एक हैश पर हस्ताक्षर करती हैं</a></li><li><a href="#checksum">3 चेकसम</a></li><li><a href="#once">4 केवल एक बार</a></li><li><a href="#used-by">योजनाओं में</a></li><li><a href="#limits">सीमाएँ</a></li><li><a href="#provenance">स्रोत</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="chain" aria-labelledby="chain-title">
+          <h2 class="section-title" id="chain-title"><span class="step-n">1</span> एक शृंखला एक अंक पर हस्ताक्षर करती है</h2>
+          <p class="section-lead">गुप्त मान शुरुआत है, सार्वजनिक कुंजी अंत है, और अंक <span class="math">a</span> का हस्ताक्षर <span class="math">a</span> चरणों के बाद का मान है।</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="chain-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="148" height="114" viewBox="0 0 148 114" role="img" aria-labelledby="chain-figure-title chain-figure-desc">
+<title id="chain-figure-title">तीन चरणों की एक शृंखला</title><desc id="chain-figure-desc">0 से 3 तक के स्थानों वाली एक शृंखला। स्थान 0 गुप्त शुरुआत है, अंक 2 पर हस्ताक्षर के लिए स्थान 2 प्रकाशित होता है, और स्थान 3 सार्वजनिक अंत है।</desc>
+<rect class="dg-region dg-secret" x="15" y="37" width="58" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="75" y="37" width="28" height="28" rx="4"/>
+<path class="dg-matrix-bracket" d="M18 36H12V66H18M130 36H136V66H130"/>
+<text class="dg-small" x="29" y="28" text-anchor="middle">0</text>
+<text class="dg-small" x="59" y="28" text-anchor="middle">1</text>
+<text class="dg-small" x="89" y="28" text-anchor="middle">2</text>
+<text class="dg-small" x="119" y="28" text-anchor="middle">3</text>
+<text class="dg-mono dg-cell" x="29" y="56" text-anchor="middle">x₀</text>
+<text class="dg-mono dg-cell" x="59" y="56" text-anchor="middle">x₁</text>
+<text class="dg-mono dg-cell" x="89" y="56" text-anchor="middle">x₂</text>
+<text class="dg-mono dg-cell" x="119" y="56" text-anchor="middle">x₃</text>
+<path class="dg-brace" d="M17 74V80H71V74"/>
+<text class="dg-small" x="44" y="96" text-anchor="middle">गुप्त</text>
+<path class="dg-brace" d="M107 74V80H131V74"/>
+<text class="dg-small" x="119" y="96" text-anchor="middle">अंत</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="इस चित्र के रंग"><li><span class="swatch swatch-secret"></span>गुप्त</li><li><span class="swatch swatch-public"></span>सार्वजनिक</li></ul>
+            <figcaption>अंक 2 पर हस्ताक्षर करने से स्थान 2 प्रकाशित होता है। एक और चरण सार्वजनिक अंत तक ले जाता है; कोई भी स्थान 0 और 1 पर वापस नहीं जा सकता।</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>एक गुप्त मान लें और उसे बार-बार हैश करें, हर परिणाम को फिर हैश में डालते हुए। केवल अंतिम मान सार्वजनिक करें। अंक 2 पर हस्ताक्षर करने के लिए दो चरणों के बाद का मान प्रकाशित करें। कोई भी आगे हैश करके देख सकता है कि वह सार्वजनिक मान पर ही पहुँचता है।</p>
+<p>आगे चलना आसान है, क्योंकि हैश करना आसान है। पीछे चलने का अर्थ होगा हैश से उसका इनपुट खोजना, और अच्छा हैश फलन ऐसा नहीं होने देता।</p></div>
+          <details class="precise" id="chain-precise">
+            <summary>सटीक रूप में</summary>
+            <p><span class="math">{0, …, 2<sup>w</sup> − 1}</span> के अंकों पर एक शृंखला में <span class="math">2<sup>w</sup> − 1</span> चरण होते हैं: <span class="math">x<sub>j+1</sub> = F<sub>j</sub>(x<sub>j</sub>)</span>। गुप्त मान <span class="math">x<sub>0</sub></span> है, सार्वजनिक मान <span class="math">x<sub>2<sup>w</sup>−1</sub></span> है, <span class="math">a</span> का हस्ताक्षर <span class="math">x<sub>a</sub></span> है, और सत्यापन बचे हुए <span class="math">2<sup>w</sup> − 1 − a</span> चरण चलता है। योजनाएँ हर चरण को अपना उपसर्ग या पता देती हैं, ताकि कोई भी दो चरण एक ही फलन न निकालें।</p>
+            <p class="provenance">स्रोत: <a href="https://doi.org/10.1007/0-387-34805-0_21" rel="noopener noreferrer">Merkle, 1989</a>, Winternitz की शृंखलाओं के लिए; <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §4.3–§4.6; <a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §5</p>
+          </details>
+          <p class="provenance review">अभी समीक्षा नहीं हुई है।</p></div></div>
+          <div class="in-assay">
+            <h3>इसके बारे में Assay क्या सिद्ध करता या जाँचता है</h3>
+            <p class="provenance">इस अनुभाग के लिए अभी Assay का कोई परिणाम उद्धृत नहीं है।</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="digits" aria-labelledby="digits-title">
+          <h2 class="section-title" id="digits-title"><span class="step-n">2</span> कई शृंखलाएँ एक हैश पर हस्ताक्षर करती हैं</h2>
+          <p class="section-lead">संदेश के हैश को अंकों में काटा जाता है, और हर अंक को अपनी शृंखला मिलती है।</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="digits-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="282" viewBox="0 0 280 282" role="img" aria-labelledby="digits-figure-title digits-figure-desc">
+<title id="digits-figure-title">संदेश से हर शृंखला के एक मान तक</title><desc id="digits-figure-desc">संदेश को हैश किया जाता है, हैश को अंकों में काटा जाता है, और हर अंक के लिए उसकी अपनी शृंखला पर एक मान प्रकाशित होता है।</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="60"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">संदेश</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="88" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-hash" x="22" y="98" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">हैश करें और काटें</text>
+<text class="dg-small" x="156" y="123" text-anchor="middle">w बिट के अंकों में</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="66" height="60"/>
+<rect class="dg-tile" x="21" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="41" y="180" text-anchor="middle">2</text>
+<text class="dg-item" x="41" y="209" text-anchor="middle">अंक</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="74" y="154" width="66" height="60"/>
+<rect class="dg-tile" x="87" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="107" y="180" text-anchor="middle">0</text>
+<text class="dg-item" x="107" y="209" text-anchor="middle">अंक</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="154" width="66" height="60"/>
+<rect class="dg-tile" x="153" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="173" y="180" text-anchor="middle">3</text>
+<text class="dg-item" x="173" y="209" text-anchor="middle">अंक</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="206" y="154" width="66" height="60"/>
+<rect class="dg-tile" x="219" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="239" y="180" text-anchor="middle">…</text>
+<text class="dg-item" x="239" y="209" text-anchor="middle">और</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 216V230" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-public dg-thick" x="12" y="234" width="256" height="40" rx="8"/>
+<use class="dg-icon" href="#i-repeat" x="22" y="242" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="259" text-anchor="middle">हर शृंखला में एक मान</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="इस चित्र के रंग"><li><span class="swatch swatch-public"></span>सार्वजनिक</li><li><span class="swatch swatch-hash"></span>हैश और यादृच्छिकता</li></ul>
+            <figcaption>अंक 2, 0 और 3 तीन शृंखलाओं के स्थान 2, स्थान 0 और स्थान 3 को प्रकाशित करते हैं।</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>एक अंक में कुछ ही बिट होते हैं, इसलिए पहले संदेश को निश्चित लंबाई में हैश किया जाता है और फिर हैश को अंकों में काटा जाता है। हर अंक पर उसकी अपनी शृंखला से हस्ताक्षर होता है।</p>
+<p>बड़े अंकों का अर्थ है कम शृंखलाएँ और छोटा हस्ताक्षर, पर लंबी शृंखलाएँ: 8 बिट के अंकों पर हर शृंखला में 255 चरण होते हैं, जबकि 4 बिट पर 15।</p></div>
+          <details class="precise" id="digits-precise">
+            <summary>सटीक रूप में</summary>
+            <p><span class="math">n</span> बाइट का हैश <span class="math">⌈8n/w⌉</span> अंक देता है। <span class="math">n = 32</span> के लिए, चेकसम से पहले, <span class="math">w = 4</span> पर 64 अंक और <span class="math">w = 8</span> पर 32 अंक होते हैं। हस्ताक्षर में हर शृंखला का <span class="math">n</span> बाइट का एक मान होता है।</p>
+            <p class="provenance">स्रोत: <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §4.1 और परिशिष्ट B; <a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §5</p>
+          </details>
+          <p class="provenance review">अभी समीक्षा नहीं हुई है।</p></div></div>
+          <div class="in-assay">
+            <h3>इसके बारे में Assay क्या सिद्ध करता या जाँचता है</h3>
+            <p class="provenance">इस अनुभाग के लिए अभी Assay का कोई परिणाम उद्धृत नहीं है।</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="checksum" aria-labelledby="checksum-title">
+          <h2 class="section-title" id="checksum-title"><span class="step-n">3</span> चेकसम</h2>
+          <p class="section-lead">अतिरिक्त अंक गिनते हैं कि शृंखलाओं के अंत तक कितने चरण बचे हैं, इसलिए संदेश का कोई अंक बढ़ने पर वे घटते हैं।</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="checksum-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="201" height="200" viewBox="0 0 201 200" role="img" aria-labelledby="checksum-figure-title checksum-figure-desc">
+<title id="checksum-figure-title">तीन अंकों और एक चेकसम की शृंखलाएँ</title><desc id="checksum-figure-desc">0 से 3 तक के स्थानों वाली पाँच शृंखलाएँ। संदेश के अंक 2, 0 और 3 हैं, और चेकसम के अंक 1 और 0। हर शृंखला में प्रकाशित स्थान दिखाया गया है; उससे पहले के स्थान गुप्त हैं और बाद के स्थान कोई भी निकाल सकता है।</desc>
+<rect class="dg-region dg-public" x="128" y="37" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="68" y="67" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="158" y="97" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="98" y="127" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="68" y="157" width="28" height="28" rx="4"/>
+<path class="dg-matrix-bracket" d="M71 36H65V186H71M183 36H189V186H183"/>
+<text class="dg-small" x="82" y="28" text-anchor="middle">0</text>
+<text class="dg-small" x="112" y="28" text-anchor="middle">1</text>
+<text class="dg-small" x="142" y="28" text-anchor="middle">2</text>
+<text class="dg-small" x="172" y="28" text-anchor="middle">3</text>
+<text class="dg-small" x="57" y="56" text-anchor="end">अंक 2</text>
+<text class="dg-small" x="57" y="86" text-anchor="end">अंक 0</text>
+<text class="dg-small" x="57" y="116" text-anchor="end">अंक 3</text>
+<text class="dg-small" x="57" y="146" text-anchor="end">चेकसम 1</text>
+<text class="dg-small" x="57" y="176" text-anchor="end">चेकसम 0</text>
+<text class="dg-mono dg-cell" x="82" y="56" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="112" y="56" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="142" y="56" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="172" y="56" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="82" y="86" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="112" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="142" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="172" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="82" y="116" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="112" y="116" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="142" y="116" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="172" y="116" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="82" y="146" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="112" y="146" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="142" y="146" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="172" y="146" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="82" y="176" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="112" y="176" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="142" y="176" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="172" y="176" text-anchor="middle">→</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="इस चित्र के रंग"><li><span class="swatch swatch-public"></span>सार्वजनिक</li></ul>
+            <figcaption>● प्रकाशित है, ? गुप्त है, → वह है जिसे कोई भी निकाल सकता है। बचे हुए चरण 1 + 3 + 0 = 4 हैं, जो आधार 4 में 1, 0 है।</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>एक कमी को बंद करना ज़रूरी है। अंकों 2, 0, 3 के मान मिलने पर कोई भी आगे चलकर 3, 1, 3 के मान पा सकता है। इसलिए हस्ताक्षरकर्ता संदेश की शृंखलाओं में बचे हुए चरणों की कुल संख्या पर भी हस्ताक्षर करता है।</p>
+<p>यदि कोई अंक बढ़ता है, तो यह कुल घटता है, और इसलिए उसके अपने अंकों में से कम से कम एक घटता है। उस शृंखला पर जालसाज़ को पीछे चलना पड़ेगा। इसलिए एक संदेश के अंक कभी भी हर स्थान पर दूसरे संदेश के अंकों से बड़े या बराबर नहीं होते।</p></div>
+          <details class="precise" id="checksum-precise">
+            <summary>सटीक रूप में</summary>
+            <p>अंकों <span class="math">a<sub>1</sub>, …, a<sub>u</sub></span> के लिए चेकसम <span class="math">Σ<sub>i</sub> (2<sup>w</sup> − 1 − a<sub>i</sub>)</span> है, जो आधार <span class="math">2<sup>w</sup></span> में <span class="math">v</span> अंकों से लिखा जाता है। यदि <span class="math">a ≠ a′</span> और संदेश के सभी अंकों के लिए <span class="math">a′<sub>i</sub> ≥ a<sub>i</sub></span>, तो <span class="math">a′</span> का चेकसम निश्चित रूप से छोटा है, इसलिए उसका कोई अंक छोटा है। अंकों की पूरी शृंखलाओं का समुच्चय एक <em>प्रतिशृंखला</em> (antichain) है: उसमें कोई भी दो तुलनीय नहीं हैं।</p>
+            <p class="provenance">स्रोत: <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §4.4 और §9.3; <a href="https://doi.org/10.1007/0-387-34805-0_21" rel="noopener noreferrer">Merkle, 1989</a>, इस विचार के लिए</p>
+          </details>
+          <p class="provenance review">अभी समीक्षा नहीं हुई है।</p></div></div>
+          <div class="in-assay">
+            <h3>इसके बारे में Assay क्या सिद्ध करता या जाँचता है</h3>
+            <p class="provenance">इस अनुभाग के लिए अभी Assay का कोई परिणाम उद्धृत नहीं है।</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="once" aria-labelledby="once-title">
+          <h2 class="section-title" id="once-title"><span class="step-n">4</span> केवल एक बार</h2>
+          <p class="section-lead">उन्हीं शृंखलाओं से दूसरा हस्ताक्षर दूसरे बिंदु दिखाता है, और जालसाज़ हर शृंखला पर दोनों में से निचला बिंदु इस्तेमाल कर सकता है।</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="once-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="199" height="200" viewBox="0 0 199 200" role="img" aria-labelledby="once-figure-title once-figure-desc">
+<title id="once-figure-title">दो हस्ताक्षरों के बाद</title><desc id="once-figure-desc">दो हस्ताक्षरों के बाद वही पाँच शृंखलाएँ, अंकों 2, 0, 3, 1, 0 और 0, 3, 1, 1, 1 के साथ। अब सबसे निचले ज्ञात स्थान 0, 0, 1, 1 और 0 हैं। वहाँ से आगे सब कुछ निकाला जा सकता है।</desc>
+<rect class="dg-region dg-secret" x="66" y="37" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-secret" x="66" y="67" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-secret" x="96" y="97" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-secret" x="96" y="127" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-secret" x="66" y="157" width="28" height="28" rx="4"/>
+<path class="dg-matrix-bracket" d="M69 36H63V186H69M181 36H187V186H181"/>
+<text class="dg-small" x="80" y="28" text-anchor="middle">0</text>
+<text class="dg-small" x="110" y="28" text-anchor="middle">1</text>
+<text class="dg-small" x="140" y="28" text-anchor="middle">2</text>
+<text class="dg-small" x="170" y="28" text-anchor="middle">3</text>
+<text class="dg-small" x="55" y="56" text-anchor="end">2 और 0</text>
+<text class="dg-small" x="55" y="86" text-anchor="end">0 और 3</text>
+<text class="dg-small" x="55" y="116" text-anchor="end">3 और 1</text>
+<text class="dg-small" x="55" y="146" text-anchor="end">1 और 1</text>
+<text class="dg-small" x="55" y="176" text-anchor="end">0 और 1</text>
+<text class="dg-mono dg-cell" x="80" y="56" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="110" y="56" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="140" y="56" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="170" y="56" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="80" y="86" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="110" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="140" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="170" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="80" y="116" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="110" y="116" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="140" y="116" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="170" y="116" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="80" y="146" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="110" y="146" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="140" y="146" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="170" y="146" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="80" y="176" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="110" y="176" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="140" y="176" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="170" y="176" text-anchor="middle">→</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="इस चित्र के रंग"><li><span class="swatch swatch-secret"></span>गुप्त</li></ul>
+            <figcaption>दो बार हस्ताक्षर करने के बाद हर शृंखला पर सबसे निचला प्रकाशित स्थान। बहुत कम स्थान गुप्त बचे हैं।</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>चेकसम का तर्क एक जालसाज़ी की तुलना एक हस्ताक्षर से करता है। दो के बाद जालसाज़ हर शृंखला को दोनों प्रकाशित बिंदुओं में से निचले से शुरू कर सकता है, और ऐसे संदेश हो सकते हैं जिनके सभी अंक इन बिंदुओं पर या उनसे ऊपर हों।</p>
+<p>इसलिए शृंखलाओं का एक समूह <em>एकबारगी</em> कुंजी है। कई संदेशों पर हस्ताक्षर करने के लिए योजना को कई समूह चाहिए, और उन सबको एक छोटी कुंजी में प्रकाशित करने का तरीका: एक <a href="merkle-trees.html">Merkle वृक्ष</a>।</p></div>
+          <details class="precise" id="once-precise">
+            <summary>सटीक रूप में</summary>
+            <p>अंक-शृंखलाओं <span class="math">a</span> और <span class="math">b</span> के हस्ताक्षरों से हर उस शृंखला <span class="math">c</span> पर हस्ताक्षर किया जा सकता है जिसमें हर स्थान पर <span class="math">c<sub>i</sub> ≥ min(a<sub>i</sub>, b<sub>i</sub>)</span> हो। उनमें से कितनी संदेशों से आती हैं, यह पैरामीटरों पर निर्भर है। योजनाओं के सुरक्षा कथन हर कुंजी पर अधिकतम एक हस्ताक्षर के लिए हैं।</p>
+            <p class="provenance">स्रोत: <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §4 और §9.2; <a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §5</p>
+          </details>
+          <p class="provenance review">अभी समीक्षा नहीं हुई है।</p></div></div>
+          <div class="in-assay">
+            <h3>इसके बारे में Assay क्या सिद्ध करता या जाँचता है</h3>
+            <p class="provenance">इस अनुभाग के लिए अभी Assay का कोई परिणाम उद्धृत नहीं है।</p>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">योजनाएँ इसे कहाँ इस्तेमाल करती हैं</h2>
+          <ul>
+            <li><a href="../../schemes/slh-dsa.html#wots" hreflang="en">SLH-DSA: एकबारगी हस्ताक्षर</a></li>
+            <li><a href="../../schemes/lms.html#chains" hreflang="en">LMS: हैश शृंखलाएँ</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">यह पृष्ठ किन बातों का दावा नहीं करता</h2><div class="callout callout-warn"><p>चित्रों की शृंखलाएँ खिलौने हैं: असली पैरामीटर समूहों में 26 से 265 शृंखलाएँ होती हैं (RFC 8554 और RFC 9858 में), और 1, 3, 15 या 255 चरण।</p>
+<p>शृंखला पर पीछे नहीं चला जा सकता, यह हैश फलन के बारे में एक मान्यता है, परिणाम नहीं।</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">यह पृष्ठ कहाँ से आया</h2>
+          <dl>
+            <dt>स्रोत</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://doi.org/10.1007/0-387-34805-0_21" rel="noopener noreferrer">A Certified Digital Signature (CRYPTO ’89)</a>, 1989</li><li><a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">Leighton-Micali Hash-Based Signatures (RFC 8554)</a>, 2019-04</li><li><a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">Stateless Hash-Based Digital Signature Standard (FIPS 205)</a>, 2024-08-13</li></ul></dd>
+            <dt>लेखक</dt><dd>Assay साइट के अनुरक्षक (पहला मसौदा, समीक्षा के लिए)</dd>
+            <dt>समीक्षा</dt><dd>4 में से 0 अनुभाग लिखे गए</dd>
+            <dt>सामग्री</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/hash-chains.json" rel="noopener noreferrer"><code>content/concepts/hash-chains.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>पोस्ट-क्वांटम क्रिप्टोग्राफ़ी और डिजिटल हस्ताक्षर योजनाएँ, सरल भाषा और चित्रों में, शुरुआती पाठकों और विशेषज्ञों दोनों के लिए। <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a> की सहायक साइट: Lean 4 में मशीन से जाँचे गए क्रिप्टोग्राफ़िक संदर्भ विनिर्देश। Assay के परिणाम उनकी घोषणा और Assay कमिट <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> के समय की स्थिति के साथ उद्धृत किए जाते हैं, और केवल प्रकाशित स्रोतों से।</p>
+      <p>दूसरी साइटों से कोई स्क्रिप्ट, फ़ॉन्ट या डेटा नहीं। <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">स्रोत कोड</a> GNU GPL v3 के अंतर्गत।</p>
+    </div>
+  </footer>
+</body>
+</html>

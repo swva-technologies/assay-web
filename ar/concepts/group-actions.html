@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>أفعال الزمر في التشفير ما بعد الكمومي — Assay</title>
+  <meta name="description" content="كيف يتيح فعل الزمرة للموقِّع أن يبرهن أنه يعرف تحويلًا سريًا دون إظهاره: لبنة في المخططات ما بعد الكمومية، بالصور.">
+  <link rel="canonical" href="https://assay-it.org/ar/concepts/group-actions.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/group-actions.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/group-actions.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/group-actions.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/group-actions.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/group-actions.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/group-actions.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/group-actions.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/group-actions.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:site_name" content="Assay بالشرح المبسّط">
+  <meta property="og:title" content="أفعال الزمر في التشفير ما بعد الكمومي — Assay">
+  <meta property="og:description" content="كيف يتيح فعل الزمرة للموقِّع أن يبرهن أنه يعرف تحويلًا سريًا دون إظهاره: لبنة في المخططات ما بعد الكمومية، بالصور.">
+  <meta property="og:url" content="https://assay-it.org/ar/concepts/group-actions.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay بالشرح المبسّط: مخططات توقيع ما بعد كمومية مرسومة لبنة بلبنة، مع ما تحققت منه الآلة بشأن كل لبنة.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay بالشرح المبسّط: الصفحة الرئيسية" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay بالشرح المبسّط: الصفحة الرئيسية" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="الرئيسي">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">ابدأ من هنا</span><span class="nav-short">البداية</span></a></li>
+          <li><a href="../schemes/index.html">المخططات</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">المفاهيم</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">كيف يعمل Assay</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="المظهر الداكن"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="اللغة">
+    <div class="container">
+      <p class="translation-note">ترجمة آلية لم يراجعها بعد متقن للغة. عند الشك، المرجع هو الأصل: <a href="../../concepts/group-actions.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">اللغة: </span>العربية</summary>
+        <ul><li><a href="../../concepts/group-actions.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/group-actions.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../../hi/concepts/group-actions.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../../es/concepts/group-actions.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/group-actions.html" hreflang="ar" lang="ar" aria-current="true">العربية</a></li><li><a href="../../fr/concepts/group-actions.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/group-actions.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="مسار التصفح"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">المفاهيم</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">أفعال الزمر وجولة إثبات الهوية</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">مفهوم من التشفير ما بعد الكمومي</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-repeat"/></svg></span> أفعال الزمر وجولة إثبات الهوية</h1>
+        <p class="lede">كيف يبرهن الموقِّع أنه يعرف تطبيقًا سريًا بين كائنين علنيين، برمية عملة واحدة في كل مرة ودون إظهار التطبيق، مع تشغيل ذلك هنا على شيفرة مصغّرة للتوضيح.</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="مستوى القراءة">
+            <span class="reading-level-label">القراءة</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">مبسّط</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">دقيق</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="في هذه الصفحة"><ul><li><a href="#actions">1 تحويلات على كائنات</a></li><li><a href="#round">2 جولة واحدة: الإجابة عن رمية عملة</a></li><li><a href="#toy">3 النموذج المصغّر في الصورة</a></li><li><a href="#limits">حدود النتائج</a></li><li><a href="#provenance">المصادر</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="actions" aria-labelledby="actions-title">
+          <h2 class="section-title" id="actions-title"><span class="step-n">1</span> تحويلات على كائنات</h2>
+          <p class="section-lead">المفتاح السري تحويل، والمفتاح العلني كائن مع الموضع الذي ينقله إليه التحويل.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="actions-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="246" viewBox="0 0 280 246" role="img" aria-labelledby="actions-figure-title actions-figure-desc">
+<title id="actions-figure-title">التحويل ينقل كائنًا إلى آخر</title><desc id="actions-figure-desc">كائن علني x₀ وتحويل سري g. تطبيق التحويل على x₀ يعطي الكائن ⁦x₁ = g·x₀⁩، وهو علني أيضًا. المفتاح العلني هو زوج الكائنين، والمفتاح السري هو التحويل.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-key" x="62" y="16" width="24" height="24"/>
+<text class="dg-item" x="74" y="63" text-anchor="middle">التحويل g</text>
+<text class="dg-small" x="74" y="78" text-anchor="middle">المفتاح السري</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="194" y="16" width="24" height="24"/>
+<text class="dg-item" x="206" y="63" text-anchor="middle">الكائن x₀</text>
+<text class="dg-small" x="206" y="78" text-anchor="middle">علني</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="103" width="256" height="40" rx="8"/>
+<use class="dg-icon" href="#i-repeat" x="22" y="111" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">تطبيق التحويل</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="264" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="128" y="173" width="24" height="24"/>
+<text class="dg-item" x="140" y="220" text-anchor="middle">الكائن ⁦x₁ = g·x₀⁩</text>
+<text class="dg-small" x="140" y="235" text-anchor="middle">علني</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="الألوان في هذا الشكل"><li><span class="swatch swatch-secret"></span>سري</li><li><span class="swatch swatch-public"></span>علني</li></ul>
+            <figcaption>قد يكون فحص تحويل مقترح سهلًا وإيجاده صعبًا.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p><em>فعل الزمرة</em> مجموعة تحويلات تؤثر في كائنات. إجراء تحويل ثم آخر هو تحويل أيضًا، وعدم فعل شيء تحويل، ويمكن التراجع عن كل تحويل.</p>
+<p>في الشيفرات الخطية تكون الكائنات شيفرات، وتخلط التحويلات مواضع كل كلمة شيفرة وتغيّر مقياسها.</p>
+<p>يكون الكائنان <em>متكافئين</em> عندما ينقل تحويل ما أحدهما إلى الآخر.</p>
+<p>إذا أُعطي كائنان متكافئان، فقد يكون فحص تحويل مقترح سهلًا وإيجاده صعبًا. وعلى هذه الفجوة يعتمد التوقيع المبني على فعل زمرة: المفتاح السري تحويل، والمفتاح العلني كائن مع الموضع الذي ينقله إليه التحويل.</p></div>
+          <details class="precise" id="actions-precise">
+            <summary>بصياغة دقيقة</summary>
+            <p>تؤثر الزمرة <span class="math">G</span> في مجموعة <span class="math">X</span> بالعلاقة <span class="math">(g, x) ↦ g·x</span> حيث <span class="math">1·x = x</span> و<span class="math">(g h)·x = g·(h·x)</span>. مدار <span class="math">x</span> هو <span class="math">G·x = {g·x : g ∈ G}</span>؛ وتتكافأ نقطتان عندما تقعان في مدار واحد. والعلاقة التي تقوم عليها التواقيع هي <span class="math">R = {((x<sub>0</sub>, x<sub>1</sub>), g) : g·x<sub>0</sub> = x<sub>1</sub>}</span>، وإيجاد شاهد <span class="math">g</span> لزوج معطى هو مسألة البحث التي يجعلها توزيع المفاتيح صعبة أو لا يجعلها.</p>
+<p>في الشيفرات الخطية تكون <span class="math">G</span> زمرة المصفوفات أحادية الحد <span class="math">n × n</span> على <span class="math">F<sub>q</sub></span> (تبديل مضروب في مصفوفة قطرية قابلة للعكس)، وتؤثر في الشيفرات <span class="math">C ⊆ F<sub>q</sub><sup>n</sup></span> ذات البعد <span class="math">k</span> بالعلاقة <span class="math">C ↦ C Q</span>. تُكتب الشيفرة بمصفوفة مولِّدة، وشكلها الدرجي الصفي المختزل شكل قانوني لعمليات الصفوف، ولذلك يسمّي <span class="math">RREF(G Q)</span> الشيفرة <span class="math">C Q</span> أيًا كانت المصفوفة المولِّدة <span class="math">G</span> المستعملة للشيفرة <span class="math">C</span>.</p>
+            <p class="provenance">المصدر: <a href="https://doi.org/10.1007/3-540-38424-3_7" rel="noopener noreferrer">Brassard and Yung, 1990</a>، لأفعال الزمر أساسًا للتشفير</p>
+          </details>
+          <p class="provenance review">لم تُراجَع بعد.</p></div></div>
+          <div class="in-assay">
+            <h3>ماذا يبرهن Assay أو يفحص بشأن هذا</h3>
+            <ul class="claims"><li data-claim="assay:linear-codes"><span class="status status-proved">مبرهَن</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Hardness/LinearCode.lean#L82" rel="noopener noreferrer">Assay.ArePermEquivalentLinear</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Hardness/LinearCode.lean#L209" rel="noopener noreferrer">Assay.AreMonomialEquivalentLinear</a></span> <span class="decl-module">(<code>Assay/Hardness/LinearCode.lean</code>)</span><br>الشيفرات الخطية بوصفها فضاءات جزئية، مع التكافؤ بالتبديل والتكافؤ أحادي الحد وقوانينهما الأساسية.</div></li><li data-claim="assay:mce-problem"><span class="status status-proved">مبرهَن</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Problem/CodeEquivalence.lean#L101" rel="noopener noreferrer">Assay.mceGenerable</a> <span class="decl-kind">(تعريف)</span>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Problem/CodeEquivalence.lean#L91" rel="noopener noreferrer">Assay.exists_mceRel_iff</a></span> <span class="decl-module">(<code>Assay/Problem/CodeEquivalence.lean</code>)</span><br>تكافؤ الشيفرات أحادي الحد بوصفه مسألة بحث على توزيع للمفاتيح؛ وللحالة حل بالضبط عندما تكون شيفرتاها متكافئتين تكافؤًا أحادي الحد. المسألة تعريف: لا تُفترض أي صعوبة.<br><span class="table-status">جدول Assay: مبرهَن؛ و<code>mceGenerable</code> تعريف</span></div></li><li data-claim="assay:canonical-form"><span class="status status-proved">مبرهَن</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/GroupAction/Canonical.lean#L59" rel="noopener noreferrer">Assay.CanonicalForm</a></span> <span class="decl-module">(<code>Assay/GroupAction/Canonical.lean</code>)</span><br>الشكل القانوني يختار نقطة واحدة من كل مدار: تحصل نقطتان على الشكل نفسه بالضبط عندما تقعان في مدار واحد.</div></li><li data-claim="assay:gi-to-mce"><span class="status status-proved">مبرهَن</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Hardness/GraphCode.lean#L795" rel="noopener noreferrer">Assay.GraphCode.graphCode_reducesToMonomialCE</a></span> <span class="decl-module">(<code>Assay/Hardness/GraphCode.lean</code>)</span><br>يُختزل تشاكل الرسوم البيانية إلى التكافؤ أحادي الحد للشيفرات الخطية على كل حقل، بإسقاط موحّد. وهو اختزال لأسوأ حالة: ليس دليلًا على الصعوبة في الحالة المتوسطة.<br><span class="table-status">جدول Assay: مبرهَن بواسطة <code>GraphCode.graphCode_reducesToMonomialCE</code></span></div></li></ul>
+          </div>
+        </article>
+        <article class="block concept-section" id="round" aria-labelledby="round-title">
+          <h2 class="section-title" id="round-title"><span class="step-n">2</span> جولة واحدة: الإجابة عن رمية عملة</h2>
+          <p class="section-lead">يلتزم المبرهِن بتحويل عشوائي جديد، ويرمي المتحقِّق عملة، ويجيب المبرهِن بتحويل يستطيع المتحقِّق فحصه.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="round-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="364" viewBox="0 0 280 364" role="img" aria-labelledby="round-figure-title round-figure-desc">
+<title id="round-figure-title">جولة واحدة بين مبرهِن ومتحقِّق</title><desc id="round-figure-desc">يختار المبرهِن تحويلًا عشوائيًا جديدًا Q̃ ويرسل الالتزام: الموضع الذي ينقل Q̃ إليه الشيفرة العلنية G₀. يرمي المتحقِّق عملة ويرسل 0 أو 1. ويرسل المبرهِن تحويلًا: Q̃ عند 0، وQ⁻¹Q̃ عند 1. ويفحص المتحقِّق أن التحويل ينقل G₀، عند 0، أو G₁، عند 1، إلى الالتزام.</desc>
+<rect class="dg-lane" x="10" y="8" width="128" height="348" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="74" y="26" text-anchor="middle">المتحقِّق</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="348" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="206" y="26" text-anchor="middle">المبرهِن</text>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="144" y="44" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="206" y="63" text-anchor="middle">اختيار Q̃</text>
+</g>
+<path class="dg-arrow dg-flow" d="M206 76V90" marker-end="url(#dg-head-s)"/>
+<text class="dg-item" x="140" y="106" text-anchor="middle">التزام</text>
+<text class="dg-small" x="140" y="121" text-anchor="middle">إلى أين ينقل Q̃ G₀</text>
+<path class="dg-arrow" d="M226 132H54" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M74 141V155" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="159" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="74" y="178" text-anchor="middle">رمي عملة</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 191V205" marker-end="url(#dg-head-s)"/>
+<text class="dg-item" x="140" y="221" text-anchor="middle">0 أو 1</text>
+<path class="dg-arrow" d="M54 232H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 241V255" marker-end="url(#dg-head-s)"/>
+<text class="dg-item" x="140" y="271" text-anchor="middle">تحويل واحد</text>
+<text class="dg-small" x="140" y="286" text-anchor="middle">0: Q̃، 1: Q⁻¹Q̃</text>
+<path class="dg-arrow" d="M226 297H54" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M74 306V320" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="324" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="74" y="343" text-anchor="middle">فحص</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="الألوان في هذا الشكل"><li><span class="swatch swatch-secret"></span>سري</li><li><span class="swatch swatch-public"></span>علني</li><li><span class="swatch swatch-hash"></span>التجزئة والعشوائية</li><li><span class="swatch swatch-proof"></span>فحوص</li></ul>
+            <figcaption>الجولة في ثلاث رسائل. تشغّلها الصورة أدناه على شيفرة مصغّرة.</figcaption>
+          </figure><figure class="interactive" data-figure="identification-round">
+            <p class="readout">صورة تفاعلية: جولة تعريف على شيفرة مصغّرة على F_7، بمبرهِن صادق أو غشاش. تحتاج إلى JavaScript؛ والنص أدناه يشرح الأمر نفسه.</p>
+          </figure></div><div class="block-text"><div class="plain"><p>يعرف المبرهِن تحويلًا <span class="math">Q</span> ينقل الشيفرة العلنية <span class="math">G<sub>0</sub></span> إلى الشيفرة العلنية <span class="math">G<sub>1</sub></span>. ويختار تحويلًا عشوائيًا جديدًا <span class="math">Q̃</span> ويرسل الموضع الذي ينقل <span class="math">Q̃</span> إليه <span class="math">G<sub>0</sub></span>: هذا هو الالتزام.</p>
+<p>يرمي المتحقِّق عملة. عند 0 يرسل المبرهِن <span class="math">Q̃</span>، الذي ينقل <span class="math">G<sub>0</sub></span> إلى الالتزام. وعند 1 يرسل <span class="math">Q<sup>−1</sup> Q̃</span>: يتراجع عن السر أولًا ثم يطبّق <span class="math">Q̃</span>، فينقل ذلك <span class="math">G<sub>1</sub></span> إلى الالتزام. ويفحص المتحقِّق التحويل الذي تلقاه.</p>
+<p>كل إجابة وحدها تحويل عشوائي منتظم، فلا تقول شيئًا عن <span class="math">Q</span>.</p>
+<p>يمكن لمبرهِن لا يملك <span class="math">Q</span> أن يستعد لوجه واحد من العملة، لا للوجهين أبدًا: الإجابة عن كليهما لالتزام واحد تعني امتلاك تحويلين ينقل تركيبهما <span class="math">G<sub>0</sub></span> إلى <span class="math">G<sub>1</sub></span>، وهذا مفتاح سري. ولذلك يُكشف الغشاش في نصف المرات.</p>
+<p>جرّب ذلك: بدّل إلى مبرهِن غشاش وشغّل ألف جولة.</p></div>
+          <details class="precise" id="round-precise">
+            <summary>بصياغة دقيقة</summary>
+            <p>بكتابة الفعل من اليسار كما في Assay: الالتزام <span class="math">a = h·x<sub>0</sub></span> حيث <span class="math">h ∈ G</span> منتظم؛ والتحدي <span class="math">c ∈ {0, 1}</span>؛ والرد <span class="math">r = h</span> إذا كان <span class="math">c = 0</span> و<span class="math">r = h g<sup>−1</sup></span> إذا كان <span class="math">c = 1</span>؛ ويُقبل إذا وفقط إذا كان <span class="math">r·x<sub>c</sub> = a</span>. وتكتب الصورة الجولة نفسها بمصفوفات على اليمين: <span class="math">A = RREF(G<sub>0</sub> Q̃)</span>، و<span class="math">r = Q̃</span> أو <span class="math">Q<sup>−1</sup> Q̃</span>، والفحص <span class="math">RREF(G<sub>c</sub> r) = A</span>.</p>
+<ul><li><em>الاكتمال</em>: <span class="math">(h g<sup>−1</sup>)·(g·x<sub>0</sub>) = h·x<sub>0</sub></span>.</li><li><em>السلامة الخاصة</em>: إذا قُبل كل من <span class="math">(a, 0, r<sub>0</sub>)</span> و<span class="math">(a, 1, r<sub>1</sub>)</span>، فإن <span class="math">r<sub>0</sub>·x<sub>0</sub> = r<sub>1</sub>·x<sub>1</sub></span>، ولذلك ينقل <span class="math">r<sub>1</sub><sup>−1</sup> r<sub>0</sub></span> العنصر <span class="math">x<sub>0</sub></span> إلى <span class="math">x<sub>1</sub></span>.</li><li><em>انعدام المعرفة التام مع متحقِّق صادق</em>: اسحب <span class="math">c</span> و<span class="math">r</span> منتظمًا وأخرِج <span class="math">(r·x<sub>c</sub>, c, r)</span>؛ فالتوزيع هو بالضبط توزيع سجل صادق، لأن <span class="math">h ↦ h g<sup>−1</sup></span> تقابل على <span class="math">G</span>.</li></ul>
+<p>هناك صيغة تلتزم بالشكل القانوني للكائن تحت فعل ثانٍ تبادلي معه بدلًا من الكائن نفسه، مما يسمح للرد بأن يكشف أقل من تحويل كامل؛ ويبرهن Assay الخصائص الثلاث نفسها لهذه الصيغة.</p>
+            <p class="provenance">المصدر: <a href="https://doi.org/10.1145/116825.116852" rel="noopener noreferrer">Goldreich, Micali and Wigderson, 1991</a>، للجولة، وهي هناك بتشاكل الرسوم البيانية</p>
+          </details>
+          <p class="provenance review">لم تُراجَع بعد.</p></div></div>
+          <div class="in-assay">
+            <h3>ماذا يبرهن Assay أو يفحص بشأن هذا</h3>
+            <ul class="claims"><li data-claim="assay:ga-sigma"><span class="status status-proved">مبرهَن</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/Basic.lean#L80" rel="noopener noreferrer">Assay.gaSigma_perfectlyComplete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/Basic.lean#L96" rel="noopener noreferrer">Assay.gaSigma_speciallySound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/Basic.lean#L132" rel="noopener noreferrer">Assay.gaSigma_perfectHVZK</a></span> <span class="decl-module">(<code>Assay/Sigma/Basic.lean</code>)</span><br>جولة التعريف ذات البت الواحد على فعل زمرة مكتملة، وسليمة بالمعنى الخاص، وعديمة المعرفة تمامًا مع متحقِّق صادق.</div></li><li data-claim="assay:canon-sigma"><span class="status status-proved">مبرهَن</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/Canonical.lean#L106" rel="noopener noreferrer">Assay.canonSigma_perfectlyComplete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/Canonical.lean#L117" rel="noopener noreferrer">Assay.canonSigma_speciallySound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/Canonical.lean#L158" rel="noopener noreferrer">Assay.canonSigma_perfectHVZK</a></span> <span class="decl-module">(<code>Assay/Sigma/Canonical.lean</code>)</span><br>الخصائص الثلاث نفسها عندما تكون الالتزامات أشكالًا قانونية تحت فعل ثانٍ تبادلي.</div></li></ul>
+          </div>
+        </article>
+        <article class="block concept-section" id="toy" aria-labelledby="toy-title">
+          <h2 class="section-title" id="toy-title"><span class="step-n">3</span> النموذج المصغّر في الصورة</h2>
+          <p class="section-lead">تشغّل الصورة الجولة على شيفرات صغيرة بما يكفي لتجربة كل تحويل، فهي تُظهر البروتوكول لا الصعوبة.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="toy-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="219" height="122" viewBox="0 0 219 122" role="img" aria-labelledby="toy-figure-title toy-figure-desc">
+<title id="toy-figure-title">الشيفرة العلنية G₀ في النموذج المصغّر</title><desc id="toy-figure-desc">مصفوفة من صفين وأربعة أعمدة على الحقل ذي 7 عناصر، في الشكل الدرجي الصفي المختزل: الصف الأول 1، 0، 2، 3 والصف الثاني 0، 1، 4، 5. والعمودان الأولان هما المصفوفة المحايدة.</desc>
+<path class="dg-matrix-bracket" d="M18 14H12V74H18M130 14H136V74H130"/>
+<text class="dg-mono dg-cell" x="29" y="34" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="59" y="34" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="89" y="34" text-anchor="middle">2</text>
+<text class="dg-mono dg-cell" x="119" y="34" text-anchor="middle">3</text>
+<text class="dg-mono dg-cell" x="29" y="64" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="59" y="64" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="89" y="64" text-anchor="middle">4</text>
+<text class="dg-mono dg-cell" x="119" y="64" text-anchor="middle">5</text>
+<path class="dg-brace" d="M17 82V88H131V82"/>
+<text class="dg-small" x="74" y="104" text-anchor="middle">الطول 4</text>
+<path class="dg-brace" d="M144 17H150V71H144"/>
+<text class="dg-small" x="156" y="48">البعد 2</text>
+</svg>
+            </div>
+            <figcaption>الشيفرة العلنية <span class="math">G<sub>0</sub></span> في الصورة، والمداخل بمقياس 7.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>تستعمل الصورة شيفرات طولها 4 وبعدها 2 على الحقل ذي 7 عناصر، مكتوبة كمصفوفات <span class="math">2 × 4</span> في الشكل الدرجي الصفي المختزل. وعدد التحويلات <span class="math">4! · 6<sup>4</sup> = 31{,}104</span>.</p>
+<p>الشيفرة العلنية <span class="math">G<sub>0</sub></span> ثابتة؛ ويتركها 48 تحويلًا في مكانها (منها الستة التي تضرب كل المواضع في عدد غير صفري واحد، وهذا لا يغيّر الشيفرة)، ولذلك يضم مدارها <span class="math">31{,}104 / 48 = 648</span> شيفرة، وكل التزام واحد منها.</p>
+<p>نموذج بهذا الصغر لا يخفي سرًا: يمكن تجربة كل التحويلات وعددها 31,104 في لحظة. إنه يُظهر البروتوكول لا الصعوبة.</p></div>
+          <details class="precise" id="toy-precise">
+            <summary>بصياغة دقيقة</summary>
+            <p>شيفرة النموذج البرمجية (<code>js/lib/monomial.js</code>) تفحصها اختبارات الوحدة في الموقع فحصًا شاملًا: الاكتمال لكل سر ولكل قيمة عشوائية على شيفرات طولها 3، والسلامة الخاصة لكل زوج من الإجابات المقبولة عن التزام واحد على عينة من الأسرار، وانتظام الرد على كل تحدٍّ على الزمرة، وحجما المدار والمثبِّت المذكوران أعلاه. هذه اختبارات للنموذج المصغّر، وليست المبرهنات التي يبرهنها Assay لكل فعل زمرة.</p>
+            <p class="provenance">المصدر: <a href="https://doi.org/10.1145/116825.116852" rel="noopener noreferrer">Goldreich, Micali and Wigderson, 1991</a>، للجولة التي يتبعها النموذج المصغّر</p>
+          </details>
+          <p class="provenance review">لم تُراجَع بعد.</p></div></div>
+          <div class="in-assay">
+            <h3>ماذا يبرهن Assay أو يفحص بشأن هذا</h3>
+            <p class="provenance">لم يُستشهد بعد بأي نتيجة من Assay في هذا القسم.</p>
+          </div>
+        </article>
+        
+        <section aria-labelledby="limits"><h2 id="limits">ما الذي لا تدّعيه هذه الصفحة</h2><div class="callout callout-warn"><p>المبرهنات المستشهد بها هنا تخص الجولة على أي فعل زمرة. ولا تقول أي منها إن فعل زمرة بعينه صعب العكس: يُعتقد أن تكافؤ الشيفرات أحادي الحد صعب للشيفرات العشوائية الكبيرة، وهذا الاعتقاد افتراض لا نتيجة من Assay. والاختزال من تشاكل الرسوم البيانية إلى تكافؤ الشيفرات الذي يبرهنه Assay قول عن أسوأ حالة، وليس دليلًا على الصعوبة للمفاتيح العشوائية.</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">من أين جاءت هذه الصفحة</h2>
+          <dl>
+            <dt>المصادر</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://doi.org/10.1007/3-540-38424-3_7" rel="noopener noreferrer">One-Way Group Actions (CRYPTO ’90)</a>, 1990</li><li><a href="https://doi.org/10.1145/116825.116852" rel="noopener noreferrer">Proofs that Yield Nothing but Their Validity or All Languages in NP Have Zero-Knowledge Proof Systems (Journal of the ACM 38(3))</a>, 1991</li></ul></dd>
+            <dt>كتبها</dt><dd>القائمون على موقع Assay (مسودة أولى للمراجعة)</dd>
+            <dt>المراجعة</dt><dd>كُتب 0 من أصل 3 من الأقسام</dd>
+            <dt>المحتوى</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/group-actions.json" rel="noopener noreferrer"><code>content/concepts/group-actions.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>التشفير ما بعد الكمومي ومخططات التوقيع الرقمي، بشرح مبسّط ولغة واضحة وصور، للمبتدئين والخبراء. موقع مرافق لـ <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>: مواصفات تشفير مرجعية مفحوصة آليًا بلغة Lean 4. وتُذكر نتائج Assay مع تصريحاتها وحالتها عند الإيداع <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> من Assay، ومن مصادر منشورة فقط.</p>
+      <p>لا نصوص برمجية ولا خطوط ولا بيانات من مواقع أخرى. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">الشيفرة المصدرية</a> برخصة GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>
