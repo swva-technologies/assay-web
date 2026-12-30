@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>密码学中的哈希链与一次性签名 — Assay</title>
+  <meta name="description" content="哈希链对一个秘密反复取哈希；许多条链加上校验和可以签署一条消息，且只能一次。这是基于哈希的后量子签名的起点。">
+  <link rel="canonical" href="https://assay-it.org/zh/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/hash-chains.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="Assay 图解">
+  <meta property="og:title" content="密码学中的哈希链与一次性签名 — Assay">
+  <meta property="og:description" content="哈希链对一个秘密反复取哈希；许多条链加上校验和可以签署一条消息，且只能一次。这是基于哈希的后量子签名的起点。">
+  <meta property="og:url" content="https://assay-it.org/zh/concepts/hash-chains.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay 图解：逐个构件画出后量子签名方案，并说明每个构件有哪些内容经过机器检查。">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay 图解：首页" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay 图解：首页" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">从这里开始</span><span class="nav-short">入门</span></a></li>
+          <li><a href="../schemes/index.html">签名方案</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">概念</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">Assay 如何工作</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="深色主题"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="语言">
+    <div class="container">
+      <p class="translation-note">机器翻译，尚未经通晓该语言的人审校。如有疑问，请以原文为准： <a href="../../concepts/hash-chains.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">语言: </span>简体中文</summary>
+        <ul><li><a href="../../concepts/hash-chains.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/hash-chains.html" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">简体中文</a></li><li><a href="../../hi/concepts/hash-chains.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../../es/concepts/hash-chains.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/hash-chains.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../../fr/concepts/hash-chains.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/hash-chains.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-document" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">概念</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">哈希链</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">后量子密码学中的一个概念</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-repeat"/></svg></span> 哈希链</h1>
+        <p class="lede">对一个秘密反复取哈希，并公布途中的一个点：这样就签署了一个数字。许多条链加上一个校验和可以签署一条消息，而且只能签一次。</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="阅读层次">
+            <span class="reading-level-label">阅读方式</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">通俗</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">精确</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="本页内容"><ul><li><a href="#chain">1 一条链签署一个数字</a></li><li><a href="#digits">2 许多条链签署一个哈希</a></li><li><a href="#checksum">3 校验和</a></li><li><a href="#once">4 只能一次</a></li><li><a href="#used-by">在各方案中</a></li><li><a href="#limits">局限</a></li><li><a href="#provenance">资料来源</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="chain" aria-labelledby="chain-title">
+          <h2 class="section-title" id="chain-title"><span class="step-n">1</span> 一条链签署一个数字</h2>
+          <p class="section-lead">秘密是起点，公钥是终点，对数字 <span class="math">a</span> 的签名就是走 <span class="math">a</span> 步之后的值。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="chain-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="148" height="114" viewBox="0 0 148 114" role="img" aria-labelledby="chain-figure-title chain-figure-desc">
+<title id="chain-figure-title">一条三步的链</title><desc id="chain-figure-desc">一条位置为 0 到 3 的链。位置 0 是秘密的起点，签署数字 2 时公布位置 2，位置 3 是公开的终点。</desc>
+<rect class="dg-region dg-secret" x="15" y="37" width="58" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="75" y="37" width="28" height="28" rx="4"/>
+<path class="dg-matrix-bracket" d="M18 36H12V66H18M130 36H136V66H130"/>
+<text class="dg-small" x="29" y="28" text-anchor="middle">0</text>
+<text class="dg-small" x="59" y="28" text-anchor="middle">1</text>
+<text class="dg-small" x="89" y="28" text-anchor="middle">2</text>
+<text class="dg-small" x="119" y="28" text-anchor="middle">3</text>
+<text class="dg-mono dg-cell" x="29" y="56" text-anchor="middle">x₀</text>
+<text class="dg-mono dg-cell" x="59" y="56" text-anchor="middle">x₁</text>
+<text class="dg-mono dg-cell" x="89" y="56" text-anchor="middle">x₂</text>
+<text class="dg-mono dg-cell" x="119" y="56" text-anchor="middle">x₃</text>
+<path class="dg-brace" d="M17 74V80H71V74"/>
+<text class="dg-small" x="44" y="96" text-anchor="middle">秘密</text>
+<path class="dg-brace" d="M107 74V80H131V74"/>
+<text class="dg-small" x="119" y="96" text-anchor="middle">终点</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-secret"></span>秘密</li><li><span class="swatch swatch-public"></span>公开</li></ul>
+            <figcaption>签署数字 2 会公布位置 2。再走一步就到公开的终点；没有人能退回到位置 0 和 1。</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>取一个秘密值，反复取哈希，每次都把结果再输入哈希。只公开最后一个值。要签署数字 2，就公布走两步之后的值。任何人都可以继续取哈希，并看到它最终到达公开的那个值。</p>
+<p>向前走很容易，因为计算哈希很容易。向后走则意味着由哈希找出输入，而好的哈希函数不允许这样做。</p></div>
+          <details class="precise" id="chain-precise">
+            <summary>精确表述</summary>
+            <p>数字取自 <span class="math">{0, …, 2<sup>w</sup> − 1}</span> 时，一条链有 <span class="math">2<sup>w</sup> − 1</span> 步：<span class="math">x<sub>j+1</sub> = F<sub>j</sub>(x<sub>j</sub>)</span>。秘密是 <span class="math">x<sub>0</sub></span>，公开值是 <span class="math">x<sub>2<sup>w</sup>−1</sub></span>，对 <span class="math">a</span> 的签名是 <span class="math">x<sub>a</sub></span>，验证时走完剩下的 <span class="math">2<sup>w</sup> − 1 − a</span> 步。各方案给每一步加上自己的前缀或地址，使任何两步都不会计算同一个函数。</p>
+            <p class="provenance">来源：<a href="https://doi.org/10.1007/0-387-34805-0_21" rel="noopener noreferrer">Merkle, 1989</a>，关于 Winternitz 的链；<a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §4.3–§4.6；<a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §5</p>
+          </details>
+          <p class="provenance review">尚未审校。</p></div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <p class="provenance">本节尚未引用 Assay 的任何结果。</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="digits" aria-labelledby="digits-title">
+          <h2 class="section-title" id="digits-title"><span class="step-n">2</span> 许多条链签署一个哈希</h2>
+          <p class="section-lead">把消息的哈希切成若干数字，每个数字都有自己的一条链。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="digits-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="282" viewBox="0 0 280 282" role="img" aria-labelledby="digits-figure-title digits-figure-desc">
+<title id="digits-figure-title">从消息到每条链上的一个值</title><desc id="digits-figure-desc">对消息取哈希，把哈希切成若干数字，对每个数字在它自己的链上公布一个值。</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="60"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">消息</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="88" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-hash" x="22" y="98" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">取哈希后切分</text>
+<text class="dg-small" x="156" y="123" text-anchor="middle">切成 w 比特的数字</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="66" height="60"/>
+<rect class="dg-tile" x="21" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="41" y="180" text-anchor="middle">2</text>
+<text class="dg-item" x="41" y="209" text-anchor="middle">数字</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="74" y="154" width="66" height="60"/>
+<rect class="dg-tile" x="87" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="107" y="180" text-anchor="middle">0</text>
+<text class="dg-item" x="107" y="209" text-anchor="middle">数字</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="154" width="66" height="60"/>
+<rect class="dg-tile" x="153" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="173" y="180" text-anchor="middle">3</text>
+<text class="dg-item" x="173" y="209" text-anchor="middle">数字</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="206" y="154" width="66" height="60"/>
+<rect class="dg-tile" x="219" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="239" y="180" text-anchor="middle">…</text>
+<text class="dg-item" x="239" y="209" text-anchor="middle">更多</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 216V230" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-public dg-thick" x="12" y="234" width="256" height="40" rx="8"/>
+<use class="dg-icon" href="#i-repeat" x="22" y="242" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="259" text-anchor="middle">每条链一个值</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-public"></span>公开</li><li><span class="swatch swatch-hash"></span>哈希与随机性</li></ul>
+            <figcaption>数字 2、0 和 3 分别公布三条链的位置 2、位置 0 和位置 3。</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>一个数字只有几个比特，所以先把消息哈希到固定长度，再把哈希切成数字。每个数字在它自己的链上签署。</p>
+<p>数字越大，链越少，签名越短，但链也越长：数字为 8 比特时每条链有 255 步，而 4 比特时为 15 步。</p></div>
+          <details class="precise" id="digits-precise">
+            <summary>精确表述</summary>
+            <p><span class="math">n</span> 字节的哈希给出 <span class="math">⌈8n/w⌉</span> 个数字。当 <span class="math">n = 32</span> 时，不计校验和，<span class="math">w = 4</span> 给出 64 个数字，<span class="math">w = 8</span> 给出 32 个。签名中每条链含一个 <span class="math">n</span> 字节的值。</p>
+            <p class="provenance">来源：<a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §4.1 和附录 B；<a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §5</p>
+          </details>
+          <p class="provenance review">尚未审校。</p></div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <p class="provenance">本节尚未引用 Assay 的任何结果。</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="checksum" aria-labelledby="checksum-title">
+          <h2 class="section-title" id="checksum-title"><span class="step-n">3</span> 校验和</h2>
+          <p class="section-lead">额外的数字统计离终点还剩多少步，因此只要消息的某个数字变大，它们就会变小。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="checksum-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="196" height="200" viewBox="0 0 196 200" role="img" aria-labelledby="checksum-figure-title checksum-figure-desc">
+<title id="checksum-figure-title">三个数字和一个校验和的链</title><desc id="checksum-figure-desc">五条位置为 0 到 3 的链。消息数字是 2、0 和 3，校验和数字是 1 和 0。每条链标出公布的位置；更早的位置是秘密的，更后的位置任何人都能算出。</desc>
+<rect class="dg-region dg-public" x="123" y="37" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="63" y="67" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="153" y="97" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="93" y="127" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="63" y="157" width="28" height="28" rx="4"/>
+<path class="dg-matrix-bracket" d="M66 36H60V186H66M178 36H184V186H178"/>
+<text class="dg-small" x="77" y="28" text-anchor="middle">0</text>
+<text class="dg-small" x="107" y="28" text-anchor="middle">1</text>
+<text class="dg-small" x="137" y="28" text-anchor="middle">2</text>
+<text class="dg-small" x="167" y="28" text-anchor="middle">3</text>
+<text class="dg-small" x="52" y="56" text-anchor="end">数字 2</text>
+<text class="dg-small" x="52" y="86" text-anchor="end">数字 0</text>
+<text class="dg-small" x="52" y="116" text-anchor="end">数字 3</text>
+<text class="dg-small" x="52" y="146" text-anchor="end">校验 1</text>
+<text class="dg-small" x="52" y="176" text-anchor="end">校验 0</text>
+<text class="dg-mono dg-cell" x="77" y="56" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="107" y="56" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="137" y="56" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="167" y="56" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="77" y="86" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="107" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="137" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="167" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="77" y="116" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="107" y="116" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="137" y="116" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="167" y="116" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="77" y="146" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="107" y="146" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="137" y="146" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="167" y="146" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="77" y="176" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="107" y="176" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="137" y="176" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="167" y="176" text-anchor="middle">→</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-public"></span>公开</li></ul>
+            <figcaption>● 表示已公布，? 表示秘密，→ 表示任何人都能算出。剩余步数为 1 + 3 + 0 = 4，写成 4 进制是 1、0。</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>这里有一个漏洞需要堵上。有了数字 2、0、3 的值，任何人都可以向前走，得到 3、1、3 的值。因此签名者还要签署各条消息链上剩余步数的总和。</p>
+<p>如果某个数字变大，这个总和就变小，于是总和自己的数字中至少有一个变小。在那条链上，伪造者就必须向后走。所以，一条消息的各个数字绝不会在每个位置上都大于或等于另一条消息的数字。</p></div>
+          <details class="precise" id="checksum-precise">
+            <summary>精确表述</summary>
+            <p>对数字 <span class="math">a<sub>1</sub>, …, a<sub>u</sub></span>，校验和是 <span class="math">Σ<sub>i</sub> (2<sup>w</sup> − 1 − a<sub>i</sub>)</span>，写成 <span class="math">2<sup>w</sup></span> 进制，共 <span class="math">v</span> 位。如果 <span class="math">a ≠ a′</span>，且所有消息数字都满足 <span class="math">a′<sub>i</sub> ≥ a<sub>i</sub></span>，那么 <span class="math">a′</span> 的校验和严格更小，因此校验和中有某个数字更小。所有完整的数字串构成一个<em>反链</em>：其中任何两个都不可比较。</p>
+            <p class="provenance">来源：<a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §4.4 和 §9.3；<a href="https://doi.org/10.1007/0-387-34805-0_21" rel="noopener noreferrer">Merkle, 1989</a>，关于这个想法</p>
+          </details>
+          <p class="provenance review">尚未审校。</p></div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <p class="provenance">本节尚未引用 Assay 的任何结果。</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="once" aria-labelledby="once-title">
+          <h2 class="section-title" id="once-title"><span class="step-n">4</span> 只能一次</h2>
+          <p class="section-lead">用同一组链签第二次会公开其他的点，而伪造者可以在每条链上使用两点中较低的那一个。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="once-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="197" height="200" viewBox="0 0 197 200" role="img" aria-labelledby="once-figure-title once-figure-desc">
+<title id="once-figure-title">签两次之后</title><desc id="once-figure-desc">同样的五条链，签了两次之后，数字分别为 2、0、3、1、0 和 0、3、1、1、1。现在已知的最低位置是 0、0、1、1 和 0。从那里往后的一切都可以算出。</desc>
+<rect class="dg-region dg-secret" x="64" y="37" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-secret" x="64" y="67" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-secret" x="94" y="97" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-secret" x="94" y="127" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-secret" x="64" y="157" width="28" height="28" rx="4"/>
+<path class="dg-matrix-bracket" d="M67 36H61V186H67M179 36H185V186H179"/>
+<text class="dg-small" x="78" y="28" text-anchor="middle">0</text>
+<text class="dg-small" x="108" y="28" text-anchor="middle">1</text>
+<text class="dg-small" x="138" y="28" text-anchor="middle">2</text>
+<text class="dg-small" x="168" y="28" text-anchor="middle">3</text>
+<text class="dg-small" x="53" y="56" text-anchor="end">2 和 0</text>
+<text class="dg-small" x="53" y="86" text-anchor="end">0 和 3</text>
+<text class="dg-small" x="53" y="116" text-anchor="end">3 和 1</text>
+<text class="dg-small" x="53" y="146" text-anchor="end">1 和 1</text>
+<text class="dg-small" x="53" y="176" text-anchor="end">0 和 1</text>
+<text class="dg-mono dg-cell" x="78" y="56" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="108" y="56" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="138" y="56" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="168" y="56" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="78" y="86" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="108" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="138" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="168" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="78" y="116" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="108" y="116" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="138" y="116" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="168" y="116" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="78" y="146" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="108" y="146" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="138" y="146" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="168" y="146" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="78" y="176" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="108" y="176" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="138" y="176" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="168" y="176" text-anchor="middle">→</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-secret"></span>秘密</li></ul>
+            <figcaption>签两次之后，每条链上公布过的最低位置。仍然保密的位置少了很多。</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>校验和的论证是把伪造与一个签名相比较。签两次之后，伪造者可以在每条链上从两个已公布的点中较低的那个出发，而有可能存在这样的消息：它的所有数字都不低于这些点。</p>
+<p>所以一组链是一把<em>一次性</em>密钥。要签署许多消息，方案就需要许多组链，并且需要一种办法把它们全部放进一把短的公钥里：这就是 <a href="merkle-trees.html">Merkle 树</a>。</p></div>
+          <details class="precise" id="once-precise">
+            <summary>精确表述</summary>
+            <p>有了数字串 <span class="math">a</span> 和 <span class="math">b</span> 的签名，就可以签署每个在所有位置上都满足 <span class="math">c<sub>i</sub> ≥ min(a<sub>i</sub>, b<sub>i</sub>)</span> 的数字串 <span class="math">c</span>。其中有多少来自真实消息，取决于参数。各方案的安全性陈述针对的是每把密钥最多签名一次。</p>
+            <p class="provenance">来源：<a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §4 和 §9.2；<a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §5</p>
+          </details>
+          <p class="provenance review">尚未审校。</p></div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <p class="provenance">本节尚未引用 Assay 的任何结果。</p>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">哪些方案用到它</h2>
+          <ul>
+            <li><a href="../../schemes/slh-dsa.html#wots" hreflang="en">SLH-DSA：一次性签名</a></li>
+            <li><a href="../../schemes/lms.html#chains" hreflang="en">LMS：哈希链</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">本页不作哪些断言</h2><div class="callout callout-warn"><p>图中的链只是玩具：真实的参数集有 26 到 265 条链（见 RFC 8554 和 RFC 9858），每条链有 1、3、15 或 255 步。</p>
+<p>不能沿链往回走，这是关于哈希函数的假设，而不是结果。</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">本页的来源</h2>
+          <dl>
+            <dt>资料来源</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://doi.org/10.1007/0-387-34805-0_21" rel="noopener noreferrer">A Certified Digital Signature (CRYPTO ’89)</a>, 1989</li><li><a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">Leighton-Micali Hash-Based Signatures (RFC 8554)</a>, 2019-04</li><li><a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">Stateless Hash-Based Digital Signature Standard (FIPS 205)</a>, 2024-08-13</li></ul></dd>
+            <dt>撰写</dt><dd>Assay 网站维护者（初稿，待审校）</dd>
+            <dt>审校</dt><dd>已撰写的 4 节中有 0 节</dd>
+            <dt>内容文件</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/hash-chains.json" rel="noopener noreferrer"><code>content/concepts/hash-chains.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>用通俗的语言和图画讲解后量子密码学与数字签名方案，适合初学者和专家。 本站是 <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a> 的配套网站；Assay 是用 Lean 4 编写、经机器检查的密码学参考规范。所引用的 Assay 结果均注明其声明，以及在 Assay 提交 <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> 时的状态，且只来自已公开的来源。</p>
+      <p>不使用其他网站的脚本、字体或数据。 <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">源代码</a>以 GNU GPL v3 许可发布。</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -32,9 +32,9 @@
   <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../../css/assay.css?v=ee66f63f9d7b">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
   <script src="../../js/theme.js?v=a7065eeb4abd"></script>
-  <script type="module" src="../../js/app.js?v=f4eeb36435c5"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -66,31 +66,31 @@
         <p class="lede">多个后量子签名方案共用的想法都有自己的页面，每一节都配有一幅图。各方案的构件会链接到这里，而不再重复讲解。</p>
       </header>
       <div class="grid grid-3">
-          <a class="card-link" href="../../concepts/group-actions.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-repeat"/></svg></span><h3>群作用与识别轮</h3></div><p>签名者如何证明自己知道两个公开对象之间的一个秘密映射：每次抛一枚硬币，而不展示这个映射。这里用一个玩具码来演示。</p></div></a>
-          <a class="card-link" href="../../concepts/fiat-shamir.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-hash"/></svg></span><h3>Fiat–Shamir 与固定重量挑战</h3></div><p>签名时没有验证者来抛硬币，于是由承诺和消息的哈希来抛。许多方案在大量轮次中只打开少数几轮；这里说明这些挑战如何抽取、如何计数。</p></div></a>
-          <a class="card-link" href="../../concepts/seed-trees.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-tree"/></svg></span><h3>种子树</h3></div><p>一个短小的秘密种子长成一棵树，树叶就是每一轮的种子。要揭示许多片叶子时，签名者改为只公布少数几个内部节点。</p></div></a>
-          <a class="card-link" href="../../concepts/binary-fields.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-xor"/></svg></span><h3>二元域</h3></div><p>字节和更长的比特串可以相加和相乘，并且满足普通算术的所有规则，还可以除以任何非零值。AES 就建立在这样的域上，FAEST、SDitH、UOV 和 MAYO 也是如此。</p></div></a>
-          <a class="card-link" href="../../concepts/vole-from-seeds.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-seed"/></svg></span><h3>由种子得到 VOLE</h3></div><p>VOLE-in-the-head 的签名者用一棵树的叶子种子对自己的秘密作出承诺。除一个种子外全部打开，就把密钥交给了验证者；这些密钥把证明者的值绑定到一个证明者在承诺时不可能知道的密钥上。</p></div></a>
-          <a class="card-link" href="../../concepts/quicksilver.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-curve"/></svg></span><h3>QuickSilver</h3></div><p>验证者在看不见的值上检查一个多项式约束。真的约束总能通过；假的约束最多只对与其次数一样多的密钥通过。</p></div></a>
-          <a class="card-link" href="../../concepts/syndrome-decoding.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-grid"/></svg></span><h3>校验子译码</h3></div><p>已知一个矩阵以及它与某向量的乘积，求这个非零元素很少的向量。它的正则变体在每个分块中恰好放一个非零元素；除去一个可以算出的因子之外，它并不更容易。</p></div></a>
-          <a class="card-link" href="../../concepts/hash-chains.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-repeat"/></svg></span><h3>哈希链</h3></div><p>对一个秘密反复取哈希，并公布途中的一个点：这样就签署了一个数字。许多条链加上一个校验和可以签署一条消息，而且只能签一次。</p></div></a>
-          <a class="card-link" href="../../concepts/merkle-trees.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-tree"/></svg></span><h3>Merkle 树</h3></div><p>把许多值两两取哈希，直到得到一个根。这个根代表所有的值，而一条短路径就能说明某个值在其中。</p></div></a>
-          <a class="card-link" href="../../concepts/oil-and-vinegar.html" hreflang="en"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-curve"/></svg></span><h3>油与醋</h3></div><p>二次方程组一般很难求解。把未知数秘密地分成两类，对知道分法的人来说它们就变得容易。</p></div></a>
+          <a class="card-link" href="group-actions.html"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-repeat"/></svg></span><h3>群作用与识别轮</h3></div><p>签名者如何证明自己知道两个公开对象之间的一个秘密映射：每次抛一枚硬币，而不展示这个映射。这里用一个玩具码来演示。</p></div></a>
+          <a class="card-link" href="fiat-shamir.html"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-hash"/></svg></span><h3>Fiat–Shamir 与固定重量挑战</h3></div><p>签名时没有验证者来抛硬币，于是由承诺和消息的哈希来抛。许多方案在大量轮次中只打开少数几轮；这里说明这些挑战如何抽取、如何计数。</p></div></a>
+          <a class="card-link" href="seed-trees.html"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-tree"/></svg></span><h3>种子树</h3></div><p>一个短小的秘密种子长成一棵树，树叶就是每一轮的种子。要揭示许多片叶子时，签名者改为只公布少数几个内部节点。</p></div></a>
+          <a class="card-link" href="binary-fields.html"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-xor"/></svg></span><h3>二元域</h3></div><p>字节和更长的比特串可以相加和相乘，并且满足普通算术的所有规则，还可以除以任何非零值。AES 就建立在这样的域上，FAEST、SDitH、UOV 和 MAYO 也是如此。</p></div></a>
+          <a class="card-link" href="vole-from-seeds.html"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-seed"/></svg></span><h3>由种子得到 VOLE</h3></div><p>VOLE-in-the-head 的签名者用一棵树的叶子种子对自己的秘密作出承诺。除一个种子外全部打开，就把密钥交给了验证者；这些密钥把证明者的值绑定到一个证明者在承诺时不可能知道的密钥上。</p></div></a>
+          <a class="card-link" href="quicksilver.html"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-curve"/></svg></span><h3>QuickSilver</h3></div><p>验证者在看不见的值上检查一个多项式约束。真的约束总能通过；假的约束最多只对与其次数一样多的密钥通过。</p></div></a>
+          <a class="card-link" href="syndrome-decoding.html"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-grid"/></svg></span><h3>校验子译码</h3></div><p>已知一个矩阵以及它与某向量的乘积，求这个非零元素很少的向量。它的正则变体在每个分块中恰好放一个非零元素；除去一个可以算出的因子之外，它并不更容易。</p></div></a>
+          <a class="card-link" href="hash-chains.html"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-repeat"/></svg></span><h3>哈希链</h3></div><p>对一个秘密反复取哈希，并公布途中的一个点：这样就签署了一个数字。许多条链加上一个校验和可以签署一条消息，而且只能签一次。</p></div></a>
+          <a class="card-link" href="merkle-trees.html"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-tree"/></svg></span><h3>Merkle 树</h3></div><p>把许多值两两取哈希，直到得到一个根。这个根代表所有的值，而一条短路径就能说明某个值在其中。</p></div></a>
+          <a class="card-link" href="oil-and-vinegar.html"><div class="card card-pictured"><div class="card-head"><span class="block-icon"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="#i-curve"/></svg></span><h3>油与醋</h3></div><p>二次方程组一般很难求解。把未知数秘密地分成两类，对知道分法的人来说它们就变得容易。</p></div></a>
         </div>
       <h2>哪些方案用到哪些概念</h2>
       <div class="table-wrap"><table>
         <thead><tr><th scope="col">概念</th><th scope="col">用到它的方案</th></tr></thead>
         <tbody>
-<tr><th scope="row"><a href="../../concepts/group-actions.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-repeat"/></svg> 群作用与识别轮</a></th><td>—</td></tr>
-<tr><th scope="row"><a href="../../concepts/fiat-shamir.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-hash"/></svg> Fiat–Shamir 与固定重量挑战</a></th><td>SDitH、FAEST</td></tr>
-<tr><th scope="row"><a href="../../concepts/seed-trees.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-tree"/></svg> 种子树</a></th><td>SDitH、FAEST</td></tr>
-<tr><th scope="row"><a href="../../concepts/binary-fields.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-xor"/></svg> 二元域</a></th><td>SDitH、FAEST、UOV、MAYO</td></tr>
-<tr><th scope="row"><a href="../../concepts/vole-from-seeds.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-seed"/></svg> 由种子得到 VOLE</a></th><td>SDitH、FAEST</td></tr>
-<tr><th scope="row"><a href="../../concepts/quicksilver.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-curve"/></svg> QuickSilver</a></th><td>SDitH、FAEST</td></tr>
-<tr><th scope="row"><a href="../../concepts/syndrome-decoding.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-grid"/></svg> 校验子译码</a></th><td>SDitH</td></tr>
-<tr><th scope="row"><a href="../../concepts/hash-chains.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-repeat"/></svg> 哈希链</a></th><td>SLH-DSA、LMS</td></tr>
-<tr><th scope="row"><a href="../../concepts/merkle-trees.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-tree"/></svg> Merkle 树</a></th><td>SLH-DSA、LMS</td></tr>
-<tr><th scope="row"><a href="../../concepts/oil-and-vinegar.html" hreflang="en"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-curve"/></svg> 油与醋</a></th><td>UOV、MAYO</td></tr>
+<tr><th scope="row"><a href="group-actions.html"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-repeat"/></svg> 群作用与识别轮</a></th><td>—</td></tr>
+<tr><th scope="row"><a href="fiat-shamir.html"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-hash"/></svg> Fiat–Shamir 与固定重量挑战</a></th><td>SDitH、FAEST</td></tr>
+<tr><th scope="row"><a href="seed-trees.html"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-tree"/></svg> 种子树</a></th><td>SDitH、FAEST</td></tr>
+<tr><th scope="row"><a href="binary-fields.html"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-xor"/></svg> 二元域</a></th><td>SDitH、FAEST、UOV、MAYO</td></tr>
+<tr><th scope="row"><a href="vole-from-seeds.html"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-seed"/></svg> 由种子得到 VOLE</a></th><td>SDitH、FAEST</td></tr>
+<tr><th scope="row"><a href="quicksilver.html"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-curve"/></svg> QuickSilver</a></th><td>SDitH、FAEST</td></tr>
+<tr><th scope="row"><a href="syndrome-decoding.html"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-grid"/></svg> 校验子译码</a></th><td>SDitH</td></tr>
+<tr><th scope="row"><a href="hash-chains.html"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-repeat"/></svg> 哈希链</a></th><td>SLH-DSA、LMS</td></tr>
+<tr><th scope="row"><a href="merkle-trees.html"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-tree"/></svg> Merkle 树</a></th><td>SLH-DSA、LMS</td></tr>
+<tr><th scope="row"><a href="oil-and-vinegar.html"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><use href="#i-curve"/></svg> 油与醋</a></th><td>UOV、MAYO</td></tr>
         </tbody>
       </table></div>
     </div>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>Ações de grupo na criptografia pós-quântica — Assay</title>
+  <meta name="description" content="Como uma ação de grupo permite ao signatário provar que conhece um movimento secreto sem mostrá-lo: um bloco das assinaturas pós-quânticas, em imagens.">
+  <link rel="canonical" href="https://assay-it.org/pt/concepts/group-actions.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/group-actions.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/group-actions.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/group-actions.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/group-actions.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/group-actions.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/group-actions.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/group-actions.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/group-actions.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Assay, explicado">
+  <meta property="og:title" content="Ações de grupo na criptografia pós-quântica — Assay">
+  <meta property="og:description" content="Como uma ação de grupo permite ao signatário provar que conhece um movimento secreto sem mostrá-lo: um bloco das assinaturas pós-quânticas, em imagens.">
+  <meta property="og:url" content="https://assay-it.org/pt/concepts/group-actions.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, explicado: esquemas de assinatura pós-quânticos desenhados bloco a bloco, com o que uma máquina já conferiu sobre cada bloco.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Pular para o conteúdo</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay, explicado: página inicial" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, explicado: página inicial" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="Principal">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">Comece aqui</span><span class="nav-short">Início</span></a></li>
+          <li><a href="../schemes/index.html">Esquemas</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">Conceitos</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">Como o Assay funciona</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="Tema escuro"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="Idioma">
+    <div class="container">
+      <p class="translation-note">Tradução automática, ainda não revisada por uma pessoa fluente. Em caso de dúvida, vale o original: <a href="../../concepts/group-actions.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">Idioma: </span>Português (Brasil)</summary>
+        <ul><li><a href="../../concepts/group-actions.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/group-actions.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../../hi/concepts/group-actions.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../../es/concepts/group-actions.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/group-actions.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../../fr/concepts/group-actions.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/group-actions.html" hreflang="pt" lang="pt-BR" aria-current="true">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Trilha de navegação"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">Conceitos</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">Ações de grupo e a rodada de identificação</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">Um conceito da criptografia pós-quântica</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-repeat"/></svg></span> Ações de grupo e a rodada de identificação</h1>
+        <p class="lede">Como um signatário prova que conhece uma aplicação secreta entre dois objetos públicos, um cara ou coroa por vez, sem mostrá-la; aqui, executado em um código de brinquedo.</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="Nível de leitura">
+            <span class="reading-level-label">Leitura</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">Simples</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">Precisa</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="Nesta página"><ul><li><a href="#actions">1 Movimentos sobre objetos</a></li><li><a href="#round">2 Uma rodada: responder a cara ou coroa</a></li><li><a href="#toy">3 O brinquedo da figura</a></li><li><a href="#limits">Limites</a></li><li><a href="#provenance">Fontes</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="actions" aria-labelledby="actions-title">
+          <h2 class="section-title" id="actions-title"><span class="step-n">1</span> Movimentos sobre objetos</h2>
+          <p class="section-lead">A chave secreta é um movimento, e a chave pública é um objeto junto com o lugar para onde o movimento o leva.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="actions-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="246" viewBox="0 0 280 246" role="img" aria-labelledby="actions-figure-title actions-figure-desc">
+<title id="actions-figure-title">Um movimento leva um objeto a outro</title><desc id="actions-figure-desc">Um objeto público x₀ e um movimento secreto g. Aplicar o movimento a x₀ dá o objeto x₁ = g·x₀, que também é público. A chave pública é o par de objetos e a chave secreta é o movimento.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="62" y="16" width="24" height="24"/>
+<text class="dg-item" x="74" y="63" text-anchor="middle">objeto x₀</text>
+<text class="dg-small" x="74" y="78" text-anchor="middle">público</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-key" x="194" y="16" width="24" height="24"/>
+<text class="dg-item" x="206" y="63" text-anchor="middle">movimento g</text>
+<text class="dg-small" x="206" y="78" text-anchor="middle">a chave secreta</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="103" width="256" height="40" rx="8"/>
+<use class="dg-icon" href="#i-repeat" x="22" y="111" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">aplicar o movimento</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="264" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="128" y="173" width="24" height="24"/>
+<text class="dg-item" x="140" y="220" text-anchor="middle">objeto x₁ = g·x₀</text>
+<text class="dg-small" x="140" y="235" text-anchor="middle">público</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Cores desta figura"><li><span class="swatch swatch-secret"></span>secreto</li><li><span class="swatch swatch-public"></span>público</li></ul>
+            <figcaption>Pode ser fácil conferir um movimento proposto e difícil encontrar um.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>Uma <em>ação de grupo</em> é um conjunto de movimentos que agem sobre objetos. Fazer um movimento e depois outro também é um movimento, não fazer nada é um movimento, e todo movimento pode ser desfeito.</p>
+<p>Em códigos lineares, os objetos são códigos e os movimentos embaralham e reescalam as posições de cada palavra.</p>
+<p>Dois objetos são <em>equivalentes</em> quando algum movimento leva um ao outro.</p>
+<p>Dados dois objetos equivalentes, pode ser fácil conferir um movimento proposto e difícil encontrar um. É nessa diferença que se apoia uma assinatura construída sobre uma ação de grupo: a chave secreta é um movimento, e a chave pública é um objeto junto com o lugar para onde o movimento o leva.</p></div>
+          <details class="precise" id="actions-precise">
+            <summary>Com precisão</summary>
+            <p>Um grupo <span class="math">G</span> age sobre um conjunto <span class="math">X</span> por <span class="math">(g, x) ↦ g·x</span> com <span class="math">1·x = x</span> e <span class="math">(g h)·x = g·(h·x)</span>. A órbita de <span class="math">x</span> é <span class="math">G·x = {g·x : g ∈ G}</span>; dois pontos são equivalentes quando estão em uma mesma órbita. A relação por trás das assinaturas é <span class="math">R = {((x<sub>0</sub>, x<sub>1</sub>), g) : g·x<sub>0</sub> = x<sub>1</sub>}</span>, e encontrar uma testemunha <span class="math">g</span> para um par dado é o problema de busca que a distribuição de chaves torna difícil, ou não.</p>
+<p>Em códigos lineares, <span class="math">G</span> é o grupo das matrizes monomiais <span class="math">n × n</span> sobre <span class="math">F<sub>q</sub></span> (uma permutação vezes uma matriz diagonal inversível), agindo sobre códigos <span class="math">C ⊆ F<sub>q</sub><sup>n</sup></span> de dimensão <span class="math">k</span> por <span class="math">C ↦ C Q</span>. Um código é escrito por uma matriz geradora, e sua forma escalonada reduzida por linhas é uma forma canônica para operações de linha, então <span class="math">RREF(G Q)</span> designa o código <span class="math">C Q</span> qualquer que tenha sido a matriz geradora <span class="math">G</span> de <span class="math">C</span> usada.</p>
+            <p class="provenance">Fonte: <a href="https://doi.org/10.1007/3-540-38424-3_7" rel="noopener noreferrer">Brassard and Yung, 1990</a> para as ações de grupo como base da criptografia</p>
+          </details>
+          <p class="provenance review">Ainda não revisado.</p></div></div>
+          <div class="in-assay">
+            <h3>O que o Assay prova ou confere sobre isso</h3>
+            <ul class="claims"><li data-claim="assay:linear-codes"><span class="status status-proved">Provado</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Hardness/LinearCode.lean#L82" rel="noopener noreferrer">Assay.ArePermEquivalentLinear</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Hardness/LinearCode.lean#L209" rel="noopener noreferrer">Assay.AreMonomialEquivalentLinear</a></span> <span class="decl-module">(<code>Assay/Hardness/LinearCode.lean</code>)</span><br>Códigos lineares como subespaços, com as equivalências por permutação e monomial e suas leis básicas.</div></li><li data-claim="assay:mce-problem"><span class="status status-proved">Provado</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Problem/CodeEquivalence.lean#L101" rel="noopener noreferrer">Assay.mceGenerable</a> <span class="decl-kind">(definição)</span>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Problem/CodeEquivalence.lean#L91" rel="noopener noreferrer">Assay.exists_mceRel_iff</a></span> <span class="decl-module">(<code>Assay/Problem/CodeEquivalence.lean</code>)</span><br>Equivalência monomial de códigos como problema de busca sobre uma distribuição de chaves; uma instância tem solução exatamente quando seus códigos são monomialmente equivalentes. O problema é uma definição: nenhuma dificuldade é suposta.<br><span class="table-status">Tabela do Assay: Provado; <code>mceGenerable</code> é uma definição</span></div></li><li data-claim="assay:canonical-form"><span class="status status-proved">Provado</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/GroupAction/Canonical.lean#L59" rel="noopener noreferrer">Assay.CanonicalForm</a></span> <span class="decl-module">(<code>Assay/GroupAction/Canonical.lean</code>)</span><br>Uma forma canônica escolhe um ponto por órbita: dois pontos recebem a mesma forma exatamente quando estão em uma mesma órbita.</div></li><li data-claim="assay:gi-to-mce"><span class="status status-proved">Provado</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Hardness/GraphCode.lean#L795" rel="noopener noreferrer">Assay.GraphCode.graphCode_reducesToMonomialCE</a></span> <span class="decl-module">(<code>Assay/Hardness/GraphCode.lean</code>)</span><br>O isomorfismo de grafos se reduz à equivalência monomial de códigos lineares sobre todo corpo, por uma projeção uniforme. Uma redução de pior caso: não é evidência de dificuldade no caso médio.<br><span class="table-status">Tabela do Assay: Provado por <code>GraphCode.graphCode_reducesToMonomialCE</code></span></div></li></ul>
+          </div>
+        </article>
+        <article class="block concept-section" id="round" aria-labelledby="round-title">
+          <h2 class="section-title" id="round-title"><span class="step-n">2</span> Uma rodada: responder a cara ou coroa</h2>
+          <p class="section-lead">O provador se compromete com um movimento aleatório novo, o verificador joga uma moeda, e o provador responde com um movimento que o verificador pode conferir.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="round-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="364" viewBox="0 0 280 364" role="img" aria-labelledby="round-figure-title round-figure-desc">
+<title id="round-figure-title">Uma rodada entre um provador e um verificador</title><desc id="round-figure-desc">O provador escolhe um movimento aleatório novo Q̃ e envia o compromisso: o lugar para onde Q̃ leva o código público G₀. O verificador joga uma moeda e envia 0 ou 1. O provador envia um movimento: Q̃ para 0, e Q⁻¹Q̃ para 1. O verificador confere se o movimento leva G₀, para 0, ou G₁, para 1, ao compromisso.</desc>
+<rect class="dg-lane" x="10" y="8" width="128" height="348" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Provador</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="348" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">Verificador</text>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="44" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="74" y="63" text-anchor="middle">escolher Q̃</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 76V90" marker-end="url(#dg-head-s)"/>
+<text class="dg-item" x="140" y="106" text-anchor="middle">compromisso</text>
+<text class="dg-small" x="140" y="121" text-anchor="middle">para onde Q̃ leva G₀</text>
+<path class="dg-arrow" d="M54 132H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 141V155" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="144" y="159" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="206" y="178" text-anchor="middle">jogar uma moeda</text>
+</g>
+<path class="dg-arrow dg-flow" d="M206 191V205" marker-end="url(#dg-head-s)"/>
+<text class="dg-item" x="140" y="221" text-anchor="middle">0 ou 1</text>
+<path class="dg-arrow" d="M226 232H54" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M74 241V255" marker-end="url(#dg-head-s)"/>
+<text class="dg-item" x="140" y="271" text-anchor="middle">um movimento</text>
+<text class="dg-small" x="140" y="286" text-anchor="middle">Q̃ se 0, Q⁻¹Q̃ se 1</text>
+<path class="dg-arrow" d="M54 297H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 306V320" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="144" y="324" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="206" y="343" text-anchor="middle">conferir</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="Cores desta figura"><li><span class="swatch swatch-secret"></span>secreto</li><li><span class="swatch swatch-public"></span>público</li><li><span class="swatch swatch-hash"></span>hash e aleatoriedade</li><li><span class="swatch swatch-proof"></span>verificações</li></ul>
+            <figcaption>A rodada em três mensagens. A figura abaixo a executa em um código de brinquedo.</figcaption>
+          </figure><figure class="interactive" data-figure="identification-round">
+            <p class="readout">Figura interativa: uma rodada de identificação em um código de brinquedo sobre F_7, honesta ou trapaceira. Ela precisa de JavaScript; o texto abaixo explica a mesma coisa.</p>
+          </figure></div><div class="block-text"><div class="plain"><p>O provador conhece um movimento <span class="math">Q</span> que leva o código público <span class="math">G<sub>0</sub></span> ao código público <span class="math">G<sub>1</sub></span>. Ele escolhe um movimento aleatório novo <span class="math">Q̃</span> e envia o lugar para onde <span class="math">Q̃</span> leva <span class="math">G<sub>0</sub></span>: o compromisso.</p>
+<p>O verificador joga uma moeda. Se der 0, o provador envia <span class="math">Q̃</span>, que leva <span class="math">G<sub>0</sub></span> ao compromisso. Se der 1, ele envia <span class="math">Q<sup>−1</sup> Q̃</span>: primeiro desfaz o segredo, depois aplica <span class="math">Q̃</span>, o que leva <span class="math">G<sub>1</sub></span> ao compromisso. O verificador confere o movimento que recebeu.</p>
+<p>Qualquer uma das respostas, sozinha, é um movimento aleatório uniforme, então não diz nada sobre <span class="math">Q</span>.</p>
+<p>Um provador sem <span class="math">Q</span> pode se preparar para um lado da moeda, nunca para os dois: responder aos dois com um mesmo compromisso significaria ter dois movimentos cuja combinação leva <span class="math">G<sub>0</sub></span> a <span class="math">G<sub>1</sub></span>, e isso é uma chave secreta. Assim, um trapaceiro é pego metade das vezes.</p>
+<p>Experimente: troque para um provador trapaceiro e execute mil rodadas.</p></div>
+          <details class="precise" id="round-precise">
+            <summary>Com precisão</summary>
+            <p>Com a ação escrita à esquerda, como no Assay: compromisso <span class="math">a = h·x<sub>0</sub></span> com <span class="math">h ∈ G</span> uniforme; desafio <span class="math">c ∈ {0, 1}</span>; resposta <span class="math">r = h</span> se <span class="math">c = 0</span> e <span class="math">r = h g<sup>−1</sup></span> se <span class="math">c = 1</span>; aceita-se se e somente se <span class="math">r·x<sub>c</sub> = a</span>. A figura escreve a mesma rodada com matrizes à direita: <span class="math">A = RREF(G<sub>0</sub> Q̃)</span>, <span class="math">r = Q̃</span> ou <span class="math">Q<sup>−1</sup> Q̃</span>, e a conferência <span class="math">RREF(G<sub>c</sub> r) = A</span>.</p>
+<ul><li><em>Completude</em>: <span class="math">(h g<sup>−1</sup>)·(g·x<sub>0</sub>) = h·x<sub>0</sub></span>.</li><li><em>Solidez especial</em>: se <span class="math">(a, 0, r<sub>0</sub>)</span> e <span class="math">(a, 1, r<sub>1</sub>)</span> são aceitos, então <span class="math">r<sub>0</sub>·x<sub>0</sub> = r<sub>1</sub>·x<sub>1</sub></span>, logo <span class="math">r<sub>1</sub><sup>−1</sup> r<sub>0</sub></span> leva <span class="math">x<sub>0</sub></span> a <span class="math">x<sub>1</sub></span>.</li><li><em>Conhecimento zero perfeito com verificador honesto</em>: sorteie <span class="math">c</span> e um <span class="math">r</span> uniforme e devolva <span class="math">(r·x<sub>c</sub>, c, r)</span>; a distribuição é exatamente a de uma transcrição honesta, porque <span class="math">h ↦ h g<sup>−1</sup></span> é uma bijeção de <span class="math">G</span>.</li></ul>
+<p>Uma variante se compromete com uma forma canônica do objeto sob uma segunda ação, que comuta com a primeira, em vez do próprio objeto, o que permite que uma resposta revele menos que um movimento inteiro; o Assay prova as mesmas três propriedades para essa variante.</p>
+            <p class="provenance">Fonte: <a href="https://doi.org/10.1145/116825.116852" rel="noopener noreferrer">Goldreich, Micali and Wigderson, 1991</a> para a rodada, lá com isomorfismo de grafos</p>
+          </details>
+          <p class="provenance review">Ainda não revisado.</p></div></div>
+          <div class="in-assay">
+            <h3>O que o Assay prova ou confere sobre isso</h3>
+            <ul class="claims"><li data-claim="assay:ga-sigma"><span class="status status-proved">Provado</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/Basic.lean#L80" rel="noopener noreferrer">Assay.gaSigma_perfectlyComplete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/Basic.lean#L96" rel="noopener noreferrer">Assay.gaSigma_speciallySound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/Basic.lean#L132" rel="noopener noreferrer">Assay.gaSigma_perfectHVZK</a></span> <span class="decl-module">(<code>Assay/Sigma/Basic.lean</code>)</span><br>A rodada de identificação de um bit com ação de grupo é completa, especialmente sólida e de conhecimento zero perfeito com verificador honesto.</div></li><li data-claim="assay:canon-sigma"><span class="status status-proved">Provado</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/Canonical.lean#L106" rel="noopener noreferrer">Assay.canonSigma_perfectlyComplete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/Canonical.lean#L117" rel="noopener noreferrer">Assay.canonSigma_speciallySound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/Canonical.lean#L158" rel="noopener noreferrer">Assay.canonSigma_perfectHVZK</a></span> <span class="decl-module">(<code>Assay/Sigma/Canonical.lean</code>)</span><br>As mesmas três propriedades quando os compromissos são formas canônicas sob uma segunda ação que comuta com a primeira.</div></li></ul>
+          </div>
+        </article>
+        <article class="block concept-section" id="toy" aria-labelledby="toy-title">
+          <h2 class="section-title" id="toy-title"><span class="step-n">3</span> O brinquedo da figura</h2>
+          <p class="section-lead">A figura executa a rodada em códigos pequenos o bastante para testar todos os movimentos, então mostra o protocolo e não a dificuldade.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="toy-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="238" height="122" viewBox="0 0 238 122" role="img" aria-labelledby="toy-figure-title toy-figure-desc">
+<title id="toy-figure-title">O código público G₀ do brinquedo</title><desc id="toy-figure-desc">Uma matriz de duas linhas e quatro colunas sobre o corpo de 7 elementos, em forma escalonada reduzida por linhas: a primeira linha é 1, 0, 2, 3 e a segunda é 0, 1, 4, 5. As duas primeiras colunas são a identidade.</desc>
+<path class="dg-matrix-bracket" d="M18 14H12V74H18M130 14H136V74H130"/>
+<text class="dg-mono dg-cell" x="29" y="34" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="59" y="34" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="89" y="34" text-anchor="middle">2</text>
+<text class="dg-mono dg-cell" x="119" y="34" text-anchor="middle">3</text>
+<text class="dg-mono dg-cell" x="29" y="64" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="59" y="64" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="89" y="64" text-anchor="middle">4</text>
+<text class="dg-mono dg-cell" x="119" y="64" text-anchor="middle">5</text>
+<path class="dg-brace" d="M17 82V88H131V82"/>
+<text class="dg-small" x="74" y="104" text-anchor="middle">comprimento 4</text>
+<path class="dg-brace" d="M144 17H150V71H144"/>
+<text class="dg-small" x="156" y="48">dimensão 2</text>
+</svg>
+            </div>
+            <figcaption>O código público <span class="math">G<sub>0</sub></span> da figura, com entradas módulo 7.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>A figura usa códigos de comprimento 4 e dimensão 2 sobre o corpo de 7 elementos, escritos como matrizes <span class="math">2 × 4</span> em forma escalonada reduzida por linhas. Há <span class="math">4! · 6<sup>4</sup> = 31{,}104</span> movimentos.</p>
+<p>O código público <span class="math">G<sub>0</sub></span> é fixo; 48 movimentos o deixam onde está (entre eles os seis que multiplicam todas as posições por um mesmo número diferente de zero, que não mudam um código), então sua órbita tem <span class="math">31{,}104 / 48 = 648</span> códigos, e todo compromisso é um deles.</p>
+<p>Um brinquedo tão pequeno não guarda segredo: todos os 31.104 movimentos podem ser testados em um instante. Ele mostra o protocolo, não a dificuldade.</p></div>
+          <details class="precise" id="toy-precise">
+            <summary>Com precisão</summary>
+            <p>O código do brinquedo (<code>js/lib/monomial.js</code>) é testado exaustivamente pelos testes unitários do site: completude para todo segredo e todo valor aleatório em códigos de comprimento 3, solidez especial para todo par de respostas aceitas a um mesmo compromisso em uma amostra de segredos, a resposta a cada desafio uniforme no grupo, e os tamanhos da órbita e do estabilizador acima. São testes do brinquedo, não os teoremas que o Assay prova para toda ação de grupo.</p>
+            <p class="provenance">Fonte: <a href="https://doi.org/10.1145/116825.116852" rel="noopener noreferrer">Goldreich, Micali and Wigderson, 1991</a>, para a rodada que o brinquedo segue</p>
+          </details>
+          <p class="provenance review">Ainda não revisado.</p></div></div>
+          <div class="in-assay">
+            <h3>O que o Assay prova ou confere sobre isso</h3>
+            <p class="provenance">Nenhum resultado do Assay é citado para esta seção ainda.</p>
+          </div>
+        </article>
+        
+        <section aria-labelledby="limits"><h2 id="limits">O que esta página não afirma</h2><div class="callout callout-warn"><p>Os teoremas citados aqui são sobre a rodada em qualquer ação de grupo. Nenhum diz que uma ação de grupo específica é difícil de inverter: acredita-se que a equivalência monomial de códigos seja difícil para códigos aleatórios grandes, e essa crença é uma hipótese, não um resultado do Assay. A redução do isomorfismo de grafos à equivalência de códigos que o Assay prova é um enunciado de pior caso e não é evidência de dificuldade para chaves aleatórias.</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">De onde vem esta página</h2>
+          <dl>
+            <dt>Fontes</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://doi.org/10.1007/3-540-38424-3_7" rel="noopener noreferrer">One-Way Group Actions (CRYPTO ’90)</a>, 1990</li><li><a href="https://doi.org/10.1145/116825.116852" rel="noopener noreferrer">Proofs that Yield Nothing but Their Validity or All Languages in NP Have Zero-Knowledge Proof Systems (Journal of the ACM 38(3))</a>, 1991</li></ul></dd>
+            <dt>Escrita por</dt><dd>Mantenedores do site do Assay (primeiro rascunho, para revisão)</dd>
+            <dt>Revisão</dt><dd>0 de 3 seções escritas</dd>
+            <dt>Conteúdo</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/group-actions.json" rel="noopener noreferrer"><code>content/concepts/group-actions.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>Criptografia pós-quântica e esquemas de assinatura digital, explicados de forma simples, em linguagem clara e imagens, para iniciantes e especialistas. Um complemento do <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>, especificações criptográficas de referência verificadas por máquina em Lean 4. Os resultados do Assay são citados com sua declaração e seu status no commit <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> do Assay, apenas a partir de fontes publicadas.</p>
+      <p>Sem scripts, fontes ou dados de outros sites. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">Código-fonte</a> sob a licença GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

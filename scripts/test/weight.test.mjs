@@ -42,6 +42,8 @@ export const BUDGETS = {
   map: 8 * KiB,
   // One interactive figure, with what it imports.
   figure: 24 * KiB,
+  // The figures' words in one language, which a translated page's figure loads.
+  words: 10 * KiB,
   // The stylesheet every page loads.
   css: 56 * KiB,
 };
@@ -53,15 +55,16 @@ export const BUDGETS = {
    parts, each with the modules it covers. */
 export const PAGE_BUDGETS = {
   map: [304 * KiB, 46 * KiB],
-  concept: [45 * KiB, 9.75 * KiB],
+  concept: [47 * KiB, 10.25 * KiB],
   gallery: [80 * KiB, 14 * KiB],
   other: [38 * KiB, 8 * KiB],
   // The same page in another script: Hindi takes three bytes a letter.
   translated: [52 * KiB, 10 * KiB],
+  translatedConcept: [62 * KiB, 12 * KiB],
 };
 const languages = JSON.parse(await readFile(join(ROOT, 'content/i18n/languages.json'), 'utf8')).languages.map((l) => l.dir);
 export const pageKind = (path, html) => (html.includes('data-map') ? 'map'
-  : languages.some((l) => path.startsWith(`${l}/`)) ? 'translated'
+  : languages.some((l) => path.startsWith(`${l}/`)) ? (/^[a-z]+\/concepts\/(?!index\.html$)/.test(path) ? 'translatedConcept' : 'translated')
   : path === 'figures.html' ? 'gallery'
     : path.startsWith('concepts/') && path !== 'concepts/index.html' ? 'concept' : 'other');
 
@@ -123,6 +126,13 @@ test('each figure stays within its budget', async () => {
   for (const f of figures) {
     const size = total(await closure(`js/figures/${f}`));
     assert.ok(size <= BUDGETS.figure, `js/figures/${f} with its imports is ${size} bytes; budget ${BUDGETS.figure}`);
+  }
+});
+
+test('the figures\' words stay within their budget in every language', async () => {
+  for (const dir of languages) {
+    const size = (await readFile(join(ROOT, `js/i18n/${dir}.js`))).length;
+    assert.ok(size <= BUDGETS.words, `js/i18n/${dir}.js is ${size} bytes; budget ${BUDGETS.words}`);
   }
 });
 

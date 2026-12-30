@@ -32,9 +32,9 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=ee66f63f9d7b">
+  <link rel="stylesheet" href="../css/assay.css?v=bd741fcae107">
   <script src="../js/theme.js?v=a7065eeb4abd"></script>
-  <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
+  <script type="module" src="../js/app.js?v=fa8081411914"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">सीधे सामग्री पर जाएँ</a>
@@ -259,11 +259,11 @@
             <p>सिद्धकर्ता प्रतिबद्ध होता है, सत्यापनकर्ता एक यादृच्छिक प्रश्न पूछता है, और सिद्धकर्ता उत्तर देता है। जो सिद्धकर्ता रहस्य जानता है वह हर प्रश्न का उत्तर दे सकता है; जो नहीं जानता वह एक ज्ञात प्रायिकता से पकड़ा जाता है।</p>
           </div>
         </div>
-        <p>हस्ताक्षर में प्रश्न पूछने के लिए कोई सत्यापनकर्ता नहीं होता। इसके बजाय प्रतिबद्धता और संदेश को साथ में हैश करके प्रश्न निकाला जाता है, इसलिए हस्ताक्षरकर्ता उसे चुन नहीं सकता। इस क़दम को <a href="../concepts/fiat-shamir.html" hreflang="en">Fiat–Shamir रूपांतरण</a> कहते हैं, और इसी से हस्ताक्षर अपने संदेश से बँधता है।</p>
+        <p>हस्ताक्षर में प्रश्न पूछने के लिए कोई सत्यापनकर्ता नहीं होता। इसके बजाय प्रतिबद्धता और संदेश को साथ में हैश करके प्रश्न निकाला जाता है, इसलिए हस्ताक्षरकर्ता उसे चुन नहीं सकता। इस क़दम को <a href="concepts/fiat-shamir.html">Fiat–Shamir रूपांतरण</a> कहते हैं, और इसी से हस्ताक्षर अपने संदेश से बँधता है।</p>
         <ul>
           <li><strong>ज्ञान के प्रमाण।</strong> हस्ताक्षरकर्ता गुप्त कुंजी दिखाए बिना सिद्ध करता है कि वह उसे जानता है: वह प्रतिबद्ध होता है, हैश प्रश्न पूछता है, और वह उत्तर देता है। <a href="../schemes/sdith.html" hreflang="en">SDitH</a> और <a href="../schemes/faest.html" hreflang="en">FAEST</a> इसी तरह काम करती हैं।</li>
-          <li><strong>हैश-आधारित हस्ताक्षर।</strong> सार्वजनिक कुंजी, हैश के ज़रिए, रहस्यों के एक बड़े भंडार के प्रति प्रतिबद्धता है। संदेश का हैश बताता है कि उनमें से किन्हें प्रकट करना है। <a href="../schemes/slh-dsa.html" hreflang="en">SLH-DSA</a> और <a href="../schemes/lms.html" hreflang="en">LMS</a> इसी तरह, <a href="../concepts/hash-chains.html" hreflang="en">हैश शृंखलाओं</a> और <a href="../concepts/merkle-trees.html" hreflang="en">Merkle वृक्षों</a> से काम करती हैं।</li>
-          <li><strong>ट्रैपडोर हस्ताक्षर।</strong> अतिरिक्त घटक एक <em>ट्रैपडोर</em> है: ऐसे समीकरण जिन्हें कोई भी जाँच सकता है, पर हल केवल वही कर सकता है जिसने उन्हें बनाया। संदेश का हैश बताता है कि कौन-से मान पाने हैं, और एक हल ही हस्ताक्षर है। <a href="../schemes/uov.html" hreflang="en">UOV</a> और <a href="../schemes/mayo.html" hreflang="en">MAYO</a> इसी तरह, <a href="../concepts/oil-and-vinegar.html" hreflang="en">तेल और सिरके</a> से काम करती हैं।</li>
+          <li><strong>हैश-आधारित हस्ताक्षर।</strong> सार्वजनिक कुंजी, हैश के ज़रिए, रहस्यों के एक बड़े भंडार के प्रति प्रतिबद्धता है। संदेश का हैश बताता है कि उनमें से किन्हें प्रकट करना है। <a href="../schemes/slh-dsa.html" hreflang="en">SLH-DSA</a> और <a href="../schemes/lms.html" hreflang="en">LMS</a> इसी तरह, <a href="concepts/hash-chains.html">हैश शृंखलाओं</a> और <a href="concepts/merkle-trees.html">Merkle वृक्षों</a> से काम करती हैं।</li>
+          <li><strong>ट्रैपडोर हस्ताक्षर।</strong> अतिरिक्त घटक एक <em>ट्रैपडोर</em> है: ऐसे समीकरण जिन्हें कोई भी जाँच सकता है, पर हल केवल वही कर सकता है जिसने उन्हें बनाया। संदेश का हैश बताता है कि कौन-से मान पाने हैं, और एक हल ही हस्ताक्षर है। <a href="../schemes/uov.html" hreflang="en">UOV</a> और <a href="../schemes/mayo.html" hreflang="en">MAYO</a> इसी तरह, <a href="concepts/oil-and-vinegar.html">तेल और सिरके</a> से काम करती हैं।</li>
         </ul>
       </section>
 

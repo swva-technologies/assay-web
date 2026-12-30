@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>पोस्ट-क्वांटम क्रिप्टोग्राफ़ी में Fiat–Shamir हस्ताक्षर — Assay</title>
+  <meta name="description" content="Fiat–Shamir संवादात्मक प्रमाण को डिजिटल हस्ताक्षर में बदलता है: सत्यापनकर्ता के सिक्कों की जगह हैश लेता है। पोस्ट-क्वांटम योजनाएँ इसे कैसे इस्तेमाल करती हैं।">
+  <link rel="canonical" href="https://assay-it.org/hi/concepts/fiat-shamir.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/fiat-shamir.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/fiat-shamir.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/fiat-shamir.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/fiat-shamir.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/fiat-shamir.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/fiat-shamir.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/fiat-shamir.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/fiat-shamir.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="hi_IN">
+  <meta property="og:site_name" content="Assay, आसान व्याख्या">
+  <meta property="og:title" content="पोस्ट-क्वांटम क्रिप्टोग्राफ़ी में Fiat–Shamir हस्ताक्षर — Assay">
+  <meta property="og:description" content="Fiat–Shamir संवादात्मक प्रमाण को डिजिटल हस्ताक्षर में बदलता है: सत्यापनकर्ता के सिक्कों की जगह हैश लेता है। पोस्ट-क्वांटम योजनाएँ इसे कैसे इस्तेमाल करती हैं।">
+  <meta property="og:url" content="https://assay-it.org/hi/concepts/fiat-shamir.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, आसान व्याख्या: पोस्ट-क्वांटम हस्ताक्षर योजनाएँ खंड-दर-खंड चित्रों में, और हर खंड के बारे में मशीन ने क्या जाँचा है।">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">सीधे सामग्री पर जाएँ</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay, आसान व्याख्या: मुखपृष्ठ" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, आसान व्याख्या: मुखपृष्ठ" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="मुख्य">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">यहाँ से शुरू करें</span><span class="nav-short">शुरुआत</span></a></li>
+          <li><a href="../schemes/index.html">योजनाएँ</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">अवधारणाएँ</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">Assay कैसे काम करता है</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="गहरा रंग-रूप"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="भाषा">
+    <div class="container">
+      <p class="translation-note">मशीनी अनुवाद, अभी किसी भाषा के जानकार ने नहीं जाँचा। संदेह हो तो मूल पृष्ठ को सही मानें: <a href="../../concepts/fiat-shamir.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">भाषा: </span>हिन्दी</summary>
+        <ul><li><a href="../../concepts/fiat-shamir.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/fiat-shamir.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../../hi/concepts/fiat-shamir.html" hreflang="hi" lang="hi" aria-current="true">हिन्दी</a></li><li><a href="../../es/concepts/fiat-shamir.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/fiat-shamir.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../../fr/concepts/fiat-shamir.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/fiat-shamir.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-dice" viewBox="0 0 24 24"><path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></symbol><symbol id="i-document" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></symbol><symbol id="i-envelope" viewBox="0 0 24 24"><path d="M4.5 6h15A1.5 1.5 0 0 1 21 7.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-10A1.5 1.5 0 0 1 4.5 6zM3.5 7L12 13.5 20.5 7"/><circle cx="12" cy="16" r="1.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-envelope-open" viewBox="0 0 24 24"><path d="M3 10v9.5h18V10M3 10l9-6.5 9 6.5M3 10l9 5.5 9-5.5"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14.5 6L18 9.5"/></symbol><symbol id="i-stamp" viewBox="0 0 24 24"><path d="M6.5 9.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M8.8 14.1L7.5 21l4.5-2.5 4.5 2.5-1.3-6.9M9.7 9.6l1.7 1.7 3-3.2"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="पृष्ठ का स्थान"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">अवधारणाएँ</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">Fiat–Shamir और निश्चित भार वाली चुनौतियाँ</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">पोस्ट-क्वांटम क्रिप्टोग्राफ़ी का एक विचार</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-hash"/></svg></span> Fiat–Shamir और निश्चित भार वाली चुनौतियाँ</h1>
+        <p class="lede">हस्ताक्षर में सिक्के उछालने के लिए कोई सत्यापनकर्ता नहीं होता, इसलिए प्रतिबद्धताओं और संदेश का हैश उन्हें उछालता है। कई योजनाएँ बहुत-से दौरों में से केवल कुछ ही खोलती हैं; यहाँ बताया गया है कि ये चुनौतियाँ कैसे चुनी और गिनी जाती हैं।</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="पढ़ने का स्तर">
+            <span class="reading-level-label">पढ़ना</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">सरल</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">सटीक</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="इस पृष्ठ पर"><ul><li><a href="#hash">1 हैश सत्यापनकर्ता की भूमिका निभाता है</a></li><li><a href="#fixed-weight">2 कई दौरों में से कुछ ही खोलना</a></li><li><a href="#multi-round">3 कई दौरों में</a></li><li><a href="#used-by">योजनाओं में</a></li><li><a href="#limits">सीमाएँ</a></li><li><a href="#provenance">स्रोत</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="hash" aria-labelledby="hash-title">
+          <h2 class="section-title" id="hash-title"><span class="step-n">1</span> हैश सत्यापनकर्ता की भूमिका निभाता है</h2>
+          <p class="section-lead">हस्ताक्षरकर्ता, सत्यापनकर्ता के सिक्के सभी प्रतिबद्धताओं और संदेश के हैश से लेता है।</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="hash-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="403" viewBox="0 0 280 403" role="img" aria-labelledby="hash-figure-title hash-figure-desc">
+<title id="hash-figure-title">सिक्के हैश उछालता है</title><desc id="hash-figure-desc">हर दौर की प्रतिबद्धताएँ और संदेश एक हैश में जाते हैं। उसका परिणाम ही सिक्के हैं, यानी चुनौती। हस्ताक्षरकर्ता चुनौती का उत्तर देता है, और हस्ताक्षर में प्रतिबद्धताएँ और उत्तर दोनों होते हैं। सत्यापनकर्ता हैश फिर से निकालकर वही सिक्के पाता है।</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope" x="62" y="16" width="24" height="24"/>
+<text class="dg-item" x="74" y="63" text-anchor="middle">प्रतिबद्धताएँ</text>
+<text class="dg-small" x="74" y="78" text-anchor="middle">हर दौर से</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="194" y="16" width="24" height="24"/>
+<text class="dg-item" x="206" y="63" text-anchor="middle">संदेश</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="103" width="256" height="40" rx="8"/>
+<use class="dg-icon" href="#i-hash" x="22" y="111" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">साथ में हैश करें</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="264" height="75"/>
+<rect class="dg-tile dg-hash dg-tint-hash" x="120" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-dice" x="128" y="173" width="24" height="24"/>
+<text class="dg-item" x="140" y="220" text-anchor="middle">सिक्के</text>
+<text class="dg-small" x="140" y="235" text-anchor="middle">यानी चुनौती</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 242V256" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="260" width="256" height="40" rx="8"/>
+<use class="dg-icon" href="#i-pen" x="22" y="268" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="285" text-anchor="middle">चुनौती का उत्तर</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 304V318" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="322" width="264" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="322" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-stamp" x="128" y="330" width="24" height="24"/>
+<text class="dg-item" x="140" y="377" text-anchor="middle">हस्ताक्षर</text>
+<text class="dg-small" x="140" y="392" text-anchor="middle">प्रतिबद्धताएँ, उत्तर</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="इस चित्र के रंग"><li><span class="swatch swatch-public"></span>सार्वजनिक</li><li><span class="swatch swatch-hash"></span>हैश और यादृच्छिकता</li></ul>
+            <figcaption>सिक्के प्रतिबद्धताएँ तय होने के बाद निकाले जाते हैं, और वे संदेश पर निर्भर करते हैं।</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>पहचान के एक दौर में ऐसा सत्यापनकर्ता चाहिए जो प्रतिबद्धता देखने के बाद सिक्का उछाले।</p>
+<p>हस्ताक्षर ऐसा होना चाहिए कि बाद में कोई भी उसे जाँच सके, इसलिए हस्ताक्षरकर्ता एक साथ कई दौर चलाता है और सिक्के सभी प्रतिबद्धताओं और संदेश के हैश से लेता है।</p>
+<p>हैश प्रतिबद्धताएँ तय होने के बाद निकाला जाता है, इसलिए हस्ताक्षरकर्ता सिक्कों के अनुकूल प्रतिबद्धताएँ नहीं चुन सकता; और संदेश भी हैश में जाता है, इसलिए सिक्के, और इस तरह हस्ताक्षर, उसी संदेश के होते हैं।</p></div>
+          <details class="precise" id="hash-precise">
+            <summary>सटीक रूप में</summary>
+            <p>तीन चालों वाले प्रोटोकॉल में, जिसकी प्रतिबद्धता <span class="math">a</span>, चुनौती <span class="math">c</span> और उत्तर <span class="math">r</span> है, <span class="math">m</span> का हस्ताक्षर <span class="math">(a, r)</span> है, जहाँ <span class="math">c = H(a ‖ m)</span>, और सत्यापन <span class="math">c</span> को फिर से निकालता है। यादृच्छिक ओरेकल मॉडल में, <span class="math">q<sub>H</sub></span> हैश प्रश्न और <span class="math">q<sub>S</sub></span> हस्ताक्षर प्रश्न करने वाले जालसाज़ को उस प्रश्न तक वापस ले जाकर, जिसने उसकी चुनौती तय की थी, गुप्त मान निकालने वाले एल्गोरिद्म में बदला जाता है (फ़ॉर्किंग लेमा)। एक-बिट दौर की <span class="math">t</span> समांतर आवृत्तियों के लिए Assay की सीमा यह है: <span class="math">ε&#39; = ε − q<sub>S</sub> (q<sub>S</sub> + q<sub>H</sub>) (k / |G|)<sup>t</sup></span> के साथ, <span class="math">ε&#39; (ε&#39; / (q<sub>H</sub> + 1) − 2<sup>−t</sup>) ≤</span> निकालने वाले एल्गोरिद्म की सफलता की प्रायिकता, जहाँ <span class="math">k</span> हर स्थिरक के आकार की ऊपरी सीमा है।</p>
+            <p class="provenance">स्रोत: <a href="https://doi.org/10.1007/3-540-47721-7_12" rel="noopener noreferrer">Fiat and Shamir, 1986</a>, इस रूपांतर के लिए</p>
+          </details>
+          <p class="provenance review">अभी समीक्षा नहीं हुई है।</p></div></div>
+          <div class="in-assay">
+            <h3>इसके बारे में Assay क्या सिद्ध करता या जाँचता है</h3>
+            <ul class="claims"><li data-claim="assay:ga-signature"><span class="status status-proved">सिद्ध</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Signature.lean#L163" rel="noopener noreferrer">Assay.gaSignature_euf_cma_bound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Signature.lean#L245" rel="noopener noreferrer">Assay.gaSignatureFixedWeight_euf_cma_bound</a></span> <span class="decl-module">(<code>Assay/Signature.lean</code>)</span><br>यादृच्छिक ओरेकल मॉडल में समूह-क्रिया दौर पर बने Fiat–Shamir हस्ताक्षरों की EUF-CMA सीमाएँ, जिनमें चुनौती वाला पद <span class="math">t</span> दौरों के लिए <span class="math">2<sup>−t</sup></span> और निश्चित-भार चुनौतियों के लिए <span class="math">1 / C(t, w)</span> है। ये फ़ॉर्किंग लेमा की सीमाएँ हैं, जो गुप्त रूपांतरण निकालने वाले एक स्पष्ट एल्गोरिद्म की सफलता के रूप में दी गई हैं; सुरक्षा इस मान्यता पर टिकी है कि यह काम कुंजी वितरण के लिए कठिन है।<br><span class="table-status">Assay की तालिका: सिद्ध (एक सीमा; ऊपर देखें)</span></div></li><li data-claim="assay:multikey-canon-bound"><span class="status status-proved">सिद्ध</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Signature.lean#L862" rel="noopener noreferrer">Assay.mkCanonSignatureSparse_euf_cma_bound</a></span> <span class="decl-module">(<code>Assay/Signature.lean</code>)</span><br>कैनोनिकल-रूप प्रतिबद्धताओं और निश्चित-भार चुनौतियों वाले बहु-कुंजी हस्ताक्षरों की, यादृच्छिक ओरेकल मॉडल में EUF-CMA सीमा, जिसमें चुनौती वाला पद 1 / (C(t, w) · n^w) है। यह जालसाज़ी को दूसरी क्रिया के मॉड्यूलो बहु-लक्ष्य समस्या से बाँधती है; सुरक्षा इस मान्यता पर टिकी है कि वह समस्या कुंजी वितरण के लिए कठिन है।<br><span class="table-status">Assay की तालिका: सिद्ध (<code>H</code> के मॉड्यूलो बहु-लक्ष्य समस्या पर एक सीमा)</span></div></li></ul>
+          </div>
+        </article>
+        <article class="block concept-section" id="fixed-weight" aria-labelledby="fixed-weight-title">
+          <h2 class="section-title" id="fixed-weight-title"><span class="step-n">2</span> कई दौरों में से कुछ ही खोलना</h2>
+          <p class="section-lead">हस्ताक्षर कई दौर चला सकता है और उनमें से कुछ ही खोल सकता है; पहले से प्रतिबद्ध होने वाले जालसाज़ को आशा करनी पड़ती है कि हैश वही पैटर्न चुने जिसकी उसने तैयारी की है।</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="fixed-weight-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="236" height="80" viewBox="0 0 236 80" role="img" aria-labelledby="fixed-weight-figure-title fixed-weight-figure-desc">
+<title id="fixed-weight-figure-title">निश्चित भार वाली एक चुनौती</title><desc id="fixed-weight-figure-desc">आठ दौरों की एक पंक्ति, 1 से 8 तक क्रमांकित। दौर 3 और 7 खोले गए हैं: दौर 3 कुंजी 2 के लिए और दौर 7 कुंजी 3 के लिए। बाकी छह दौरों पर 0 है और वे केवल अपने बीज दिखाते हैं। आठ में से दो स्थान 28 तरीकों से चुने जा सकते हैं, और हर एक के लिए 1 से 3 में से कुंजी 9 तरीकों से, इसलिए इस रूप की 252 चुनौतियाँ हैं।</desc>
+<rect class="dg-region dg-hash" x="67" y="37" width="24" height="28" rx="4"/>
+<rect class="dg-region dg-hash" x="171" y="37" width="24" height="28" rx="4"/>
+<path class="dg-matrix-bracket" d="M18 36H12V66H18M218 36H224V66H218"/>
+<text class="dg-small" x="27" y="28" text-anchor="middle">1</text>
+<text class="dg-small" x="53" y="28" text-anchor="middle">2</text>
+<text class="dg-small" x="79" y="28" text-anchor="middle">3</text>
+<text class="dg-small" x="105" y="28" text-anchor="middle">4</text>
+<text class="dg-small" x="131" y="28" text-anchor="middle">5</text>
+<text class="dg-small" x="157" y="28" text-anchor="middle">6</text>
+<text class="dg-small" x="183" y="28" text-anchor="middle">7</text>
+<text class="dg-small" x="209" y="28" text-anchor="middle">8</text>
+<text class="dg-mono dg-cell" x="27" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="53" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="79" y="56" text-anchor="middle">2</text>
+<text class="dg-mono dg-cell" x="105" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="131" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="157" y="56" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="183" y="56" text-anchor="middle">3</text>
+<text class="dg-mono dg-cell" x="209" y="56" text-anchor="middle">0</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="इस चित्र के रंग"><li><span class="swatch swatch-hash"></span>हैश और यादृच्छिकता</li></ul>
+            <figcaption><span class="math">t = 8</span> दौरों की एक चुनौती, जिसमें <span class="math">w = 2</span> खोले गए हैं और <span class="math">n = 3</span> कुंजियाँ हैं; ऐसी <span class="math">C(8, 2) · 3<sup>2</sup> = 252</span> चुनौतियाँ हैं। नीचे का चित्र असली चुनौतियाँ निकालता है।</figcaption>
+          </figure><figure class="interactive" data-figure="fiat-shamir">
+            <p class="readout">इंटरैक्टिव चित्र: एक संदेश को निश्चित-भार चुनौती में हैश करना, और चुनौतियों की गिनती। इसके लिए JavaScript चाहिए; नीचे का पाठ यही बात समझाता है।</p>
+          </figure></div><div class="block-text"><div class="plain"><p>एक-बिट दौर में 0 का उत्तर भेजने में लगभग कुछ खर्च नहीं होता: उसका रूपांतरण यादृच्छिक है, इसलिए वह एक छोटे बीज से बन सकता है। 1 के उत्तर में पूरा रूपांतरण भेजना पड़ता है।</p>
+<p>इसलिए हस्ताक्षर ज़्यादा दौर, यानी <span class="math">t</span>, चला सकता है और उनमें से ठीक <span class="math">w</span> खोल सकता है, हर एक कई सार्वजनिक कुंजियों में से किसी एक के लिए, जबकि बाकी <span class="math">t − w</span> दौर केवल अपने बीज दिखाते हैं, जिन्हें एक <a href="seed-trees.html">बीज वृक्ष</a> छोटा कर देता है।</p>
+<p>पहले से प्रतिबद्ध होने वाले जालसाज़ को आशा करनी पड़ती है कि हैश ठीक वही पैटर्न चुने जिसकी उसने तैयारी की है: कौन-से <span class="math">w</span> दौर, और हर एक के लिए कौन-सी कुंजी।</p>
+<p>ऐसे <span class="math">C(t, w) · n<sup>w</sup></span> पैटर्न हैं, इसलिए हर आज़माए गए हैश पर इतने में से एक मौका होता है। पैरामीटर समूह <span class="math">t</span> और <span class="math">w</span> इस तरह चुनते हैं कि यह संख्या <span class="math">2<sup>128</sup></span>, <span class="math">2<sup>192</sup></span> या <span class="math">2<sup>256</sup></span> तक पहुँचे।</p>
+<p>संदेश का एक बिट बदलें और हैश अप्रत्याशित रूप से बदल जाता है, और उसके साथ खोले गए दौरों का समूह भी। चित्र में आज़माएँ: एक बिट पलटें और दोनों चुनौतियों की तुलना करें।</p></div>
+          <details class="precise" id="fixed-weight-precise">
+            <summary>सटीक रूप में</summary>
+            <p>निश्चित भार वाली चुनौती <span class="math">{0, …, n}<sup>t</sup></span> का ऐसा सदिश है जिसमें ठीक <span class="math">w</span> शून्येतर प्रविष्टियाँ हों: पहले <span class="math">w</span> खोले जाने वाले स्थान चुनें, <span class="math">C(t, w)</span> तरीकों से, फिर हर एक के लिए <span class="math">1..n</span> में से एक कुंजी, <span class="math">n<sup>w</sup></span> तरीकों से। <span class="math">s</span> सार्वजनिक कुंजियों पर <span class="math">n = s − 1</span>।</p>
+<p>जालसाज़ी की सीमा में चुनौती वाला पद चुनौतियों की संख्या का व्युत्क्रम है: एक कुंजी वाले निश्चित-भार हस्ताक्षर के लिए <span class="math">1 / C(t, w)</span> और कई कुंजियों पर <span class="math">1 / (C(t, w) · n<sup>w</sup>)</span>। यह सीमा का एक पद है, सुरक्षा स्तर नहीं; सुरक्षा स्तर कुंजी की समस्या की कठिनता और हैश पर भी निर्भर करता है।</p>
+<p>चित्र का विस्तार इस साइट का अपना है: प्रतिबद्धताओं की जगह रखे पाठ और संदेश का SHA3-256, फिर उस डाइजेस्ट का SHAKE-128, जिससे अलग-अलग स्थानों के लिए एक बार में दो बाइट और कुंजियों के लिए एक बार में एक बाइट पढ़ा जाता है, दोनों में अस्वीकरण प्रतिचयन के साथ। हर योजना अपना विस्तार खुद तय करती है।</p>
+            <p class="provenance">स्रोत: <a href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/FixedWeight.lean" rel="noopener noreferrer">Assay, FixedWeight.lean</a>, चुनौती समूह और उसकी गिनती के लिए</p>
+          </details>
+          <p class="provenance review">अभी समीक्षा नहीं हुई है।</p></div></div>
+          <div class="in-assay">
+            <h3>इसके बारे में Assay क्या सिद्ध करता या जाँचता है</h3>
+            <ul class="claims"><li data-claim="assay:sparse-challenge"><span class="status status-proved">सिद्ध</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/FixedWeight.lean#L103" rel="noopener noreferrer">Assay.SparseChallenge.card</a></span> <span class="decl-module">(<code>Assay/Sigma/FixedWeight.lean</code>)</span><br>t में से w दौर खोलने वाली, हर एक n कुंजियों में से किसी एक के लिए, C(t, w) · n^w चुनौतियाँ हैं।</div></li><li data-claim="assay:ga-signature"><span class="status status-proved">सिद्ध</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Signature.lean#L163" rel="noopener noreferrer">Assay.gaSignature_euf_cma_bound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Signature.lean#L245" rel="noopener noreferrer">Assay.gaSignatureFixedWeight_euf_cma_bound</a></span> <span class="decl-module">(<code>Assay/Signature.lean</code>)</span><br>यादृच्छिक ओरेकल मॉडल में समूह-क्रिया दौर पर बने Fiat–Shamir हस्ताक्षरों की EUF-CMA सीमाएँ, जिनमें चुनौती वाला पद <span class="math">t</span> दौरों के लिए <span class="math">2<sup>−t</sup></span> और निश्चित-भार चुनौतियों के लिए <span class="math">1 / C(t, w)</span> है। ये फ़ॉर्किंग लेमा की सीमाएँ हैं, जो गुप्त रूपांतरण निकालने वाले एक स्पष्ट एल्गोरिद्म की सफलता के रूप में दी गई हैं; सुरक्षा इस मान्यता पर टिकी है कि यह काम कुंजी वितरण के लिए कठिन है।<br><span class="table-status">Assay की तालिका: सिद्ध (एक सीमा; ऊपर देखें)</span></div></li><li data-claim="assay:multikey-canon-bound"><span class="status status-proved">सिद्ध</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Signature.lean#L862" rel="noopener noreferrer">Assay.mkCanonSignatureSparse_euf_cma_bound</a></span> <span class="decl-module">(<code>Assay/Signature.lean</code>)</span><br>कैनोनिकल-रूप प्रतिबद्धताओं और निश्चित-भार चुनौतियों वाले बहु-कुंजी हस्ताक्षरों की, यादृच्छिक ओरेकल मॉडल में EUF-CMA सीमा, जिसमें चुनौती वाला पद 1 / (C(t, w) · n^w) है। यह जालसाज़ी को दूसरी क्रिया के मॉड्यूलो बहु-लक्ष्य समस्या से बाँधती है; सुरक्षा इस मान्यता पर टिकी है कि वह समस्या कुंजी वितरण के लिए कठिन है।<br><span class="table-status">Assay की तालिका: सिद्ध (<code>H</code> के मॉड्यूलो बहु-लक्ष्य समस्या पर एक सीमा)</span></div></li></ul>
+          </div>
+        </article>
+        <article class="block concept-section stub" id="multi-round" aria-labelledby="multi-round-title">
+          <h2 class="section-title" id="multi-round-title"><span class="step-n">3</span> कई दौरों में <span class="status status-planned">रूपरेखा</span></h2>
+          <p class="section-lead">जब चुनौती के कई दौर हों, तो हर चुनौती उससे पहले भेजी गई हर चीज़ का हैश होती है।</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="multi-round-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="366" viewBox="0 0 280 366" role="img" aria-labelledby="multi-round-figure-title multi-round-figure-desc">
+<title id="multi-round-figure-title">हर चुनौती अपने से पहले की हर चीज़ को हैश करती है</title><desc id="multi-round-figure-desc">हस्ताक्षरकर्ता के पहले संदेश को हैश करने से पहली चुनौती मिलती है। फिर दूसरा संदेश आता है, और दूसरी चुनौती तब तक भेजी गई हर चीज़ का हैश है। अंतिम संदेश उसका उत्तर देता है। यहाँ दो चुनौतियाँ दिखाई गई हैं; किसी योजना में ज़्यादा हो सकती हैं।</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="60"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">पहला संदेश</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="88" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-hash" x="22" y="98" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">चुनौती 1</text>
+<text class="dg-small" x="156" y="123" text-anchor="middle">अब तक सबका हैश</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="264" height="60"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="154" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope" x="128" y="162" width="24" height="24"/>
+<text class="dg-item" x="140" y="209" text-anchor="middle">दूसरा संदेश</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 216V230" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="234" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-hash" x="22" y="244" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="253" text-anchor="middle">चुनौती 2</text>
+<text class="dg-small" x="156" y="269" text-anchor="middle">अब तक सबका हैश</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 282V296" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="300" width="264" height="60"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="300" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope-open" x="128" y="308" width="24" height="24"/>
+<text class="dg-item" x="140" y="355" text-anchor="middle">अंतिम संदेश</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="इस चित्र के रंग"><li><span class="swatch swatch-public"></span>सार्वजनिक</li><li><span class="swatch swatch-hash"></span>हैश और यादृच्छिकता</li></ul>
+            <figcaption>यहाँ दो चुनौतियाँ दिखाई गई हैं; किसी योजना में ज़्यादा हो सकती हैं।</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>VOLE in the head पर बनी योजनाएँ (FAEST, SDitH) चुनौती के एक नहीं, कई दौरों वाले प्रोटोकॉल हैं। Fiat–Shamir फिर भी लागू होता है: हर चुनौती उससे पहले भेजी गई हर चीज़ का हैश है।</p>
+<p>उनका सुरक्षा तर्क दौर-दर-दौर चलता है: हर दौर में ऐसी चुनौती दुर्लभ है जो बेईमान को निकल जाने दे।</p>
+<p>इस रूप के लिए Assay जालसाज़ी की सीमा इस तरह देता है: कुंजी निकाल लेने की प्रायिकता, जमा दौर-दर-दौर त्रुटि गुणा हैश प्रश्नों और दौरों की संख्या, जमा हस्ताक्षरों के अनुकरण की लागत।</p></div>
+          
+          </div></div>
+          <div class="in-assay">
+            <h3>इसके बारे में Assay क्या सिद्ध करता या जाँचता है</h3>
+            <ul class="claims"><li data-claim="assay:multiround-cma"><span class="status status-proved">सिद्ध</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/MultiRound.lean#L205" rel="noopener noreferrer">Assay.MultiRound.unforgeableAdvantage_le</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/MultiRound.lean#L325" rel="noopener noreferrer">Assay.MultiRound.unforgeableAdvantage_fsChainSignatureAlg_le</a></span> <span class="decl-module">(<code>Assay/MultiRound.lean</code>)</span><br>पूरे संदर्भ को हैश करने वाले या शृंखलित, कई दौरों वाले Fiat–Shamir हस्ताक्षरों की EUF-CMA, जिसकी सीमा कुंजी निकालने, दौर-दर-दौर ज्ञान त्रुटि और हस्ताक्षरकर्ता के अनुकरण की लागत से दी गई है। सुरक्षा इस मान्यता पर टिकी है कि कुंजी निकालना कठिन है, और अनुकारक की निकटता की एक मान्यता पर।<br><span class="table-status">Assay की तालिका: सिद्ध (अनुकरण की परिकल्पनाओं के अधीन कुंजी निकालने पर एक सीमा) (<code>unforgeableAdvantage_le</code>); सिद्ध (कुंजी निकालने और अनुकारक की निकटता <code>ζ</code> पर एक सीमा) (<code>unforgeableAdvantage_fsChainSignatureAlg_le</code>)</span></div></li></ul>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">योजनाएँ इसे कहाँ इस्तेमाल करती हैं</h2>
+          <ul>
+            <li><a href="../../schemes/sdith.html#fiat-shamir" hreflang="en">SDitH: Fiat–Shamir</a></li>
+            <li><a href="../../schemes/faest.html#fiat-shamir" hreflang="en">FAEST: Fiat–Shamir</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">यह पृष्ठ किन बातों का दावा नहीं करता</h2><div class="callout callout-warn"><p>ये सीमाएँ यादृच्छिक ओरेकल मॉडल में हैं: हैश को सचमुच यादृच्छिक फलन माना जाता है। हर सीमा जालसाज़ को किसी नामित समस्या के एक स्पष्ट एल्गोरिद्म से बाँधती है; उसे सुरक्षा के रूप में पढ़ने के लिए यह मान्यता चाहिए कि वह समस्या कुंजी वितरण के लिए कठिन है। चित्र में चुनौती का विस्तार केवल उदाहरण है, किसी योजना का नहीं।</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">यह पृष्ठ कहाँ से आया</h2>
+          <dl>
+            <dt>स्रोत</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://doi.org/10.1007/3-540-47721-7_12" rel="noopener noreferrer">How To Prove Yourself: Practical Solutions to Identification and Signature Problems (CRYPTO ’86)</a>, 1986</li><li><a href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/FixedWeight.lean" rel="noopener noreferrer">Assay, Assay/Sigma/FixedWeight.lean</a>, 2026-12-16</li></ul></dd>
+            <dt>लेखक</dt><dd>Assay साइट के अनुरक्षक (पहला मसौदा, समीक्षा के लिए)</dd>
+            <dt>समीक्षा</dt><dd>2 में से 0 अनुभाग लिखे गए</dd>
+            <dt>सामग्री</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/fiat-shamir.json" rel="noopener noreferrer"><code>content/concepts/fiat-shamir.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>पोस्ट-क्वांटम क्रिप्टोग्राफ़ी और डिजिटल हस्ताक्षर योजनाएँ, सरल भाषा और चित्रों में, शुरुआती पाठकों और विशेषज्ञों दोनों के लिए। <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a> की सहायक साइट: Lean 4 में मशीन से जाँचे गए क्रिप्टोग्राफ़िक संदर्भ विनिर्देश। Assay के परिणाम उनकी घोषणा और Assay कमिट <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> के समय की स्थिति के साथ उद्धृत किए जाते हैं, और केवल प्रकाशित स्रोतों से।</p>
+      <p>दूसरी साइटों से कोई स्क्रिप्ट, फ़ॉन्ट या डेटा नहीं। <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">स्रोत कोड</a> GNU GPL v3 के अंतर्गत।</p>
+    </div>
+  </footer>
+</body>
+</html>

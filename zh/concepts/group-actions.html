@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>图解后量子密码学中的群作用 — Assay</title>
+  <meta name="description" content="群作用如何让签名者证明自己知道一个秘密变换而不展示它：用图画讲解后量子签名方案的这一构件。">
+  <link rel="canonical" href="https://assay-it.org/zh/concepts/group-actions.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/group-actions.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/group-actions.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/group-actions.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/group-actions.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/group-actions.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/group-actions.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/group-actions.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/group-actions.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="Assay 图解">
+  <meta property="og:title" content="图解后量子密码学中的群作用 — Assay">
+  <meta property="og:description" content="群作用如何让签名者证明自己知道一个秘密变换而不展示它：用图画讲解后量子签名方案的这一构件。">
+  <meta property="og:url" content="https://assay-it.org/zh/concepts/group-actions.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay 图解：逐个构件画出后量子签名方案，并说明每个构件有哪些内容经过机器检查。">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay 图解：首页" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay 图解：首页" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">从这里开始</span><span class="nav-short">入门</span></a></li>
+          <li><a href="../schemes/index.html">签名方案</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">概念</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">Assay 如何工作</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="深色主题"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="语言">
+    <div class="container">
+      <p class="translation-note">机器翻译，尚未经通晓该语言的人审校。如有疑问，请以原文为准： <a href="../../concepts/group-actions.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">语言: </span>简体中文</summary>
+        <ul><li><a href="../../concepts/group-actions.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/group-actions.html" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">简体中文</a></li><li><a href="../../hi/concepts/group-actions.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../../es/concepts/group-actions.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/group-actions.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../../fr/concepts/group-actions.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/group-actions.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">概念</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">群作用与识别轮</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">后量子密码学中的一个概念</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-repeat"/></svg></span> 群作用与识别轮</h1>
+        <p class="lede">签名者如何证明自己知道两个公开对象之间的一个秘密映射：每次抛一枚硬币，而不展示这个映射。这里用一个玩具码来演示。</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="阅读层次">
+            <span class="reading-level-label">阅读方式</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">通俗</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">精确</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="本页内容"><ul><li><a href="#actions">1 作用在对象上的变换</a></li><li><a href="#round">2 一轮：回答一次抛硬币</a></li><li><a href="#toy">3 图中的玩具</a></li><li><a href="#limits">局限</a></li><li><a href="#provenance">资料来源</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="actions" aria-labelledby="actions-title">
+          <h2 class="section-title" id="actions-title"><span class="step-n">1</span> 作用在对象上的变换</h2>
+          <p class="section-lead">私钥是一个变换，公钥是一个对象，以及该变换把它带到的地方。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="actions-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="246" viewBox="0 0 280 246" role="img" aria-labelledby="actions-figure-title actions-figure-desc">
+<title id="actions-figure-title">变换把一个对象带到另一个对象</title><desc id="actions-figure-desc">一个公开的对象 x₀ 和一个秘密变换 g。把变换作用在 x₀ 上，得到对象 x₁ = g·x₀，它也是公开的。公钥是这一对对象，私钥是这个变换。</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="62" y="16" width="24" height="24"/>
+<text class="dg-item" x="74" y="63" text-anchor="middle">对象 x₀</text>
+<text class="dg-small" x="74" y="78" text-anchor="middle">公开</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-key" x="194" y="16" width="24" height="24"/>
+<text class="dg-item" x="206" y="63" text-anchor="middle">变换 g</text>
+<text class="dg-small" x="206" y="78" text-anchor="middle">即私钥</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="103" width="256" height="40" rx="8"/>
+<use class="dg-icon" href="#i-repeat" x="22" y="111" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">施加变换</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="264" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="128" y="173" width="24" height="24"/>
+<text class="dg-item" x="140" y="220" text-anchor="middle">对象 x₁ = g·x₀</text>
+<text class="dg-small" x="140" y="235" text-anchor="middle">公开</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-secret"></span>秘密</li><li><span class="swatch swatch-public"></span>公开</li></ul>
+            <figcaption>检查给出的变换可能很容易，而找出一个变换可能很难。</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p><em>群作用</em>是一组作用在对象上的变换。先做一个变换再做另一个，仍是一个变换；什么都不做也是一个变换；每个变换都可以撤销。</p>
+<p>对于线性码，对象是码，变换则打乱每个码字的各个位置并对其缩放。</p>
+<p>如果某个变换把一个对象带到另一个对象，这两个对象就是<em>等价</em>的。</p>
+<p>给定两个等价的对象，检查给出的变换可能很容易，而找出一个变换可能很难。基于群作用的签名依靠的正是这一差距：私钥是一个变换，公钥是一个对象，以及该变换把它带到的地方。</p></div>
+          <details class="precise" id="actions-precise">
+            <summary>精确表述</summary>
+            <p>群 <span class="math">G</span> 通过 <span class="math">(g, x) ↦ g·x</span> 作用在集合 <span class="math">X</span> 上，满足 <span class="math">1·x = x</span> 和 <span class="math">(g h)·x = g·(h·x)</span>。<span class="math">x</span> 的轨道是 <span class="math">G·x = {g·x : g ∈ G}</span>；两个点位于同一轨道时是等价的。签名背后的关系是 <span class="math">R = {((x<sub>0</sub>, x<sub>1</sub>), g) : g·x<sub>0</sub> = x<sub>1</sub>}</span>，而对给定的一对找出见证 <span class="math">g</span>，就是一个搜索问题；它是否困难，取决于密钥分布。</p>
+<p>对于线性码，<span class="math">G</span> 是 <span class="math">F<sub>q</sub></span> 上 <span class="math">n × n</span> 单项矩阵组成的群（置换矩阵乘以可逆对角矩阵），通过 <span class="math">C ↦ C Q</span> 作用在 <span class="math">k</span> 维码 <span class="math">C ⊆ F<sub>q</sub><sup>n</sup></span> 上。码用生成矩阵写出，它的简化行阶梯形是行变换下的规范形，因此无论使用 <span class="math">C</span> 的哪个生成矩阵 <span class="math">G</span>，<span class="math">RREF(G Q)</span> 都表示码 <span class="math">C Q</span>。</p>
+            <p class="provenance">来源：<a href="https://doi.org/10.1007/3-540-38424-3_7" rel="noopener noreferrer">Brassard and Yung, 1990</a>，关于以群作用作为密码学的基础</p>
+          </details>
+          <p class="provenance review">尚未审校。</p></div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <ul class="claims"><li data-claim="assay:linear-codes"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Hardness/LinearCode.lean#L82" rel="noopener noreferrer">Assay.ArePermEquivalentLinear</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Hardness/LinearCode.lean#L209" rel="noopener noreferrer">Assay.AreMonomialEquivalentLinear</a></span> <span class="decl-module">(<code>Assay/Hardness/LinearCode.lean</code>)</span><br>把线性码看作子空间，并给出置换等价与单项等价及其基本规律。</div></li><li data-claim="assay:mce-problem"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Problem/CodeEquivalence.lean#L101" rel="noopener noreferrer">Assay.mceGenerable</a> <span class="decl-kind">（定义）</span>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Problem/CodeEquivalence.lean#L91" rel="noopener noreferrer">Assay.exists_mceRel_iff</a></span> <span class="decl-module">(<code>Assay/Problem/CodeEquivalence.lean</code>)</span><br>把单项码等价表述为密钥分布上的搜索问题；一个实例有解，当且仅当其中的码单项等价。这个问题只是一个定义：没有假设任何困难性。<br><span class="table-status">Assay 的表格：已证明；<code>mceGenerable</code> 是一个定义</span></div></li><li data-claim="assay:canonical-form"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/GroupAction/Canonical.lean#L59" rel="noopener noreferrer">Assay.CanonicalForm</a></span> <span class="decl-module">(<code>Assay/GroupAction/Canonical.lean</code>)</span><br>规范形为每个轨道选取一个点：两个点得到同一个规范形，当且仅当它们位于同一轨道。</div></li><li data-claim="assay:gi-to-mce"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Hardness/GraphCode.lean#L795" rel="noopener noreferrer">Assay.GraphCode.graphCode_reducesToMonomialCE</a></span> <span class="decl-module">(<code>Assay/Hardness/GraphCode.lean</code>)</span><br>在任意域上，图同构通过一个一致投影归约到线性码的单项等价。这是最坏情况归约：不能作为平均情况困难性的证据。<br><span class="table-status">Assay 的表格：已由 <code>GraphCode.graphCode_reducesToMonomialCE</code> 证明</span></div></li></ul>
+          </div>
+        </article>
+        <article class="block concept-section" id="round" aria-labelledby="round-title">
+          <h2 class="section-title" id="round-title"><span class="step-n">2</span> 一轮：回答一次抛硬币</h2>
+          <p class="section-lead">证明者用一个新的随机变换作出承诺，验证者抛硬币，证明者用一个验证者能检查的变换来回答。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="round-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="364" viewBox="0 0 280 364" role="img" aria-labelledby="round-figure-title round-figure-desc">
+<title id="round-figure-title">证明者与验证者之间的一轮</title><desc id="round-figure-desc">证明者选取一个新的随机变换 Q̃，并发送承诺：Q̃ 把公开码 G₀ 带到的地方。验证者抛硬币，发送 0 或 1。证明者发送一个变换：对 0 发送 Q̃，对 1 发送 Q⁻¹Q̃。验证者检查这个变换是否把 G₀（对 0）或 G₁（对 1）带到承诺处。</desc>
+<rect class="dg-lane" x="10" y="8" width="128" height="348" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">证明者</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="348" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">验证者</text>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="44" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="74" y="63" text-anchor="middle">选取变换 Q̃</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 76V90" marker-end="url(#dg-head-s)"/>
+<text class="dg-item" x="140" y="106" text-anchor="middle">承诺</text>
+<text class="dg-small" x="140" y="121" text-anchor="middle">Q̃ 把 G₀ 带到何处</text>
+<path class="dg-arrow" d="M54 132H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 141V155" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="144" y="159" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="206" y="178" text-anchor="middle">抛硬币</text>
+</g>
+<path class="dg-arrow dg-flow" d="M206 191V205" marker-end="url(#dg-head-s)"/>
+<text class="dg-item" x="140" y="221" text-anchor="middle">0 或 1</text>
+<path class="dg-arrow" d="M226 232H54" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M74 241V255" marker-end="url(#dg-head-s)"/>
+<text class="dg-item" x="140" y="271" text-anchor="middle">一个变换</text>
+<text class="dg-small" x="140" y="286" text-anchor="middle">0：Q̃；1：Q⁻¹Q̃</text>
+<path class="dg-arrow" d="M54 297H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 306V320" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="144" y="324" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="206" y="343" text-anchor="middle">检查变换</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-secret"></span>秘密</li><li><span class="swatch swatch-public"></span>公开</li><li><span class="swatch swatch-hash"></span>哈希与随机性</li><li><span class="swatch swatch-proof"></span>检查</li></ul>
+            <figcaption>由三条消息组成的一轮。下面的图在一个玩具码上运行它。</figcaption>
+          </figure><figure class="interactive" data-figure="identification-round">
+            <p class="readout">交互图：在 F_7 上的玩具码上进行一个识别轮，证明者可诚实也可作弊。它需要 JavaScript；下面的文字说明的是同样的内容。</p>
+          </figure></div><div class="block-text"><div class="plain"><p>证明者知道一个变换 <span class="math">Q</span>，它把公开码 <span class="math">G<sub>0</sub></span> 带到公开码 <span class="math">G<sub>1</sub></span>。证明者选取一个新的随机变换 <span class="math">Q̃</span>，并发送 <span class="math">Q̃</span> 把 <span class="math">G<sub>0</sub></span> 带到的地方：这就是承诺。</p>
+<p>验证者抛硬币。若为 0，证明者发送 <span class="math">Q̃</span>，它把 <span class="math">G<sub>0</sub></span> 带到承诺处。若为 1，证明者发送 <span class="math">Q<sup>−1</sup> Q̃</span>：先撤销秘密，再施加 <span class="math">Q̃</span>，这会把 <span class="math">G<sub>1</sub></span> 带到承诺处。验证者检查收到的变换。</p>
+<p>单独看，任一回答都是均匀随机的变换，因此它不透露关于 <span class="math">Q</span> 的任何信息。</p>
+<p>没有 <span class="math">Q</span> 的证明者可以为硬币的某一面做好准备，但绝不可能两面都准备好：若能对同一个承诺回答两面，就意味着持有两个变换，它们的组合把 <span class="math">G<sub>0</sub></span> 带到 <span class="math">G<sub>1</sub></span>，而这就是一把私钥。所以作弊者有一半的机会被抓住。</p>
+<p>试一试：把证明者切换为作弊者，然后运行一千轮。</p></div>
+          <details class="precise" id="round-precise">
+            <summary>精确表述</summary>
+            <p>像 Assay 那样把作用写在左边：承诺 <span class="math">a = h·x<sub>0</sub></span>，其中 <span class="math">h ∈ G</span> 均匀随机；挑战 <span class="math">c ∈ {0, 1}</span>；响应在 <span class="math">c = 0</span> 时为 <span class="math">r = h</span>，在 <span class="math">c = 1</span> 时为 <span class="math">r = h g<sup>−1</sup></span>；当且仅当 <span class="math">r·x<sub>c</sub> = a</span> 时接受。图中把矩阵写在右边来表示同一轮：<span class="math">A = RREF(G<sub>0</sub> Q̃)</span>，<span class="math">r = Q̃</span> 或 <span class="math">Q<sup>−1</sup> Q̃</span>，检查为 <span class="math">RREF(G<sub>c</sub> r) = A</span>。</p>
+<ul><li><em>完备性</em>：<span class="math">(h g<sup>−1</sup>)·(g·x<sub>0</sub>) = h·x<sub>0</sub></span>。</li><li><em>特殊可靠性</em>：若 <span class="math">(a, 0, r<sub>0</sub>)</span> 和 <span class="math">(a, 1, r<sub>1</sub>)</span> 都被接受，则 <span class="math">r<sub>0</sub>·x<sub>0</sub> = r<sub>1</sub>·x<sub>1</sub></span>，所以 <span class="math">r<sub>1</sub><sup>−1</sup> r<sub>0</sub></span> 把 <span class="math">x<sub>0</sub></span> 带到 <span class="math">x<sub>1</sub></span>。</li><li><em>完美诚实验证者零知识</em>：抽取 <span class="math">c</span> 和均匀随机的 <span class="math">r</span>，输出 <span class="math">(r·x<sub>c</sub>, c, r)</span>；它的分布与诚实执行的记录完全相同，因为 <span class="math">h ↦ h g<sup>−1</sup></span> 是 <span class="math">G</span> 的双射。</li></ul>
+<p>有一种变体，承诺的不是对象本身，而是它在第二个（与第一个可交换的）作用下的规范形，这样响应透露的信息可以少于一整个变换；Assay 对这一变体证明了同样的三条性质。</p>
+            <p class="provenance">来源：<a href="https://doi.org/10.1145/116825.116852" rel="noopener noreferrer">Goldreich, Micali and Wigderson, 1991</a>，关于这一轮，该文用的是图同构</p>
+          </details>
+          <p class="provenance review">尚未审校。</p></div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <ul class="claims"><li data-claim="assay:ga-sigma"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/Basic.lean#L80" rel="noopener noreferrer">Assay.gaSigma_perfectlyComplete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/Basic.lean#L96" rel="noopener noreferrer">Assay.gaSigma_speciallySound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/Basic.lean#L132" rel="noopener noreferrer">Assay.gaSigma_perfectHVZK</a></span> <span class="decl-module">(<code>Assay/Sigma/Basic.lean</code>)</span><br>单比特群作用识别轮具有完备性、特殊可靠性和完美诚实验证者零知识性。</div></li><li data-claim="assay:canon-sigma"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/Canonical.lean#L106" rel="noopener noreferrer">Assay.canonSigma_perfectlyComplete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/Canonical.lean#L117" rel="noopener noreferrer">Assay.canonSigma_speciallySound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/Canonical.lean#L158" rel="noopener noreferrer">Assay.canonSigma_perfectHVZK</a></span> <span class="decl-module">(<code>Assay/Sigma/Canonical.lean</code>)</span><br>当承诺是第二个可交换作用下的规范形时，同样的三条性质成立。</div></li></ul>
+          </div>
+        </article>
+        <article class="block concept-section" id="toy" aria-labelledby="toy-title">
+          <h2 class="section-title" id="toy-title"><span class="step-n">3</span> 图中的玩具</h2>
+          <p class="section-lead">图中运行这一轮时所用的码很小，可以试遍所有变换，因此它展示的是协议，而不是困难性。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="toy-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="210" height="122" viewBox="0 0 210 122" role="img" aria-labelledby="toy-figure-title toy-figure-desc">
+<title id="toy-figure-title">玩具的公开码 G₀</title><desc id="toy-figure-desc">7 元域上一个两行四列的矩阵，处于简化行阶梯形：第一行是 1、0、2、3，第二行是 0、1、4、5。前两列构成单位矩阵。</desc>
+<path class="dg-matrix-bracket" d="M18 14H12V74H18M130 14H136V74H130"/>
+<text class="dg-mono dg-cell" x="29" y="34" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="59" y="34" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="89" y="34" text-anchor="middle">2</text>
+<text class="dg-mono dg-cell" x="119" y="34" text-anchor="middle">3</text>
+<text class="dg-mono dg-cell" x="29" y="64" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="59" y="64" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="89" y="64" text-anchor="middle">4</text>
+<text class="dg-mono dg-cell" x="119" y="64" text-anchor="middle">5</text>
+<path class="dg-brace" d="M17 82V88H131V82"/>
+<text class="dg-small" x="74" y="104" text-anchor="middle">长度 4</text>
+<path class="dg-brace" d="M144 17H150V71H144"/>
+<text class="dg-small" x="156" y="48">维数 2</text>
+</svg>
+            </div>
+            <figcaption>图中的公开码 <span class="math">G<sub>0</sub></span>，各元素模 7。</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>图中使用 7 元域上长度为 4、维数为 2 的码，写成简化行阶梯形的 <span class="math">2 × 4</span> 矩阵。共有 <span class="math">4! · 6<sup>4</sup> = 31{,}104</span> 个变换。</p>
+<p>公开码 <span class="math">G<sub>0</sub></span> 是固定的；有 48 个变换使它保持不变（其中六个把所有位置乘以同一个非零数，这不会改变码），所以它的轨道有 <span class="math">31{,}104 / 48 = 648</span> 个码，而每个承诺都是其中之一。</p>
+<p>这么小的玩具没有秘密可言：全部 31,104 个变换片刻就能试完。它展示的是协议，而不是困难性。</p></div>
+          <details class="precise" id="toy-precise">
+            <summary>精确表述</summary>
+            <p>玩具的代码（<code>js/lib/monomial.js</code>）由本站的单元测试穷举检查：对长度为 3 的码，检查每个秘密和每个随机数下的完备性；对一组抽样的秘密，检查同一承诺的每一对被接受的回答的特殊可靠性；还检查对每个挑战的响应在群上均匀分布，以及上面给出的轨道和稳定子的大小。这些是对玩具的测试，而不是 Assay 对所有群作用证明的定理。</p>
+            <p class="provenance">来源：<a href="https://doi.org/10.1145/116825.116852" rel="noopener noreferrer">Goldreich, Micali and Wigderson, 1991</a>，关于玩具所依照的这一轮</p>
+          </details>
+          <p class="provenance review">尚未审校。</p></div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <p class="provenance">本节尚未引用 Assay 的任何结果。</p>
+          </div>
+        </article>
+        
+        <section aria-labelledby="limits"><h2 id="limits">本页不作哪些断言</h2><div class="callout callout-warn"><p>这里引用的定理讨论的是任意群作用上的这一轮。没有哪条定理说某个具体的群作用难以求逆：人们相信对于大的随机码，单项码等价是困难的，但这种信念是一个假设，而不是 Assay 的结果。Assay 证明的从图同构到码等价的归约是最坏情况的陈述，不能作为随机密钥困难性的证据。</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">本页的来源</h2>
+          <dl>
+            <dt>资料来源</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://doi.org/10.1007/3-540-38424-3_7" rel="noopener noreferrer">One-Way Group Actions (CRYPTO ’90)</a>, 1990</li><li><a href="https://doi.org/10.1145/116825.116852" rel="noopener noreferrer">Proofs that Yield Nothing but Their Validity or All Languages in NP Have Zero-Knowledge Proof Systems (Journal of the ACM 38(3))</a>, 1991</li></ul></dd>
+            <dt>撰写</dt><dd>Assay 网站维护者（初稿，待审校）</dd>
+            <dt>审校</dt><dd>已撰写的 3 节中有 0 节</dd>
+            <dt>内容文件</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/group-actions.json" rel="noopener noreferrer"><code>content/concepts/group-actions.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>用通俗的语言和图画讲解后量子密码学与数字签名方案，适合初学者和专家。 本站是 <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a> 的配套网站；Assay 是用 Lean 4 编写、经机器检查的密码学参考规范。所引用的 Assay 结果均注明其声明，以及在 Assay 提交 <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> 时的状态，且只来自已公开的来源。</p>
+      <p>不使用其他网站的脚本、字体或数据。 <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">源代码</a>以 GNU GPL v3 许可发布。</p>
+    </div>
+  </footer>
+</body>
+</html>

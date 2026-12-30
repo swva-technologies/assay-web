@@ -38,7 +38,7 @@ import { mapPage, mapCounts } from './lib/map-render.mjs';
 import { assetVersions, fileVersion } from './lib/assets.mjs';
 import { escapeHtml, plainText } from './lib/markup.mjs';
 import { parseContentJson, LIMITS } from './lib/content-json.mjs';
-import { t, withLanguage, listOf, translateHtml, translateContent, readCatalogue, checkLanguages } from './lib/i18n.mjs';
+import { t, withLanguage, listOf, translateHtml, translateContent, readCatalogue, checkLanguages, scriptTexts, scriptCatalogue } from './lib/i18n.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK = process.argv.includes('--check');
@@ -104,7 +104,28 @@ async function build() {
   const site = await readJson('content/site.json');
   if (!/^https:\/\/[^/]+\/(.+\/)?$/.test(site.url)) throw new Error('content/site.json: url must be https and end with /');
   const base = new URL(site.url).pathname;
-  const assets = await assetVersions(ROOT);
+  // Translations first: the build writes the modules that hold the words the
+  // interactive figures say (js/lib/say.js), and stamps them with the rest.
+  const { languages } = await readJson('content/i18n/languages.json');
+  const wrong = [];
+  const spoken = [];
+  for (const f of (await readdir(join(ROOT, 'js/figures'))).sort()) spoken.push(...scriptTexts(await readFile(join(ROOT, 'js/figures', f), 'utf8'), `js/figures/${f}`));
+  const catalogues = new Map();
+  const missing = {};
+  const written = {};
+  for (const language of languages) {
+    const dir = `content/i18n/${language.dir}`;
+    const files = [];
+    for (const name of (await readdir(join(ROOT, dir)).catch(() => [])).filter((n) => n.endsWith('.json')).sort()) files.push([`${dir}/${name}`, await readJson(`${dir}/${name}`)]);
+    const catalogue = readCatalogue(language, files, wrong);
+    catalogues.set(language.dir, catalogue);
+    missing[language.dir] = new Map();
+    const lacks = new Set();
+    const module = `js/i18n/${language.dir}.js`;
+    written[module] = scriptCatalogue(language, catalogue, spoken, lacks);
+    if (lacks.size) missing[language.dir].set(module, [...lacks]);
+  }
+  const assets = await assetVersions(ROOT, written);
   const versions = { ...assets.versions };
   for (const f of ['favicon.svg', 'favicon.png', 'apple-touch-icon.png', 'images/logo-light.png', 'images/logo-dark.png']) versions[f] = await fileVersion(ROOT, f);
   const library = await readJson('content/assay.json');
@@ -194,7 +215,6 @@ async function build() {
     }
   }
 
-  const { languages } = await readJson('content/i18n/languages.json');
   const shell = { library, site, versions, languages };
 
   /* The pages of the language being rendered that `wants` accepts, as
@@ -293,14 +313,10 @@ async function build() {
 
   const out = render(() => true);
   errors.push(...checkLanguages(languages, out.map(([p]) => p)).map((p) => `content/i18n/languages.json: ${p}`));
-  const missing = {};
+  errors.push(...wrong);
   const unused = {};
   for (const language of languages) {
-    const dir = `content/i18n/${language.dir}`;
-    const files = [];
-    for (const name of (await readdir(join(ROOT, dir)).catch(() => [])).filter((n) => n.endsWith('.json')).sort()) files.push([`${dir}/${name}`, await readJson(`${dir}/${name}`)]);
-    const catalogue = readCatalogue(language, files, errors);
-    missing[language.dir] = new Map();
+    const catalogue = catalogues.get(language.dir);
     for (const path of errors.length ? [] : language.pages) {
       const lacks = new Set();
       try {

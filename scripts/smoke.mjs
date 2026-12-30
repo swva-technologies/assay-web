@@ -625,6 +625,29 @@ await Promise.all([0, 1, 2].map(async () => { while (visits.length) await visit(
     await ctx.close();
   }
 
+  // The interactive figures speak the page's language, fit a phone, and work:
+  // no text the language's strings translate is left in English.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 320, height: 800 } });
+    const p = await ctx.newPage();
+    for (const dir of ['es', 'zh', 'ar']) {
+      const strings = (await import(`../js/i18n/${dir}.js`)).default;
+      const english = Object.entries(strings).filter(([k, v]) => v !== k && !/[{]/.test(k) && k.length > 7).map(([k]) => k);
+      for (const [concept, figure, act] of [['seed-trees', 'seed-tree', 'button.btn-primary'], ['group-actions', 'identification-round', 'button.btn-primary'], ['fiat-shamir', 'fiat-shamir', null], ['binary-fields', 'binary-field', null]]) {
+        const path = `${dir}/concepts/${concept}.html`;
+        await p.goto(`${BASE}/${path}`, { waitUntil: 'networkidle' });
+        const box = p.locator(`[data-figure="${figure}"]`);
+        if (!(await box.locator('input, button').count())) { fail(`${path}: the figure did not start`); continue; }
+        if (act) await box.locator(act).first().click();
+        const r = await box.evaluate((el) => ({ text: el.textContent, over: document.documentElement.scrollWidth - innerWidth }));
+        const left = english.filter((k) => r.text.includes(k));
+        if (left.length) fail(`${path}: the figure says "${left.join('", "')}" in English`);
+        if (r.over > 0) fail(`320px ${path}: the page overflows by ${r.over}px`);
+      }
+    }
+    await ctx.close();
+  }
+
   // On the narrowest phone the small figures are whole: an eight-leaf tree,
   // a toy vector and an eight-column matrix do not scroll sideways. The
   // listing's table reads as cards, with each cell naming its column. On a

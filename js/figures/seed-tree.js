@@ -4,6 +4,7 @@
    <figure data-figure="seed-tree">. */
 
 import { svg, h } from '../lib/svg.js?v=207e5c0fa6bc';
+import { say, sayCount } from '../lib/say.js?v=8de074735063';
 import { treeLeaves, seedCover, randomOpenedRounds, cryptoRandomInt, leavesBelow, heapIndex } from '../lib/seed-tree.js?v=2a8d219845f3';
 
 const WIDTH = 720;
@@ -17,22 +18,22 @@ export function mount(figure) {
   state.revealed = complement(16, randomOpenedRounds(16, 5, cryptoRandomInt));
 
   const roundsSelect = h('select', { id: 'seed-tree-rounds' }, [8, 11, 16, 20, 32].map((t) =>
-    h('option', { value: String(t), selected: t === 16 }, [`${t} rounds`])));
+    h('option', { value: String(t), selected: t === 16 }, [sayCount(t, '{n} round', '{n} rounds')])));
   const openedInput = h('input', { id: 'seed-tree-opened', type: 'number', min: '0', max: '16', value: '5', inputmode: 'numeric' });
-  const drawButton = h('button', { type: 'button', class: 'btn btn-primary' }, ['Draw a challenge']);
-  const clearButton = h('button', { type: 'button', class: 'btn' }, ['Open every round']);
+  const drawButton = h('button', { type: 'button', class: 'btn btn-primary' }, [say('Draw a challenge')]);
+  const clearButton = h('button', { type: 'button', class: 'btn' }, [say('Open every round')]);
   const controls = h('div', { class: 'controls' }, [
-    h('label', { for: 'seed-tree-rounds' }, ['Rounds t ', roundsSelect]),
-    h('label', { for: 'seed-tree-opened' }, ['Opened rounds w ', openedInput]),
+    h('label', { for: 'seed-tree-rounds' }, [`${say('Rounds t')} `, roundsSelect]),
+    h('label', { for: 'seed-tree-opened' }, [`${say('Opened rounds w')} `, openedInput]),
     drawButton,
     clearButton,
   ]);
   const scroller = h('div', { class: 'figure-scroll' });
   const readout = h('p', { class: 'readout', 'aria-live': 'polite' });
   const help = h('p', { class: 'readout' }, [
-    'Select a round (click, tap, or Enter) to switch it between opened and revealed. ',
-    'Solid nodes are the seeds the signer publishes; dashed nodes are seeds the verifier recomputes from them. ',
-    'With 11 or 20 rounds the tree is truncated: one complete subtree per power of two in the number of rounds.',
+    say('Select a round (click, tap, or Enter) to switch it between opened and revealed.'), ' ',
+    say('Solid nodes are the seeds the signer publishes; dashed nodes are seeds the verifier recomputes from them.'), ' ',
+    say('With 11 or 20 rounds the tree is truncated: one complete subtree per power of two in the number of rounds.'),
   ]);
 
   figure.replaceChildren(...[controls, scroller, readout, help, caption].filter(Boolean));
@@ -44,10 +45,10 @@ export function mount(figure) {
     const t = leafCount();
     const r = state.revealed.size;
     readout.replaceChildren(
-      h('strong', {}, [`${t - r} opened, ${r} revealed. `]),
-      `The signer publishes ${published.length} tree ${published.length === 1 ? 'seed' : 'seeds'} `,
-      `in place of ${r} round ${r === 1 ? 'seed' : 'seeds'}`,
-      published.length ? ` (heap-order nodes ${published.map(heapIndex).join(', ')}).` : '.',
+      h('strong', {}, [say('{opened} opened, {revealed} revealed.', { opened: t - r, revealed: r })]), ' ',
+      sayCount(published.length, 'The signer publishes {n} tree seed.', 'The signer publishes {n} tree seeds.'), ' ',
+      sayCount(r, 'That reveals {n} round seed.', 'That reveals {n} round seeds.'),
+      published.length ? ` ${say('Nodes in heap order: {nodes}.', { nodes: published.map(heapIndex).join(', ') })}` : '',
     );
   };
   const toggle = (leaf) => {
@@ -110,7 +111,7 @@ function draw(state, published, derivable, toggle) {
   const root = svg('svg', {
     viewBox: `0 0 ${WIDTH} ${height}`,
     role: 'group',
-    'aria-label': `Seed tree with ${t} rounds`,
+    'aria-label': sayCount(t, 'Seed tree with {n} round', 'Seed tree with {n} rounds'),
   });
   // Keep leaves tappable on a phone: past 16 rounds the tree scrolls instead of shrinking.
   root.style.minWidth = t > 16 ? '44rem' : '20rem';
@@ -139,7 +140,8 @@ function draw(state, published, derivable, toggle) {
     const p = position(leaves, slot, leaf);
     const isRevealed = revealed.has(x);
     const cls = ['seed-leaf', isRevealed ? 'is-revealed' : 'is-opened'];
-    const label = `Round ${x + 1}: ${isRevealed ? 'revealed' : 'opened'}${published.has(leaf) ? ', its own seed is published' : ''}`;
+    const label = published.has(leaf) ? say('Round {n}: revealed, its own seed is published', { n: x + 1 })
+      : isRevealed ? say('Round {n}: revealed', { n: x + 1 }) : say('Round {n}: opened', { n: x + 1 });
     const g = svg('g', {
       class: cls.join(' '),
       'data-leaf': x,

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>فك المتلازمة في التشفير ما بعد الكمومي — Assay</title>
+  <meta name="description" content="فك المتلازمة هو المسألة الصعبة وراء التواقيع ما بعد الكمومية القائمة على الشيفرات: إيجاد متجه فيه بضعة مداخل غير صفرية. بالصور.">
+  <link rel="canonical" href="https://assay-it.org/ar/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/syndrome-decoding.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/syndrome-decoding.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:site_name" content="Assay بالشرح المبسّط">
+  <meta property="og:title" content="فك المتلازمة في التشفير ما بعد الكمومي — Assay">
+  <meta property="og:description" content="فك المتلازمة هو المسألة الصعبة وراء التواقيع ما بعد الكمومية القائمة على الشيفرات: إيجاد متجه فيه بضعة مداخل غير صفرية. بالصور.">
+  <meta property="og:url" content="https://assay-it.org/ar/concepts/syndrome-decoding.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay بالشرح المبسّط: مخططات توقيع ما بعد كمومية مرسومة لبنة بلبنة، مع ما تحققت منه الآلة بشأن كل لبنة.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay بالشرح المبسّط: الصفحة الرئيسية" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay بالشرح المبسّط: الصفحة الرئيسية" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="الرئيسي">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">ابدأ من هنا</span><span class="nav-short">البداية</span></a></li>
+          <li><a href="../schemes/index.html">المخططات</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">المفاهيم</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">كيف يعمل Assay</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="المظهر الداكن"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="اللغة">
+    <div class="container">
+      <p class="translation-note">ترجمة آلية لم يراجعها بعد متقن للغة. عند الشك، المرجع هو الأصل: <a href="../../concepts/syndrome-decoding.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">اللغة: </span>العربية</summary>
+        <ul><li><a href="../../concepts/syndrome-decoding.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/syndrome-decoding.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../../hi/concepts/syndrome-decoding.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../../es/concepts/syndrome-decoding.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/syndrome-decoding.html" hreflang="ar" lang="ar" aria-current="true">العربية</a></li><li><a href="../../fr/concepts/syndrome-decoding.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/syndrome-decoding.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol><symbol id="i-sum" viewBox="0 0 24 24"><path d="M17.5 6V4.5h-11L13 12l-6.5 7.5h11V18"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="مسار التصفح"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">المفاهيم</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">فك ترميز المتلازمة</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">مفهوم من التشفير ما بعد الكمومي</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-grid"/></svg></span> فك ترميز المتلازمة</h1>
+        <p class="lede">إيجاد متجه قليل المداخل غير الصفرية انطلاقًا من مصفوفة ومن حاصل ضربهما. وتضع صيغته المنتظمة مدخلًا غير صفري واحدًا بالضبط في كل كتلة، وليست أسهل، في حدود معامل محسوب.</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="مستوى القراءة">
+            <span class="reading-level-label">القراءة</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">مبسّط</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">دقيق</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="في هذه الصفحة"><ul><li><a href="#problem">1 المسألة</a></li><li><a href="#regular">2 مدخل غير صفري واحد في كل كتلة</a></li><li><a href="#used-by">في المخططات</a></li><li><a href="#limits">حدود النتائج</a></li><li><a href="#provenance">المصادر</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="problem" aria-labelledby="problem-title">
+          <h2 class="section-title" id="problem-title"><span class="step-n">1</span> المسألة</h2>
+          <p class="section-lead">حساب المتلازمة <span class="math">y = H x</span> ضرب بمصفوفة؛ وإيجاد <span class="math">x</span> وزنه <span class="math">w</span> من <span class="math">H</span> و<span class="math">y</span> هو المسألة.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="problem-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="250" viewBox="0 0 280 250" role="img" aria-labelledby="problem-figure-title problem-figure-desc">
+<title id="problem-figure-title">من متجه إلى متلازمته</title><desc id="problem-figure-desc">تُضرب مصفوفة H ذات c من الصفوف وn من الأعمدة في متجه x فيه w بالضبط من المداخل غير الصفرية. والناتج هو المتلازمة y، وهي متجه طوله c. المصفوفة H والمتلازمة y علنيتان؛ وx هو السر.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="54" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="34" text-anchor="middle">x</text>
+<text class="dg-item" x="74" y="63" text-anchor="middle">المتجه x</text>
+<text class="dg-small" x="74" y="78" text-anchor="middle">w مداخل غير صفرية</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="194" y="16" width="24" height="24"/>
+<text class="dg-item" x="206" y="63" text-anchor="middle">المصفوفة H</text>
+<text class="dg-small" x="206" y="78" text-anchor="middle">c صفوف، n أعمدة</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="103" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-sum" x="22" y="113" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="122" text-anchor="middle">ضرب</text>
+<text class="dg-small" x="156" y="138" text-anchor="middle">y = H x</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 151V165" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="264" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="169" width="40" height="40" rx="8"/><text class="dg-glyph" x="140" y="195" text-anchor="middle">y</text>
+<text class="dg-item" x="140" y="224" text-anchor="middle">المتلازمة y</text>
+<text class="dg-small" x="140" y="239" text-anchor="middle">الطول c</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="الألوان في هذا الشكل"><li><span class="swatch swatch-secret"></span>سري</li><li><span class="swatch swatch-public"></span>علني</li></ul>
+            <figcaption>الاتجاه الأمامي ضرب بمصفوفة. والاتجاه العكسي، من <span class="math">H</span> و<span class="math">y</span> إلى <span class="math">x</span> وزنه <span class="math">w</span>، هو المسألة.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>تنقل مصفوفة فحص التكافؤ <span class="math">H</span>، ذات <span class="math">c</span> من الصفوف و<span class="math">n</span> من الأعمدة على حقل منتهٍ، متجهًا <span class="math">x</span> طوله <span class="math">n</span> إلى <em>متلازمته</em> <span class="math">y = H x</span>، وهي متجه طوله <span class="math">c</span>. السير إلى الأمام ضرب بمصفوفة. والرجوع هو المسألة: إذا أُعطيت <span class="math">H</span> و<span class="math">y</span> فأوجد <span class="math">x</span> يحقق <span class="math">H x = y</span> وفيه <span class="math">w</span> بالضبط من المداخل غير الصفرية (وزن هامينغ <span class="math">w</span>).</p>
+<p>من دون شرط الوزن يحلها الجبر الخطي فورًا. ومعه تستغرق أفضل الخوارزميات المعروفة للحالات العشوائية زمنًا أسّيًا، ويمكن لمخطط توقيع أن يستعمل <span class="math">(H, y)</span> مفتاحًا علنيًا و<span class="math">x</span> سرًا.</p></div>
+          <details class="precise" id="problem-precise">
+            <summary>بصياغة دقيقة</summary>
+            <p>الحالة هي مصفوفة <span class="math">H ∈ F<sup>c × n</sup></span> ومتلازمة <span class="math">y ∈ F<sup>c</sup></span>؛ والحل هو <span class="math">x ∈ F<sup>n</sup></span> يحقق <span class="math">H x = y</span> ووزن هامينغ له <span class="math">w</span>. وفي المسألة التي يعتمد عليها المخطط تُسحب <span class="math">H</span> من توزيع، ويكون <span class="math">x</span> موزعًا بانتظام بين المتجهات التي وزنها <span class="math">w</span>، والحالة هي <span class="math">(H, H x)</span>.</p>
+<p>صيغة القرار للشيفرات الثنائية NP-كاملة. وهذا قول عن أسوأ حالة؛ أما كون الحالات العشوائية صعبة فافتراض، وليس نتيجة له.</p>
+            <p class="provenance">المصدر: <a href="https://doi.org/10.1109/TIT.1978.1055873" rel="noopener noreferrer">Berlekamp, McEliece and van Tilborg, 1978</a>، لكون مسألة القرار NP-كاملة</p>
+          </details>
+          <p class="provenance review">لم تُراجَع بعد.</p></div></div>
+          <div class="in-assay">
+            <h3>ماذا يبرهن Assay أو يفحص بشأن هذا</h3>
+            <p class="provenance">لم يُستشهد بعد بأي نتيجة من Assay في هذا القسم.</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="regular" aria-labelledby="regular-title">
+          <h2 class="section-title" id="regular-title"><span class="step-n">2</span> مدخل غير صفري واحد في كل كتلة</h2>
+          <p class="section-lead">في الصيغة المنتظمة يكون في المتجه مدخل غير صفري واحد بالضبط في كل كتلة من كتله وعددها <span class="math">w</span>، ولكل كتلة <span class="math">m</span> من المواضع.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="regular-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-bits" width="279" height="122" viewBox="0 0 279 122" role="img" aria-labelledby="regular-figure-title regular-figure-desc">
+<title id="regular-figure-title">متجه منتظم: مدخل غير صفري واحد لكل كتلة</title><desc id="regular-figure-desc">متجه من اثني عشر موضعًا مقطّع إلى ثلاث كتل من أربعة مواضع متتالية. في كل كتلة مدخل غير صفري واحد بالضبط: الموضع الثاني من الكتلة الأولى، والرابع من الثانية، والأول من الثالثة.</desc>
+<g class="dg-node"><rect class="dg-box dg-secret dg-thick" x="16" y="16" width="80" height="64" rx="3"/>
+<text class="dg-step dg-secret-text" x="56" y="36" text-anchor="middle">الكتلة 1</text>
+<text class="dg-mono" x="56" y="54" text-anchor="middle">0 1 0 0</text>
+<text class="dg-small" x="56" y="72" text-anchor="middle">m = 4</text>
+</g>
+<text class="dg-small" x="16" y="98" text-anchor="middle">0</text>
+<g class="dg-node"><rect class="dg-box dg-secret dg-thick" x="96" y="16" width="80" height="64" rx="3"/>
+<text class="dg-step dg-secret-text" x="136" y="36" text-anchor="middle">الكتلة 2</text>
+<text class="dg-mono" x="136" y="54" text-anchor="middle">0 0 0 1</text>
+<text class="dg-small" x="136" y="72" text-anchor="middle">m = 4</text>
+</g>
+<text class="dg-small" x="96" y="98" text-anchor="middle">4</text>
+<g class="dg-node"><rect class="dg-box dg-secret dg-thick" x="176" y="16" width="80" height="64" rx="3"/>
+<text class="dg-step dg-secret-text" x="216" y="36" text-anchor="middle">الكتلة 3</text>
+<text class="dg-mono" x="216" y="54" text-anchor="middle">1 0 0 0</text>
+<text class="dg-small" x="216" y="72" text-anchor="middle">m = 4</text>
+</g>
+<text class="dg-small" x="176" y="98" text-anchor="middle">8</text>
+<text class="dg-small" x="256" y="98" text-anchor="middle">12</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="الألوان في هذا الشكل"><li><span class="swatch swatch-secret"></span>سري</li></ul>
+            <figcaption>متجه منتظم مع <span class="math">w = 3</span> و<span class="math">m = 4</span>. من بين 220 طريقة لوضع ثلاثة مداخل غير صفرية في اثني عشر موضعًا هناك 64 طريقة منتظمة.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>في الصيغة <em>المنتظمة</em> تُقطَّع المواضع <span class="math">n = w m</span> إلى <span class="math">w</span> من الكتل، في كل منها <span class="math">m</span> من المواضع المتتالية، ويجب أن يكون في كل كتلة من <span class="math">x</span> مدخل غير صفري واحد بالضبط. ووزن المتجه المنتظم <span class="math">w</span>، فالحل المنتظم حل للمسألة العادية أيضًا.</p>
+<p>أما الاتجاه الآخر فيحتاج إلى خلط. إذا أُعطيت حالة عادية فبدّل أعمدة <span class="math">H</span> عشوائيًا وسلّمها إلى حلّال للمسألة المنتظمة؛ ويتبدل السر معها.</p>
+<p>من بين <span class="math">C(w m, w)</span> طريقة (المعامل الثنائي) لوضع <span class="math">w</span> من المداخل غير الصفرية هناك <span class="math">m<sup>w</sup></span> منتظمة، فيكون السر بعد الخلط منتظمًا باحتمال <span class="math">m<sup>w</sup> / C(w m, w)</span>. وعند <span class="math">w = 3</span> و<span class="math">m = 4</span> يكون هذا <span class="math">64 / 220</span>، أي أقل قليلًا من 30%. وعندما يكون منتظمًا يحل جواب الحلّال، بعد التراجع عن التبديل، الحالة الأصلية.</p></div>
+          <details class="precise" id="regular-precise">
+            <summary>بصياغة دقيقة</summary>
+            <p>المجموعة الداعمة التي حجمها <span class="math">w</span> في <span class="math">w m</span> من المواضع منتظمة عندما تلتقي كل كتلة مرة واحدة؛ وعددها <span class="math">m<sup>w</sup></span>. ولتوزيع لـ<span class="math">H</span> لا يتغير بتبديل الأعمدة (مثل <span class="math">H</span> موزعة بانتظام)، فإن الاختزال الذي يبدّل الأعمدة عشوائيًا ويشغّل حلّالًا لمسألة SD المنتظمة ويتراجع عن التبديل في الجواب يحل SD باحتمال لا يقل عن <span class="math">m<sup>w</sup> / C(w m, w)</span> مضروبًا في نجاح الحلّال في SD المنتظمة. فمسألة SD المنتظمة ليست أسهل من SD، بفارق العامل <span class="math">C(w m, w) / m<sup>w</sup></span>، وبعدد واحد من فحوص التكافؤ في الجانبين.</p>
+<p>وردت مسألة فك المتلازمة المنتظم، وكونها NP-كاملة للشيفرات الثنائية، في المرجع الذي قدّمها.</p>
+            <p class="provenance">المصدر: <a href="https://doi.org/10.1007/11554868_6" rel="noopener noreferrer">Augot, Finiasz and Sendrier, 2005</a> §2.2 (التعريف 1، الكلمات المنتظمة)، و§3.1 والملحق A (المسألة وكونها NP-كاملة)</p>
+          </details>
+          <p class="provenance review">لم تُراجَع بعد.</p></div></div>
+          <div class="in-assay">
+            <h3>ماذا يبرهن Assay أو يفحص بشأن هذا</h3>
+            <ul class="claims"><li data-claim="assay:sd-to-rsd"><span class="status status-proved">مبرهَن</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Problem/SyndromeDecoding.lean#L191" rel="noopener noreferrer">Assay.sdReduction_bound</a></span> <span class="decl-module">(<code>Assay/Problem/SyndromeDecoding.lean</code>)</span><br>لتوزيع مصفوفات لا يتغير بتبديل الأعمدة تُختزل SD إلى SD المنتظمة بخسارة عامل ⁦C(w m, w) / m^w⁩.</div></li><li data-claim="assay:sd-systematic"><span class="status status-proved">مبرهَن</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Problem/Systematic.lean#L353" rel="noopener noreferrer">Assay.sdReduction_systematic_bound</a></span> <span class="decl-module">(<code>Assay/Problem/Systematic.lean</code>)</span><br>تُختزل SD بمصفوفة منتظمة التوزيع إلى SD المنتظمة بمصفوفة نظامية، بخسارة إضافية قدرها ⁦1 / p⁩، حيث p احتمال أن تكون مصفوفة مربعة منتظمة التوزيع قابلة للعكس.</div></li><li data-claim="assay:sd-truncation"><span class="status status-proved">مبرهَن</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Problem/Truncation.lean#L338" rel="noopener noreferrer">Assay.truncReduction_bound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Problem/Truncation.lean#L113" rel="noopener noreferrer">Assay.truncReduction_planted_bound</a></span> <span class="decl-module">(<code>Assay/Problem/Truncation.lean</code>)</span><br>اختزال المبرهنة 5.1 من مواصفة SDitH، الذي يُسقط بعض فحوص التكافؤ، مع حد تصادم يُضاف بدلًا من عامله التقريبي؛ ولا يقول شيئًا عندما يقل النجاح في RSD عن ذلك الحد.<br><span class="table-status">جدول Assay: مبرهَن؛ ولا يقول شيئًا عندما يقل النجاح في RSD عن حد التصادم</span></div></li></ul>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">أين تستعمله المخططات</h2>
+          <ul>
+            <li><a href="../../schemes/sdith.html#sd" hreflang="en">SDitH: فك ترميز المتلازمة</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">ما الذي لا تدّعيه هذه الصفحة</h2><div class="callout callout-warn"><p>لا يفترض Assay صعوبة أي مسألة. فاختزالاته تحدّ نجاح حلّال لمسألة بنجاح حلّال لأخرى، ولذلك يبقى أي قول عن الأمان مبني عليها مستندًا إلى افتراض أن فك المتلازمة صعب على توزيع المخطط. وكون المسألة NP-كاملة نتيجة عن أسوأ حالة، وليس دليلًا أبدًا على أن الحالات العشوائية صعبة.</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">من أين جاءت هذه الصفحة</h2>
+          <dl>
+            <dt>المصادر</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://doi.org/10.1109/TIT.1978.1055873" rel="noopener noreferrer">On the Inherent Intractability of Certain Coding Problems (IEEE Transactions on Information Theory 24(3), 384–386)</a>, 1978</li><li><a href="https://doi.org/10.1007/11554868_6" rel="noopener noreferrer">A Family of Fast Syndrome Based Cryptographic Hash Functions (Mycrypt 2005)</a>, 2005</li></ul></dd>
+            <dt>كتبها</dt><dd>القائمون على موقع Assay (مسودة أولى للمراجعة)</dd>
+            <dt>المراجعة</dt><dd>كُتب 0 من أصل 2 من الأقسام</dd>
+            <dt>المحتوى</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/syndrome-decoding.json" rel="noopener noreferrer"><code>content/concepts/syndrome-decoding.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>التشفير ما بعد الكمومي ومخططات التوقيع الرقمي، بشرح مبسّط ولغة واضحة وصور، للمبتدئين والخبراء. موقع مرافق لـ <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>: مواصفات تشفير مرجعية مفحوصة آليًا بلغة Lean 4. وتُذكر نتائج Assay مع تصريحاتها وحالتها عند الإيداع <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> من Assay، ومن مصادر منشورة فقط.</p>
+      <p>لا نصوص برمجية ولا خطوط ولا بيانات من مواقع أخرى. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">الشيفرة المصدرية</a> برخصة GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

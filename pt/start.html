@@ -32,9 +32,9 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=ee66f63f9d7b">
+  <link rel="stylesheet" href="../css/assay.css?v=bd741fcae107">
   <script src="../js/theme.js?v=a7065eeb4abd"></script>
-  <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
+  <script type="module" src="../js/app.js?v=fa8081411914"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Pular para o conteúdo</a>
@@ -261,11 +261,11 @@
             <p>O provador se compromete, o verificador faz uma pergunta aleatória e o provador responde. Um provador que conhece o segredo pode responder a qualquer pergunta; o que não conhece é descoberto com uma probabilidade conhecida.</p>
           </div>
         </div>
-        <p>Uma assinatura não tem um verificador para fazer a pergunta. Em vez disso, a pergunta é calculada aplicando um hash ao compromisso junto com a mensagem, de modo que o signatário não pode escolhê-la. Esse passo se chama <a href="../concepts/fiat-shamir.html" hreflang="en">transformação de Fiat–Shamir</a>, e é o que prende uma assinatura à sua mensagem.</p>
+        <p>Uma assinatura não tem um verificador para fazer a pergunta. Em vez disso, a pergunta é calculada aplicando um hash ao compromisso junto com a mensagem, de modo que o signatário não pode escolhê-la. Esse passo se chama <a href="concepts/fiat-shamir.html">transformação de Fiat–Shamir</a>, e é o que prende uma assinatura à sua mensagem.</p>
         <ul>
           <li><strong>Provas de conhecimento.</strong> O signatário prova que conhece a chave secreta sem mostrá-la: ele se compromete, o hash pergunta e ele responde. <a href="../schemes/sdith.html" hreflang="en">SDitH</a> e <a href="../schemes/faest.html" hreflang="en">FAEST</a> funcionam assim.</li>
-          <li><strong>Assinaturas baseadas em hash.</strong> A chave pública é um compromisso, por hash, com um grande estoque de segredos. O hash da mensagem diz quais deles revelar. <a href="../schemes/slh-dsa.html" hreflang="en">SLH-DSA</a> e <a href="../schemes/lms.html" hreflang="en">LMS</a> funcionam assim, a partir de <a href="../concepts/hash-chains.html" hreflang="en">cadeias de hash</a> e <a href="../concepts/merkle-trees.html" hreflang="en">árvores de Merkle</a>.</li>
-          <li><strong>Assinaturas com alçapão.</strong> O ingrediente extra é um <em>alçapão</em>: equações que qualquer pessoa pode conferir, mas que só quem as construiu consegue resolver. O hash da mensagem diz quais valores atingir, e uma solução é a assinatura. <a href="../schemes/uov.html" hreflang="en">UOV</a> e <a href="../schemes/mayo.html" hreflang="en">MAYO</a> funcionam assim, a partir de <a href="../concepts/oil-and-vinegar.html" hreflang="en">óleo e vinagre</a>.</li>
+          <li><strong>Assinaturas baseadas em hash.</strong> A chave pública é um compromisso, por hash, com um grande estoque de segredos. O hash da mensagem diz quais deles revelar. <a href="../schemes/slh-dsa.html" hreflang="en">SLH-DSA</a> e <a href="../schemes/lms.html" hreflang="en">LMS</a> funcionam assim, a partir de <a href="concepts/hash-chains.html">cadeias de hash</a> e <a href="concepts/merkle-trees.html">árvores de Merkle</a>.</li>
+          <li><strong>Assinaturas com alçapão.</strong> O ingrediente extra é um <em>alçapão</em>: equações que qualquer pessoa pode conferir, mas que só quem as construiu consegue resolver. O hash da mensagem diz quais valores atingir, e uma solução é a assinatura. <a href="../schemes/uov.html" hreflang="en">UOV</a> e <a href="../schemes/mayo.html" hreflang="en">MAYO</a> funcionam assim, a partir de <a href="concepts/oil-and-vinegar.html">óleo e vinagre</a>.</li>
         </ul>
       </section>
 

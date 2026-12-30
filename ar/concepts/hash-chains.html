@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>سلاسل التجزئة وتواقيع المرة الواحدة في التشفير — Assay</title>
+  <meta name="description" content="تجزّئ سلسلة التجزئة سرًا مرات عديدة؛ وتوقّع سلاسل كثيرة مع مجموع تدقيقي رسالة مرة واحدة. من هنا تبدأ التواقيع القائمة على التجزئة.">
+  <link rel="canonical" href="https://assay-it.org/ar/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/hash-chains.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/hash-chains.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:site_name" content="Assay بالشرح المبسّط">
+  <meta property="og:title" content="سلاسل التجزئة وتواقيع المرة الواحدة في التشفير — Assay">
+  <meta property="og:description" content="تجزّئ سلسلة التجزئة سرًا مرات عديدة؛ وتوقّع سلاسل كثيرة مع مجموع تدقيقي رسالة مرة واحدة. من هنا تبدأ التواقيع القائمة على التجزئة.">
+  <meta property="og:url" content="https://assay-it.org/ar/concepts/hash-chains.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay بالشرح المبسّط: مخططات توقيع ما بعد كمومية مرسومة لبنة بلبنة، مع ما تحققت منه الآلة بشأن كل لبنة.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay بالشرح المبسّط: الصفحة الرئيسية" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay بالشرح المبسّط: الصفحة الرئيسية" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="الرئيسي">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">ابدأ من هنا</span><span class="nav-short">البداية</span></a></li>
+          <li><a href="../schemes/index.html">المخططات</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">المفاهيم</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">كيف يعمل Assay</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="المظهر الداكن"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="اللغة">
+    <div class="container">
+      <p class="translation-note">ترجمة آلية لم يراجعها بعد متقن للغة. عند الشك، المرجع هو الأصل: <a href="../../concepts/hash-chains.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">اللغة: </span>العربية</summary>
+        <ul><li><a href="../../concepts/hash-chains.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/hash-chains.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../../hi/concepts/hash-chains.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../../es/concepts/hash-chains.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/hash-chains.html" hreflang="ar" lang="ar" aria-current="true">العربية</a></li><li><a href="../../fr/concepts/hash-chains.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/hash-chains.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-document" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7.5 20M16.5 4L15 20M4.5 9H20M4 15h15.5"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="مسار التصفح"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">المفاهيم</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">سلاسل التجزئة</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">مفهوم من التشفير ما بعد الكمومي</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-repeat"/></svg></span> سلاسل التجزئة</h1>
+        <p class="lede">جزّئ سرًا مرة بعد مرة، واكشف نقطة في الطريق: هكذا يُوقَّع رقم واحد. وسلاسل كثيرة مع مجموع تحقق توقّع رسالة واحدة، مرة واحدة فقط.</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="مستوى القراءة">
+            <span class="reading-level-label">القراءة</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">مبسّط</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">دقيق</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="في هذه الصفحة"><ul><li><a href="#chain">1 سلسلة واحدة توقّع رقمًا واحدًا</a></li><li><a href="#digits">2 سلاسل كثيرة توقّع تجزئة</a></li><li><a href="#checksum">3 المجموع التدقيقي</a></li><li><a href="#once">4 مرة واحدة فقط</a></li><li><a href="#used-by">في المخططات</a></li><li><a href="#limits">حدود النتائج</a></li><li><a href="#provenance">المصادر</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="chain" aria-labelledby="chain-title">
+          <h2 class="section-title" id="chain-title"><span class="step-n">1</span> سلسلة واحدة توقّع رقمًا واحدًا</h2>
+          <p class="section-lead">السر هو البداية، والمفتاح العلني هو النهاية، وتوقيع الرقم <span class="math">a</span> هو القيمة بعد <span class="math">a</span> من الخطوات.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="chain-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="148" height="114" viewBox="0 0 148 114" role="img" aria-labelledby="chain-figure-title chain-figure-desc">
+<title id="chain-figure-title">سلسلة من ثلاث خطوات</title><desc id="chain-figure-desc">سلسلة مواضعها من 0 إلى 3. الموضع 0 هو البداية السرية، ويُنشر الموضع 2 لتوقيع الرقم 2، والموضع 3 هو النهاية العلنية.</desc>
+<rect class="dg-region dg-secret" x="15" y="37" width="58" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="75" y="37" width="28" height="28" rx="4"/>
+<path class="dg-matrix-bracket" d="M18 36H12V66H18M130 36H136V66H130"/>
+<text class="dg-small" x="29" y="28" text-anchor="middle">0</text>
+<text class="dg-small" x="59" y="28" text-anchor="middle">1</text>
+<text class="dg-small" x="89" y="28" text-anchor="middle">2</text>
+<text class="dg-small" x="119" y="28" text-anchor="middle">3</text>
+<text class="dg-mono dg-cell" x="29" y="56" text-anchor="middle">x₀</text>
+<text class="dg-mono dg-cell" x="59" y="56" text-anchor="middle">x₁</text>
+<text class="dg-mono dg-cell" x="89" y="56" text-anchor="middle">x₂</text>
+<text class="dg-mono dg-cell" x="119" y="56" text-anchor="middle">x₃</text>
+<path class="dg-brace" d="M17 74V80H71V74"/>
+<text class="dg-small" x="44" y="96" text-anchor="middle">سري</text>
+<path class="dg-brace" d="M107 74V80H131V74"/>
+<text class="dg-small" x="119" y="96" text-anchor="middle">النهاية</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="الألوان في هذا الشكل"><li><span class="swatch swatch-secret"></span>سري</li><li><span class="swatch swatch-public"></span>علني</li></ul>
+            <figcaption>توقيع الرقم 2 ينشر الموضع 2. وخطوة أخرى تعطي النهاية العلنية؛ ولا يستطيع أحد الرجوع إلى الموضعين 0 و1.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>خذ قيمة سرية وجزّئها مرارًا، مع إدخال كل ناتج من جديد. اجعل القيمة الأخيرة وحدها علنية. ولتوقيع الرقم 2 انشر القيمة بعد خطوتين. يستطيع أي شخص مواصلة التجزئة ليرى أنها تنتهي عند القيمة العلنية.</p>
+<p>السير إلى الأمام سهل، لأن التجزئة سهلة. أما السير إلى الوراء فيعني إيجاد مُدخل من تجزئته، وهذا ما لا تسمح به دالة التجزئة الجيدة.</p></div>
+          <details class="precise" id="chain-precise">
+            <summary>بصياغة دقيقة</summary>
+            <p>بأرقام من <span class="math">{0, …, 2<sup>w</sup> − 1}</span> يكون للسلسلة <span class="math">2<sup>w</sup> − 1</span> خطوة: <span class="math">x<sub>j+1</sub> = F<sub>j</sub>(x<sub>j</sub>)</span>. السر هو <span class="math">x<sub>0</sub></span>، والقيمة العلنية <span class="math">x<sub>2<sup>w</sup>−1</sub></span>، وتوقيع <span class="math">a</span> هو <span class="math">x<sub>a</sub></span>، ويسير التحقق الخطوات الباقية وعددها <span class="math">2<sup>w</sup> − 1 − a</span>. وتعطي المخططات كل خطوة بادئة أو عنوانًا خاصًا بها، حتى لا تحسب خطوتان الدالة نفسها.</p>
+            <p class="provenance">المصدر: <a href="https://doi.org/10.1007/0-387-34805-0_21" rel="noopener noreferrer">Merkle, 1989</a>، لسلاسل Winternitz؛ <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §4.3–§4.6؛ <a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §5</p>
+          </details>
+          <p class="provenance review">لم تُراجَع بعد.</p></div></div>
+          <div class="in-assay">
+            <h3>ماذا يبرهن Assay أو يفحص بشأن هذا</h3>
+            <p class="provenance">لم يُستشهد بعد بأي نتيجة من Assay في هذا القسم.</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="digits" aria-labelledby="digits-title">
+          <h2 class="section-title" id="digits-title"><span class="step-n">2</span> سلاسل كثيرة توقّع تجزئة</h2>
+          <p class="section-lead">تُقطَّع تجزئة الرسالة إلى أرقام، ولكل رقم سلسلته الخاصة.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="digits-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="282" viewBox="0 0 280 282" role="img" aria-labelledby="digits-figure-title digits-figure-desc">
+<title id="digits-figure-title">من رسالة إلى قيمة لكل سلسلة</title><desc id="digits-figure-desc">تُجزَّأ الرسالة، وتُقطَّع التجزئة إلى أرقام، وتُنشر لكل رقم قيمة على سلسلته الخاصة.</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="60"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">رسالة</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="88" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-hash" x="22" y="98" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">تجزئة وتقطيع</text>
+<text class="dg-small" x="156" y="123" text-anchor="middle">أرقام من w بتات</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="66" height="60"/>
+<rect class="dg-tile" x="21" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="41" y="180" text-anchor="middle">…</text>
+<text class="dg-item" x="41" y="209" text-anchor="middle">المزيد</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="74" y="154" width="66" height="60"/>
+<rect class="dg-tile" x="87" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="107" y="180" text-anchor="middle">3</text>
+<text class="dg-item" x="107" y="209" text-anchor="middle">رقم</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="154" width="66" height="60"/>
+<rect class="dg-tile" x="153" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="173" y="180" text-anchor="middle">0</text>
+<text class="dg-item" x="173" y="209" text-anchor="middle">رقم</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="206" y="154" width="66" height="60"/>
+<rect class="dg-tile" x="219" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="239" y="180" text-anchor="middle">2</text>
+<text class="dg-item" x="239" y="209" text-anchor="middle">رقم</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 216V230" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-public dg-thick" x="12" y="234" width="256" height="40" rx="8"/>
+<use class="dg-icon" href="#i-repeat" x="22" y="242" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="259" text-anchor="middle">قيمة لكل سلسلة</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="الألوان في هذا الشكل"><li><span class="swatch swatch-public"></span>علني</li><li><span class="swatch swatch-hash"></span>التجزئة والعشوائية</li></ul>
+            <figcaption>الأرقام 2 و0 و3 تنشر الموضع 2 والموضع 0 والموضع 3 من ثلاث سلاسل.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>الرقم الواحد بضعة بتات فقط، ولذلك تُجزَّأ الرسالة أولًا إلى طول ثابت، ثم تُقطَّع التجزئة إلى أرقام. ويوقَّع كل رقم على سلسلته الخاصة.</p>
+<p>الأرقام الأكبر تعني سلاسل أقل وتوقيعًا أقصر، لكن سلاسل أطول: بأرقام من 8 بتات يكون لكل سلسلة 255 خطوة، مقابل 15 خطوة بأرقام من 4 بتات.</p></div>
+          <details class="precise" id="digits-precise">
+            <summary>بصياغة دقيقة</summary>
+            <p>تجزئة من <span class="math">n</span> بايتًا تعطي <span class="math">⌈8n/w⌉</span> رقمًا. عند <span class="math">n = 32</span>، وقبل المجموع التدقيقي، يكون هناك 64 رقمًا عند <span class="math">w = 4</span> و32 رقمًا عند <span class="math">w = 8</span>. ويحوي التوقيع قيمة واحدة من <span class="math">n</span> بايتًا لكل سلسلة.</p>
+            <p class="provenance">المصدر: <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §4.1 والملحق B؛ <a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §5</p>
+          </details>
+          <p class="provenance review">لم تُراجَع بعد.</p></div></div>
+          <div class="in-assay">
+            <h3>ماذا يبرهن Assay أو يفحص بشأن هذا</h3>
+            <p class="provenance">لم يُستشهد بعد بأي نتيجة من Assay في هذا القسم.</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="checksum" aria-labelledby="checksum-title">
+          <h2 class="section-title" id="checksum-title"><span class="step-n">3</span> المجموع التدقيقي</h2>
+          <p class="section-lead">تعدّ أرقام إضافية الخطوات الباقية حتى النهايات، فتنقص كلما زاد رقم من أرقام الرسالة.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="checksum-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="205" height="200" viewBox="0 0 205 200" role="img" aria-labelledby="checksum-figure-title checksum-figure-desc">
+<title id="checksum-figure-title">سلاسل لثلاثة أرقام ومجموع تدقيقي</title><desc id="checksum-figure-desc">خمس سلاسل مواضعها من 0 إلى 3. أرقام الرسالة 2 و0 و3، ورقما المجموع التدقيقي 1 و0. تُظهر كل سلسلة الموضع المنشور؛ والمواضع السابقة له سرية، واللاحقة يستطيع أي شخص حسابها.</desc>
+<rect class="dg-region dg-public" x="132" y="37" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="72" y="67" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="162" y="97" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="102" y="127" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-public" x="72" y="157" width="28" height="28" rx="4"/>
+<path class="dg-matrix-bracket" d="M75 36H69V186H75M187 36H193V186H187"/>
+<text class="dg-small" x="86" y="28" text-anchor="middle">0</text>
+<text class="dg-small" x="116" y="28" text-anchor="middle">1</text>
+<text class="dg-small" x="146" y="28" text-anchor="middle">2</text>
+<text class="dg-small" x="176" y="28" text-anchor="middle">3</text>
+<text class="dg-small" x="61" y="56" text-anchor="end">رقم 2</text>
+<text class="dg-small" x="61" y="86" text-anchor="end">رقم 0</text>
+<text class="dg-small" x="61" y="116" text-anchor="end">رقم 3</text>
+<text class="dg-small" x="61" y="146" text-anchor="end">تدقيق 1</text>
+<text class="dg-small" x="61" y="176" text-anchor="end">تدقيق 0</text>
+<text class="dg-mono dg-cell" x="86" y="56" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="116" y="56" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="146" y="56" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="176" y="56" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="86" y="86" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="116" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="146" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="176" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="86" y="116" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="116" y="116" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="146" y="116" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="176" y="116" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="86" y="146" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="116" y="146" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="146" y="146" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="176" y="146" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="86" y="176" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="116" y="176" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="146" y="176" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="176" y="176" text-anchor="middle">→</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="الألوان في هذا الشكل"><li><span class="swatch swatch-public"></span>علني</li></ul>
+            <figcaption>● منشور، و? سري، و→ ما يستطيع أي شخص حسابه. الخطوات الباقية ⁦1 + 3 + 0 = 4⁩، وهي 1، 0 في الأساس 4.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>هناك ثغرة يجب سدّها. من لديه قيم الأرقام 2، 0، 3 يستطيع السير إلى الأمام والحصول على قيم 3، 1، 3. ولذلك يوقّع الموقِّع أيضًا العدد الكلي للخطوات الباقية على سلاسل الرسالة.</p>
+<p>إذا زاد رقم ما نقص هذا العدد الكلي، فينقص رقم واحد على الأقل من أرقامه هو. وعلى تلك السلسلة سيضطر المزوِّر إلى السير إلى الوراء. فلا تكون أرقام رسالة أكبر من أرقام رسالة أخرى أو مساوية لها في كل المواضع أبدًا.</p></div>
+          <details class="precise" id="checksum-precise">
+            <summary>بصياغة دقيقة</summary>
+            <p>للأرقام <span class="math">a<sub>1</sub>, …, a<sub>u</sub></span> يكون المجموع التدقيقي <span class="math">Σ<sub>i</sub> (2<sup>w</sup> − 1 − a<sub>i</sub>)</span>، مكتوبًا في الأساس <span class="math">2<sup>w</sup></span> بعدد <span class="math">v</span> من الأرقام. إذا كان <span class="math">a ≠ a′</span> و<span class="math">a′<sub>i</sub> ≥ a<sub>i</sub></span> لكل أرقام الرسالة، فإن المجموع التدقيقي لـ<span class="math">a′</span> أصغر تمامًا، فيكون أحد أرقامه أصغر. ومجموعة سلاسل الأرقام الكاملة <em>سلسلة مضادة</em> (antichain): لا يقبل أي اثنتين منها المقارنة.</p>
+            <p class="provenance">المصدر: <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §4.4 و§9.3؛ <a href="https://doi.org/10.1007/0-387-34805-0_21" rel="noopener noreferrer">Merkle, 1989</a>، للفكرة</p>
+          </details>
+          <p class="provenance review">لم تُراجَع بعد.</p></div></div>
+          <div class="in-assay">
+            <h3>ماذا يبرهن Assay أو يفحص بشأن هذا</h3>
+            <p class="provenance">لم يُستشهد بعد بأي نتيجة من Assay في هذا القسم.</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="once" aria-labelledby="once-title">
+          <h2 class="section-title" id="once-title"><span class="step-n">4</span> مرة واحدة فقط</h2>
+          <p class="section-lead">توقيع ثانٍ بالسلاسل نفسها يكشف نقاطًا أخرى، ويستطيع المزوِّر استعمال الأدنى منهما على كل سلسلة.</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="once-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="185" height="200" viewBox="0 0 185 200" role="img" aria-labelledby="once-figure-title once-figure-desc">
+<title id="once-figure-title">بعد توقيعين</title><desc id="once-figure-desc">السلاسل الخمس نفسها بعد توقيعين، بالأرقام 2، 0، 3، 1، 0 و0، 3، 1، 1، 1. أدنى المواضع المعروفة الآن 0 و0 و1 و1 و0. وكل ما يليها يمكن حسابه.</desc>
+<rect class="dg-region dg-secret" x="52" y="37" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-secret" x="52" y="67" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-secret" x="82" y="97" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-secret" x="82" y="127" width="28" height="28" rx="4"/>
+<rect class="dg-region dg-secret" x="52" y="157" width="28" height="28" rx="4"/>
+<path class="dg-matrix-bracket" d="M55 36H49V186H55M167 36H173V186H167"/>
+<text class="dg-small" x="66" y="28" text-anchor="middle">0</text>
+<text class="dg-small" x="96" y="28" text-anchor="middle">1</text>
+<text class="dg-small" x="126" y="28" text-anchor="middle">2</text>
+<text class="dg-small" x="156" y="28" text-anchor="middle">3</text>
+<text class="dg-small" x="41" y="56" text-anchor="end">2 و0</text>
+<text class="dg-small" x="41" y="86" text-anchor="end">0 و3</text>
+<text class="dg-small" x="41" y="116" text-anchor="end">3 و1</text>
+<text class="dg-small" x="41" y="146" text-anchor="end">1 و1</text>
+<text class="dg-small" x="41" y="176" text-anchor="end">0 و1</text>
+<text class="dg-mono dg-cell" x="66" y="56" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="96" y="56" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="126" y="56" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="156" y="56" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="66" y="86" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="96" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="126" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="156" y="86" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="66" y="116" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="96" y="116" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="126" y="116" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="156" y="116" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="66" y="146" text-anchor="middle">?</text>
+<text class="dg-mono dg-cell" x="96" y="146" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="126" y="146" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="156" y="146" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="66" y="176" text-anchor="middle">●</text>
+<text class="dg-mono dg-cell" x="96" y="176" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="126" y="176" text-anchor="middle">→</text>
+<text class="dg-mono dg-cell" x="156" y="176" text-anchor="middle">→</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="الألوان في هذا الشكل"><li><span class="swatch swatch-secret"></span>سري</li></ul>
+            <figcaption>أدنى موضع منشور على كل سلسلة بعد التوقيع مرتين. يبقى عدد أقل بكثير من المواضع سريًا.</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>تقارن حجة المجموع التدقيقي تزويرًا بتوقيع واحد. وبعد توقيعين يستطيع المزوِّر أن يبدأ كل سلسلة من أدنى النقطتين المنشورتين، وقد توجد رسائل تقع كل أرقامها عند تلك النقاط أو فوقها.</p>
+<p>ولذلك فمجموعة السلاسل مفتاح <em>لمرة واحدة</em>. ولتوقيع رسائل كثيرة يحتاج المخطط إلى مجموعات كثيرة، وإلى طريقة لنشرها كلها في مفتاح قصير واحد: <a href="merkle-trees.html">شجرة Merkle</a>.</p></div>
+          <details class="precise" id="once-precise">
+            <summary>بصياغة دقيقة</summary>
+            <p>من توقيعي سلسلتي الأرقام <span class="math">a</span> و<span class="math">b</span> يمكن توقيع كل سلسلة أرقام <span class="math">c</span> تحقق <span class="math">c<sub>i</sub> ≥ min(a<sub>i</sub>, b<sub>i</sub>)</span> في كل المواضع. ويتوقف عدد ما يأتي منها من رسائل على المعاملات. وأقوال الأمان في المخططات مخصصة لتوقيع واحد على الأكثر لكل مفتاح.</p>
+            <p class="provenance">المصدر: <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §4 و§9.2؛ <a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §5</p>
+          </details>
+          <p class="provenance review">لم تُراجَع بعد.</p></div></div>
+          <div class="in-assay">
+            <h3>ماذا يبرهن Assay أو يفحص بشأن هذا</h3>
+            <p class="provenance">لم يُستشهد بعد بأي نتيجة من Assay في هذا القسم.</p>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">أين تستعمله المخططات</h2>
+          <ul>
+            <li><a href="../../schemes/slh-dsa.html#wots" hreflang="en">SLH-DSA: توقيع المرة الواحدة</a></li>
+            <li><a href="../../schemes/lms.html#chains" hreflang="en">LMS: سلاسل التجزئة</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">ما الذي لا تدّعيه هذه الصفحة</h2><div class="callout callout-warn"><p>سلاسل الصور نماذج مصغّرة: لمجموعات المعاملات الحقيقية من 26 إلى 265 سلسلة (في RFC 8554 وRFC 9858)، وعدد الخطوات 1 أو 3 أو 15 أو 255.</p>
+<p>كون السير إلى الوراء على السلسلة متعذرًا افتراض بشأن دالة التجزئة، وليس نتيجة.</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">من أين جاءت هذه الصفحة</h2>
+          <dl>
+            <dt>المصادر</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://doi.org/10.1007/0-387-34805-0_21" rel="noopener noreferrer">A Certified Digital Signature (CRYPTO ’89)</a>, 1989</li><li><a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">Leighton-Micali Hash-Based Signatures (RFC 8554)</a>, 2019-04</li><li><a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">Stateless Hash-Based Digital Signature Standard (FIPS 205)</a>, 2024-08-13</li></ul></dd>
+            <dt>كتبها</dt><dd>القائمون على موقع Assay (مسودة أولى للمراجعة)</dd>
+            <dt>المراجعة</dt><dd>كُتب 0 من أصل 4 من الأقسام</dd>
+            <dt>المحتوى</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/hash-chains.json" rel="noopener noreferrer"><code>content/concepts/hash-chains.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>التشفير ما بعد الكمومي ومخططات التوقيع الرقمي، بشرح مبسّط ولغة واضحة وصور، للمبتدئين والخبراء. موقع مرافق لـ <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a>: مواصفات تشفير مرجعية مفحوصة آليًا بلغة Lean 4. وتُذكر نتائج Assay مع تصريحاتها وحالتها عند الإيداع <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> من Assay، ومن مصادر منشورة فقط.</p>
+      <p>لا نصوص برمجية ولا خطوط ولا بيانات من مواقع أخرى. <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">الشيفرة المصدرية</a> برخصة GNU GPL v3.</p>
+    </div>
+  </footer>
+</body>
+</html>

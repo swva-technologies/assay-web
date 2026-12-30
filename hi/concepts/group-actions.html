@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>पोस्ट-क्वांटम क्रिप्टोग्राफ़ी में समूह क्रियाएँ — Assay</title>
+  <meta name="description" content="समूह क्रिया से हस्ताक्षरकर्ता गुप्त रूपांतरण दिखाए बिना सिद्ध करता है कि वह उसे जानता है: पोस्ट-क्वांटम योजनाओं का एक खंड, चित्रों में।">
+  <link rel="canonical" href="https://assay-it.org/hi/concepts/group-actions.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/group-actions.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/group-actions.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/group-actions.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/group-actions.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/group-actions.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/group-actions.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/group-actions.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/group-actions.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="hi_IN">
+  <meta property="og:site_name" content="Assay, आसान व्याख्या">
+  <meta property="og:title" content="पोस्ट-क्वांटम क्रिप्टोग्राफ़ी में समूह क्रियाएँ — Assay">
+  <meta property="og:description" content="समूह क्रिया से हस्ताक्षरकर्ता गुप्त रूपांतरण दिखाए बिना सिद्ध करता है कि वह उसे जानता है: पोस्ट-क्वांटम योजनाओं का एक खंड, चित्रों में।">
+  <meta property="og:url" content="https://assay-it.org/hi/concepts/group-actions.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, आसान व्याख्या: पोस्ट-क्वांटम हस्ताक्षर योजनाएँ खंड-दर-खंड चित्रों में, और हर खंड के बारे में मशीन ने क्या जाँचा है।">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">सीधे सामग्री पर जाएँ</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay, आसान व्याख्या: मुखपृष्ठ" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, आसान व्याख्या: मुखपृष्ठ" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="मुख्य">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">यहाँ से शुरू करें</span><span class="nav-short">शुरुआत</span></a></li>
+          <li><a href="../schemes/index.html">योजनाएँ</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">अवधारणाएँ</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">Assay कैसे काम करता है</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="गहरा रंग-रूप"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="भाषा">
+    <div class="container">
+      <p class="translation-note">मशीनी अनुवाद, अभी किसी भाषा के जानकार ने नहीं जाँचा। संदेह हो तो मूल पृष्ठ को सही मानें: <a href="../../concepts/group-actions.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">भाषा: </span>हिन्दी</summary>
+        <ul><li><a href="../../concepts/group-actions.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/group-actions.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../../hi/concepts/group-actions.html" hreflang="hi" lang="hi" aria-current="true">हिन्दी</a></li><li><a href="../../es/concepts/group-actions.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/group-actions.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../../fr/concepts/group-actions.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/group-actions.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-grid" viewBox="0 0 24 24"><path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="पृष्ठ का स्थान"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">अवधारणाएँ</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">समूह क्रियाएँ और पहचान का दौर</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">पोस्ट-क्वांटम क्रिप्टोग्राफ़ी का एक विचार</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-repeat"/></svg></span> समूह क्रियाएँ और पहचान का दौर</h1>
+        <p class="lede">हस्ताक्षरकर्ता कैसे सिद्ध करता है कि वह दो सार्वजनिक वस्तुओं के बीच का गुप्त प्रतिचित्रण जानता है, हर बार एक सिक्का उछालकर और प्रतिचित्रण दिखाए बिना; यहाँ एक खिलौना कोड पर चलाकर दिखाया गया है।</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="पढ़ने का स्तर">
+            <span class="reading-level-label">पढ़ना</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">सरल</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">सटीक</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="इस पृष्ठ पर"><ul><li><a href="#actions">1 वस्तुओं पर रूपांतरण</a></li><li><a href="#round">2 एक दौर: सिक्के की उछाल का उत्तर</a></li><li><a href="#toy">3 चित्र का खिलौना</a></li><li><a href="#limits">सीमाएँ</a></li><li><a href="#provenance">स्रोत</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="actions" aria-labelledby="actions-title">
+          <h2 class="section-title" id="actions-title"><span class="step-n">1</span> वस्तुओं पर रूपांतरण</h2>
+          <p class="section-lead">गुप्त कुंजी एक रूपांतरण है, और सार्वजनिक कुंजी एक वस्तु है, साथ में वह जगह जहाँ रूपांतरण उसे ले जाता है।</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="actions-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="246" viewBox="0 0 280 246" role="img" aria-labelledby="actions-figure-title actions-figure-desc">
+<title id="actions-figure-title">रूपांतरण एक वस्तु को दूसरी तक ले जाता है</title><desc id="actions-figure-desc">एक सार्वजनिक वस्तु x₀ और एक गुप्त रूपांतरण g। x₀ पर रूपांतरण लगाने से वस्तु x₁ = g·x₀ मिलती है, जो सार्वजनिक भी है। सार्वजनिक कुंजी दोनों वस्तुओं की जोड़ी है, और गुप्त कुंजी वह रूपांतरण है।</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="62" y="16" width="24" height="24"/>
+<text class="dg-item" x="74" y="63" text-anchor="middle">वस्तु x₀</text>
+<text class="dg-small" x="74" y="78" text-anchor="middle">सार्वजनिक</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-key" x="194" y="16" width="24" height="24"/>
+<text class="dg-item" x="206" y="63" text-anchor="middle">रूपांतरण g</text>
+<text class="dg-small" x="206" y="78" text-anchor="middle">यानी गुप्त कुंजी</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 85V99" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="103" width="256" height="40" rx="8"/>
+<use class="dg-icon" href="#i-repeat" x="22" y="111" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">रूपांतरण लगाएँ</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="264" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="128" y="173" width="24" height="24"/>
+<text class="dg-item" x="140" y="220" text-anchor="middle">वस्तु x₁ = g·x₀</text>
+<text class="dg-small" x="140" y="235" text-anchor="middle">सार्वजनिक</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="इस चित्र के रंग"><li><span class="swatch swatch-secret"></span>गुप्त</li><li><span class="swatch swatch-public"></span>सार्वजनिक</li></ul>
+            <figcaption>सुझाए गए रूपांतरण को जाँचना आसान और उसे खोजना कठिन हो सकता है।</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p><em>समूह क्रिया</em> वस्तुओं पर काम करने वाले रूपांतरणों का एक समुच्चय है। एक के बाद दूसरा रूपांतरण करना भी एक रूपांतरण है, कुछ न करना भी एक रूपांतरण है, और हर रूपांतरण को पलटा जा सकता है।</p>
+<p>रैखिक कोडों के लिए वस्तुएँ कोड हैं, और रूपांतरण हर कोडशब्द के स्थानों को फेंटते और मापित करते हैं।</p>
+<p>दो वस्तुएँ <em>तुल्य</em> होती हैं जब कोई रूपांतरण एक को दूसरी तक ले जाए।</p>
+<p>दो तुल्य वस्तुएँ दी हों, तो सुझाए गए रूपांतरण को जाँचना आसान और उसे खोजना कठिन हो सकता है। समूह क्रिया पर बना हस्ताक्षर इसी अंतर पर टिका है: गुप्त कुंजी एक रूपांतरण है, और सार्वजनिक कुंजी एक वस्तु है, साथ में वह जगह जहाँ रूपांतरण उसे ले जाता है।</p></div>
+          <details class="precise" id="actions-precise">
+            <summary>सटीक रूप में</summary>
+            <p>समूह <span class="math">G</span> किसी समुच्चय <span class="math">X</span> पर <span class="math">(g, x) ↦ g·x</span> से क्रिया करता है, जहाँ <span class="math">1·x = x</span> और <span class="math">(g h)·x = g·(h·x)</span>। <span class="math">x</span> की कक्षा <span class="math">G·x = {g·x : g ∈ G}</span> है; दो बिंदु तुल्य हैं जब वे एक ही कक्षा में हों। हस्ताक्षरों के पीछे का संबंध <span class="math">R = {((x<sub>0</sub>, x<sub>1</sub>), g) : g·x<sub>0</sub> = x<sub>1</sub>}</span> है, और दी गई जोड़ी के लिए साक्षी <span class="math">g</span> खोजना वह खोज समस्या है जिसे कुंजी वितरण कठिन बनाता है, या नहीं बनाता।</p>
+<p>रैखिक कोडों के लिए <span class="math">G</span>, <span class="math">F<sub>q</sub></span> पर <span class="math">n × n</span> मोनोमियल मैट्रिक्सों का समूह है (एक क्रमचय गुणा एक व्युत्क्रमणीय विकर्ण मैट्रिक्स), जो <span class="math">k</span> विमा के कोडों <span class="math">C ⊆ F<sub>q</sub><sup>n</sup></span> पर <span class="math">C ↦ C Q</span> से क्रिया करता है। कोड को जनक मैट्रिक्स से लिखा जाता है, और उसका लघुकृत पंक्ति-सोपान रूप पंक्ति संक्रियाओं के लिए कैनोनिकल रूप है, इसलिए <span class="math">RREF(G Q)</span> कोड <span class="math">C Q</span> का नाम है, चाहे <span class="math">C</span> का कोई भी जनक मैट्रिक्स <span class="math">G</span> लिया गया हो।</p>
+            <p class="provenance">स्रोत: <a href="https://doi.org/10.1007/3-540-38424-3_7" rel="noopener noreferrer">Brassard and Yung, 1990</a>, क्रिप्टोग्राफ़ी के आधार के रूप में समूह क्रियाओं के लिए</p>
+          </details>
+          <p class="provenance review">अभी समीक्षा नहीं हुई है।</p></div></div>
+          <div class="in-assay">
+            <h3>इसके बारे में Assay क्या सिद्ध करता या जाँचता है</h3>
+            <ul class="claims"><li data-claim="assay:linear-codes"><span class="status status-proved">सिद्ध</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Hardness/LinearCode.lean#L82" rel="noopener noreferrer">Assay.ArePermEquivalentLinear</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Hardness/LinearCode.lean#L209" rel="noopener noreferrer">Assay.AreMonomialEquivalentLinear</a></span> <span class="decl-module">(<code>Assay/Hardness/LinearCode.lean</code>)</span><br>उपसमष्टियों के रूप में रैखिक कोड, क्रमचय और मोनोमियल तुल्यता तथा उनके बुनियादी नियमों के साथ।</div></li><li data-claim="assay:mce-problem"><span class="status status-proved">सिद्ध</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Problem/CodeEquivalence.lean#L101" rel="noopener noreferrer">Assay.mceGenerable</a> <span class="decl-kind">(परिभाषा)</span>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Problem/CodeEquivalence.lean#L91" rel="noopener noreferrer">Assay.exists_mceRel_iff</a></span> <span class="decl-module">(<code>Assay/Problem/CodeEquivalence.lean</code>)</span><br>कुंजी वितरण पर खोज समस्या के रूप में मोनोमियल कोड तुल्यता; किसी उदाहरण का हल ठीक तब होता है जब उसके कोड मोनोमियल रूप से तुल्य हों। यह समस्या एक परिभाषा है: कोई कठिनता नहीं मानी गई है।<br><span class="table-status">Assay की तालिका: सिद्ध; <code>mceGenerable</code> एक परिभाषा है</span></div></li><li data-claim="assay:canonical-form"><span class="status status-proved">सिद्ध</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/GroupAction/Canonical.lean#L59" rel="noopener noreferrer">Assay.CanonicalForm</a></span> <span class="decl-module">(<code>Assay/GroupAction/Canonical.lean</code>)</span><br>कैनोनिकल रूप हर कक्षा से एक बिंदु चुनता है: दो बिंदुओं को एक ही रूप ठीक तब मिलता है जब वे एक ही कक्षा में हों।</div></li><li data-claim="assay:gi-to-mce"><span class="status status-proved">सिद्ध</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Hardness/GraphCode.lean#L795" rel="noopener noreferrer">Assay.GraphCode.graphCode_reducesToMonomialCE</a></span> <span class="decl-module">(<code>Assay/Hardness/GraphCode.lean</code>)</span><br>हर फ़ील्ड पर, ग्राफ़ समाकृतिकता एक समान प्रक्षेप से रैखिक कोडों की मोनोमियल तुल्यता में बदलती है। यह सबसे कठिन स्थिति का न्यूनीकरण है: औसत स्थिति की कठिनता का साक्ष्य नहीं।<br><span class="table-status">Assay की तालिका: <code>GraphCode.graphCode_reducesToMonomialCE</code> से सिद्ध</span></div></li></ul>
+          </div>
+        </article>
+        <article class="block concept-section" id="round" aria-labelledby="round-title">
+          <h2 class="section-title" id="round-title"><span class="step-n">2</span> एक दौर: सिक्के की उछाल का उत्तर</h2>
+          <p class="section-lead">सिद्धकर्ता एक नए यादृच्छिक रूपांतरण से प्रतिबद्ध होता है, सत्यापनकर्ता सिक्का उछालता है, और सिद्धकर्ता ऐसे रूपांतरण से उत्तर देता है जिसे सत्यापनकर्ता जाँच सकता है।</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="round-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="364" viewBox="0 0 280 364" role="img" aria-labelledby="round-figure-title round-figure-desc">
+<title id="round-figure-title">सिद्धकर्ता और सत्यापनकर्ता के बीच एक दौर</title><desc id="round-figure-desc">सिद्धकर्ता एक नया यादृच्छिक रूपांतरण Q̃ चुनता है और प्रतिबद्धता भेजता है: वह जगह जहाँ Q̃ सार्वजनिक कोड G₀ को ले जाता है। सत्यापनकर्ता सिक्का उछालकर 0 या 1 भेजता है। सिद्धकर्ता एक रूपांतरण भेजता है: 0 के लिए Q̃, और 1 के लिए Q⁻¹Q̃। सत्यापनकर्ता जाँचता है कि यह रूपांतरण 0 के लिए G₀ को, या 1 के लिए G₁ को, प्रतिबद्धता तक ले जाता है।</desc>
+<rect class="dg-lane" x="10" y="8" width="128" height="348" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">सिद्धकर्ता</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="348" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">सत्यापनकर्ता</text>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="12" y="44" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="74" y="63" text-anchor="middle">Q̃ चुनें</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 76V90" marker-end="url(#dg-head-s)"/>
+<text class="dg-item" x="140" y="106" text-anchor="middle">प्रतिबद्धता</text>
+<text class="dg-small" x="140" y="121" text-anchor="middle">Q̃ से G₀ कहाँ गया</text>
+<path class="dg-arrow" d="M54 132H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 141V155" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-hash dg-thick" x="144" y="159" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="206" y="178" text-anchor="middle">सिक्का उछालें</text>
+</g>
+<path class="dg-arrow dg-flow" d="M206 191V205" marker-end="url(#dg-head-s)"/>
+<text class="dg-item" x="140" y="221" text-anchor="middle">0 या 1</text>
+<path class="dg-arrow" d="M226 232H54" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M74 241V255" marker-end="url(#dg-head-s)"/>
+<text class="dg-item" x="140" y="271" text-anchor="middle">एक रूपांतरण</text>
+<text class="dg-small" x="140" y="286" text-anchor="middle">0: Q̃; 1: Q⁻¹Q̃</text>
+<path class="dg-arrow" d="M54 297H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 306V320" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="144" y="324" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="206" y="343" text-anchor="middle">जाँचें</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="इस चित्र के रंग"><li><span class="swatch swatch-secret"></span>गुप्त</li><li><span class="swatch swatch-public"></span>सार्वजनिक</li><li><span class="swatch swatch-hash"></span>हैश और यादृच्छिकता</li><li><span class="swatch swatch-proof"></span>जाँचें</li></ul>
+            <figcaption>तीन संदेशों में एक दौर। नीचे का चित्र इसे एक खिलौना कोड पर चलाता है।</figcaption>
+          </figure><figure class="interactive" data-figure="identification-round">
+            <p class="readout">इंटरैक्टिव चित्र: F_7 पर खिलौना कोड में पहचान का एक दौर, ईमानदार या बेईमान। इसके लिए JavaScript चाहिए; नीचे का पाठ यही बात समझाता है।</p>
+          </figure></div><div class="block-text"><div class="plain"><p>सिद्धकर्ता ऐसा रूपांतरण <span class="math">Q</span> जानता है जो सार्वजनिक कोड <span class="math">G<sub>0</sub></span> को सार्वजनिक कोड <span class="math">G<sub>1</sub></span> तक ले जाता है। वह एक नया यादृच्छिक रूपांतरण <span class="math">Q̃</span> चुनता है और वह जगह भेजता है जहाँ <span class="math">Q̃</span>, <span class="math">G<sub>0</sub></span> को ले जाता है: यही प्रतिबद्धता है।</p>
+<p>सत्यापनकर्ता सिक्का उछालता है। 0 आने पर सिद्धकर्ता <span class="math">Q̃</span> भेजता है, जो <span class="math">G<sub>0</sub></span> को प्रतिबद्धता तक ले जाता है। 1 आने पर वह <span class="math">Q<sup>−1</sup> Q̃</span> भेजता है: पहले गुप्त रूपांतरण को पलटें, फिर <span class="math">Q̃</span> लगाएँ, जो <span class="math">G<sub>1</sub></span> को प्रतिबद्धता तक ले जाता है। सत्यापनकर्ता मिले हुए रूपांतरण को जाँचता है।</p>
+<p>अकेले देखने पर दोनों में से हर उत्तर एक समान रूप से यादृच्छिक रूपांतरण है, इसलिए वह <span class="math">Q</span> के बारे में कुछ नहीं बताता।</p>
+<p><span class="math">Q</span> के बिना सिद्धकर्ता सिक्के के एक पहलू के लिए तैयारी कर सकता है, दोनों के लिए कभी नहीं: एक ही प्रतिबद्धता पर दोनों का उत्तर देने का अर्थ होगा ऐसे दो रूपांतरण रखना जिनका संयोजन <span class="math">G<sub>0</sub></span> को <span class="math">G<sub>1</sub></span> तक ले जाए, और वह एक गुप्त कुंजी है। इसलिए बेईमान आधी बार पकड़ा जाता है।</p>
+<p>आज़माएँ: बेईमान सिद्धकर्ता चुनें और एक हज़ार दौर चलाएँ।</p></div>
+          <details class="precise" id="round-precise">
+            <summary>सटीक रूप में</summary>
+            <p>Assay की तरह क्रिया को बाईं ओर लिखें: प्रतिबद्धता <span class="math">a = h·x<sub>0</sub></span>, जहाँ <span class="math">h ∈ G</span> समान रूप से यादृच्छिक है; चुनौती <span class="math">c ∈ {0, 1}</span>; उत्तर <span class="math">r = h</span> यदि <span class="math">c = 0</span>, और <span class="math">r = h g<sup>−1</sup></span> यदि <span class="math">c = 1</span>; स्वीकार तभी और केवल तभी जब <span class="math">r·x<sub>c</sub> = a</span>। चित्र यही दौर मैट्रिक्सों को दाईं ओर रखकर लिखता है: <span class="math">A = RREF(G<sub>0</sub> Q̃)</span>, <span class="math">r = Q̃</span> या <span class="math">Q<sup>−1</sup> Q̃</span>, और जाँच <span class="math">RREF(G<sub>c</sub> r) = A</span>।</p>
+<ul><li><em>पूर्णता</em>: <span class="math">(h g<sup>−1</sup>)·(g·x<sub>0</sub>) = h·x<sub>0</sub></span>।</li><li><em>विशेष सुदृढ़ता</em>: यदि <span class="math">(a, 0, r<sub>0</sub>)</span> और <span class="math">(a, 1, r<sub>1</sub>)</span> दोनों स्वीकृत हों, तो <span class="math">r<sub>0</sub>·x<sub>0</sub> = r<sub>1</sub>·x<sub>1</sub></span>, इसलिए <span class="math">r<sub>1</sub><sup>−1</sup> r<sub>0</sub></span>, <span class="math">x<sub>0</sub></span> को <span class="math">x<sub>1</sub></span> तक ले जाता है।</li><li><em>ईमानदार सत्यापनकर्ता के लिए पूर्ण शून्य-ज्ञान</em>: <span class="math">c</span> और एक समान रूप से यादृच्छिक <span class="math">r</span> निकालें और <span class="math">(r·x<sub>c</sub>, c, r)</span> दें; इसका वितरण ठीक ईमानदार प्रतिलेख का है, क्योंकि <span class="math">h ↦ h g<sup>−1</sup></span>, <span class="math">G</span> का एकैकी आच्छादन है।</li></ul>
+<p>एक प्रकार में वस्तु की जगह उसके कैनोनिकल रूप से प्रतिबद्ध हुआ जाता है, जो एक दूसरी, क्रमविनिमेय क्रिया के अधीन लिया जाता है; इससे उत्तर पूरे रूपांतरण से कम दिखा सकता है। Assay इस प्रकार के लिए वही तीन गुण सिद्ध करता है।</p>
+            <p class="provenance">स्रोत: <a href="https://doi.org/10.1145/116825.116852" rel="noopener noreferrer">Goldreich, Micali and Wigderson, 1991</a>, इस दौर के लिए, वहाँ ग्राफ़ समाकृतिकता के साथ</p>
+          </details>
+          <p class="provenance review">अभी समीक्षा नहीं हुई है।</p></div></div>
+          <div class="in-assay">
+            <h3>इसके बारे में Assay क्या सिद्ध करता या जाँचता है</h3>
+            <ul class="claims"><li data-claim="assay:ga-sigma"><span class="status status-proved">सिद्ध</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/Basic.lean#L80" rel="noopener noreferrer">Assay.gaSigma_perfectlyComplete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/Basic.lean#L96" rel="noopener noreferrer">Assay.gaSigma_speciallySound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/Basic.lean#L132" rel="noopener noreferrer">Assay.gaSigma_perfectHVZK</a></span> <span class="decl-module">(<code>Assay/Sigma/Basic.lean</code>)</span><br>एक-बिट वाला समूह-क्रिया पहचान दौर पूर्ण है, विशेष रूप से सुदृढ़ है, और ईमानदार सत्यापनकर्ता के लिए पूर्ण शून्य-ज्ञान है।</div></li><li data-claim="assay:canon-sigma"><span class="status status-proved">सिद्ध</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/Canonical.lean#L106" rel="noopener noreferrer">Assay.canonSigma_perfectlyComplete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/Canonical.lean#L117" rel="noopener noreferrer">Assay.canonSigma_speciallySound</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Sigma/Canonical.lean#L158" rel="noopener noreferrer">Assay.canonSigma_perfectHVZK</a></span> <span class="decl-module">(<code>Assay/Sigma/Canonical.lean</code>)</span><br>वही तीन गुण, जब प्रतिबद्धताएँ किसी दूसरी क्रमविनिमेय क्रिया के अधीन कैनोनिकल रूप हों।</div></li></ul>
+          </div>
+        </article>
+        <article class="block concept-section" id="toy" aria-labelledby="toy-title">
+          <h2 class="section-title" id="toy-title"><span class="step-n">3</span> चित्र का खिलौना</h2>
+          <p class="section-lead">चित्र यह दौर इतने छोटे कोडों पर चलाता है कि हर रूपांतरण आज़माया जा सकता है, इसलिए वह प्रोटोकॉल दिखाता है, कठिनता नहीं।</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="toy-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-matrix" width="215" height="122" viewBox="0 0 215 122" role="img" aria-labelledby="toy-figure-title toy-figure-desc">
+<title id="toy-figure-title">खिलौने का सार्वजनिक कोड G₀</title><desc id="toy-figure-desc">7 अवयवों वाले फ़ील्ड पर दो पंक्तियों और चार स्तंभों का मैट्रिक्स, लघुकृत पंक्ति-सोपान रूप में: पहली पंक्ति 1, 0, 2, 3 है और दूसरी 0, 1, 4, 5। पहले दो स्तंभ तत्समक मैट्रिक्स हैं।</desc>
+<path class="dg-matrix-bracket" d="M18 14H12V74H18M130 14H136V74H130"/>
+<text class="dg-mono dg-cell" x="29" y="34" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="59" y="34" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="89" y="34" text-anchor="middle">2</text>
+<text class="dg-mono dg-cell" x="119" y="34" text-anchor="middle">3</text>
+<text class="dg-mono dg-cell" x="29" y="64" text-anchor="middle">0</text>
+<text class="dg-mono dg-cell" x="59" y="64" text-anchor="middle">1</text>
+<text class="dg-mono dg-cell" x="89" y="64" text-anchor="middle">4</text>
+<text class="dg-mono dg-cell" x="119" y="64" text-anchor="middle">5</text>
+<path class="dg-brace" d="M17 82V88H131V82"/>
+<text class="dg-small" x="74" y="104" text-anchor="middle">लंबाई 4</text>
+<path class="dg-brace" d="M144 17H150V71H144"/>
+<text class="dg-small" x="156" y="48">विमा 2</text>
+</svg>
+            </div>
+            <figcaption>चित्र का सार्वजनिक कोड <span class="math">G<sub>0</sub></span>, प्रविष्टियाँ मॉड्यूलो 7।</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>चित्र 7 अवयवों वाले फ़ील्ड पर लंबाई 4 और विमा 2 के कोड इस्तेमाल करता है, जो लघुकृत पंक्ति-सोपान रूप के <span class="math">2 × 4</span> मैट्रिक्सों के रूप में लिखे हैं। कुल <span class="math">4! · 6<sup>4</sup> = 31{,}104</span> रूपांतरण हैं।</p>
+<p>सार्वजनिक कोड <span class="math">G<sub>0</sub></span> स्थिर है; 48 रूपांतरण उसे वहीं छोड़ते हैं (उनमें वे छह भी हैं जो हर स्थान को एक ही शून्येतर संख्या से गुणा करते हैं, जिससे कोड नहीं बदलता), इसलिए उसकी कक्षा में <span class="math">31{,}104 / 48 = 648</span> कोड हैं, और हर प्रतिबद्धता उनमें से एक है।</p>
+<p>इतना छोटा खिलौना कोई रहस्य नहीं रखता: सभी 31,104 रूपांतरण पल भर में आज़माए जा सकते हैं। वह प्रोटोकॉल दिखाता है, कठिनता नहीं।</p></div>
+          <details class="precise" id="toy-precise">
+            <summary>सटीक रूप में</summary>
+            <p>खिलौने का कोड (<code>js/lib/monomial.js</code>) साइट के यूनिट परीक्षणों से पूरी तरह परखा गया है: लंबाई 3 के कोडों पर हर गुप्त मान और हर यादृच्छिक मान के लिए पूर्णता, गुप्त मानों के एक नमूने पर एक ही प्रतिबद्धता के स्वीकृत उत्तरों की हर जोड़ी के लिए विशेष सुदृढ़ता, हर चुनौती के उत्तर का समूह पर एक समान होना, और ऊपर दिए कक्षा और स्थिरक के आकार। ये खिलौने के परीक्षण हैं, वे प्रमेय नहीं जो Assay हर समूह क्रिया के लिए सिद्ध करता है।</p>
+            <p class="provenance">स्रोत: <a href="https://doi.org/10.1145/116825.116852" rel="noopener noreferrer">Goldreich, Micali and Wigderson, 1991</a>, उस दौर के लिए जिसका खिलौना अनुसरण करता है</p>
+          </details>
+          <p class="provenance review">अभी समीक्षा नहीं हुई है।</p></div></div>
+          <div class="in-assay">
+            <h3>इसके बारे में Assay क्या सिद्ध करता या जाँचता है</h3>
+            <p class="provenance">इस अनुभाग के लिए अभी Assay का कोई परिणाम उद्धृत नहीं है।</p>
+          </div>
+        </article>
+        
+        <section aria-labelledby="limits"><h2 id="limits">यह पृष्ठ किन बातों का दावा नहीं करता</h2><div class="callout callout-warn"><p>यहाँ उद्धृत प्रमेय किसी भी समूह क्रिया पर इस दौर के बारे में हैं। कोई भी यह नहीं कहता कि किसी विशेष समूह क्रिया को उलटना कठिन है: माना जाता है कि बड़े यादृच्छिक कोडों के लिए मोनोमियल कोड तुल्यता कठिन है, और यह विश्वास एक मान्यता है, Assay का परिणाम नहीं। ग्राफ़ समाकृतिकता से कोड तुल्यता तक का जो न्यूनीकरण Assay सिद्ध करता है, वह सबसे कठिन स्थिति का कथन है और यादृच्छिक कुंजियों की कठिनता का साक्ष्य नहीं है।</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">यह पृष्ठ कहाँ से आया</h2>
+          <dl>
+            <dt>स्रोत</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://doi.org/10.1007/3-540-38424-3_7" rel="noopener noreferrer">One-Way Group Actions (CRYPTO ’90)</a>, 1990</li><li><a href="https://doi.org/10.1145/116825.116852" rel="noopener noreferrer">Proofs that Yield Nothing but Their Validity or All Languages in NP Have Zero-Knowledge Proof Systems (Journal of the ACM 38(3))</a>, 1991</li></ul></dd>
+            <dt>लेखक</dt><dd>Assay साइट के अनुरक्षक (पहला मसौदा, समीक्षा के लिए)</dd>
+            <dt>समीक्षा</dt><dd>3 में से 0 अनुभाग लिखे गए</dd>
+            <dt>सामग्री</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/group-actions.json" rel="noopener noreferrer"><code>content/concepts/group-actions.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>पोस्ट-क्वांटम क्रिप्टोग्राफ़ी और डिजिटल हस्ताक्षर योजनाएँ, सरल भाषा और चित्रों में, शुरुआती पाठकों और विशेषज्ञों दोनों के लिए। <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a> की सहायक साइट: Lean 4 में मशीन से जाँचे गए क्रिप्टोग्राफ़िक संदर्भ विनिर्देश। Assay के परिणाम उनकी घोषणा और Assay कमिट <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> के समय की स्थिति के साथ उद्धृत किए जाते हैं, और केवल प्रकाशित स्रोतों से।</p>
+      <p>दूसरी साइटों से कोई स्क्रिप्ट, फ़ॉन्ट या डेटा नहीं। <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">स्रोत कोड</a> GNU GPL v3 के अंतर्गत।</p>
+    </div>
+  </footer>
+</body>
+</html>

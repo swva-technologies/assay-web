@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>图解后量子密码学中的种子树（GGM 树） — Assay</title>
+  <meta name="description" content="种子树（又称 GGM 树）由一个秘密生成许多秘密。看图了解后量子签名方案如何用少数内部节点公开许多叶子。">
+  <link rel="canonical" href="https://assay-it.org/zh/concepts/seed-trees.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/seed-trees.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/seed-trees.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/seed-trees.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/seed-trees.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/seed-trees.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/seed-trees.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/seed-trees.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/seed-trees.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="Assay 图解">
+  <meta property="og:title" content="图解后量子密码学中的种子树（GGM 树） — Assay">
+  <meta property="og:description" content="种子树（又称 GGM 树）由一个秘密生成许多秘密。看图了解后量子签名方案如何用少数内部节点公开许多叶子。">
+  <meta property="og:url" content="https://assay-it.org/zh/concepts/seed-trees.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay 图解：逐个构件画出后量子签名方案，并说明每个构件有哪些内容经过机器检查。">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay 图解：首页" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay 图解：首页" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">从这里开始</span><span class="nav-short">入门</span></a></li>
+          <li><a href="../schemes/index.html">签名方案</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">概念</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">Assay 如何工作</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="深色主题"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="语言">
+    <div class="container">
+      <p class="translation-note">机器翻译，尚未经通晓该语言的人审校。如有疑问，请以原文为准： <a href="../../concepts/seed-trees.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">语言: </span>简体中文</summary>
+        <ul><li><a href="../../concepts/seed-trees.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/seed-trees.html" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">简体中文</a></li><li><a href="../../hi/concepts/seed-trees.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../../es/concepts/seed-trees.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/seed-trees.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../../fr/concepts/seed-trees.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/seed-trees.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><symbol id="i-tree" viewBox="0 0 24 24"><path d="M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M5 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M15 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M2.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M7.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M12.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M17.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M10.8 6.6L8.2 10.4M13.2 6.6l2.6 3.8M6.3 13.9L5 17.4M7.7 13.9L9 17.4M16.3 13.9L15 17.4M17.7 13.9l1.3 3.5"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">概念</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">种子树</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">后量子密码学中的一个概念</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-tree"/></svg></span> 种子树</h1>
+        <p class="lede">一个短小的秘密种子长成一棵树，树叶就是每一轮的种子。要揭示许多片叶子时，签名者改为只公布少数几个内部节点。</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="阅读层次">
+            <span class="reading-level-label">阅读方式</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">通俗</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">精确</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="本页内容"><ul><li><a href="#tree">1 一个种子，许多种子</a></li><li><a href="#cover">2 公开一些叶子，隐藏另一些</a></li><li><a href="#used-by">在各方案中</a></li><li><a href="#limits">局限</a></li><li><a href="#provenance">资料来源</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="tree" aria-labelledby="tree-title">
+          <h2 class="section-title" id="tree-title"><span class="step-n">1</span> 一个种子，许多种子</h2>
+          <p class="section-lead">一个根种子扩展成两个子种子，每个子种子再扩展成两个，直到叶子就是各轮的种子。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="tree-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-tree" width="280" height="240" viewBox="0 0 280 240" role="img" aria-labelledby="tree-figure-title tree-figure-desc">
+<title id="tree-figure-title">八轮的种子树</title><desc id="tree-figure-desc">一棵深度为 3 的二叉树。顶部的根种子扩展成两个子种子，其中每个再扩展成两个，编号为 0 到 7 的八片叶子就是各轮的种子。</desc>
+<path class="dg-tree-edge" d="M140 38L76 68"/>
+<path class="dg-tree-edge" d="M140 38L204 68"/>
+<path class="dg-tree-edge" d="M76 94L44 124"/>
+<path class="dg-tree-edge" d="M76 94L108 124"/>
+<path class="dg-tree-edge" d="M204 94L172 124"/>
+<path class="dg-tree-edge" d="M204 94L236 124"/>
+<path class="dg-tree-edge" d="M44 150L28 180"/>
+<path class="dg-tree-edge" d="M44 150L60 180"/>
+<path class="dg-tree-edge" d="M108 150L92 180"/>
+<path class="dg-tree-edge" d="M108 150L124 180"/>
+<path class="dg-tree-edge" d="M172 150L156 180"/>
+<path class="dg-tree-edge" d="M172 150L188 180"/>
+<path class="dg-tree-edge" d="M236 150L220 180"/>
+<path class="dg-tree-edge" d="M236 150L252 180"/>
+<g class="dg-node" data-node="1"><rect class="dg-box dg-secret dg-thick dg-fill-secret" x="128" y="12" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="2"><rect class="dg-box" x="64" y="68" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="3"><rect class="dg-box" x="192" y="68" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="4"><rect class="dg-box" x="32" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="5"><rect class="dg-box" x="96" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="6"><rect class="dg-box" x="160" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="7"><rect class="dg-box" x="224" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="8"><rect class="dg-box" x="16" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="9"><rect class="dg-box" x="48" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="10"><rect class="dg-box" x="80" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="11"><rect class="dg-box" x="112" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="12"><rect class="dg-box" x="144" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="13"><rect class="dg-box" x="176" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="14"><rect class="dg-box" x="208" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="15"><rect class="dg-box" x="240" y="180" width="24" height="26" rx="5"/>
+</g>
+<text class="dg-small" x="28" y="222" text-anchor="middle">0</text>
+<text class="dg-small" x="60" y="222" text-anchor="middle">1</text>
+<text class="dg-small" x="92" y="222" text-anchor="middle">2</text>
+<text class="dg-small" x="124" y="222" text-anchor="middle">3</text>
+<text class="dg-small" x="156" y="222" text-anchor="middle">4</text>
+<text class="dg-small" x="188" y="222" text-anchor="middle">5</text>
+<text class="dg-small" x="220" y="222" text-anchor="middle">6</text>
+<text class="dg-small" x="252" y="222" text-anchor="middle">7</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-secret"></span>秘密</li></ul>
+            <figcaption>持有一个节点的种子，就足以重新算出它下方的所有种子。</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>签名的每一轮都需要自己的随机值，它们全都来自短种子。</p>
+<p>签名者不是独立抽取每个种子，而是让它们生长出来：一个根种子扩展成两个子种子，每个子种子再扩展成两个，如此继续，直到叶子就是各轮的种子。</p>
+<p>持有某个节点种子的人可以重新算出它下方的一切；而如果扩展是一个好的伪随机生成器，就算不出它上方或旁边的任何东西。</p></div>
+          <details class="precise" id="tree-precise">
+            <summary>精确表述</summary>
+            <p>节点就是它从根出发的路径，即一串向左和向右的步子。设扩展 <span class="math">expand(s, b)</span> 给出一个种子的左子种子（<span class="math">b = 0</span>）和右子种子（<span class="math">b = 1</span>），则路径 <span class="math">b<sub>1</sub> b<sub>2</sub> … b<sub>ℓ</sub></span> 处的种子是 <span class="math">expand(…expand(expand(root, b<sub>1</sub>), b<sub>2</sub>)…, b<sub>ℓ</sub>)</span>。由于这是路径的函数，节点 <span class="math">v</span> 下方沿 <span class="math">q</span> 的种子就是 <span class="math">v</span> 的种子沿 <span class="math">q</span> 的扩展：持有 <span class="math">v</span> 的种子，就足以重新算出 <span class="math">v</span> 下方的每一片叶子。</p>
+            <p class="provenance">来源：<a href="https://doi.org/10.1145/6490.6503" rel="noopener noreferrer">Goldreich, Goldwasser and Micali, 1986</a>，关于该构造</p>
+          </details>
+          <p class="provenance review">尚未审校。</p></div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <ul class="claims"><li data-claim="assay:seed-tree"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/SeedTree.lean#L106" rel="noopener noreferrer">Assay.SeedTree.seedAt_eq_descend_of_cover</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/SeedTree.lean#L167" rel="noopener noreferrer">Assay.SeedTree.exists_inCover_prefix</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/SeedTree.lean#L152" rel="noopener noreferrer">Assay.SeedTree.mem_of_inCover_prefix</a></span> <span class="decl-module">(<code>Assay/SeedTree.lean</code>)</span><br>对任何无前缀的叶子集合（完整的或截断的树），由公布的覆盖集重建，可以恢复每片公开叶子的种子，而不会恢复其他任何叶子的种子。</div></li></ul>
+          </div>
+        </article>
+        <article class="block concept-section" id="cover" aria-labelledby="cover-title">
+          <h2 class="section-title" id="cover-title"><span class="step-n">2</span> 公开一些叶子，隐藏另一些</h2>
+          <p class="section-lead">签名者公布那些下方叶子全部要公开的最高节点，验证者重新算出它们下方的一切。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="cover-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-tree" width="280" height="240" viewBox="0 0 280 240" role="img" aria-labelledby="cover-figure-title cover-figure-desc">
+<title id="cover-figure-title">用四个种子公布八片叶子中的六片</title><desc id="cover-figure-desc">一棵深度为 3 的二叉树，有八片叶子，编号为 0 到 7。叶子 1 和 6 属于被打开的轮，保持隐藏。签名者公布四个节点：叶子 0、叶子 2 和 3 的父节点、叶子 4 和 5 的父节点，以及叶子 7。由它们可以重新算出六片公开的叶子，而且没有任何公布的节点位于叶子 1 或叶子 6 的上方。</desc>
+<path class="dg-tree-edge" d="M140 38L76 68"/>
+<path class="dg-tree-edge" d="M140 38L204 68"/>
+<path class="dg-tree-edge" d="M76 94L44 124"/>
+<path class="dg-tree-edge" d="M76 94L108 124"/>
+<path class="dg-tree-edge" d="M204 94L172 124"/>
+<path class="dg-tree-edge" d="M204 94L236 124"/>
+<path class="dg-tree-edge" d="M44 150L28 180"/>
+<path class="dg-tree-edge" d="M44 150L60 180"/>
+<path class="dg-tree-edge" d="M108 150L92 180"/>
+<path class="dg-tree-edge" d="M108 150L124 180"/>
+<path class="dg-tree-edge" d="M172 150L156 180"/>
+<path class="dg-tree-edge" d="M172 150L188 180"/>
+<path class="dg-tree-edge" d="M236 150L220 180"/>
+<path class="dg-tree-edge" d="M236 150L252 180"/>
+<g class="dg-node" data-node="1"><rect class="dg-box" x="128" y="12" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="2"><rect class="dg-box" x="64" y="68" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="3"><rect class="dg-box" x="192" y="68" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="4"><rect class="dg-box" x="32" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="5"><rect class="dg-box dg-public dg-thick dg-fill-public" x="96" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="6"><rect class="dg-box dg-public dg-thick dg-fill-public" x="160" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="7"><rect class="dg-box" x="224" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="8"><rect class="dg-box dg-public dg-thick dg-fill-public" x="16" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="9"><rect class="dg-box dg-secret dg-thick dg-fill-secret" x="48" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="10"><rect class="dg-box" x="80" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="11"><rect class="dg-box" x="112" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="12"><rect class="dg-box" x="144" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="13"><rect class="dg-box" x="176" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="14"><rect class="dg-box dg-secret dg-thick dg-fill-secret" x="208" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="15"><rect class="dg-box dg-public dg-thick dg-fill-public" x="240" y="180" width="24" height="26" rx="5"/>
+</g>
+<text class="dg-small" x="28" y="222" text-anchor="middle">0</text>
+<text class="dg-small" x="60" y="222" text-anchor="middle">1</text>
+<text class="dg-small" x="92" y="222" text-anchor="middle">2</text>
+<text class="dg-small" x="124" y="222" text-anchor="middle">3</text>
+<text class="dg-small" x="156" y="222" text-anchor="middle">4</text>
+<text class="dg-small" x="188" y="222" text-anchor="middle">5</text>
+<text class="dg-small" x="220" y="222" text-anchor="middle">6</text>
+<text class="dg-small" x="252" y="222" text-anchor="middle">7</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-secret"></span>秘密</li><li><span class="swatch swatch-public"></span>公开</li></ul>
+            <figcaption>公布的四个种子代表六片公开的叶子。叶子 1 和 6 保持隐藏。在下面的图中可以自己选择叶子。</figcaption>
+          </figure><figure class="interactive" data-figure="seed-tree">
+            <p class="readout">交互图：GGM 种子树：签名者公布哪些种子。它需要 JavaScript；下面的文字说明的是同样的内容。</p>
+          </figure></div><div class="block-text"><div class="plain"><p>挑战之后，没有打开的轮必须给出自己的种子，而打开的轮必须隐藏自己的种子。签名者公布那些下方叶子全部要公开的最高节点；验证者重新算出它们下方的一切。公布的节点从不位于隐藏叶子的上方，因此隐藏的种子始终隐藏。</p>
+<p>在图中试一试：抽取一个挑战，或选择某些轮来切换它们，看看签名者必须公布哪些节点。共 16 轮、打开 5 轮时，签名者至多公布 8 个种子，平均 6.6 个，以代替 11 个。</p>
+<p>当轮数不是二的幂时，树是截断的：叶子位于不同的深度。图中画出了一种做法：轮数中的每个二的幂各对应一棵完整子树，都挂在一条主干上。各方案规定自己的布局。</p></div>
+          <details class="precise" id="cover-precise">
+            <summary>精确表述</summary>
+            <p>叶子可以是任意一个无前缀的路径集合 <span class="math">L</span>：没有叶子位于另一片叶子之下。对于要公开的叶子集合 <span class="math">P ⊆ L</span>，如果节点 <span class="math">v</span> 下方的每片叶子都在 <span class="math">P</span> 中，就称 <span class="math">v</span> 是<em>满</em>的。签名者公布覆盖集：树中所有自身是满的而父节点不满的节点（如果根是满的，则为根）。</p>
+<ul><li><em>每片公开的叶子都能恢复</em>：在无前缀的叶子集合中，<span class="math">P</span> 的每片叶子都位于某个公布节点之下（即它最短的满前缀）。</li><li><em>只有公开的叶子才能恢复</em>：公布节点下方的每片叶子都在 <span class="math">P</span> 中。</li><li><em>种子是正确的</em>：把公布节点的种子沿着某片叶子路径的剩余部分重新扩展，就得到该叶子的种子。</li></ul>
+<p>这些性质对完整的树和截断的树都成立，因为只用到了无前缀这一点。</p>
+            <p class="provenance">来源：<a href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/SeedTree.lean" rel="noopener noreferrer">Assay, SeedTree.lean</a>，关于覆盖集及其性质</p>
+          </details>
+          <p class="provenance review">尚未审校。</p></div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <ul class="claims"><li data-claim="assay:seed-tree"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/SeedTree.lean#L106" rel="noopener noreferrer">Assay.SeedTree.seedAt_eq_descend_of_cover</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/SeedTree.lean#L167" rel="noopener noreferrer">Assay.SeedTree.exists_inCover_prefix</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/SeedTree.lean#L152" rel="noopener noreferrer">Assay.SeedTree.mem_of_inCover_prefix</a></span> <span class="decl-module">(<code>Assay/SeedTree.lean</code>)</span><br>对任何无前缀的叶子集合（完整的或截断的树），由公布的覆盖集重建，可以恢复每片公开叶子的种子，而不会恢复其他任何叶子的种子。</div></li></ul>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">哪些方案用到它</h2>
+          <ul>
+            <li><a href="../../schemes/sdith.html#bavc" hreflang="en">SDitH：种子树承诺</a></li>
+            <li><a href="../../schemes/faest.html#bavc" hreflang="en">FAEST：种子树承诺</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">本页不作哪些断言</h2><div class="callout callout-warn"><p>Assay 在这里证明的是：覆盖集恰好恢复出公开的叶子，并且种子正确；它只用到扩展是一个函数。公布的种子不透露隐藏叶子的任何信息，这是扩展作为伪随机生成器的性质，这些结果并没有证明它。图中截断的布局只是示意，并不是任何方案的布局。</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">本页的来源</h2>
+          <dl>
+            <dt>资料来源</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://doi.org/10.1145/6490.6503" rel="noopener noreferrer">How to Construct Random Functions (Journal of the ACM 33(4))</a>, 1986</li><li><a href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/SeedTree.lean" rel="noopener noreferrer">Assay, Assay/SeedTree.lean</a>, 2026-12-16</li></ul></dd>
+            <dt>撰写</dt><dd>Assay 网站维护者（初稿，待审校）</dd>
+            <dt>审校</dt><dd>已撰写的 2 节中有 0 节</dd>
+            <dt>内容文件</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/seed-trees.json" rel="noopener noreferrer"><code>content/concepts/seed-trees.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>用通俗的语言和图画讲解后量子密码学与数字签名方案，适合初学者和专家。 本站是 <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a> 的配套网站；Assay 是用 Lean 4 编写、经机器检查的密码学参考规范。所引用的 Assay 结果均注明其声明，以及在 Assay 提交 <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> 时的状态，且只来自已公开的来源。</p>
+      <p>不使用其他网站的脚本、字体或数据。 <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">源代码</a>以 GNU GPL v3 许可发布。</p>
+    </div>
+  </footer>
+</body>
+</html>

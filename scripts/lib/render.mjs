@@ -8,7 +8,7 @@ import { renderFigure, legendHtml } from './figure.mjs';
 import { ICONS, iconSymbol } from './figures/icons.mjs';
 import { MARKERS } from './figures/common.mjs';
 import { STATUSES, CONTENT_STATUSES, INTERACTIVE } from './schema.mjs';
-import { t, plural, currentLanguage, languagesOf, languageLinks } from './i18n.mjs';
+import { t, plural, translateContent, currentLanguage, languagesOf, languageLinks } from './i18n.mjs';
 
 export const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests";
 
@@ -182,30 +182,30 @@ export function statusChip(status) {
 }
 
 /** Text from Assay's API table: escaped, with its code spans as code. */
-const tableText = (t) => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>');
+const tableText = (text) => esc(t(text)).replace(/`([^`]+)`/g, '<code>$1</code>');
 
 /** What Assay's own table says, when it says more than the chip: its
     qualifier ("Proved (worst case)"), or that a cited name is a definition. */
 function surfaceNote(claim) {
   const entries = Object.entries(claim.surface ?? {}).filter(([d, text]) => text !== STATUSES[claim.status] && !(claim.definitions ?? []).includes(d));
   if (!entries.length) return '';
-  const texts = [...new Set(entries.map(([, t]) => t))];
+  const texts = [...new Set(entries.map(([, text]) => text))];
   const short = (d) => d.split('.').pop();
   const body = texts.length === 1 && entries.length === Object.keys(claim.surface).length - (claim.definitions ?? []).length
     ? tableText(texts[0])
-    : texts.map((t) => `${tableText(t)} (${entries.filter(([, x]) => x === t).map(([d]) => `<code>${esc(short(d))}</code>`).join(', ')})`).join('; ');
-  return `<br><span class="table-status">Assay’s table: ${body}</span>`;
+    : texts.map((text) => `${tableText(text)} (${entries.filter(([, x]) => x === text).map(([d]) => `<code>${esc(short(d))}</code>`).join(', ')})`).join('; ');
+  return `<br><span class="table-status">${t('Assay’s table: {text}', { text: body })}</span>`;
 }
 
 /** One claim as a list item. `source` is { repository, commit }. */
 export function claimItem(key, claim, source) {
   const decls = claim.declarations.map((d) => {
     const line = claim.lines?.[d];
-    const kind = (claim.definitions ?? []).includes(d) ? ' <span class="decl-kind">(definition)</span>'
-      : (claim.supporting ?? []).includes(d) ? ' <span class="decl-kind">(supporting)</span>' : '';
+    const kind = (claim.definitions ?? []).includes(d) ? ` <span class="decl-kind">${t('(definition)')}</span>`
+      : (claim.supporting ?? []).includes(d) ? ` <span class="decl-kind">${t('(supporting)')}</span>` : '';
     return `<a class="decl" href="${esc(githubBlob(source.repository, source.commit, claim.module, line))}" rel="noopener noreferrer">${esc(d)}</a>${kind}`;
   }).join(', ');
-  return `<li data-claim="${esc(key)}">${statusChip(claim.status)}<div><span class="decl-list">${decls}</span> <span class="decl-module">(${source.label ? `${esc(source.label)}, ` : ''}<code>${esc(claim.module)}</code>)</span><br>${inline(claim.statement)}${surfaceNote(claim)}</div></li>`;
+  return `<li data-claim="${esc(key)}">${statusChip(claim.status)}<div><span class="decl-list">${decls}</span> <span class="decl-module">(${source.label ? `${esc(source.label)}, ` : ''}<code>${esc(claim.module)}</code>)</span><br>${inline(t(claim.statement))}${surfaceNote(claim)}</div></li>`;
 }
 
 /** Fill every <li data-claim="id"></li> of a hand-written page from the library. */
@@ -235,7 +235,7 @@ ${renderFigure(spec, id)}
 
 export function interactiveHtml(name) {
   return `<figure class="interactive" data-figure="${esc(name)}">
-            <p class="readout">Interactive figure: ${esc(INTERACTIVE[name])}. It needs JavaScript; the text below explains the same thing.</p>
+            <p class="readout">${t('Interactive figure: {what}. It needs JavaScript; the text below explains the same thing.', { what: esc(t(INTERACTIVE[name])) })}</p>
           </figure>`;
 }
 
@@ -244,8 +244,8 @@ export const commitLink = (commit) => `<a href="https://github.com/swva-technolo
 /** Who reviewed a written block, and the text they read; or that nobody has. */
 export function reviewLine(r) {
   return r
-    ? `<p class="provenance review">Reviewed by ${esc(r.by)} on ${esc(r.date)}, as of ${commitLink(r.commit)}.</p>`
-    : '<p class="provenance review">Not yet reviewed.</p>';
+    ? `<p class="provenance review">${t('Reviewed by {who} on {date}, as of {commit}.', { who: esc(r.by), date: esc(r.date), commit: commitLink(r.commit) })}</p>`
+    : `<p class="provenance review">${t('Not yet reviewed.')}</p>`;
 }
 
 export function errataHtml(m) {
@@ -434,7 +434,7 @@ function sourceLine(c, specRef) {
     const r = c.references[key];
     return `[${r.label.replace(/[\\`*$[\]]/g, '\\$&')}](${r.url})`;
   });
-  return `<p class="provenance">Source: ${inline(linked)}</p>`;
+  return `<p class="provenance">${t('Source: {what}', { what: inline(linked) })}</p>`;
 }
 
 /** The scheme blocks that build on a concept: [{ m, b }]. */
@@ -450,7 +450,7 @@ function conceptSection(c, s, index, library) {
   const claims = (s.claims ?? []).map((id) => claimItem(`assay:${id}`, library.claims[id], library.assay));
   const precise = s.precise
     ? `<details class="precise" id="${s.id}-precise">
-            <summary>Precisely</summary>
+            <summary>${t('Precisely')}</summary>
             ${blocks(s.precise)}
             ${s.specRef ? sourceLine(c, s.specRef) : ''}
           </details>`
@@ -460,56 +460,58 @@ function conceptSection(c, s, index, library) {
           ${precise}
           ${s.status === 'written' ? reviewLine(s.reviewed ?? c.provenance.reviewed) : ''}</div>`;
   return `<article class="block concept-section${s.status === 'outline' ? ' stub' : ''}" id="${s.id}" aria-labelledby="${s.id}-title">
-          <h2 class="section-title" id="${s.id}-title"><span class="step-n">${index + 1}</span> ${inline(s.title)}${s.status === 'outline' ? ' <span class="status status-planned">Outline</span>' : ''}</h2>
+          <h2 class="section-title" id="${s.id}-title"><span class="step-n">${index + 1}</span> ${inline(s.title)}${s.status === 'outline' ? ` <span class="status status-planned">${t('Outline')}</span>` : ''}</h2>
           ${s.lead ? `<p class="section-lead">${inline(s.lead)}</p>` : ''}
           ${picture ? `<div class="block-how"><div class="block-picture">${picture}</div>${text}</div>` : text}
           <div class="in-assay">
-            <h3>What Assay proves or checks about it</h3>
-            ${claims.length ? `<ul class="claims">${claims.join('')}</ul>` : '<p class="provenance">No Assay result is cited for this section yet.</p>'}
+            <h3>${t('What Assay proves or checks about it')}</h3>
+            ${claims.length ? `<ul class="claims">${claims.join('')}</ul>` : `<p class="provenance">${t('No Assay result is cited for this section yet.')}</p>`}
           </div>
         </article>`;
 }
 
-export function conceptPage(c, library, manifests) {
+export function conceptPage(concept, library, manifests) {
+  // References keep their own titles, and names of people stay as written.
+  const c = { ...concept, ...translateContent({ title: concept.title, summary: concept.summary, intro: concept.intro, sections: concept.sections, limits: concept.limits }) };
   const users = conceptUsers(c, manifests);
   const toc = [
     ...c.sections.map((s, i) => [s.id, `${i + 1} ${s.title}`]),
-    ...(users.length ? [['used-by', 'In the schemes']] : []),
-    ...(c.limits ? [['limits', 'Limits']] : []),
-    ['provenance', 'Sources'],
+    ...(users.length ? [['used-by', t('In the schemes')]] : []),
+    ...(c.limits ? [['limits', t('Limits')]] : []),
+    ['provenance', t('Sources')],
   ];
   const written = c.sections.filter((s) => s.status === 'written');
   const reviewed = c.provenance.reviewed
-    ? `<dd>The whole page: ${esc(c.provenance.reviewed.by)}, ${esc(c.provenance.reviewed.date)}, as of ${commitLink(c.provenance.reviewed.commit)}</dd>`
-    : `<dd>${written.length ? `${written.filter((s) => s.reviewed).length} of ${written.length} written sections` : 'Not yet reviewed'}</dd>`;
+    ? `<dd>${t('The whole page: {who}, {date}, as of {commit}', { who: esc(c.provenance.reviewed.by), date: esc(c.provenance.reviewed.date), commit: commitLink(c.provenance.reviewed.commit) })}</dd>`
+    : `<dd>${written.length ? t('{n} of {m} written sections', { n: written.filter((s) => s.reviewed).length, m: written.length }) : t('Not yet reviewed')}</dd>`;
   // One <dd> for all of them: the list is a two-column grid, one term to a row.
-  const refs = `<dd><ul class="plain-list">${Object.values(c.references).map((r) => `<li><a href="${esc(r.url)}" rel="noopener noreferrer">${esc(r.title)}</a>${r.version ? `, version ${esc(r.version)}` : ''}, ${esc(r.date)}</li>`).join('')}</ul></dd>`;
+  const refs = `<dd><ul class="plain-list"${currentLanguage().dir ? ' lang="en" dir="ltr"' : ''}>${Object.values(c.references).map((r) => `<li><a href="${esc(r.url)}" rel="noopener noreferrer">${esc(r.title)}</a>${r.version ? t(', version {v}', { v: esc(r.version) }) : ''}, ${esc(r.date)}</li>`).join('')}</ul></dd>`;
   return `    <div class="container">
-      ${breadcrumb(t('Concepts'), inline(t(c.title)))}
+      ${breadcrumb(t('Concepts'), inline(c.title))}
       <header class="page-head">
-        <p class="eyebrow">A concept in post-quantum cryptography</p>
+        <p class="eyebrow">${t('A concept in post-quantum cryptography')}</p>
         <h1>${c.icon ? `<span class="title-icon">${iconHtml(c.icon, 32)}</span> ` : ''}${inline(c.title)}</h1>
         <p class="lede">${inline(c.summary)}</p>
         ${c.sections.some((x) => x.precise) ? readingLevelHtml() : ''}
       </header>
-      <nav class="page-jump" id="page-jump" aria-label="On this page"><ul>${toc.map(([id, label]) => `<li><a href="#${id}">${inline(label)}</a></li>`).join('')}</ul></nav>
+      <nav class="page-jump" id="page-jump" aria-label="${esc(t('On this page'))}"><ul>${toc.map(([id, label]) => `<li><a href="#${id}">${inline(label)}</a></li>`).join('')}</ul></nav>
       <div class="concept-body">
         ${c.intro ? blocks(c.intro) : ''}
         ${c.sections.map((s, i) => conceptSection(c, s, i, library)).join('\n        ')}
         ${users.length ? `<section aria-labelledby="used-by">
-          <h2 id="used-by">Where the schemes use it</h2>
+          <h2 id="used-by">${t('Where the schemes use it')}</h2>
           <ul>
-${users.map(({ m, b }) => `            <li><a href="../schemes/${esc(m.id)}.html#${esc(b.id)}">${esc(m.name)}: ${inline(b.title)}</a></li>`).join('\n')}
+${users.map(({ m, b }) => `            <li><a href="../schemes/${esc(m.id)}.html#${esc(b.id)}">${t('{scheme}: {block}', { scheme: esc(m.name), block: inline(t(b.title)) })}</a></li>`).join('\n')}
           </ul>
         </section>` : ''}
-        ${c.limits ? `<section aria-labelledby="limits"><h2 id="limits">What this page does not claim</h2><div class="callout callout-warn">${blocks(c.limits)}</div></section>` : ''}
+        ${c.limits ? `<section aria-labelledby="limits"><h2 id="limits">${t('What this page does not claim')}</h2><div class="callout callout-warn">${blocks(c.limits)}</div></section>` : ''}
         <section aria-labelledby="provenance" class="provenance">
-          <h2 id="provenance">Where this page comes from</h2>
+          <h2 id="provenance">${t('Where this page comes from')}</h2>
           <dl>
-            <dt>Sources</dt>${refs}
-            <dt>Written by</dt><dd>${esc(c.provenance.author)}</dd>
-            <dt>Reviewed</dt>${reviewed}
-            <dt>Content</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/${esc(c.id)}.json" rel="noopener noreferrer"><code>content/concepts/${esc(c.id)}.json</code></a></dd>
+            <dt>${t('Sources')}</dt>${refs}
+            <dt>${t('Written by')}</dt><dd>${esc(t(c.provenance.author))}</dd>
+            <dt>${t('Reviewed')}</dt>${reviewed}
+            <dt>${t('Content')}</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/${esc(c.id)}.json" rel="noopener noreferrer"><code>content/concepts/${esc(c.id)}.json</code></a></dd>
           </dl>
         </section>
       </div>

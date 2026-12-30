@@ -4,6 +4,7 @@
    <figure data-figure="identification-round">. */
 
 import { h } from '../lib/svg.js?v=207e5c0fa6bc';
+import { say } from '../lib/say.js?v=8de074735063';
 import { G0, act, randomMap, sameMatrix, honestProver, cheatingProver, verify } from '../lib/monomial.js?v=4fce2f9e53a2';
 import { cryptoRandomInt } from '../lib/seed-tree.js?v=2a8d219845f3';
 
@@ -17,8 +18,8 @@ function matrixTable(m, label) {
 function mapTable(q, label) {
   return h('table', { class: 'matrix map', 'aria-label': label }, [
     h('tbody', {}, [
-      h('tr', {}, [h('th', { scope: 'row' }, ['goes to']), ...q.perm.map((p) => h('td', {}, [String(p + 1)]))]),
-      h('tr', {}, [h('th', { scope: 'row' }, ['times']), ...q.scale.map((s) => h('td', {}, [String(s)]))]),
+      h('tr', {}, [h('th', { scope: 'row' }, [say('goes to')]), ...q.perm.map((p) => h('td', {}, [String(p + 1)]))]),
+      h('tr', {}, [h('th', { scope: 'row' }, [say('times')]), ...q.scale.map((s) => h('td', {}, [String(s)]))]),
     ]),
   ]);
 }
@@ -38,15 +39,15 @@ export function mount(figure) {
   let key = newKey();
 
   const proverSelect = h('select', { id: 'round-prover' }, [
-    h('option', { value: 'honest', selected: true }, ['Honest: knows the secret']),
-    h('option', { value: 'cheat-0' }, ['Cheating: bets on challenge 0']),
-    h('option', { value: 'cheat-1' }, ['Cheating: bets on challenge 1']),
+    h('option', { value: 'honest', selected: true }, [say('Honest: knows the secret')]),
+    h('option', { value: 'cheat-0' }, [say('Cheating: bets on challenge {c}', { c: 0 })]),
+    h('option', { value: 'cheat-1' }, [say('Cheating: bets on challenge {c}', { c: 1 })]),
   ]);
-  const runButton = h('button', { type: 'button', class: 'btn btn-primary' }, ['Run one round']);
-  const manyButton = h('button', { type: 'button', class: 'btn' }, ['Run 1,000 rounds']);
-  const keyButton = h('button', { type: 'button', class: 'btn' }, ['New key']);
+  const runButton = h('button', { type: 'button', class: 'btn btn-primary' }, [say('Run one round')]);
+  const manyButton = h('button', { type: 'button', class: 'btn' }, [say('Run 1,000 rounds')]);
+  const keyButton = h('button', { type: 'button', class: 'btn' }, [say('New key')]);
   const controls = h('div', { class: 'controls' }, [
-    h('label', { for: 'round-prover' }, ['Prover ', proverSelect]),
+    h('label', { for: 'round-prover' }, [`${say('Prover')} `, proverSelect]),
     runButton, manyButton, keyButton,
   ]);
   const keys = h('div', { class: 'round-row' });
@@ -56,9 +57,9 @@ export function mount(figure) {
 
   const showKeys = () => {
     keys.replaceChildren(
-      labelled('Public code G₀', matrixTable(G0, 'Public code G zero')),
-      labelled('Public code G₁ = RREF(G₀ Q)', matrixTable(key.g1, 'Public code G one')),
-      h('details', { class: 'labelled' }, [h('summary', {}, ['The secret Q']), mapTable(key.secret, 'The secret map Q')]),
+      labelled(say('Public code {code}', { code: 'G₀' }), matrixTable(G0, say('Public code {code}', { code: 'G₀' }))),
+      labelled(say('Public code {code}', { code: 'G₁ = RREF(G₀ Q)' }), matrixTable(key.g1, say('Public code {code}', { code: 'G₁' }))),
+      h('details', { class: 'labelled' }, [h('summary', {}, [say('The secret Q')]), mapTable(key.secret, say('The secret map Q'))]),
     );
   };
 
@@ -74,13 +75,14 @@ export function mount(figure) {
     const ok = verify(key.g1, p.commitment, c, r);
     const honest = proverSelect.value === 'honest';
     steps.replaceChildren(
-      h('li', {}, [labelled('Commit: the prover sends A', matrixTable(p.commitment, 'Commitment A'),
-        h('p', { class: 'readout' }, [honest ? 'A = RREF(G₀ Q̃) for a fresh random map Q̃.' : `A = RREF(G${proverSelect.value.slice(-1) === '0' ? '₀' : '₁'} Q̃): ready to answer only challenge ${proverSelect.value.slice(-1)}.`]))]),
-      h('li', {}, [labelled('Challenge: the verifier flips a coin', h('p', { class: 'coin' }, [`c = ${c}`]))]),
-      h('li', {}, [labelled(`Respond: the prover sends a map r${honest ? (c === 0 ? ' = Q̃' : ' = Q⁻¹ Q̃') : ''}`, mapTable(r, 'Response r'))]),
-      h('li', {}, [labelled('Verify: is RREF(G_c r) equal to A?', h('p', { class: ok ? 'verdict is-ok' : 'verdict is-bad' }, [ok ? 'Accepted' : 'Rejected']))]),
+      h('li', {}, [labelled(say('Commit: the prover sends A'), matrixTable(p.commitment, say('Commitment A')),
+        h('p', { class: 'readout' }, [honest ? say('A = RREF(G₀ Q̃) for a fresh random map Q̃.')
+          : say('{equation}: ready to answer only challenge {c}.', { equation: `A = RREF(${proverSelect.value.slice(-1) === '0' ? 'G₀' : 'G₁'} Q̃)`, c: proverSelect.value.slice(-1) })]))]),
+      h('li', {}, [labelled(say('Challenge: the verifier flips a coin'), h('p', { class: 'coin' }, [`c = ${c}`]))]),
+      h('li', {}, [labelled(say('Respond: the prover sends a map {r}', { r: honest ? (c === 0 ? 'r = Q̃' : 'r = Q⁻¹ Q̃') : 'r' }), mapTable(r, say('Response r')))]),
+      h('li', {}, [labelled(say('Verify: is RREF(G_c r) equal to A?'), h('p', { class: ok ? 'verdict is-ok' : 'verdict is-bad' }, [ok ? say('Accepted') : say('Rejected')]))]),
     );
-    readout.replaceChildren(ok ? 'The verifier accepts.' : 'The verifier rejects: this prover could not answer the challenge it got.');
+    readout.replaceChildren(ok ? say('The verifier accepts.') : say('The verifier rejects: this prover could not answer the challenge it got.'));
   };
 
   const runMany = () => {
@@ -90,8 +92,8 @@ export function mount(figure) {
       const c = cryptoRandomInt(2);
       if (verify(key.g1, p.commitment, c, p.respond(c))) accepted += 1;
     }
-    readout.replaceChildren(h('strong', {}, [`${accepted} of 1,000 rounds accepted. `]),
-      proverSelect.value === 'honest' ? 'An honest prover passes every round.' : 'A prover without the secret passes about half: only the rounds whose challenge matches its bet. After t rounds its chance is 2^−t.');
+    readout.replaceChildren(h('strong', {}, [say('{n} of 1,000 rounds accepted.', { n: accepted })]), ' ',
+      proverSelect.value === 'honest' ? say('An honest prover passes every round.') : say('A prover without the secret passes about half: only the rounds whose challenge matches its bet. After t rounds its chance is 2^−t.'));
   };
 
   runButton.addEventListener('click', runOne);

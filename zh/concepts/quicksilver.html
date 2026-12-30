@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>后量子密码学中的 QuickSilver 证明 — Assay</title>
+  <meta name="description" content="QuickSilver 检查验证者看不到的值是否满足多项式约束。看图了解后量子签名方案如何以它为基础。">
+  <link rel="canonical" href="https://assay-it.org/zh/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/quicksilver.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="Assay 图解">
+  <meta property="og:title" content="后量子密码学中的 QuickSilver 证明 — Assay">
+  <meta property="og:description" content="QuickSilver 检查验证者看不到的值是否满足多项式约束。看图了解后量子签名方案如何以它为基础。">
+  <meta property="og:url" content="https://assay-it.org/zh/concepts/quicksilver.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay 图解：逐个构件画出后量子签名方案，并说明每个构件有哪些内容经过机器检查。">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay 图解：首页" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay 图解：首页" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">从这里开始</span><span class="nav-short">入门</span></a></li>
+          <li><a href="../schemes/index.html">签名方案</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">概念</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">Assay 如何工作</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="深色主题"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="语言">
+    <div class="container">
+      <p class="translation-note">机器翻译，尚未经通晓该语言的人审校。如有疑问，请以原文为准： <a href="../../concepts/quicksilver.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">语言: </span>简体中文</summary>
+        <ul><li><a href="../../concepts/quicksilver.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/quicksilver.html" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">简体中文</a></li><li><a href="../../hi/concepts/quicksilver.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../../es/concepts/quicksilver.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/quicksilver.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../../fr/concepts/quicksilver.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/quicksilver.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-cross" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M8.5 8.5l7 7M15.5 8.5l-7 7"/></symbol><symbol id="i-curve" viewBox="0 0 24 24"><path d="M4 4v16h16M5.5 16C9 4 12 20 15 12s3.5-6 4.5-6"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">概念</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">QuickSilver</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">后量子密码学中的一个概念</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-curve"/></svg></span> QuickSilver</h1>
+        <p class="lede">验证者在看不见的值上检查一个多项式约束。真的约束总能通过；假的约束最多只对与其次数一样多的密钥通过。</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="阅读层次">
+            <span class="reading-level-label">阅读方式</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">通俗</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">精确</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="本页内容"><ul><li><a href="#check">1 检查看不到的乘积</a></li><li><a href="#soundness">2 为什么虚假的约束会被发现</a></li><li><a href="#used-by">在各方案中</a></li><li><a href="#limits">局限</a></li><li><a href="#provenance">资料来源</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="check" aria-labelledby="check-title">
+          <h2 class="section-title" id="check-title"><span class="step-n">1</span> 检查看不到的乘积</h2>
+          <p class="section-lead">验证者由自己的密钥算出一个值，并检查它是否等于证明者的两个系数在 <span class="math">Δ</span> 处的取值。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="check-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="314" viewBox="0 0 280 314" role="img" aria-labelledby="check-figure-title check-figure-desc">
+<title id="check-figure-title">检查一次乘法</title><desc id="check-figure-desc">证明者持有自己的值和标签，验证者持有自己的密钥和 Δ。证明者算出两个系数 A₀ 和 A₁ 并发送。验证者由自己的密钥算出 Q₁Q₂ − Q₃Δ，并检查它是否等于 A₀ + A₁Δ。协议给系数加上的掩码没有画出。</desc>
+<rect class="dg-lane" x="10" y="8" width="128" height="298" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">证明者</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="298" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">验证者</text>
+<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="60"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="54" y="44" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="70" text-anchor="middle">w</text>
+<text class="dg-item" x="74" y="99" text-anchor="middle">值和标签</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="44" width="132" height="60"/>
+<rect class="dg-tile" x="186" y="44" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-key" x="194" y="52" width="24" height="24"/>
+<text class="dg-item" x="206" y="99" text-anchor="middle">密钥和 Δ</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 106V120" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="124" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="74" y="143" text-anchor="middle">计算 A₀、A₁</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 156V170" marker-end="url(#dg-head-s)"/>
+<text class="dg-item" x="140" y="186" text-anchor="middle">A₀, A₁</text>
+<path class="dg-arrow" d="M54 197H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 206V220" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="144" y="224" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="206" y="243" text-anchor="middle">Q₁Q₂ − Q₃Δ</text>
+</g>
+<path class="dg-arrow dg-flow" d="M206 256V270" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="144" y="274" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="206" y="293" text-anchor="middle">= A₀ + A₁Δ ?</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="本图的颜色"><li><span class="swatch swatch-secret"></span>秘密</li><li><span class="swatch swatch-public"></span>公开</li><li><span class="swatch swatch-proof"></span>检查</li></ul>
+            <figcaption>一次乘法，未画出正文所述的掩码。</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>取一次乘法：证明者声称 <span class="math">w<sub>1</sub> · w<sub>2</sub> = w<sub>3</sub></span>。验证者由自己的密钥算出 <span class="math">Q<sub>1</sub> Q<sub>2</sub> − Q<sub>3</sub> Δ</span>。代入 <span class="math">Q<sub>i</sub> = V<sub>i</sub> + w<sub>i</sub> Δ</span>，这就是关于 <span class="math">Δ</span> 的多项式：<span class="math">V<sub>1</sub> V<sub>2</sub> + (V<sub>1</sub> w<sub>2</sub> + V<sub>2</sub> w<sub>1</sub> − V<sub>3</sub>) Δ + (w<sub>1</sub> w<sub>2</sub> − w<sub>3</sub>) Δ<sup>2</sup></span>。</p>
+<p>证明者知道自己的值和标签，因此可以算出两个较低次的系数 <span class="math">A<sub>0</sub> = V<sub>1</sub> V<sub>2</sub></span> 和 <span class="math">A<sub>1</sub> = V<sub>1</sub> w<sub>2</sub> + V<sub>2</sub> w<sub>1</sub> − V<sub>3</sub></span>，并把它们发送出去。验证者检查自己的值是否等于 <span class="math">A<sub>0</sub> + A<sub>1</sub> Δ</span>。如果乘法正确，<span class="math">Δ<sup>2</sup></span> 的系数就是零，无论 <span class="math">Δ</span> 是什么，检查都会通过。</p>
+<p>如果原样发送，<span class="math">A<sub>0</sub></span> 和 <span class="math">A<sub>1</sub></span> 可能向持有 <span class="math">Q</span> 和 <span class="math">Δ</span> 的验证者泄露这些值：对 <span class="math">w<sub>1</sub>, w<sub>2</sub></span> 的每一种猜测，<span class="math">A<sub>0</sub> = (Q<sub>1</sub> − w<sub>1</sub> Δ)(Q<sub>2</sub> − w<sub>2</sub> Δ)</span> 都取不同的值。</p>
+<p>因此协议给每个系数加上一个随机相关量的一份，<span class="math">A<sup>*</sup><sub>0</sub> + A<sup>*</sup><sub>1</sub> Δ = B<sup>*</sup></span>，其中证明者持有 <span class="math">A<sup>*</sup></span>，验证者持有 <span class="math">B<sup>*</sup></span>：验证者收到的系数看起来均匀随机，而检查保持不变，只是平移了 <span class="math">B<sup>*</sup></span>。</p></div>
+          <details class="precise" id="check-precise">
+            <summary>精确表述</summary>
+            <p>对于在这些值上总次数至多为 <span class="math">d</span> 的约束 <span class="math">f</span>，设其齐次部分为 <span class="math">f<sub>k</sub></span>，验证者计算 <span class="math">Σ<sub>k ≤ d</sub> f<sub>k</sub>(Q) · Δ<sup>d − k</sup></span>。在密钥 <span class="math">Q<sub>i</sub> = V<sub>i</sub> + w<sub>i</sub> Δ</span> 上，它等于 <span class="math">P(Δ)</span>，其中 <span class="math">P</span> 是次数至多为 <span class="math">d</span> 的多项式，证明者可以由 <span class="math">w</span> 和 <span class="math">V</span> 算出它，而 <span class="math">P</span> 中 <span class="math">Δ<sup>d</sup></span> 的系数是 <span class="math">f(w)</span>。</p>
+<p><em>完备性</em>：如果 <span class="math">f(w) = 0</span>，证明者发送 <span class="math">P</span> 的 <span class="math">d</span> 个较低次系数，那么对每个 <span class="math">Δ</span>，验证者的值都等于它们在 <span class="math">Δ</span> 处的取值。</p>
+<p>为了实现零知识，证明者对 <span class="math">h &lt; d</span> 发送 <span class="math">U<sub>h</sub> = Σ<sub>i</sub> χ<sub>i</sub> A<sub>i,h</sub> + A<sup>*</sup><sub>h</sub></span>，其中 <span class="math">χ</span> 是验证者对各约束所取的随机组合，<span class="math">Σ<sub>h</sub> A<sup>*</sup><sub>h</sub> Δ<sup>h</sup> = B<sup>*</sup></span> 是次数为 <span class="math">d − 1</span> 的随机相关量；验证者检查 <span class="math">Σ<sub>i</sub> χ<sub>i</sub> B<sub>i</sub> + B<sup>*</sup> = Σ<sub>h</sub> U<sub>h</sub> Δ<sup>h</sup></span>，其中 <span class="math">B<sub>i</sub></span> 是它对约束 <span class="math">i</span> 算出的值。Assay 的结果是关于检查的，而不是关于掩码的。</p>
+            <p class="provenance">来源：<a href="https://eprint.iacr.org/2021/076" rel="noopener noreferrer">Yang, Sarkar, Weng and Wang, 2021</a> §5，图 5（第 3 至 6 步）</p>
+          </details>
+          <p class="provenance review">尚未审校。</p></div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <ul class="claims"><li data-claim="assay:quicksilver"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/QuickSilver.lean#L186" rel="noopener noreferrer">Assay.Vole.check_complete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/QuickSilver.lean#L196" rel="noopener noreferrer">Assay.Vole.card_check_le</a></span> <span class="decl-module">(<code>Assay/Vole/QuickSilver.lean</code>)</span><br>QuickSilver 是完备的，而次数至多为 d 的虚假约束至多对 d 个 Δ 值通过。</div></li></ul>
+          </div>
+        </article>
+        <article class="block concept-section" id="soundness" aria-labelledby="soundness-title">
+          <h2 class="section-title" id="soundness-title"><span class="step-n">2</span> 为什么虚假的约束会被发现</h2>
+          <p class="section-lead">虚假的约束会留下一个次数至多为 <span class="math">d</span> 的非零多项式，只有当 <span class="math">Δ</span> 是它的根时，检查才会通过。</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="soundness-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="235" viewBox="0 0 280 235" role="img" aria-labelledby="soundness-figure-title soundness-figure-desc">
+<title id="soundness-figure-title">虚假的约束只在少数 Δ 值上通过</title><desc id="soundness-figure-desc">如果约束不成立，验证者的值与证明者的多项式之差就是一个关于 Δ 的非零多项式，次数至多为 d。它至多有 d 个根，所以在 Δ 可取的 |F| 个值中，检查至多对 d 个值通过。</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="60"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-cross" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">虚假的约束</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="88" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-curve" x="22" y="98" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">非零多项式</text>
+<text class="dg-small" x="156" y="123" text-anchor="middle">关于 Δ，次数至多 d</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="132" height="75"/>
+<rect class="dg-tile" x="54" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="180" text-anchor="middle">≤d</text>
+<text class="dg-item" x="74" y="209" text-anchor="middle">个 Δ 值通过</text>
+<text class="dg-small" x="74" y="224" text-anchor="middle">即它的根</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="154" width="132" height="75"/>
+<rect class="dg-tile" x="186" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="206" y="180" text-anchor="middle">|F|</text>
+<text class="dg-item" x="206" y="209" text-anchor="middle">个 Δ 值</text>
+<text class="dg-small" x="206" y="224" text-anchor="middle">总数</text>
+</g>
+</svg>
+            </div>
+            <figcaption>对于上面在 <span class="math">2<sup>128</sup></span> 元域中的乘法：<span class="math">2<sup>128</sup></span> 个值中至多有 2 个。</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>如果约束不成立，<span class="math">Δ<sup>d</sup></span> 的系数就不为零。无论证明者发送哪 <span class="math">d</span> 个系数，验证者的值与证明者的多项式之差都是次数至多为 <span class="math">d</span> 的非零多项式，至多有 <span class="math">d</span> 个根。只有当 <span class="math">Δ</span> 是其中之一时，检查才会通过。</p>
+<p>在上面的乘法中，错误的乘积至多对域中的 2 个 <span class="math">Δ</span> 值通过。如果 <span class="math">Δ</span> 在 <span class="math">2<sup>128</sup></span> 元域中均匀分布，并且是在证明者的消息固定之后选取的，那么机会至多为 <span class="math">2<sup>−127</sup></span>。</p></div>
+          <details class="precise" id="soundness-precise">
+            <summary>精确表述</summary>
+            <p><em>可靠性</em>：如果 <span class="math">f(w) ≠ 0</span>，那么对任意的 <span class="math">c<sub>0</sub>, …, c<sub>d−1</sub></span>，在 <span class="math">Q<sub>i</sub> = V<sub>i</sub> + w<sub>i</sub> Δ</span> 时，至多有 <span class="math">d</span> 个 <span class="math">Δ</span> 值满足 <span class="math">Σ<sub>k ≤ d</sub> f<sub>k</sub>(Q) · Δ<sup>d − k</sup> = Σ<sub>j &lt; d</sub> c<sub>j</sub> Δ<sup>j</sup></span>。如果 <span class="math">Δ</span> 在 <span class="math">F</span> 上均匀分布且独立于证明者的消息，那么虚假的约束通过的概率至多为 <span class="math">d / |F|</span>。</p>
+<p>参考文献一次检查 <span class="math">t</span> 个约束，用随机系数把它们组合起来，并对 <span class="math">p<sup>r</sup></span> 元域给出可靠性误差 <span class="math">(d + t) / p<sup>r</sup></span>：<span class="math">d</span> 来自次数，与这里相同，<span class="math">t</span> 来自组合。</p>
+            <p class="provenance">来源：<a href="https://eprint.iacr.org/2021/076" rel="noopener noreferrer">Yang, Sarkar, Weng and Wang, 2021</a> §5，图 5 和定理 3</p>
+          </details>
+          <p class="provenance review">尚未审校。</p></div></div>
+          <div class="in-assay">
+            <h3>关于它，Assay 证明或检查了什么</h3>
+            <ul class="claims"><li data-claim="assay:quicksilver"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/QuickSilver.lean#L186" rel="noopener noreferrer">Assay.Vole.check_complete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/QuickSilver.lean#L196" rel="noopener noreferrer">Assay.Vole.card_check_le</a></span> <span class="decl-module">(<code>Assay/Vole/QuickSilver.lean</code>)</span><br>QuickSilver 是完备的，而次数至多为 d 的虚假约束至多对 d 个 Δ 值通过。</div></li><li data-claim="assay:vole-protocol"><span class="status status-proved">已证明</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/Protocol.lean#L249" rel="noopener noreferrer">Assay.Vole.accepts_honest</a></span> <span class="decl-module">(<code>Assay/Vole/Protocol.lean</code>)</span><br>在理想 VOLE 模型中，关于多项式约束的通用 VOLE-in-the-head 证明是完备的。</div></li></ul>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">哪些方案用到它</h2>
+          <ul>
+            <li><a href="../../schemes/sdith.html#piop" hreflang="en">SDitH：批量检查</a></li>
+            <li><a href="../../schemes/faest.html#quicksilver" hreflang="en">FAEST：QuickSilver 检查</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">本页不作哪些断言</h2><div class="callout callout-warn"><p>Assay 证明的是计数：次数至多为 <span class="math">d</span> 的虚假约束至多对 <span class="math">d</span> 个 <span class="math">Δ</span> 值通过。要把它解读为概率，就需要 <span class="math">Δ</span> 均匀分布且独立于证明者的消息；理想 VOLE 模型提供这一点，Assay 关于整个协议的结果也以此为假设。由掩码提供的零知识性不在这些结果之列。</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">本页的来源</h2>
+          <dl>
+            <dt>资料来源</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://eprint.iacr.org/2021/076" rel="noopener noreferrer">QuickSilver: Efficient and Affordable Zero-Knowledge Proofs for Circuits and Polynomials over Any Field (ACM CCS 2021; Cryptology ePrint Archive 2021/076)</a>, 2021</li></ul></dd>
+            <dt>撰写</dt><dd>Assay 网站维护者（初稿，待审校）</dd>
+            <dt>审校</dt><dd>已撰写的 2 节中有 0 节</dd>
+            <dt>内容文件</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/quicksilver.json" rel="noopener noreferrer"><code>content/concepts/quicksilver.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>用通俗的语言和图画讲解后量子密码学与数字签名方案，适合初学者和专家。 本站是 <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a> 的配套网站；Assay 是用 Lean 4 编写、经机器检查的密码学参考规范。所引用的 Assay 结果均注明其声明，以及在 Assay 提交 <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> 时的状态，且只来自已公开的来源。</p>
+      <p>不使用其他网站的脚本、字体或数据。 <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">源代码</a>以 GNU GPL v3 许可发布。</p>
+    </div>
+  </footer>
+</body>
+</html>

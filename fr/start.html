@@ -32,9 +32,9 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=ee66f63f9d7b">
+  <link rel="stylesheet" href="../css/assay.css?v=bd741fcae107">
   <script src="../js/theme.js?v=a7065eeb4abd"></script>
-  <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
+  <script type="module" src="../js/app.js?v=fa8081411914"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Aller au contenu</a>
@@ -261,11 +261,11 @@
             <p>Le prouveur s’engage, le vérifieur pose une question au hasard et le prouveur répond. Un prouveur qui connaît le secret peut répondre à toute question ; celui qui ne le connaît pas est démasqué avec une probabilité connue.</p>
           </div>
         </div>
-        <p>Une signature n’a pas de vérifieur pour poser la question. La question est donc calculée en hachant l’engagement avec le message, si bien que le signataire ne peut pas la choisir. Cette étape s’appelle la <a href="../concepts/fiat-shamir.html" hreflang="en">transformation de Fiat–Shamir</a>, et c’est elle qui lie une signature à son message.</p>
+        <p>Une signature n’a pas de vérifieur pour poser la question. La question est donc calculée en hachant l’engagement avec le message, si bien que le signataire ne peut pas la choisir. Cette étape s’appelle la <a href="concepts/fiat-shamir.html">transformation de Fiat–Shamir</a>, et c’est elle qui lie une signature à son message.</p>
         <ul>
           <li><strong>Preuves de connaissance.</strong> Le signataire prouve qu’il connaît la clé secrète sans la montrer : il s’engage, le haché interroge et il répond. <a href="../schemes/sdith.html" hreflang="en">SDitH</a> et <a href="../schemes/faest.html" hreflang="en">FAEST</a> fonctionnent ainsi.</li>
-          <li><strong>Signatures fondées sur le hachage.</strong> La clé publique est un engagement, par hachage, sur une grande réserve de secrets. Le haché du message dit lesquels révéler. <a href="../schemes/slh-dsa.html" hreflang="en">SLH-DSA</a> et <a href="../schemes/lms.html" hreflang="en">LMS</a> fonctionnent ainsi, à partir de <a href="../concepts/hash-chains.html" hreflang="en">chaînes de hachage</a> et d’<a href="../concepts/merkle-trees.html" hreflang="en">arbres de Merkle</a>.</li>
-          <li><strong>Signatures à trappe.</strong> L’ingrédient supplémentaire est une <em>trappe</em> : des équations que chacun peut contrôler, mais que seule la personne qui les a construites peut résoudre. Le haché du message dit quelles valeurs atteindre, et une solution est la signature. <a href="../schemes/uov.html" hreflang="en">UOV</a> et <a href="../schemes/mayo.html" hreflang="en">MAYO</a> fonctionnent ainsi, à partir d’<a href="../concepts/oil-and-vinegar.html" hreflang="en">huile et vinaigre</a>.</li>
+          <li><strong>Signatures fondées sur le hachage.</strong> La clé publique est un engagement, par hachage, sur une grande réserve de secrets. Le haché du message dit lesquels révéler. <a href="../schemes/slh-dsa.html" hreflang="en">SLH-DSA</a> et <a href="../schemes/lms.html" hreflang="en">LMS</a> fonctionnent ainsi, à partir de <a href="concepts/hash-chains.html">chaînes de hachage</a> et d’<a href="concepts/merkle-trees.html">arbres de Merkle</a>.</li>
+          <li><strong>Signatures à trappe.</strong> L’ingrédient supplémentaire est une <em>trappe</em> : des équations que chacun peut contrôler, mais que seule la personne qui les a construites peut résoudre. Le haché du message dit quelles valeurs atteindre, et une solution est la signature. <a href="../schemes/uov.html" hreflang="en">UOV</a> et <a href="../schemes/mayo.html" hreflang="en">MAYO</a> fonctionnent ainsi, à partir d’<a href="concepts/oil-and-vinegar.html">huile et vinaigre</a>.</li>
         </ul>
       </section>
 

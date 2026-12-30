@@ -743,7 +743,7 @@ body:lang(ar), body:lang(hi) { line-height: 1.8; }
 h1:lang(ar), h2:lang(ar), h3:lang(ar), h1:lang(hi), h2:lang(hi), h3:lang(hi) { line-height: 1.4; }
 /* Code and formulas read left to right in every language. A drawing keeps
    its coordinates; scenes and sequences are mirrored when they are drawn. */
-[dir="rtl"] :is(code, pre, .math, .decl, .diagram, .map-svg, .interactive svg) { direction: ltr; unicode-bidi: isolate; }
+[dir="rtl"] :is(code, pre, .math, .decl, .diagram, .map-svg, .interactive svg, .matrix, .bits, .poly, .challenge-row, [for^="bf-"]) { direction: ltr; unicode-bidi: isolate; }
 [dir="rtl"] svg text { unicode-bidi: plaintext; }
 [dir="rtl"] summary::before { transform: rotate(135deg); }
 [dir="rtl"] details[open] > summary::before { transform: translateY(-0.15rem) rotate(45deg); }

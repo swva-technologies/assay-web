@@ -32,9 +32,9 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=ee66f63f9d7b">
+  <link rel="stylesheet" href="../css/assay.css?v=bd741fcae107">
   <script src="../js/theme.js?v=a7065eeb4abd"></script>
-  <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
+  <script type="module" src="../js/app.js?v=fa8081411914"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
@@ -259,11 +259,11 @@
             <p>يلتزم المبرهِن، ويطرح المتحقِّق سؤالًا عشوائيًا، ثم يجيب المبرهِن. والمبرهِن الذي يعرف السر يستطيع الإجابة عن أي سؤال؛ أما من لا يعرفه فيُكشف باحتمال معلوم.</p>
           </div>
         </div>
-        <p>لا يوجد في التوقيع متحقِّق يطرح السؤال. وبدلًا من ذلك يُحسب السؤال بتجزئة الالتزام مع الرسالة، فلا يستطيع الموقِّع اختياره. تُسمى هذه الخطوة <a href="../concepts/fiat-shamir.html" hreflang="en">تحويل Fiat–Shamir</a>، وهي ما يربط التوقيع برسالته.</p>
+        <p>لا يوجد في التوقيع متحقِّق يطرح السؤال. وبدلًا من ذلك يُحسب السؤال بتجزئة الالتزام مع الرسالة، فلا يستطيع الموقِّع اختياره. تُسمى هذه الخطوة <a href="concepts/fiat-shamir.html">تحويل Fiat–Shamir</a>، وهي ما يربط التوقيع برسالته.</p>
         <ul>
           <li><strong>براهين المعرفة.</strong> يبرهن الموقِّع أنه يعرف المفتاح السري دون إظهاره: يلتزم، فتسأل التجزئة، فيجيب. هكذا يعمل <a href="../schemes/sdith.html" hreflang="en">SDitH</a> و<a href="../schemes/faest.html" hreflang="en">FAEST</a>.</li>
-          <li><strong>التواقيع القائمة على التجزئة.</strong> المفتاح العلني التزام، عن طريق التجزئة، بمخزون كبير من الأسرار. وتحدد تجزئة الرسالة أيها يُكشف. هكذا يعمل <a href="../schemes/slh-dsa.html" hreflang="en">SLH-DSA</a> و<a href="../schemes/lms.html" hreflang="en">LMS</a>، انطلاقًا من <a href="../concepts/hash-chains.html" hreflang="en">سلاسل التجزئة</a> و<a href="../concepts/merkle-trees.html" hreflang="en">أشجار Merkle</a>.</li>
-          <li><strong>التواقيع ذات الباب السري.</strong> المكوّن الإضافي <em>باب سري</em>: معادلات يستطيع أي شخص فحصها، ولا يستطيع حلها إلا من بناها. وتحدد تجزئة الرسالة القيم المطلوب بلوغها، والحل هو التوقيع. هكذا يعمل <a href="../schemes/uov.html" hreflang="en">UOV</a> و<a href="../schemes/mayo.html" hreflang="en">MAYO</a>، انطلاقًا من <a href="../concepts/oil-and-vinegar.html" hreflang="en">الزيت والخل</a>.</li>
+          <li><strong>التواقيع القائمة على التجزئة.</strong> المفتاح العلني التزام، عن طريق التجزئة، بمخزون كبير من الأسرار. وتحدد تجزئة الرسالة أيها يُكشف. هكذا يعمل <a href="../schemes/slh-dsa.html" hreflang="en">SLH-DSA</a> و<a href="../schemes/lms.html" hreflang="en">LMS</a>، انطلاقًا من <a href="concepts/hash-chains.html">سلاسل التجزئة</a> و<a href="concepts/merkle-trees.html">أشجار Merkle</a>.</li>
+          <li><strong>التواقيع ذات الباب السري.</strong> المكوّن الإضافي <em>باب سري</em>: معادلات يستطيع أي شخص فحصها، ولا يستطيع حلها إلا من بناها. وتحدد تجزئة الرسالة القيم المطلوب بلوغها، والحل هو التوقيع. هكذا يعمل <a href="../schemes/uov.html" hreflang="en">UOV</a> و<a href="../schemes/mayo.html" hreflang="en">MAYO</a>، انطلاقًا من <a href="concepts/oil-and-vinegar.html">الزيت والخل</a>.</li>
         </ul>
       </section>
 

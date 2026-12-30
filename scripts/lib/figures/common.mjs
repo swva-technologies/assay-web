@@ -24,7 +24,7 @@ export const PX = { title: 8.2, text: 7.6, small: 6.6, mono: 7.3 };
    character fills a square, a combining mark takes no room of its own. The
    factor is against the Latin average. */
 const SCRIPTS = [
-  [/^\p{Mn}$/u, 0],
+  [/^[\p{Mn}\u2066\u2069]$/u, 0],
   [/^[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFF60]$/, 1.85],
   [/^\p{Script=Devanagari}$/u, 1.1],
 ];

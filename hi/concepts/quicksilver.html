@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>पोस्ट-क्वांटम क्रिप्टोग्राफ़ी में QuickSilver प्रमाण — Assay</title>
+  <meta name="description" content="QuickSilver उन मानों पर बहुपदीय शर्त जाँचता है जिन्हें सत्यापनकर्ता देख नहीं सकता। पोस्ट-क्वांटम हस्ताक्षर इस पर कैसे टिके हैं, चित्रों में।">
+  <link rel="canonical" href="https://assay-it.org/hi/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/quicksilver.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/quicksilver.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="hi_IN">
+  <meta property="og:site_name" content="Assay, आसान व्याख्या">
+  <meta property="og:title" content="पोस्ट-क्वांटम क्रिप्टोग्राफ़ी में QuickSilver प्रमाण — Assay">
+  <meta property="og:description" content="QuickSilver उन मानों पर बहुपदीय शर्त जाँचता है जिन्हें सत्यापनकर्ता देख नहीं सकता। पोस्ट-क्वांटम हस्ताक्षर इस पर कैसे टिके हैं, चित्रों में।">
+  <meta property="og:url" content="https://assay-it.org/hi/concepts/quicksilver.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, आसान व्याख्या: पोस्ट-क्वांटम हस्ताक्षर योजनाएँ खंड-दर-खंड चित्रों में, और हर खंड के बारे में मशीन ने क्या जाँचा है।">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">सीधे सामग्री पर जाएँ</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay, आसान व्याख्या: मुखपृष्ठ" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, आसान व्याख्या: मुखपृष्ठ" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="मुख्य">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">यहाँ से शुरू करें</span><span class="nav-short">शुरुआत</span></a></li>
+          <li><a href="../schemes/index.html">योजनाएँ</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">अवधारणाएँ</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">Assay कैसे काम करता है</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="गहरा रंग-रूप"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="भाषा">
+    <div class="container">
+      <p class="translation-note">मशीनी अनुवाद, अभी किसी भाषा के जानकार ने नहीं जाँचा। संदेह हो तो मूल पृष्ठ को सही मानें: <a href="../../concepts/quicksilver.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">भाषा: </span>हिन्दी</summary>
+        <ul><li><a href="../../concepts/quicksilver.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/quicksilver.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../../hi/concepts/quicksilver.html" hreflang="hi" lang="hi" aria-current="true">हिन्दी</a></li><li><a href="../../es/concepts/quicksilver.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/quicksilver.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../../fr/concepts/quicksilver.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/quicksilver.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-cross" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M8.5 8.5l7 7M15.5 8.5l-7 7"/></symbol><symbol id="i-curve" viewBox="0 0 24 24"><path d="M4 4v16h16M5.5 16C9 4 12 20 15 12s3.5-6 4.5-6"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M3 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M12 12H21M17 12v3.5M20.5 12v3"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="पृष्ठ का स्थान"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">अवधारणाएँ</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">QuickSilver</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">पोस्ट-क्वांटम क्रिप्टोग्राफ़ी का एक विचार</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-curve"/></svg></span> QuickSilver</h1>
+        <p class="lede">सत्यापनकर्ता उन मानों पर एक बहुपद शर्त जाँचता है जिन्हें वह देख नहीं सकता। सच्ची शर्त हमेशा पास होती है; झूठी शर्त अधिक से अधिक उतनी ही कुंजियों के लिए पास होती है जितनी उसकी घात है।</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="पढ़ने का स्तर">
+            <span class="reading-level-label">पढ़ना</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">सरल</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">सटीक</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="इस पृष्ठ पर"><ul><li><a href="#check">1 ऐसे गुणनफल को जाँचना जो दिखता नहीं</a></li><li><a href="#soundness">2 गलत शर्त क्यों पकड़ी जाती है</a></li><li><a href="#used-by">योजनाओं में</a></li><li><a href="#limits">सीमाएँ</a></li><li><a href="#provenance">स्रोत</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="check" aria-labelledby="check-title">
+          <h2 class="section-title" id="check-title"><span class="step-n">1</span> ऐसे गुणनफल को जाँचना जो दिखता नहीं</h2>
+          <p class="section-lead">सत्यापनकर्ता अपनी कुंजियों से एक मान निकालता है और जाँचता है कि वह <span class="math">Δ</span> पर सिद्धकर्ता के दो गुणांकों के बराबर है।</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="check-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="314" viewBox="0 0 280 314" role="img" aria-labelledby="check-figure-title check-figure-desc">
+<title id="check-figure-title">एक गुणा की जाँच</title><desc id="check-figure-desc">सिद्धकर्ता के पास उसके मान और टैग हैं, और सत्यापनकर्ता के पास उसकी कुंजियाँ और Δ। सिद्धकर्ता दो गुणांक A₀ और A₁ निकालकर भेजता है। सत्यापनकर्ता अपनी कुंजियों से Q₁Q₂ − Q₃Δ निकालता है और जाँचता है कि यह A₀ + A₁Δ के बराबर है। प्रोटोकॉल गुणांकों में जो आवरण जोड़ता है, वह यहाँ नहीं दिखाया गया।</desc>
+<rect class="dg-lane" x="10" y="8" width="128" height="298" rx="8"/>
+<text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">सिद्धकर्ता</text>
+<rect class="dg-lane" x="142" y="8" width="128" height="298" rx="8"/>
+<text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">सत्यापनकर्ता</text>
+<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="60"/>
+<rect class="dg-tile dg-secret dg-tint-secret" x="54" y="44" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="70" text-anchor="middle">w</text>
+<text class="dg-item" x="74" y="99" text-anchor="middle">मान और टैग</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="44" width="132" height="60"/>
+<rect class="dg-tile" x="186" y="44" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-key" x="194" y="52" width="24" height="24"/>
+<text class="dg-item" x="206" y="99" text-anchor="middle">कुंजियाँ और Δ</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 106V120" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="124" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="74" y="143" text-anchor="middle">A₀, A₁ निकालें</text>
+</g>
+<path class="dg-arrow dg-flow" d="M74 156V170" marker-end="url(#dg-head-s)"/>
+<text class="dg-item" x="140" y="186" text-anchor="middle">A₀, A₁</text>
+<path class="dg-arrow" d="M54 197H226" marker-end="url(#dg-head-s)"/>
+<path class="dg-arrow dg-flow" d="M206 206V220" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="144" y="224" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="206" y="243" text-anchor="middle">Q₁Q₂ − Q₃Δ</text>
+</g>
+<path class="dg-arrow dg-flow" d="M206 256V270" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="144" y="274" width="124" height="28" rx="8"/>
+<text class="dg-step dg-step-label" x="206" y="293" text-anchor="middle">= A₀ + A₁Δ ?</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="इस चित्र के रंग"><li><span class="swatch swatch-secret"></span>गुप्त</li><li><span class="swatch swatch-public"></span>सार्वजनिक</li><li><span class="swatch swatch-proof"></span>जाँचें</li></ul>
+            <figcaption>एक गुणा, उस आवरण के बिना जिसका वर्णन पाठ में है।</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>एक गुणा लें: सिद्धकर्ता का दावा है कि <span class="math">w<sub>1</sub> · w<sub>2</sub> = w<sub>3</sub></span>। सत्यापनकर्ता अपनी कुंजियों से <span class="math">Q<sub>1</sub> Q<sub>2</sub> − Q<sub>3</sub> Δ</span> निकालता है। <span class="math">Q<sub>i</sub> = V<sub>i</sub> + w<sub>i</sub> Δ</span> रखने पर यह <span class="math">Δ</span> में एक बहुपद है: <span class="math">V<sub>1</sub> V<sub>2</sub> + (V<sub>1</sub> w<sub>2</sub> + V<sub>2</sub> w<sub>1</sub> − V<sub>3</sub>) Δ + (w<sub>1</sub> w<sub>2</sub> − w<sub>3</sub>) Δ<sup>2</sup></span>।</p>
+<p>सिद्धकर्ता अपने मान और टैग जानता है, इसलिए वह दो निचले गुणांक, <span class="math">A<sub>0</sub> = V<sub>1</sub> V<sub>2</sub></span> और <span class="math">A<sub>1</sub> = V<sub>1</sub> w<sub>2</sub> + V<sub>2</sub> w<sub>1</sub> − V<sub>3</sub></span>, निकालकर भेज सकता है। सत्यापनकर्ता जाँचता है कि उसका मान <span class="math">A<sub>0</sub> + A<sub>1</sub> Δ</span> के बराबर है। यदि गुणा सही है, तो <span class="math">Δ<sup>2</sup></span> का गुणांक शून्य है और जाँच सफल होती है, <span class="math">Δ</span> चाहे जो हो।</p>
+<p>ज्यों का त्यों भेजे जाने पर <span class="math">A<sub>0</sub></span> और <span class="math">A<sub>1</sub></span> उस सत्यापनकर्ता को मान बता सकते हैं जिसके पास <span class="math">Q</span> और <span class="math">Δ</span> हैं: <span class="math">w<sub>1</sub>, w<sub>2</sub></span> के हर अनुमान पर <span class="math">A<sub>0</sub> = (Q<sub>1</sub> − w<sub>1</sub> Δ)(Q<sub>2</sub> − w<sub>2</sub> Δ)</span> का मान अलग होता है।</p>
+<p>इसलिए प्रोटोकॉल हर गुणांक में एक यादृच्छिक सहसंबंध का हिस्सा जोड़ता है, <span class="math">A<sup>*</sup><sub>0</sub> + A<sup>*</sup><sub>1</sub> Δ = B<sup>*</sup></span>, जिसमें <span class="math">A<sup>*</sup></span> सिद्धकर्ता के पास और <span class="math">B<sup>*</sup></span> सत्यापनकर्ता के पास है: सत्यापनकर्ता को मिलने वाले गुणांक समान रूप से यादृच्छिक दिखते हैं, और जाँच वही रहती है, बस <span class="math">B<sup>*</sup></span> से खिसकी हुई।</p></div>
+          <details class="precise" id="check-precise">
+            <summary>सटीक रूप में</summary>
+            <p>मानों में अधिकतम <span class="math">d</span> कुल घात वाली शर्त <span class="math">f</span> के लिए, जिसके समघात भाग <span class="math">f<sub>k</sub></span> हैं, सत्यापनकर्ता <span class="math">Σ<sub>k ≤ d</sub> f<sub>k</sub>(Q) · Δ<sup>d − k</sup></span> निकालता है। कुंजियों <span class="math">Q<sub>i</sub> = V<sub>i</sub> + w<sub>i</sub> Δ</span> पर यह <span class="math">P(Δ)</span> है, जहाँ <span class="math">P</span> अधिकतम <span class="math">d</span> घात का बहुपद है जिसे सिद्धकर्ता <span class="math">w</span> और <span class="math">V</span> से निकाल सकता है, और <span class="math">P</span> में <span class="math">Δ<sup>d</sup></span> का गुणांक <span class="math">f(w)</span> है।</p>
+<p><em>पूर्णता</em>: यदि <span class="math">f(w) = 0</span>, तो सिद्धकर्ता <span class="math">P</span> के <span class="math">d</span> निचले गुणांक भेजता है, और हर <span class="math">Δ</span> के लिए सत्यापनकर्ता का मान <span class="math">Δ</span> पर उनके मान के बराबर होता है।</p>
+<p>शून्य-ज्ञान के लिए सिद्धकर्ता <span class="math">h &lt; d</span> के लिए <span class="math">U<sub>h</sub> = Σ<sub>i</sub> χ<sub>i</sub> A<sub>i,h</sub> + A<sup>*</sup><sub>h</sub></span> भेजता है, जहाँ <span class="math">χ</span> सत्यापनकर्ता का शर्तों का यादृच्छिक संयोजन है और <span class="math">Σ<sub>h</sub> A<sup>*</sup><sub>h</sub> Δ<sup>h</sup> = B<sup>*</sup></span> घात <span class="math">d − 1</span> का यादृच्छिक सहसंबंध है; सत्यापनकर्ता <span class="math">Σ<sub>i</sub> χ<sub>i</sub> B<sub>i</sub> + B<sup>*</sup> = Σ<sub>h</sub> U<sub>h</sub> Δ<sup>h</sup></span> जाँचता है, जहाँ <span class="math">B<sub>i</sub></span> शर्त <span class="math">i</span> के लिए उसका मान है। Assay के परिणाम जाँच के बारे में हैं, आवरण के बारे में नहीं।</p>
+            <p class="provenance">स्रोत: <a href="https://eprint.iacr.org/2021/076" rel="noopener noreferrer">Yang, Sarkar, Weng and Wang, 2021</a> §5, चित्र 5 (चरण 3 से 6)</p>
+          </details>
+          <p class="provenance review">अभी समीक्षा नहीं हुई है।</p></div></div>
+          <div class="in-assay">
+            <h3>इसके बारे में Assay क्या सिद्ध करता या जाँचता है</h3>
+            <ul class="claims"><li data-claim="assay:quicksilver"><span class="status status-proved">सिद्ध</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/QuickSilver.lean#L186" rel="noopener noreferrer">Assay.Vole.check_complete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/QuickSilver.lean#L196" rel="noopener noreferrer">Assay.Vole.card_check_le</a></span> <span class="decl-module">(<code>Assay/Vole/QuickSilver.lean</code>)</span><br>QuickSilver पूर्ण है, और अधिकतम d घात की गलत शर्त Δ के अधिकतम d मानों पर सफल होती है।</div></li></ul>
+          </div>
+        </article>
+        <article class="block concept-section" id="soundness" aria-labelledby="soundness-title">
+          <h2 class="section-title" id="soundness-title"><span class="step-n">2</span> गलत शर्त क्यों पकड़ी जाती है</h2>
+          <p class="section-lead">गलत शर्त अधिकतम <span class="math">d</span> घात का एक शून्येतर बहुपद छोड़ती है, और जाँच तभी सफल होती है जब <span class="math">Δ</span> उसका मूल हो।</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="soundness-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="235" viewBox="0 0 280 235" role="img" aria-labelledby="soundness-figure-title soundness-figure-desc">
+<title id="soundness-figure-title">गलत शर्त Δ के कुछ ही मानों पर सफल होती है</title><desc id="soundness-figure-desc">यदि शर्त गलत है, तो सत्यापनकर्ता के मान और सिद्धकर्ता के बहुपद का अंतर Δ में अधिकतम d घात का शून्येतर बहुपद है। उसके अधिकतम d मूल होते हैं, इसलिए Δ के |F| संभव मानों में से अधिकतम d पर जाँच सफल होती है।</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="60"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-cross" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">एक गलत शर्त</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="88" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-curve" x="22" y="98" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">शून्येतर बहुपद</text>
+<text class="dg-small" x="156" y="123" text-anchor="middle">Δ में घात ≤ d</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="132" height="75"/>
+<rect class="dg-tile" x="54" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="180" text-anchor="middle">≤d</text>
+<text class="dg-item" x="74" y="209" text-anchor="middle">Δ के सफल मान</text>
+<text class="dg-small" x="74" y="224" text-anchor="middle">यानी उसके मूल</text>
+</g>
+<g class="dg-node"><rect class="dg-slot" x="140" y="154" width="132" height="75"/>
+<rect class="dg-tile" x="186" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="206" y="180" text-anchor="middle">|F|</text>
+<text class="dg-item" x="206" y="209" text-anchor="middle">Δ के मान</text>
+<text class="dg-small" x="206" y="224" text-anchor="middle">कुल मिलाकर</text>
+</g>
+</svg>
+            </div>
+            <figcaption>ऊपर के गुणा के लिए, <span class="math">2<sup>128</sup></span> अवयवों वाले फ़ील्ड में: <span class="math">2<sup>128</sup></span> में से अधिकतम 2 मान।</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>यदि शर्त गलत है, तो <span class="math">Δ<sup>d</sup></span> का गुणांक शून्य नहीं है। सिद्धकर्ता जो भी <span class="math">d</span> गुणांक भेजे, सत्यापनकर्ता के मान और सिद्धकर्ता के बहुपद का अंतर तब अधिकतम <span class="math">d</span> घात का शून्येतर बहुपद है, जिसके अधिकतम <span class="math">d</span> मूल हैं। जाँच तभी सफल होती है जब <span class="math">Δ</span> उनमें से एक हो।</p>
+<p>ऊपर के गुणा में गलत गुणनफल फ़ील्ड के अधिकतम 2 <span class="math">Δ</span> मानों पर सफल होता है। जब <span class="math">Δ</span>, <span class="math">2<sup>128</sup></span> अवयवों वाले फ़ील्ड में समान रूप से यादृच्छिक हो और सिद्धकर्ता के संदेश तय होने के बाद चुना जाए, तो यह मौका अधिकतम <span class="math">2<sup>−127</sup></span> है।</p></div>
+          <details class="precise" id="soundness-precise">
+            <summary>सटीक रूप में</summary>
+            <p><em>सुदृढ़ता</em>: यदि <span class="math">f(w) ≠ 0</span>, तो किन्हीं भी <span class="math">c<sub>0</sub>, …, c<sub>d−1</sub></span> के लिए, <span class="math">Q<sub>i</sub> = V<sub>i</sub> + w<sub>i</sub> Δ</span> के साथ, अधिकतम <span class="math">d</span> मान <span class="math">Δ</span> के <span class="math">Σ<sub>k ≤ d</sub> f<sub>k</sub>(Q) · Δ<sup>d − k</sup> = Σ<sub>j &lt; d</sub> c<sub>j</sub> Δ<sup>j</sup></span> को पूरा करते हैं। जब <span class="math">Δ</span>, <span class="math">F</span> पर समान रूप से यादृच्छिक और सिद्धकर्ता के संदेशों से स्वतंत्र हो, तो गलत शर्त के सफल होने की प्रायिकता अधिकतम <span class="math">d / |F|</span> है।</p>
+<p>संदर्भ एक साथ <span class="math">t</span> शर्तें जाँचता है, जो यादृच्छिक गुणांकों से मिलाई जाती हैं, और <span class="math">p<sup>r</sup></span> अवयवों वाले फ़ील्ड के लिए सुदृढ़ता त्रुटि <span class="math">(d + t) / p<sup>r</sup></span> बताता है: <span class="math">d</span> घात से आता है, जैसे यहाँ, और <span class="math">t</span> मिलाने से।</p>
+            <p class="provenance">स्रोत: <a href="https://eprint.iacr.org/2021/076" rel="noopener noreferrer">Yang, Sarkar, Weng and Wang, 2021</a> §5, चित्र 5 और प्रमेय 3</p>
+          </details>
+          <p class="provenance review">अभी समीक्षा नहीं हुई है।</p></div></div>
+          <div class="in-assay">
+            <h3>इसके बारे में Assay क्या सिद्ध करता या जाँचता है</h3>
+            <ul class="claims"><li data-claim="assay:quicksilver"><span class="status status-proved">सिद्ध</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/QuickSilver.lean#L186" rel="noopener noreferrer">Assay.Vole.check_complete</a>, <a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/QuickSilver.lean#L196" rel="noopener noreferrer">Assay.Vole.card_check_le</a></span> <span class="decl-module">(<code>Assay/Vole/QuickSilver.lean</code>)</span><br>QuickSilver पूर्ण है, और अधिकतम d घात की गलत शर्त Δ के अधिकतम d मानों पर सफल होती है।</div></li><li data-claim="assay:vole-protocol"><span class="status status-proved">सिद्ध</span><div><span class="decl-list"><a class="decl" href="https://github.com/swva-technologies/assay/blob/363a416b42ae7669f1e08332fc3cbe9135e230e7/Assay/Vole/Protocol.lean#L249" rel="noopener noreferrer">Assay.Vole.accepts_honest</a></span> <span class="decl-module">(<code>Assay/Vole/Protocol.lean</code>)</span><br>बहुपदीय शर्तों का सामान्य VOLE-in-the-head प्रमाण आदर्श VOLE मॉडल में पूर्ण है।</div></li></ul>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">योजनाएँ इसे कहाँ इस्तेमाल करती हैं</h2>
+          <ul>
+            <li><a href="../../schemes/sdith.html#piop" hreflang="en">SDitH: समूह में जाँच</a></li>
+            <li><a href="../../schemes/faest.html#quicksilver" hreflang="en">FAEST: QuickSilver जाँच</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">यह पृष्ठ किन बातों का दावा नहीं करता</h2><div class="callout callout-warn"><p>Assay गिनती सिद्ध करता है: अधिकतम <span class="math">d</span> घात की गलत शर्त <span class="math">Δ</span> के अधिकतम <span class="math">d</span> मानों पर सफल होती है। इसे प्रायिकता के रूप में पढ़ने के लिए <span class="math">Δ</span> का समान रूप से यादृच्छिक और सिद्धकर्ता के संदेशों से स्वतंत्र होना ज़रूरी है; आदर्श VOLE मॉडल यही देता है, और पूरे प्रोटोकॉल के बारे में Assay के परिणाम इसे मानकर चलते हैं। शून्य-ज्ञान, जो आवरण से मिलता है, इन परिणामों में नहीं है।</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">यह पृष्ठ कहाँ से आया</h2>
+          <dl>
+            <dt>स्रोत</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://eprint.iacr.org/2021/076" rel="noopener noreferrer">QuickSilver: Efficient and Affordable Zero-Knowledge Proofs for Circuits and Polynomials over Any Field (ACM CCS 2021; Cryptology ePrint Archive 2021/076)</a>, 2021</li></ul></dd>
+            <dt>लेखक</dt><dd>Assay साइट के अनुरक्षक (पहला मसौदा, समीक्षा के लिए)</dd>
+            <dt>समीक्षा</dt><dd>2 में से 0 अनुभाग लिखे गए</dd>
+            <dt>सामग्री</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/quicksilver.json" rel="noopener noreferrer"><code>content/concepts/quicksilver.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>पोस्ट-क्वांटम क्रिप्टोग्राफ़ी और डिजिटल हस्ताक्षर योजनाएँ, सरल भाषा और चित्रों में, शुरुआती पाठकों और विशेषज्ञों दोनों के लिए। <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a> की सहायक साइट: Lean 4 में मशीन से जाँचे गए क्रिप्टोग्राफ़िक संदर्भ विनिर्देश। Assay के परिणाम उनकी घोषणा और Assay कमिट <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> के समय की स्थिति के साथ उद्धृत किए जाते हैं, और केवल प्रकाशित स्रोतों से।</p>
+      <p>दूसरी साइटों से कोई स्क्रिप्ट, फ़ॉन्ट या डेटा नहीं। <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">स्रोत कोड</a> GNU GPL v3 के अंतर्गत।</p>
+    </div>
+  </footer>
+</body>
+</html>

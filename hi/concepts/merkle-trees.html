@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>पोस्ट-क्वांटम क्रिप्टोग्राफ़ी में Merkle वृक्ष — Assay</title>
+  <meta name="description" content="Merkle वृक्ष कई मानों को एक मूल में हैश करता है, और एक छोटा पथ दिखाता है कि कोई मान उनमें है। पोस्ट-क्वांटम हस्ताक्षर इसे कैसे इस्तेमाल करते हैं।">
+  <link rel="canonical" href="https://assay-it.org/hi/concepts/merkle-trees.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/merkle-trees.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/merkle-trees.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/merkle-trees.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/merkle-trees.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/merkle-trees.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/merkle-trees.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/merkle-trees.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/merkle-trees.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="hi_IN">
+  <meta property="og:site_name" content="Assay, आसान व्याख्या">
+  <meta property="og:title" content="पोस्ट-क्वांटम क्रिप्टोग्राफ़ी में Merkle वृक्ष — Assay">
+  <meta property="og:description" content="Merkle वृक्ष कई मानों को एक मूल में हैश करता है, और एक छोटा पथ दिखाता है कि कोई मान उनमें है। पोस्ट-क्वांटम हस्ताक्षर इसे कैसे इस्तेमाल करते हैं।">
+  <meta property="og:url" content="https://assay-it.org/hi/concepts/merkle-trees.html">
+  <meta property="og:image" content="https://assay-it.org/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Assay, आसान व्याख्या: पोस्ट-क्वांटम हस्ताक्षर योजनाएँ खंड-दर-खंड चित्रों में, और हर खंड के बारे में मशीन ने क्या जाँचा है।">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
+  <link rel="icon" href="../../favicon.svg?v=cda168aec436" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=053c012397ec">
+  <link rel="stylesheet" href="../../css/assay.css?v=bd741fcae107">
+  <script src="../../js/theme.js?v=a7065eeb4abd"></script>
+  <script type="module" src="../../js/app.js?v=fa8081411914"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">सीधे सामग्री पर जाएँ</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html"><img class="brand-logo on-light" src="../../images/logo-light.png?v=c5f990b01b82" alt="Assay, आसान व्याख्या: मुखपृष्ठ" width="77" height="120"><img class="brand-logo on-dark" src="../../images/logo-dark.png?v=c4a6fe5313f4" alt="Assay, आसान व्याख्या: मुखपृष्ठ" width="77" height="120"></a>
+      <nav class="site-nav" aria-label="मुख्य">
+        <ul>
+          <li><a href="../start.html"><span class="nav-long">यहाँ से शुरू करें</span><span class="nav-short">शुरुआत</span></a></li>
+          <li><a href="../schemes/index.html">योजनाएँ</a></li>
+          <li><a href="../concepts/index.html" aria-current="page">अवधारणाएँ</a></li>
+          <li><a href="../../how-it-works.html" hreflang="en"><span class="nav-long">Assay कैसे काम करता है</span><span class="nav-short">Assay</span></a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="गहरा रंग-रूप"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <nav class="languages" aria-label="भाषा">
+    <div class="container">
+      <p class="translation-note">मशीनी अनुवाद, अभी किसी भाषा के जानकार ने नहीं जाँचा। संदेह हो तो मूल पृष्ठ को सही मानें: <a href="../../concepts/merkle-trees.html" hreflang="en" lang="en">English</a></p><details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">भाषा: </span>हिन्दी</summary>
+        <ul><li><a href="../../concepts/merkle-trees.html" hreflang="en" lang="en">English</a></li><li><a href="../../zh/concepts/merkle-trees.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../../hi/concepts/merkle-trees.html" hreflang="hi" lang="hi" aria-current="true">हिन्दी</a></li><li><a href="../../es/concepts/merkle-trees.html" hreflang="es" lang="es">Español</a></li><li><a href="../../ar/concepts/merkle-trees.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../../fr/concepts/merkle-trees.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../../pt/concepts/merkle-trees.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
+  <main id="main">
+    <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-document" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 12h7M9 15.5h7"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol><symbol id="i-stamp" viewBox="0 0 24 24"><path d="M6.5 9.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M8.8 14.1L7.5 21l4.5-2.5 4.5 2.5-1.3-6.9M9.7 9.6l1.7 1.7 3-3.2"/></symbol><symbol id="i-tree" viewBox="0 0 24 24"><path d="M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M5 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M15 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M2.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M7.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M12.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M17.9 19a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0M10.8 6.6L8.2 10.4M13.2 6.6l2.6 3.8M6.3 13.9L5 17.4M7.7 13.9L9 17.4M16.3 13.9L15 17.4M17.7 13.9l1.3 3.5"/></symbol></defs></svg>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="पृष्ठ का स्थान"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="index.html" itemprop="item"><span itemprop="name">अवधारणाएँ</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">Merkle वृक्ष</span><meta itemprop="position" content="2"></li></ol></nav>
+      <header class="page-head">
+        <p class="eyebrow">पोस्ट-क्वांटम क्रिप्टोग्राफ़ी का एक विचार</p>
+        <h1><span class="title-icon"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="#i-tree"/></svg></span> Merkle वृक्ष</h1>
+        <p class="lede">बहुत-से मानों को दो-दो करके हैश करते जाएँ, जब तक एक मूल न बचे। मूल उन सबका प्रतिनिधि है, और एक छोटा रास्ता दिखा देता है कि कोई मान उनमें है।</p>
+        <div id="reading-level" class="reading-level" role="group" aria-label="पढ़ने का स्तर">
+            <span class="reading-level-label">पढ़ना</span>
+            <span class="segmented"><button type="button" class="toggle" data-level="plain" aria-pressed="true">सरल</button><button type="button" class="toggle" data-level="precise" aria-pressed="false">सटीक</button></span>
+          </div>
+      </header>
+      <nav class="page-jump" id="page-jump" aria-label="इस पृष्ठ पर"><ul><li><a href="#root">1 कई मानों का एक मूल</a></li><li><a href="#path">2 एक पथ एक मान दिखाता है</a></li><li><a href="#many-time">3 एकबारगी कुंजियों से एक दीर्घजीवी कुंजी तक</a></li><li><a href="#trees-of-trees">4 वृक्षों पर हस्ताक्षर करने वाले वृक्ष</a></li><li><a href="#used-by">योजनाओं में</a></li><li><a href="#limits">सीमाएँ</a></li><li><a href="#provenance">स्रोत</a></li></ul></nav>
+      <div class="concept-body">
+        
+        <article class="block concept-section" id="root" aria-labelledby="root-title">
+          <h2 class="section-title" id="root-title"><span class="step-n">1</span> कई मानों का एक मूल</h2>
+          <p class="section-lead">हर नोड अपने दो बच्चों का हैश है, इसलिए मूल हर पत्ती पर निर्भर करता है।</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="root-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-tree" width="280" height="240" viewBox="0 0 280 240" role="img" aria-labelledby="root-figure-title root-figure-desc">
+<title id="root-figure-title">आठ मानों पर एक वृक्ष</title><desc id="root-figure-desc">गहराई 3 का एक द्विआधारी वृक्ष। 0 से 7 तक क्रमांकित पत्तियाँ आठ मानों के हैश हैं। ऊपर का हर नोड अपने दो बच्चों का हैश है, और सबसे ऊपर का मूल प्रकाशित है।</desc>
+<path class="dg-tree-edge" d="M140 38L76 68"/>
+<path class="dg-tree-edge" d="M140 38L204 68"/>
+<path class="dg-tree-edge" d="M76 94L44 124"/>
+<path class="dg-tree-edge" d="M76 94L108 124"/>
+<path class="dg-tree-edge" d="M204 94L172 124"/>
+<path class="dg-tree-edge" d="M204 94L236 124"/>
+<path class="dg-tree-edge" d="M44 150L28 180"/>
+<path class="dg-tree-edge" d="M44 150L60 180"/>
+<path class="dg-tree-edge" d="M108 150L92 180"/>
+<path class="dg-tree-edge" d="M108 150L124 180"/>
+<path class="dg-tree-edge" d="M172 150L156 180"/>
+<path class="dg-tree-edge" d="M172 150L188 180"/>
+<path class="dg-tree-edge" d="M236 150L220 180"/>
+<path class="dg-tree-edge" d="M236 150L252 180"/>
+<g class="dg-node" data-node="1"><rect class="dg-box dg-public dg-thick dg-fill-public" x="128" y="12" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="2"><rect class="dg-box" x="64" y="68" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="3"><rect class="dg-box" x="192" y="68" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="4"><rect class="dg-box" x="32" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="5"><rect class="dg-box" x="96" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="6"><rect class="dg-box" x="160" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="7"><rect class="dg-box" x="224" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="8"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="16" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="9"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="48" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="10"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="80" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="11"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="112" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="12"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="144" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="13"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="176" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="14"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="208" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="15"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="240" y="180" width="24" height="26" rx="5"/>
+</g>
+<text class="dg-small" x="28" y="222" text-anchor="middle">0</text>
+<text class="dg-small" x="60" y="222" text-anchor="middle">1</text>
+<text class="dg-small" x="92" y="222" text-anchor="middle">2</text>
+<text class="dg-small" x="124" y="222" text-anchor="middle">3</text>
+<text class="dg-small" x="156" y="222" text-anchor="middle">4</text>
+<text class="dg-small" x="188" y="222" text-anchor="middle">5</text>
+<text class="dg-small" x="220" y="222" text-anchor="middle">6</text>
+<text class="dg-small" x="252" y="222" text-anchor="middle">7</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="इस चित्र के रंग"><li><span class="swatch swatch-public"></span>सार्वजनिक</li><li><span class="swatch swatch-hash"></span>हैश और यादृच्छिकता</li></ul>
+            <figcaption>मूल प्रकाशित करने से आठों पत्तियाँ तय हो जाती हैं।</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>पत्तियाँ पाने के लिए हर मान को हैश करें। फिर पत्तियों को जोड़ों में हैश करें, और परिणामों को भी जोड़ों में, जब तक एक मान न बचे: मूल।</p>
+<p>कोई भी पत्ती बदलें तो मूल बदल जाता है, जब तक कि रास्ते में एक ही हैश वाले दो अलग इनपुट न मिल जाएँ। इसलिए जो मूल प्रकाशित करता है, वह हर पत्ती से बँध जाता है।</p></div>
+          <details class="precise" id="root-precise">
+            <summary>सटीक रूप में</summary>
+            <p>ऊँचाई <span class="math">h</span> के वृक्ष में <span class="math">2<sup>h</sup></span> पत्तियाँ होती हैं और उनके ऊपर <span class="math">2<sup>h</sup> − 1</span> हैश लगते हैं। यदि पत्तियों की दो अलग सूचियाँ एक ही मूल दें, तो मूल से नीचे चलने पर एक ऐसा नोड मिलेगा जहाँ हैश समान और इनपुट अलग हैं: यह एक टकराव है। योजनाएँ हर हैश में नोड का स्थान भी जोड़ती हैं, ताकि हमलावर को एक निश्चित जगह पर ही सफल होना पड़े।</p>
+            <p class="provenance">स्रोत: <a href="https://doi.org/10.1007/0-387-34805-0_21" rel="noopener noreferrer">Merkle, 1989</a>; <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §5.3; <a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §6.1</p>
+          </details>
+          <p class="provenance review">अभी समीक्षा नहीं हुई है।</p></div></div>
+          <div class="in-assay">
+            <h3>इसके बारे में Assay क्या सिद्ध करता या जाँचता है</h3>
+            <p class="provenance">इस अनुभाग के लिए अभी Assay का कोई परिणाम उद्धृत नहीं है।</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="path" aria-labelledby="path-title">
+          <h2 class="section-title" id="path-title"><span class="step-n">2</span> एक पथ एक मान दिखाता है</h2>
+          <p class="section-lead">हर स्तर पर एक पड़ोसी के साथ, कोई भी अकेली पत्ती से मूल फिर से निकाल सकता है।</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="path-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-tree" width="280" height="240" viewBox="0 0 280 240" role="img" aria-labelledby="path-figure-title path-figure-desc">
+<title id="path-figure-title">पत्ती 2 का पथ</title><desc id="path-figure-desc">आठ पत्तियों वाला वृक्ष। पत्ती 2 के लिए पथ में पत्ती 3, पत्तियों 0 और 1 का जनक, और पत्तियों 4 से 7 का जनक आते हैं। पत्ती 2 के ऊपर के नोड इनसे निकाले जाते हैं, मूल तक।</desc>
+<path class="dg-tree-edge" d="M140 38L76 68"/>
+<path class="dg-tree-edge" d="M140 38L204 68"/>
+<path class="dg-tree-edge" d="M76 94L44 124"/>
+<path class="dg-tree-edge" d="M76 94L108 124"/>
+<path class="dg-tree-edge" d="M204 94L172 124"/>
+<path class="dg-tree-edge" d="M204 94L236 124"/>
+<path class="dg-tree-edge" d="M44 150L28 180"/>
+<path class="dg-tree-edge" d="M44 150L60 180"/>
+<path class="dg-tree-edge" d="M108 150L92 180"/>
+<path class="dg-tree-edge" d="M108 150L124 180"/>
+<path class="dg-tree-edge" d="M172 150L156 180"/>
+<path class="dg-tree-edge" d="M172 150L188 180"/>
+<path class="dg-tree-edge" d="M236 150L220 180"/>
+<path class="dg-tree-edge" d="M236 150L252 180"/>
+<g class="dg-node" data-node="1"><rect class="dg-box dg-public dg-thick dg-fill-public" x="128" y="12" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="2"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="64" y="68" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="3"><rect class="dg-box dg-proof dg-thick dg-fill-proof" x="192" y="68" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="4"><rect class="dg-box dg-proof dg-thick dg-fill-proof" x="32" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="5"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="96" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="6"><rect class="dg-box" x="160" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="7"><rect class="dg-box" x="224" y="124" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="8"><rect class="dg-box" x="16" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="9"><rect class="dg-box" x="48" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="10"><rect class="dg-box dg-hash dg-thick dg-fill-hash" x="80" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="11"><rect class="dg-box dg-proof dg-thick dg-fill-proof" x="112" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="12"><rect class="dg-box" x="144" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="13"><rect class="dg-box" x="176" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="14"><rect class="dg-box" x="208" y="180" width="24" height="26" rx="5"/>
+</g>
+<g class="dg-node" data-node="15"><rect class="dg-box" x="240" y="180" width="24" height="26" rx="5"/>
+</g>
+<text class="dg-small" x="28" y="222" text-anchor="middle">0</text>
+<text class="dg-small" x="60" y="222" text-anchor="middle">1</text>
+<text class="dg-small" x="92" y="222" text-anchor="middle">2</text>
+<text class="dg-small" x="124" y="222" text-anchor="middle">3</text>
+<text class="dg-small" x="156" y="222" text-anchor="middle">4</text>
+<text class="dg-small" x="188" y="222" text-anchor="middle">5</text>
+<text class="dg-small" x="220" y="222" text-anchor="middle">6</text>
+<text class="dg-small" x="252" y="222" text-anchor="middle">7</text>
+</svg>
+            </div>
+            <ul class="legend" aria-label="इस चित्र के रंग"><li><span class="swatch swatch-public"></span>सार्वजनिक</li><li><span class="swatch swatch-hash"></span>हैश और यादृच्छिकता</li><li><span class="swatch swatch-proof"></span>जाँचें</li></ul>
+            <figcaption>आठ पत्तियों के लिए तीन पड़ोसी काफ़ी हैं। बीच के नोड सत्यापनकर्ता निकालता है।</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>यह दिखाने के लिए कि कोई मान पत्ती 2 है, ऊपर के रास्ते में हर नोड का पड़ोसी बताएँ: पत्ती 3, फिर पत्तियों 0 और 1 के ऊपर का नोड, फिर पत्तियों 4 से 7 के ऊपर का नोड। सत्यापनकर्ता ऊपर की ओर हैश करता है और परिणाम की तुलना मूल से करता है।</p>
+<p>यह सूची छोटी है: एक हज़ार पत्तियों के लिए 10 हैश, दस लाख के लिए 20।</p></div>
+          <details class="precise" id="path-precise">
+            <summary>सटीक रूप में</summary>
+            <p>ऊँचाई <span class="math">i</span> पर, पत्ती <span class="math">q</span> के ऊपर के नोड के पड़ोसी का सूचकांक <span class="math">⌊q/2<sup>i</sup>⌋ ⊕ 1</span> है। बिट <span class="math">⌊q/2<sup>i</sup>⌋ mod 2</span> बताता है कि चालू मान बाईं ओर जाता है या दाईं ओर। पथ में <span class="math">h</span> मान होते हैं।</p>
+            <p class="provenance">स्रोत: <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §5.4; <a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §6.2 और §6.3</p>
+          </details>
+          <p class="provenance review">अभी समीक्षा नहीं हुई है।</p></div></div>
+          <div class="in-assay">
+            <h3>इसके बारे में Assay क्या सिद्ध करता या जाँचता है</h3>
+            <p class="provenance">इस अनुभाग के लिए अभी Assay का कोई परिणाम उद्धृत नहीं है।</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="many-time" aria-labelledby="many-time-title">
+          <h2 class="section-title" id="many-time-title"><span class="step-n">3</span> एकबारगी कुंजियों से एक दीर्घजीवी कुंजी तक</h2>
+          <p class="section-lead">हर पत्ती के नीचे एक एकबारगी कुंजी रखें: तब मूल <span class="math">2<sup>h</sup></span> हस्ताक्षरों की सार्वजनिक कुंजी है।</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="many-time-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-scene" width="280" height="301" viewBox="0 0 280 301" role="img" aria-labelledby="many-time-figure-title many-time-figure-desc">
+<title id="many-time-figure-title">वृक्ष के अधीन एक हस्ताक्षर</title><desc id="many-time-figure-desc">एक एकबारगी कुंजी संदेश पर हस्ताक्षर करती है। पथ दिखाता है कि यह कुंजी मूल के अधीन है। मूल सार्वजनिक कुंजी है।</desc>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="60"/>
+<rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="128" y="16" width="24" height="24"/>
+<text class="dg-item" x="140" y="63" text-anchor="middle">संदेश</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 70V84" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2" x="12" y="88" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-stamp" x="22" y="98" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="107" text-anchor="middle">एकबारगी हस्ताक्षर</text>
+<text class="dg-small" x="156" y="123" text-anchor="middle">पत्ती की कुंजी से</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-box-2 dg-proof dg-thick" x="12" y="154" width="256" height="44" rx="8"/>
+<use class="dg-icon" href="#i-tree" x="22" y="164" width="24" height="24"/>
+<text class="dg-step dg-step-label" x="156" y="173" text-anchor="middle">मूल तक पथ</text>
+<text class="dg-small" x="156" y="189" text-anchor="middle">कुंजी इसी की है</text>
+</g>
+<path class="dg-arrow dg-flow" d="M140 202V216" marker-end="url(#dg-head-s)"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="220" width="264" height="75"/>
+<rect class="dg-tile dg-public dg-tint-public" x="120" y="220" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-lock" x="128" y="228" width="24" height="24"/>
+<text class="dg-item" x="140" y="275" text-anchor="middle">सार्वजनिक कुंजी</text>
+<text class="dg-small" x="140" y="290" text-anchor="middle">मूल</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="इस चित्र के रंग"><li><span class="swatch swatch-public"></span>सार्वजनिक</li><li><span class="swatch swatch-proof"></span>जाँचें</li></ul>
+            <figcaption>हर पत्ती एक बार हस्ताक्षर करती है। सत्यापनकर्ता को एकबारगी कुंजी हस्ताक्षर से मिलती है, और वह पथ के कारण उस पर भरोसा करता है।</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p>अकेली <a href="hash-chains.html">एकबारगी कुंजी</a> कम काम की है। वृक्ष के अधीन हज़ारों ऐसी कुंजियाँ एक छोटी सार्वजनिक कुंजी साझा करती हैं: हस्ताक्षर एक एकबारगी हस्ताक्षर है, साथ में उसकी पत्ती का पथ।</p>
+<p>हस्ताक्षरकर्ता को एक पत्ती दो बार इस्तेमाल नहीं करनी चाहिए। या तो वह गिनती रखता है, जैसे LMS करता है, या इतनी ज़्यादा पत्तियों में से यादृच्छिक पत्ती चुनता है कि दोहराव दुर्लभ हो, और वहाँ ऐसी कुंजियाँ रखता है जो कुछ दोहराव सह लें, जैसे SLH-DSA करता है।</p></div>
+          <details class="precise" id="many-time-precise">
+            <summary>सटीक रूप में</summary>
+            <p>जिन एकबारगी हस्ताक्षरों से सत्यापनकर्ता एकबारगी सार्वजनिक कुंजी फिर से निकाल सकता है, उनमें कुंजी भेजने की ज़रूरत नहीं: उसका हैश ही वह पत्ती है जहाँ से पथ शुरू होता है। मूल बनाने के लिए सभी <span class="math">2<sup>h</sup></span> एकबारगी कुंजियाँ चाहिए, और इसी से <span class="math">h</span> सीमित रहता है।</p>
+            <p class="provenance">स्रोत: <a href="https://doi.org/10.1007/0-387-34805-0_21" rel="noopener noreferrer">Merkle, 1989</a>; <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §5; <a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §6</p>
+          </details>
+          <p class="provenance review">अभी समीक्षा नहीं हुई है।</p></div></div>
+          <div class="in-assay">
+            <h3>इसके बारे में Assay क्या सिद्ध करता या जाँचता है</h3>
+            <p class="provenance">इस अनुभाग के लिए अभी Assay का कोई परिणाम उद्धृत नहीं है।</p>
+          </div>
+        </article>
+        <article class="block concept-section" id="trees-of-trees" aria-labelledby="trees-of-trees-title">
+          <h2 class="section-title" id="trees-of-trees-title"><span class="step-n">4</span> वृक्षों पर हस्ताक्षर करने वाले वृक्ष</h2>
+          <p class="section-lead">एक पत्ती दूसरे वृक्ष के मूल पर हस्ताक्षर कर सकती है, इसलिए कुछ छोटे वृक्ष बहुत बड़ी संख्या में पत्तियों तक पहुँचते हैं।</p>
+          <div class="block-how"><div class="block-picture"><figure class="figure" id="trees-of-trees-figure">
+            <div class="figure-scroll">
+<svg class="diagram dg-stack" width="320" height="268" viewBox="0 0 320 268" role="img" aria-labelledby="trees-of-trees-figure-title trees-of-trees-figure-desc">
+<title id="trees-of-trees-figure-title">छोटे वृक्षों की तीन परतें</title><desc id="trees-of-trees-figure-desc">तीन परतें। सबसे ऊपर के वृक्ष का मूल सार्वजनिक है। ऊपरी वृक्ष की एक पत्ती बीच की परत के एक वृक्ष के मूल पर हस्ताक्षर करती है, और उस वृक्ष की एक पत्ती निचली परत के एक वृक्ष के मूल पर, जिसकी पत्तियाँ संदेशों पर हस्ताक्षर करती हैं।</desc>
+<path class="dg-arrow" d="M160 64C160 87 160 87 160 106" marker-end="url(#dg-head)"/>
+<path class="dg-arrow" d="M160 158C160 181 160 181 160 200" marker-end="url(#dg-head)"/>
+<g class="dg-node" data-node="top"><rect class="dg-box dg-public dg-thick" x="16" y="16" width="288" height="48" rx="8"/>
+<text class="dg-title dg-public-text" x="160" y="37" text-anchor="middle">ऊपरी वृक्ष</text>
+<text class="dg-small" x="160" y="55" text-anchor="middle">मूल सार्वजनिक है</text>
+</g>
+<g class="dg-node" data-node="middle"><rect class="dg-box" x="16" y="110" width="288" height="48" rx="8"/>
+<text class="dg-title" x="160" y="131" text-anchor="middle">बीच का एक वृक्ष</text>
+<text class="dg-small" x="160" y="149" text-anchor="middle">मूल ऊपर हस्ताक्षरित</text>
+</g>
+<g class="dg-node" data-node="bottom"><rect class="dg-box" x="16" y="204" width="288" height="48" rx="8"/>
+<text class="dg-title" x="160" y="225" text-anchor="middle">निचला एक वृक्ष</text>
+<text class="dg-small" x="160" y="243" text-anchor="middle">मूल ऊपर हस्ताक्षरित</text>
+</g>
+</svg>
+            </div>
+            <ul class="legend" aria-label="इस चित्र के रंग"><li><span class="swatch swatch-public"></span>सार्वजनिक</li></ul>
+            <figcaption>केवल वे वृक्ष निकालने पड़ते हैं जो इस्तेमाल हो रही पत्ती के रास्ते में हैं।</figcaption>
+          </figure></div><div class="block-text"><div class="plain"><p><span class="math">2<sup>60</sup></span> पत्तियों वाला एक वृक्ष बनाना संभव नहीं। इसके बजाय ऊपरी वृक्ष की पत्तियाँ अपने नीचे के वृक्षों के मूलों पर हस्ताक्षर करती हैं, और इसी तरह आगे। हस्ताक्षर करने के लिए हर परत में केवल एक वृक्ष का होना काफ़ी है।</p>
+<p>तब हस्ताक्षर में हर परत का एक एकबारगी हस्ताक्षर और एक पथ होता है, इसलिए ज़्यादा परतों से हस्ताक्षर करना तेज़ और हस्ताक्षर लंबे हो जाते हैं।</p></div>
+          <details class="precise" id="trees-of-trees-precise">
+            <summary>सटीक रूप में</summary>
+            <p>ऊँचाई <span class="math">h′</span> की <span class="math">d</span> परतों पर नीचे <span class="math">2<sup>dh′</sup></span> पत्तियाँ होती हैं, जबकि एक हस्ताक्षर में <span class="math">2<sup>h′</sup></span> पत्तियों वाले <span class="math">d</span> वृक्ष लगते हैं। HSS में आठ तक परतें होती हैं, हर एक की अपनी कुंजी; SLH-DSA इस संरचना को <em>हाइपरट्री</em> कहता है और उसके सारे वृक्ष एक गुप्त बीज से निकालता है।</p>
+            <p class="provenance">स्रोत: <a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">RFC 8554</a> §6; <a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">FIPS 205</a> §7</p>
+          </details>
+          <p class="provenance review">अभी समीक्षा नहीं हुई है।</p></div></div>
+          <div class="in-assay">
+            <h3>इसके बारे में Assay क्या सिद्ध करता या जाँचता है</h3>
+            <p class="provenance">इस अनुभाग के लिए अभी Assay का कोई परिणाम उद्धृत नहीं है।</p>
+          </div>
+        </article>
+        <section aria-labelledby="used-by">
+          <h2 id="used-by">योजनाएँ इसे कहाँ इस्तेमाल करती हैं</h2>
+          <ul>
+            <li><a href="../../schemes/slh-dsa.html#hypertree" hreflang="en">SLH-DSA: हाइपरट्री</a></li>
+            <li><a href="../../schemes/slh-dsa.html#xmss" hreflang="en">SLH-DSA: एक वृक्ष</a></li>
+            <li><a href="../../schemes/lms.html#merkle" hreflang="en">LMS: Merkle वृक्ष</a></li>
+            <li><a href="../../schemes/lms.html#path" hreflang="en">LMS: प्रमाणीकरण पथ</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="limits"><h2 id="limits">यह पृष्ठ किन बातों का दावा नहीं करता</h2><div class="callout callout-warn"><p>एक ही हैश वाले दो इनपुट नहीं मिलेंगे, यह हैश फलन के बारे में एक मान्यता है, परिणाम नहीं।</p>
+<p>चित्रों के वृक्ष खिलौने हैं। इस साइट की योजनाओं के वृक्षों में से हर एक में <span class="math">2<sup>3</sup></span> से <span class="math">2<sup>25</sup></span> तक पत्तियाँ हैं।</p></div></section>
+        <section aria-labelledby="provenance" class="provenance">
+          <h2 id="provenance">यह पृष्ठ कहाँ से आया</h2>
+          <dl>
+            <dt>स्रोत</dt><dd><ul class="plain-list" lang="en" dir="ltr"><li><a href="https://doi.org/10.1007/0-387-34805-0_21" rel="noopener noreferrer">A Certified Digital Signature (CRYPTO ’89)</a>, 1989</li><li><a href="https://www.rfc-editor.org/rfc/rfc8554.html" rel="noopener noreferrer">Leighton-Micali Hash-Based Signatures (RFC 8554)</a>, 2019-04</li><li><a href="https://doi.org/10.6028/NIST.FIPS.205" rel="noopener noreferrer">Stateless Hash-Based Digital Signature Standard (FIPS 205)</a>, 2024-08-13</li></ul></dd>
+            <dt>लेखक</dt><dd>Assay साइट के अनुरक्षक (पहला मसौदा, समीक्षा के लिए)</dd>
+            <dt>समीक्षा</dt><dd>4 में से 0 अनुभाग लिखे गए</dd>
+            <dt>सामग्री</dt><dd><a href="https://github.com/swva-technologies/assay-web/blob/main/content/concepts/merkle-trees.json" rel="noopener noreferrer"><code>content/concepts/merkle-trees.json</code></a></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>पोस्ट-क्वांटम क्रिप्टोग्राफ़ी और डिजिटल हस्ताक्षर योजनाएँ, सरल भाषा और चित्रों में, शुरुआती पाठकों और विशेषज्ञों दोनों के लिए। <a href="https://github.com/swva-technologies/assay" rel="noopener noreferrer">Assay</a> की सहायक साइट: Lean 4 में मशीन से जाँचे गए क्रिप्टोग्राफ़िक संदर्भ विनिर्देश। Assay के परिणाम उनकी घोषणा और Assay कमिट <a href="https://github.com/swva-technologies/assay/tree/363a416b42ae7669f1e08332fc3cbe9135e230e7" rel="noopener noreferrer"><code>363a416</code></a> के समय की स्थिति के साथ उद्धृत किए जाते हैं, और केवल प्रकाशित स्रोतों से।</p>
+      <p>दूसरी साइटों से कोई स्क्रिप्ट, फ़ॉन्ट या डेटा नहीं। <a href="https://github.com/swva-technologies/assay-web" rel="noopener noreferrer">स्रोत कोड</a> GNU GPL v3 के अंतर्गत।</p>
+    </div>
+  </footer>
+</body>
+</html>

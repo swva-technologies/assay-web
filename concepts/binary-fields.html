@@ -10,6 +10,14 @@
   <title>Binary fields in cryptography, explained in pictures — Assay</title>
   <meta name="description" content="Binary fields let bytes be added, multiplied and divided: the arithmetic of AES and of post-quantum signature schemes such as FAEST, SDitH, UOV and MAYO.">
   <link rel="canonical" href="https://assay-it.org/concepts/binary-fields.html">
+  <link rel="alternate" hreflang="en" href="https://assay-it.org/concepts/binary-fields.html">
+  <link rel="alternate" hreflang="x-default" href="https://assay-it.org/concepts/binary-fields.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://assay-it.org/zh/concepts/binary-fields.html">
+  <link rel="alternate" hreflang="hi" href="https://assay-it.org/hi/concepts/binary-fields.html">
+  <link rel="alternate" hreflang="es" href="https://assay-it.org/es/concepts/binary-fields.html">
+  <link rel="alternate" hreflang="ar" href="https://assay-it.org/ar/concepts/binary-fields.html">
+  <link rel="alternate" hreflang="fr" href="https://assay-it.org/fr/concepts/binary-fields.html">
+  <link rel="alternate" hreflang="pt" href="https://assay-it.org/pt/concepts/binary-fields.html">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="Assay, explained">
@@ -24,9 +32,9 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=ee66f63f9d7b">
+  <link rel="stylesheet" href="../css/assay.css?v=bd741fcae107">
   <script src="../js/theme.js?v=a7065eeb4abd"></script>
-  <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
+  <script type="module" src="../js/app.js?v=fa8081411914"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -44,6 +52,12 @@
       <button id="theme-toggle" class="toggle theme-toggle" type="button" aria-pressed="false" aria-label="Dark theme"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
     </div>
   </header>
+  <nav class="languages" aria-label="Language">
+    <div class="container">
+      <details class="language-menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="visually-hidden">Language: </span>English</summary>
+        <ul><li><a href="../concepts/binary-fields.html" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="../zh/concepts/binary-fields.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li><li><a href="../hi/concepts/binary-fields.html" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="../es/concepts/binary-fields.html" hreflang="es" lang="es">Español</a></li><li><a href="../ar/concepts/binary-fields.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="../fr/concepts/binary-fields.html" hreflang="fr" lang="fr">Français</a></li><li><a href="../pt/concepts/binary-fields.html" hreflang="pt" lang="pt-BR">Português (Brasil)</a></li></ul></details>
+    </div>
+  </nav>
   <main id="main">
     <svg class="sheet" width="0" height="0" aria-hidden="true"><defs><marker id="dg-head-s" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow-head" d="M0 0 10 5 0 10z"/></marker><symbol id="i-bits" viewBox="0 0 24 24"><path d="M7 4.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M12 4.3v6.4M17 4.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M7 13.3v6.4M12 13.3a2.2 3.2 0 0 0 0 6.4a2.2 3.2 0 0 0 0-6.4M17 13.3v6.4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M7.5 12.3l3 3 6-6.3"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19.5 4v4h-4"/></symbol><symbol id="i-xor" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M12 3.5v17M3.5 12h17"/></symbol></defs></svg>
     <div class="container">

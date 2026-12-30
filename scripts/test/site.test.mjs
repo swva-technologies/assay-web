@@ -60,7 +60,7 @@ for (const [path, html] of pages) {
     assert.ok(head.indexOf('http-equiv="Content-Security-Policy"') < head.indexOf('<script'), 'the CSP comes before any script');
     assert.ok(html.includes(`content="${CSP}"`), 'the exact policy');
     assert.match(head, /<meta name="referrer" content="strict-origin-when-cross-origin">/);
-    assert.doesNotMatch(html, /<script(?![^>]*\ssrc=)[^>]*>/, 'no inline script');
+    assert.doesNotMatch(html, /<script(?![^>]*\ssrc=)[^>]*>/i, 'no inline script');
     assert.doesNotMatch(html, /<style[\s>]/, 'no style element');
     assert.doesNotMatch(html, /\sstyle=/, 'no style attribute');
     assert.doesNotMatch(html, /\son[a-z]+=/i, 'no event-handler attribute');

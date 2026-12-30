@@ -32,9 +32,9 @@
   <link rel="icon" href="../favicon.png?v=e3db283778fc" type="image/png" sizes="64x64">
   <link rel="icon" href="../favicon.svg?v=cda168aec436" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=053c012397ec">
-  <link rel="stylesheet" href="../css/assay.css?v=ee66f63f9d7b">
+  <link rel="stylesheet" href="../css/assay.css?v=bd741fcae107">
   <script src="../js/theme.js?v=a7065eeb4abd"></script>
-  <script type="module" src="../js/app.js?v=f4eeb36435c5"></script>
+  <script type="module" src="../js/app.js?v=fa8081411914"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Saltar al contenido</a>
@@ -261,11 +261,11 @@
             <p>El probador se compromete, el verificador hace una pregunta al azar y el probador responde. Un probador que conoce el secreto puede responder a cualquier pregunta; a uno que no lo conoce se le descubre con una probabilidad conocida.</p>
           </div>
         </div>
-        <p>Una firma no tiene un verificador que haga la pregunta. En su lugar, la pregunta se calcula aplicando un hash al compromiso junto con el mensaje, de modo que el firmante no puede elegirla. Este paso se llama <a href="../concepts/fiat-shamir.html" hreflang="en">transformación de Fiat–Shamir</a>, y es lo que ata una firma a su mensaje.</p>
+        <p>Una firma no tiene un verificador que haga la pregunta. En su lugar, la pregunta se calcula aplicando un hash al compromiso junto con el mensaje, de modo que el firmante no puede elegirla. Este paso se llama <a href="concepts/fiat-shamir.html">transformación de Fiat–Shamir</a>, y es lo que ata una firma a su mensaje.</p>
         <ul>
           <li><strong>Pruebas de conocimiento.</strong> El firmante demuestra que conoce la clave secreta sin mostrarla: se compromete, el hash pregunta y él responde. <a href="../schemes/sdith.html" hreflang="en">SDitH</a> y <a href="../schemes/faest.html" hreflang="en">FAEST</a> funcionan así.</li>
-          <li><strong>Firmas basadas en hash.</strong> La clave pública es un compromiso, mediante hash, con un gran almacén de secretos. El hash del mensaje dice cuáles revelar. <a href="../schemes/slh-dsa.html" hreflang="en">SLH-DSA</a> y <a href="../schemes/lms.html" hreflang="en">LMS</a> funcionan así, a partir de <a href="../concepts/hash-chains.html" hreflang="en">cadenas de hash</a> y <a href="../concepts/merkle-trees.html" hreflang="en">árboles de Merkle</a>.</li>
-          <li><strong>Firmas con trampilla.</strong> El ingrediente adicional es una <em>trampilla</em>: ecuaciones que cualquiera puede comprobar, pero que solo puede resolver quien las construyó. El hash del mensaje dice qué valores alcanzar, y una solución es la firma. <a href="../schemes/uov.html" hreflang="en">UOV</a> y <a href="../schemes/mayo.html" hreflang="en">MAYO</a> funcionan así, a partir de <a href="../concepts/oil-and-vinegar.html" hreflang="en">aceite y vinagre</a>.</li>
+          <li><strong>Firmas basadas en hash.</strong> La clave pública es un compromiso, mediante hash, con un gran almacén de secretos. El hash del mensaje dice cuáles revelar. <a href="../schemes/slh-dsa.html" hreflang="en">SLH-DSA</a> y <a href="../schemes/lms.html" hreflang="en">LMS</a> funcionan así, a partir de <a href="concepts/hash-chains.html">cadenas de hash</a> y <a href="concepts/merkle-trees.html">árboles de Merkle</a>.</li>
+          <li><strong>Firmas con trampilla.</strong> El ingrediente adicional es una <em>trampilla</em>: ecuaciones que cualquiera puede comprobar, pero que solo puede resolver quien las construyó. El hash del mensaje dice qué valores alcanzar, y una solución es la firma. <a href="../schemes/uov.html" hreflang="en">UOV</a> y <a href="../schemes/mayo.html" hreflang="en">MAYO</a> funcionan así, a partir de <a href="concepts/oil-and-vinegar.html">aceite y vinagre</a>.</li>
         </ul>
       </section>
 

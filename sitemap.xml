@@ -3,6 +3,16 @@
   <url><loc>https://assay-it.org/</loc></url>
   <url><loc>https://assay-it.org/ar/</loc></url>
   <url><loc>https://assay-it.org/ar/concepts/</loc></url>
+  <url><loc>https://assay-it.org/ar/concepts/binary-fields.html</loc></url>
+  <url><loc>https://assay-it.org/ar/concepts/fiat-shamir.html</loc></url>
+  <url><loc>https://assay-it.org/ar/concepts/group-actions.html</loc></url>
+  <url><loc>https://assay-it.org/ar/concepts/hash-chains.html</loc></url>
+  <url><loc>https://assay-it.org/ar/concepts/merkle-trees.html</loc></url>
+  <url><loc>https://assay-it.org/ar/concepts/oil-and-vinegar.html</loc></url>
+  <url><loc>https://assay-it.org/ar/concepts/quicksilver.html</loc></url>
+  <url><loc>https://assay-it.org/ar/concepts/seed-trees.html</loc></url>
+  <url><loc>https://assay-it.org/ar/concepts/syndrome-decoding.html</loc></url>
+  <url><loc>https://assay-it.org/ar/concepts/vole-from-seeds.html</loc></url>
   <url><loc>https://assay-it.org/ar/schemes/</loc></url>
   <url><loc>https://assay-it.org/ar/start.html</loc></url>
   <url><loc>https://assay-it.org/concepts/</loc></url>
@@ -18,20 +28,60 @@
   <url><loc>https://assay-it.org/concepts/vole-from-seeds.html</loc></url>
   <url><loc>https://assay-it.org/es/</loc></url>
   <url><loc>https://assay-it.org/es/concepts/</loc></url>
+  <url><loc>https://assay-it.org/es/concepts/binary-fields.html</loc></url>
+  <url><loc>https://assay-it.org/es/concepts/fiat-shamir.html</loc></url>
+  <url><loc>https://assay-it.org/es/concepts/group-actions.html</loc></url>
+  <url><loc>https://assay-it.org/es/concepts/hash-chains.html</loc></url>
+  <url><loc>https://assay-it.org/es/concepts/merkle-trees.html</loc></url>
+  <url><loc>https://assay-it.org/es/concepts/oil-and-vinegar.html</loc></url>
+  <url><loc>https://assay-it.org/es/concepts/quicksilver.html</loc></url>
+  <url><loc>https://assay-it.org/es/concepts/seed-trees.html</loc></url>
+  <url><loc>https://assay-it.org/es/concepts/syndrome-decoding.html</loc></url>
+  <url><loc>https://assay-it.org/es/concepts/vole-from-seeds.html</loc></url>
   <url><loc>https://assay-it.org/es/schemes/</loc></url>
   <url><loc>https://assay-it.org/es/start.html</loc></url>
   <url><loc>https://assay-it.org/figures.html</loc></url>
   <url><loc>https://assay-it.org/fr/</loc></url>
   <url><loc>https://assay-it.org/fr/concepts/</loc></url>
+  <url><loc>https://assay-it.org/fr/concepts/binary-fields.html</loc></url>
+  <url><loc>https://assay-it.org/fr/concepts/fiat-shamir.html</loc></url>
+  <url><loc>https://assay-it.org/fr/concepts/group-actions.html</loc></url>
+  <url><loc>https://assay-it.org/fr/concepts/hash-chains.html</loc></url>
+  <url><loc>https://assay-it.org/fr/concepts/merkle-trees.html</loc></url>
+  <url><loc>https://assay-it.org/fr/concepts/oil-and-vinegar.html</loc></url>
+  <url><loc>https://assay-it.org/fr/concepts/quicksilver.html</loc></url>
+  <url><loc>https://assay-it.org/fr/concepts/seed-trees.html</loc></url>
+  <url><loc>https://assay-it.org/fr/concepts/syndrome-decoding.html</loc></url>
+  <url><loc>https://assay-it.org/fr/concepts/vole-from-seeds.html</loc></url>
   <url><loc>https://assay-it.org/fr/schemes/</loc></url>
   <url><loc>https://assay-it.org/fr/start.html</loc></url>
   <url><loc>https://assay-it.org/hi/</loc></url>
   <url><loc>https://assay-it.org/hi/concepts/</loc></url>
+  <url><loc>https://assay-it.org/hi/concepts/binary-fields.html</loc></url>
+  <url><loc>https://assay-it.org/hi/concepts/fiat-shamir.html</loc></url>
+  <url><loc>https://assay-it.org/hi/concepts/group-actions.html</loc></url>
+  <url><loc>https://assay-it.org/hi/concepts/hash-chains.html</loc></url>
+  <url><loc>https://assay-it.org/hi/concepts/merkle-trees.html</loc></url>
+  <url><loc>https://assay-it.org/hi/concepts/oil-and-vinegar.html</loc></url>
+  <url><loc>https://assay-it.org/hi/concepts/quicksilver.html</loc></url>
+  <url><loc>https://assay-it.org/hi/concepts/seed-trees.html</loc></url>
+  <url><loc>https://assay-it.org/hi/concepts/syndrome-decoding.html</loc></url>
+  <url><loc>https://assay-it.org/hi/concepts/vole-from-seeds.html</loc></url>
   <url><loc>https://assay-it.org/hi/schemes/</loc></url>
   <url><loc>https://assay-it.org/hi/start.html</loc></url>
   <url><loc>https://assay-it.org/how-it-works.html</loc></url>
   <url><loc>https://assay-it.org/pt/</loc></url>
   <url><loc>https://assay-it.org/pt/concepts/</loc></url>
+  <url><loc>https://assay-it.org/pt/concepts/binary-fields.html</loc></url>
+  <url><loc>https://assay-it.org/pt/concepts/fiat-shamir.html</loc></url>
+  <url><loc>https://assay-it.org/pt/concepts/group-actions.html</loc></url>
+  <url><loc>https://assay-it.org/pt/concepts/hash-chains.html</loc></url>
+  <url><loc>https://assay-it.org/pt/concepts/merkle-trees.html</loc></url>
+  <url><loc>https://assay-it.org/pt/concepts/oil-and-vinegar.html</loc></url>
+  <url><loc>https://assay-it.org/pt/concepts/quicksilver.html</loc></url>
+  <url><loc>https://assay-it.org/pt/concepts/seed-trees.html</loc></url>
+  <url><loc>https://assay-it.org/pt/concepts/syndrome-decoding.html</loc></url>
+  <url><loc>https://assay-it.org/pt/concepts/vole-from-seeds.html</loc></url>
   <url><loc>https://assay-it.org/pt/schemes/</loc></url>
   <url><loc>https://assay-it.org/pt/start.html</loc></url>
   <url><loc>https://assay-it.org/schemes/</loc></url>
@@ -44,6 +94,16 @@
   <url><loc>https://assay-it.org/start.html</loc></url>
   <url><loc>https://assay-it.org/zh/</loc></url>
   <url><loc>https://assay-it.org/zh/concepts/</loc></url>
+  <url><loc>https://assay-it.org/zh/concepts/binary-fields.html</loc></url>
+  <url><loc>https://assay-it.org/zh/concepts/fiat-shamir.html</loc></url>
+  <url><loc>https://assay-it.org/zh/concepts/group-actions.html</loc></url>
+  <url><loc>https://assay-it.org/zh/concepts/hash-chains.html</loc></url>
+  <url><loc>https://assay-it.org/zh/concepts/merkle-trees.html</loc></url>
+  <url><loc>https://assay-it.org/zh/concepts/oil-and-vinegar.html</loc></url>
+  <url><loc>https://assay-it.org/zh/concepts/quicksilver.html</loc></url>
+  <url><loc>https://assay-it.org/zh/concepts/seed-trees.html</loc></url>
+  <url><loc>https://assay-it.org/zh/concepts/syndrome-decoding.html</loc></url>
+  <url><loc>https://assay-it.org/zh/concepts/vole-from-seeds.html</loc></url>
   <url><loc>https://assay-it.org/zh/schemes/</loc></url>
   <url><loc>https://assay-it.org/zh/start.html</loc></url>
 </urlset>
