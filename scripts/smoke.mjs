@@ -88,6 +88,20 @@ async function visit({ width, height, scheme, js, forced = false }) {
     }
     const report = await page.evaluate((forcedColours) => {
       const out = [];
+      // Where a drawing's text is painted. Its box has the height of a line
+      // of its font, which some fonts (Noto Sans, and most for Arabic and
+      // Hindi) make much taller than the letters; the letters are measured
+      // on their baseline. Sideways the box is what is painted.
+      const pen = document.createElement('canvas').getContext('2d');
+      const painted = (text) => {
+        const r = text.getBoundingClientRect();
+        if (!pen || !r.width || text.querySelector('tspan')) return r;
+        const css = getComputedStyle(text);
+        pen.font = `${css.fontStyle} ${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+        const ink = pen.measureText(text.textContent);
+        const at = text.getStartPositionOfChar(0).matrixTransform(text.getScreenCTM());
+        return { left: r.left, right: r.right, top: Math.max(r.top, at.y - ink.actualBoundingBoxAscent), bottom: Math.min(r.bottom, at.y + ink.actualBoundingBoxDescent) };
+      };
       // Measure with every precise layer open: the widest content lives there.
       for (const d of document.querySelectorAll('details')) d.open = true;
       if (document.documentElement.scrollWidth > innerWidth + 1) {
@@ -108,7 +122,7 @@ async function visit({ width, height, scheme, js, forced = false }) {
       // each other (the build's width estimate is only the first check).
       for (const svg of document.querySelectorAll('svg.diagram')) {
         const frame = svg.getBoundingClientRect();
-        const texts = [...svg.querySelectorAll('text')].map((t) => [t, t.getBoundingClientRect()]);
+        const texts = [...svg.querySelectorAll('text')].map((t) => [t, painted(t)]);
         for (const [t, r] of texts) {
           if (r.left < frame.left - 0.5 || r.right > frame.right + 0.5 || r.top < frame.top - 0.5 || r.bottom > frame.bottom + 0.5) out.push(`diagram text "${t.textContent}" leaves the drawing`);
         }
@@ -167,14 +181,11 @@ async function visit({ width, height, scheme, js, forced = false }) {
           }
         }
       }
-      // Sideways exactly; up and down a text is measured by its line, which
-      // Arabic and Hindi fonts make taller than the letters drawn in it.
-      const line = /^(ar|hi)/.test(document.documentElement.lang) ? 3 : 0.5;
       for (const node of document.querySelectorAll('.dg-node')) {
         const box = node.querySelector('rect').getBoundingClientRect();
         for (const t of node.querySelectorAll('text')) {
-          const r = t.getBoundingClientRect();
-          if (r.left < box.left - 0.5 || r.right > box.right + 0.5 || r.top < box.top - line || r.bottom > box.bottom + line) {
+          const r = painted(t);
+          if (r.left < box.left - 0.5 || r.right > box.right + 0.5 || r.top < box.top - 0.5 || r.bottom > box.bottom + 0.5) {
             out.push(`diagram text "${t.textContent}" leaves its box`);
           }
         }

@@ -108,12 +108,12 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="250" viewBox="0 0 280 250" role="img" aria-labelledby="story-keys-2-figure-title story-keys-2-figure-desc">
 <title id="story-keys-2-figure-title">Computing the syndrome</title><desc id="story-keys-2-figure-desc">The secret vector x and the public matrix H, which is stretched from a seed, are multiplied. The result is the syndrome y, which is public.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="54" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="34" text-anchor="middle">x</text>
 <text class="dg-item" x="74" y="63" text-anchor="middle">secret x</text>
 <text class="dg-small" x="74" y="78" text-anchor="middle">regular</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
 <rect class="dg-tile dg-public dg-tint-public" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="194" y="16" width="24" height="24"/>
 <text class="dg-item" x="206" y="63" text-anchor="middle">matrix H</text>
 <text class="dg-small" x="206" y="78" text-anchor="middle">from a seed</text>
@@ -125,7 +125,7 @@
 <text class="dg-small" x="156" y="138" text-anchor="middle">y = H · x, bits added modulo 2</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 151V165" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="264" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="264" height="75"/>
 <rect class="dg-tile dg-public dg-tint-public" x="120" y="169" width="40" height="40" rx="8"/><text class="dg-glyph" x="140" y="195" text-anchor="middle">y</text>
 <text class="dg-item" x="140" y="224" text-anchor="middle">syndrome y</text>
 <text class="dg-small" x="140" y="239" text-anchor="middle">n − k bits</text>
@@ -150,7 +150,7 @@
 <text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Signer</text>
 <rect class="dg-lane" x="142" y="8" width="128" height="199" rx="8"/>
 <text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">Anyone</text>
-<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="60"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="54" y="44" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="70" text-anchor="middle">x</text>
 <text class="dg-item" x="74" y="99" text-anchor="middle">secret x</text>
 </g>
@@ -182,7 +182,7 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="250" viewBox="0 0 280 250" role="img" aria-labelledby="story-sign-1-figure-title story-sign-1-figure-desc">
 <title id="story-sign-1-figure-title">Committing to seeds through one tree</title><desc id="story-sign-1-figure-desc">One random root seed is grown into a tree. Its leaves are tau times N seeds, which stay secret. A hash of the leaves’ commitments gives one short commitment.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-seed" x="128" y="16" width="24" height="24"/>
 <text class="dg-item" x="140" y="63" text-anchor="middle">one root seed</text>
 <text class="dg-small" x="140" y="78" text-anchor="middle">and a salt</text>
@@ -194,12 +194,12 @@
 <text class="dg-small" x="156" y="138" text-anchor="middle">its leaves go to τ repetitions</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 151V165" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="132" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="54" y="169" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-seed" x="62" y="177" width="24" height="24"/>
 <text class="dg-item" x="74" y="224" text-anchor="middle">τ × N seeds</text>
 <text class="dg-small" x="74" y="239" text-anchor="middle">secret</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="169" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="169" width="132" height="75"/>
 <rect class="dg-tile dg-hash dg-tint-hash" x="186" y="169" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope" x="194" y="177" width="24" height="24"/>
 <text class="dg-item" x="206" y="224" text-anchor="middle">commitment</text>
 <text class="dg-small" x="206" y="239" text-anchor="middle">one hash</text>
@@ -220,7 +220,7 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="411" viewBox="0 0 280 411" role="img" aria-labelledby="story-sign-2-figure-title story-sign-2-figure-desc">
 <title id="story-sign-2-figure-title">From seeds to one line that carries the witness</title><desc id="story-sign-2-figure-desc">Each repetition adds up the strings stretched from its seeds in two ways, which gives a line. The signer publishes corrections, and the tau lines merge into one line over a large field whose constant term is the witness.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-seed" x="128" y="16" width="24" height="24"/>
 <text class="dg-item" x="140" y="63" text-anchor="middle">N seeds</text>
 <text class="dg-small" x="140" y="78" text-anchor="middle">per repetition</text>
@@ -232,7 +232,7 @@
 <text class="dg-small" x="156" y="138" text-anchor="middle">plainly, and weighted by label</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 151V165" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="264" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="264" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="120" y="169" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-line" x="128" y="177" width="24" height="24"/>
 <text class="dg-item" x="140" y="224" text-anchor="middle">τ small lines</text>
 <text class="dg-small" x="140" y="239" text-anchor="middle">slope · X + v</text>
@@ -244,7 +244,7 @@
 <text class="dg-small" x="156" y="299" text-anchor="middle">one slope for all; the witness</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 312V326" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="330" width="264" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="330" width="264" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="120" y="330" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-line" x="128" y="338" width="24" height="24"/>
 <text class="dg-item" x="140" y="385" text-anchor="middle">one long line</text>
 <text class="dg-small" x="140" y="400" text-anchor="middle">witness + r · X</text>
@@ -375,16 +375,16 @@
 <text class="dg-small" x="156" y="43" text-anchor="middle">every seed but the hidden ones</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 56V70" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="74" width="88" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="74" width="88" height="75"/>
 <rect class="dg-tile dg-hash dg-tint-hash" x="32" y="74" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-seed" x="40" y="82" width="24" height="24"/>
 <text class="dg-item" x="52" y="129" text-anchor="middle">tree nodes</text>
 <text class="dg-small" x="52" y="144" text-anchor="middle">and counter</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="96" y="74" width="88" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="96" y="74" width="88" height="75"/>
 <rect class="dg-tile dg-public dg-tint-public" x="120" y="74" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="128" y="82" width="24" height="24"/>
 <text class="dg-item" x="140" y="129" text-anchor="middle">corrections</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="184" y="74" width="88" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="184" y="74" width="88" height="75"/>
 <rect class="dg-tile dg-proof dg-tint-proof" x="208" y="74" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-curve" x="216" y="82" width="24" height="24"/>
 <text class="dg-item" x="228" y="129" text-anchor="middle">coefficients</text>
 <text class="dg-small" x="228" y="144" text-anchor="middle">of Pα</text>
@@ -418,11 +418,11 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="250" viewBox="0 0 280 250" role="img" aria-labelledby="story-verify-1-figure-title story-verify-1-figure-desc">
 <title id="story-verify-1-figure-title">Rebuilding one point of each line from the opening</title><desc id="story-verify-1-figure-desc">From the opened tree nodes and the third hash, the verifier regrows every seed except the hidden ones. From them it computes two things: the value of the signer’s lines at the point Delta, and the commitment the signer must have made.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
 <rect class="dg-tile dg-hash dg-tint-hash" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope-open" x="62" y="16" width="24" height="24"/>
 <text class="dg-item" x="74" y="63" text-anchor="middle">opened nodes</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
 <rect class="dg-tile dg-hash dg-tint-hash" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-dice" x="194" y="16" width="24" height="24"/>
 <text class="dg-item" x="206" y="63" text-anchor="middle">third hash</text>
 <text class="dg-small" x="206" y="78" text-anchor="middle">gives Δ</text>
@@ -434,12 +434,12 @@
 <text class="dg-small" x="156" y="138" text-anchor="middle">all seeds but the hidden ones</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 151V165" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="132" height="75"/>
 <rect class="dg-tile dg-public dg-tint-public" x="54" y="169" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="195" text-anchor="middle">Δ</text>
 <text class="dg-item" x="74" y="224" text-anchor="middle">lines at Δ</text>
 <text class="dg-small" x="74" y="239" text-anchor="middle">one point each</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="169" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="169" width="132" height="75"/>
 <rect class="dg-tile dg-hash dg-tint-hash" x="186" y="169" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope" x="194" y="177" width="24" height="24"/>
 <text class="dg-item" x="206" y="224" text-anchor="middle">commitment</text>
 <text class="dg-small" x="206" y="239" text-anchor="middle">recomputed</text>
@@ -649,7 +649,7 @@
 <text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Signer</text>
 <rect class="dg-lane" x="142" y="8" width="128" height="296" rx="8"/>
 <text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">Anyone</text>
-<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="54" y="44" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="70" text-anchor="middle">x</text>
 <text class="dg-item" x="74" y="99" text-anchor="middle">secret x</text>
 <text class="dg-small" x="74" y="114" text-anchor="middle">one 1 per block</text>
@@ -736,15 +736,15 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="272" viewBox="0 0 280 272" role="img" aria-labelledby="verify-figure-title verify-figure-desc">
 <title id="verify-figure-title">Verification: regrow, recompute, compare</title><desc id="verify-figure-desc">The verifier starts from the message, the public key and the signature. It regrows the opened seeds, which gives it the lines’ values at Delta, evaluates the combined equations there to recover the missing coefficient, and accepts if hashing gives back the hash in the signature.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="88" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="88" height="60"/>
 <rect class="dg-tile" x="32" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="40" y="16" width="24" height="24"/>
 <text class="dg-item" x="52" y="63" text-anchor="middle">message</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="96" y="8" width="88" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="96" y="8" width="88" height="60"/>
 <rect class="dg-tile dg-public dg-tint-public" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-lock" x="128" y="16" width="24" height="24"/>
 <text class="dg-item" x="140" y="63" text-anchor="middle">public key</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="184" y="8" width="88" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="184" y="8" width="88" height="60"/>
 <rect class="dg-tile" x="208" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-stamp" x="216" y="16" width="24" height="24"/>
 <text class="dg-item" x="228" y="63" text-anchor="middle">signature</text>
 </g>
@@ -869,20 +869,20 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="303" viewBox="0 0 280 303" role="img" aria-labelledby="lines-figure-title lines-figure-desc">
 <title id="lines-figure-title">A line from four seeds</title><desc id="lines-figure-desc">Four strings, each stretched from a seed and labelled 00, 01, 11 and 10; the one labelled 11 stays hidden. The signer adds all four to get the slope u, and adds those whose label has bit j set to get v j. The verifier, with every string but the hidden one, computes the line’s value at the hidden label. In each bit j, that value is v j plus bit j of the hidden label times u.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="66" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="66" height="75"/>
 <rect class="dg-tile" x="21" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="41" y="34" text-anchor="middle">r₀</text>
 <text class="dg-item" x="41" y="63" text-anchor="middle">label 00</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="74" y="8" width="66" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="74" y="8" width="66" height="75"/>
 <rect class="dg-tile" x="87" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="107" y="34" text-anchor="middle">r₁</text>
 <text class="dg-item" x="107" y="63" text-anchor="middle">label 01</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="66" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="66" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="153" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="173" y="34" text-anchor="middle">r₂</text>
 <text class="dg-item" x="173" y="63" text-anchor="middle">label 11</text>
 <text class="dg-small" x="173" y="78" text-anchor="middle">hidden</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="206" y="8" width="66" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="206" y="8" width="66" height="75"/>
 <rect class="dg-tile" x="219" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="239" y="34" text-anchor="middle">r₃</text>
 <text class="dg-item" x="239" y="63" text-anchor="middle">label 10</text>
 </g>
@@ -923,15 +923,15 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="301" viewBox="0 0 280 301" role="img" aria-labelledby="merge-figure-title merge-figure-desc">
 <title id="merge-figure-title">From several small lines to one long line</title><desc id="merge-figure-desc">Several small lines, each with its own random slope. The signer publishes the difference between the first slope and each other slope, after which all lines have the same slope. Read side by side, they form one line over the large field, which can be opened at one of N to the tau points. Swapping its two terms and publishing one more correction puts the witness in the constant term.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="88" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="88" height="60"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="32" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="52" y="34" text-anchor="middle">P₀</text>
 <text class="dg-item" x="52" y="63" text-anchor="middle">line 0</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="96" y="8" width="88" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="96" y="8" width="88" height="60"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="120" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="140" y="34" text-anchor="middle">P₁</text>
 <text class="dg-item" x="140" y="63" text-anchor="middle">line 1</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="184" y="8" width="88" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="184" y="8" width="88" height="60"/>
 <rect class="dg-tile" x="208" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="228" y="34" text-anchor="middle">…</text>
 <text class="dg-item" x="228" y="63" text-anchor="middle">up to τ − 1</text>
 </g>
@@ -942,12 +942,12 @@
 <text class="dg-small" x="156" y="123" text-anchor="middle">first slope − each other slope</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="132" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="54" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="180" text-anchor="middle">P̂</text>
 <text class="dg-item" x="74" y="209" text-anchor="middle">one long line</text>
 <text class="dg-small" x="74" y="224" text-anchor="middle">one slope</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="154" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="154" width="132" height="75"/>
 <rect class="dg-tile" x="186" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="206" y="180" text-anchor="middle">Δ</text>
 <text class="dg-item" x="206" y="209" text-anchor="middle">one point</text>
 <text class="dg-small" x="206" y="224" text-anchor="middle">of N^τ</text>
@@ -981,12 +981,12 @@
 <text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Signer</text>
 <rect class="dg-lane" x="142" y="8" width="128" height="307" rx="8"/>
 <text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">Verifier</text>
-<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="54" y="44" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-line" x="62" y="52" width="24" height="24"/>
 <text class="dg-item" x="74" y="99" text-anchor="middle">τ lines</text>
 <text class="dg-small" x="74" y="114" text-anchor="middle">slope, constant</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="44" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="44" width="132" height="75"/>
 <rect class="dg-tile dg-public dg-tint-public" x="186" y="44" width="40" height="40" rx="8"/><text class="dg-glyph" x="206" y="70" text-anchor="middle">Δ</text>
 <text class="dg-item" x="206" y="99" text-anchor="middle">one point</text>
 <text class="dg-small" x="206" y="114" text-anchor="middle">of each line</text>
@@ -1026,11 +1026,11 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="312" viewBox="0 0 280 312" role="img" aria-labelledby="challenge-figure-title challenge-figure-desc">
 <title id="challenge-figure-title">From the third hash to the hidden leaves and Δ</title><desc id="challenge-figure-desc">The third hash and a counter are expanded into one hidden leaf for each repetition, which together fix the point Delta, and into a few grinding bits. The challenge is accepted when the grinding bits are zero, the point is not zero and the opening needs few enough nodes; otherwise the counter goes up by one and the expansion is repeated.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
 <rect class="dg-tile dg-hash dg-tint-hash" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-hash" x="62" y="16" width="24" height="24"/>
 <text class="dg-item" x="74" y="63" text-anchor="middle">third hash</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
 <rect class="dg-tile dg-hash dg-tint-hash" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-repeat" x="194" y="16" width="24" height="24"/>
 <text class="dg-item" x="206" y="63" text-anchor="middle">counter</text>
 <text class="dg-small" x="206" y="78" text-anchor="middle">starts at 0</text>
@@ -1041,12 +1041,12 @@
 <text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">expand</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="132" height="75"/>
 <rect class="dg-tile dg-hash dg-tint-hash" x="54" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-tree" x="62" y="173" width="24" height="24"/>
 <text class="dg-item" x="74" y="220" text-anchor="middle">τ hidden leaves</text>
 <text class="dg-small" x="74" y="235" text-anchor="middle">together: Δ</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="165" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="165" width="132" height="75"/>
 <rect class="dg-tile" x="186" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="194" y="173" width="24" height="24"/>
 <text class="dg-item" x="206" y="220" text-anchor="middle">grinding bits</text>
 <text class="dg-small" x="206" y="235" text-anchor="middle">must be zero</text>
@@ -1082,7 +1082,7 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="412" viewBox="0 0 280 412" role="img" aria-labelledby="witness-figure-title witness-figure-desc">
 <title id="witness-figure-title">One block of the secret as eleven witness bits</title><desc id="witness-figure-desc">A block of 185 places has its single 1 at place 77, counting from 0. The place is written with four digits, for short vectors of sizes 4, 4, 4 and 3: the digits are 1, 3, 0 and 1. Each digit picks the place of the single 1 in its short vector. One bit of each short vector is dropped, because the others determine it, which leaves 3, 3, 3 and 2 bits: 11 witness bits.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="120" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="140" y="34" text-anchor="middle">77</text>
 <text class="dg-item" x="140" y="63" text-anchor="middle">place of the 1</text>
 <text class="dg-small" x="140" y="78" text-anchor="middle">in a block of 185</text>
@@ -1093,19 +1093,19 @@
 <text class="dg-step dg-step-label" x="156" y="122" text-anchor="middle">write it with four digits</text>
 <text class="dg-small" x="156" y="138" text-anchor="middle">for sizes 4, 4, 4 and 3</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="66" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="66" height="60"/>
 <rect class="dg-tile" x="21" y="169" width="40" height="40" rx="8"/><text class="dg-glyph" x="41" y="195" text-anchor="middle">1</text>
 <text class="dg-item" x="41" y="224" text-anchor="middle">of 4</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="74" y="169" width="66" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="74" y="169" width="66" height="60"/>
 <rect class="dg-tile" x="87" y="169" width="40" height="40" rx="8"/><text class="dg-glyph" x="107" y="195" text-anchor="middle">3</text>
 <text class="dg-item" x="107" y="224" text-anchor="middle">of 4</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="169" width="66" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="169" width="66" height="60"/>
 <rect class="dg-tile" x="153" y="169" width="40" height="40" rx="8"/><text class="dg-glyph" x="173" y="195" text-anchor="middle">0</text>
 <text class="dg-item" x="173" y="224" text-anchor="middle">of 4</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="206" y="169" width="66" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="206" y="169" width="66" height="60"/>
 <rect class="dg-tile" x="219" y="169" width="40" height="40" rx="8"/><text class="dg-glyph" x="239" y="195" text-anchor="middle">1</text>
 <text class="dg-item" x="239" y="224" text-anchor="middle">of 3</text>
 </g>
@@ -1117,7 +1117,7 @@
 <text class="dg-small" x="156" y="300" text-anchor="middle">one bit of each is dropped</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 313V327" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="331" width="264" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="331" width="264" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="120" y="331" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="128" y="339" width="24" height="24"/>
 <text class="dg-item" x="140" y="386" text-anchor="middle">3 + 3 + 3 + 2 bits</text>
 <text class="dg-small" x="140" y="401" text-anchor="middle">11 witness bits</text>
@@ -1141,7 +1141,7 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="301" viewBox="0 0 280 301" role="img" aria-labelledby="constraints-figure-title constraints-figure-desc">
 <title id="constraints-figure-title">Two kinds of equation on the witness bits</title><desc id="constraints-figure-desc">The witness bits must satisfy two kinds of equation. First, each short vector has at most one 1 among its kept bits; these equations are quadratic. Second, the secret x rebuilt from the short vectors satisfies H times x equals y; each coordinate of x is a product of d terms, so these equations have degree d.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="60"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="128" y="16" width="24" height="24"/>
 <text class="dg-item" x="140" y="63" text-anchor="middle">witness bits</text>
 </g>
@@ -1157,7 +1157,7 @@
 <text class="dg-small" x="156" y="189" text-anchor="middle">products of d terms: degree d</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 202V216" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="220" width="264" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="220" width="264" height="75"/>
 <rect class="dg-tile" x="120" y="220" width="40" height="40" rx="8"/><text class="dg-glyph" x="140" y="246" text-anchor="middle">f</text>
 <text class="dg-item" x="140" y="275" text-anchor="middle">equations</text>
 <text class="dg-small" x="140" y="290" text-anchor="middle">degree at most d</text>
@@ -1181,11 +1181,11 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="286" viewBox="0 0 280 286" role="img" aria-labelledby="fields-figure-title fields-figure-desc">
 <title id="fields-figure-title">Multiplying two elements of the field</title><desc id="fields-figure-desc">Two bit strings of lambda bits are read as polynomials whose coefficients are their bits, multiplied as polynomials, and reduced modulo a fixed irreducible polynomial, which gives a string of lambda bits again.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="60"/>
 <rect class="dg-tile" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="62" y="16" width="24" height="24"/>
 <text class="dg-item" x="74" y="63" text-anchor="middle">λ bits</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="60"/>
 <rect class="dg-tile" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="194" y="16" width="24" height="24"/>
 <text class="dg-item" x="206" y="63" text-anchor="middle">λ bits</text>
 </g>
@@ -1202,7 +1202,7 @@
 <text class="dg-small" x="156" y="189" text-anchor="middle">modulo ξ¹²⁸ + ξ⁷ + ξ² + ξ + 1</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 202V216" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="220" width="264" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="220" width="264" height="60"/>
 <rect class="dg-tile" x="120" y="220" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="128" y="228" width="24" height="24"/>
 <text class="dg-item" x="140" y="275" text-anchor="middle">λ bits again</text>
 </g>
@@ -1229,12 +1229,12 @@
 <text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Signer</text>
 <rect class="dg-lane" x="142" y="8" width="128" height="342" rx="8"/>
 <text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">Verifier</text>
-<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="54" y="44" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-line" x="62" y="52" width="24" height="24"/>
 <text class="dg-item" x="74" y="99" text-anchor="middle">lines</text>
 <text class="dg-small" x="74" y="114" text-anchor="middle">wit + r · X</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="44" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="44" width="132" height="75"/>
 <rect class="dg-tile dg-public dg-tint-public" x="186" y="44" width="40" height="40" rx="8"/><text class="dg-glyph" x="206" y="70" text-anchor="middle">Δ</text>
 <text class="dg-item" x="206" y="99" text-anchor="middle">one point</text>
 <text class="dg-small" x="206" y="114" text-anchor="middle">each line at Δ</text>
@@ -1275,11 +1275,11 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="272" viewBox="0 0 280 272" role="img" aria-labelledby="fiat-shamir-figure-title fiat-shamir-figure-desc">
 <title id="fiat-shamir-figure-title">Each challenge is a hash of what came before</title><desc id="fiat-shamir-figure-desc">A chain of three hashes. The matrix M comes from a hash of the commitment and the corrections. The weights come from a hash of that and the consistency values. The hidden leaves and Delta come from a hash of that, the public key, the coefficients and the message.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="60"/>
 <rect class="dg-tile dg-hash dg-tint-hash" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-envelope" x="62" y="16" width="24" height="24"/>
 <text class="dg-item" x="74" y="63" text-anchor="middle">commitment</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="60"/>
 <rect class="dg-tile dg-public dg-tint-public" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="194" y="16" width="24" height="24"/>
 <text class="dg-item" x="206" y="63" text-anchor="middle">corrections</text>
 </g>
@@ -1339,7 +1339,7 @@
 <text class="dg-small" x="156" y="157" text-anchor="middle">its zero knowledge</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 170V184" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="188" width="264" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="188" width="264" height="75"/>
 <rect class="dg-tile" x="120" y="188" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-pen" x="128" y="196" width="24" height="24"/>
 <text class="dg-item" x="140" y="243" text-anchor="middle">unforgeability</text>
 <text class="dg-small" x="140" y="258" text-anchor="middle">formal proof deferred</text>
@@ -1362,7 +1362,7 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="283" viewBox="0 0 280 283" role="img" aria-labelledby="regular-figure-title regular-figure-desc">
 <title id="regular-figure-title">Using a regular-decoding solver on an ordinary instance</title><desc id="regular-figure-desc">An ordinary syndrome decoding instance is turned into a regular one: its columns are permuted at random and some rows are dropped. A solver for the regular problem is run on the result, and its answer is kept if it also satisfies the dropped rows.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="75"/>
 <rect class="dg-tile dg-public dg-tint-public" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="128" y="16" width="24" height="24"/>
 <text class="dg-item" x="140" y="63" text-anchor="middle">SD instance</text>
 <text class="dg-small" x="140" y="78" text-anchor="middle">(H, y)</text>
@@ -1404,12 +1404,12 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="297" viewBox="0 0 280 297" role="img" aria-labelledby="sd-figure-title sd-figure-desc">
 <title id="sd-figure-title">Easy one way, assumed hard the other</title><desc id="sd-figure-desc">From a vector x with few ones and a matrix H, multiplying gives the syndrome y, which is easy. Going back from H and y to a vector with w ones is assumed to be infeasible for these sizes; this is an assumption, not a theorem.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="54" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="34" text-anchor="middle">x</text>
 <text class="dg-item" x="74" y="63" text-anchor="middle">vector x</text>
 <text class="dg-small" x="74" y="78" text-anchor="middle">w ones</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
 <rect class="dg-tile dg-public dg-tint-public" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="194" y="16" width="24" height="24"/>
 <text class="dg-item" x="206" y="63" text-anchor="middle">matrix H</text>
 <text class="dg-small" x="206" y="78" text-anchor="middle">random</text>
@@ -1418,7 +1418,7 @@
 <use class="dg-icon" href="#i-grid" x="22" y="111" width="24" height="24"/>
 <text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">↓ easy: multiply</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="264" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="264" height="60"/>
 <rect class="dg-tile dg-public dg-tint-public" x="120" y="165" width="40" height="40" rx="8"/><text class="dg-glyph" x="140" y="191" text-anchor="middle">y</text>
 <text class="dg-item" x="140" y="220" text-anchor="middle">syndrome y</text>
 </g>

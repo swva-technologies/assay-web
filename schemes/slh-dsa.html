@@ -79,17 +79,17 @@
 <text class="dg-small" x="156" y="43" text-anchor="middle">16, 24 or 32 bytes each</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 56V70" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="74" width="88" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="74" width="88" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="32" y="74" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-seed" x="40" y="82" width="24" height="24"/>
 <text class="dg-item" x="52" y="129" text-anchor="middle">SK.seed</text>
 <text class="dg-small" x="52" y="144" text-anchor="middle">all keys</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="96" y="74" width="88" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="96" y="74" width="88" height="75"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="120" y="74" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-key" x="128" y="82" width="24" height="24"/>
 <text class="dg-item" x="140" y="129" text-anchor="middle">SK.prf</text>
 <text class="dg-small" x="140" y="144" text-anchor="middle">randomizers</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="184" y="74" width="88" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="184" y="74" width="88" height="75"/>
 <rect class="dg-tile dg-public dg-tint-public" x="208" y="74" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="216" y="82" width="24" height="24"/>
 <text class="dg-item" x="228" y="129" text-anchor="middle">PK.seed</text>
 <text class="dg-small" x="228" y="144" text-anchor="middle">every hash</text>
@@ -149,7 +149,7 @@
 <text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Signer</text>
 <rect class="dg-lane" x="142" y="8" width="128" height="281" rx="8"/>
 <text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">Anyone</text>
-<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="132" height="60"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="54" y="44" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-seed" x="62" y="52" width="24" height="24"/>
 <text class="dg-item" x="74" y="99" text-anchor="middle">2 secrets</text>
 </g>
@@ -187,11 +187,11 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="246" viewBox="0 0 280 246" role="img" aria-labelledby="story-sign-1-figure-title story-sign-1-figure-desc">
 <title id="story-sign-1-figure-title">What the message hash decides</title><desc id="story-sign-1-figure-desc">A randomizer R and the message are hashed. One part of the result names a leaf of the tower and the other part, the digest, is what will be signed.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
 <rect class="dg-tile" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="62" y="16" width="24" height="24"/>
 <text class="dg-item" x="74" y="63" text-anchor="middle">message</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
 <rect class="dg-tile dg-hash dg-tint-hash" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-dice" x="194" y="16" width="24" height="24"/>
 <text class="dg-item" x="206" y="63" text-anchor="middle">randomizer</text>
 <text class="dg-small" x="206" y="78" text-anchor="middle">R</text>
@@ -202,12 +202,12 @@
 <text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">hash</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="132" height="75"/>
 <rect class="dg-tile" x="54" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-tree" x="62" y="173" width="24" height="24"/>
 <text class="dg-item" x="74" y="220" text-anchor="middle">which leaf</text>
 <text class="dg-small" x="74" y="235" text-anchor="middle">of 2⁶³</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="165" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="165" width="132" height="75"/>
 <rect class="dg-tile" x="186" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="194" y="173" width="24" height="24"/>
 <text class="dg-item" x="206" y="220" text-anchor="middle">digest</text>
 <text class="dg-small" x="206" y="235" text-anchor="middle">to be signed</text>
@@ -283,7 +283,7 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="352" viewBox="0 0 280 352" role="img" aria-labelledby="story-sign-3-figure-title story-sign-3-figure-desc">
 <title id="story-sign-3-figure-title">Climbing the layers</title><desc id="story-sign-3-figure-desc">The forest’s key is signed by a one-time key, which with its path gives a tree root. That root is signed in the next layer, and so on until the public root.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="60"/>
 <rect class="dg-tile dg-hash dg-tint-hash" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-hash" x="128" y="16" width="24" height="24"/>
 <text class="dg-item" x="140" y="63" text-anchor="middle">forest key</text>
 </g>
@@ -306,7 +306,7 @@
 <text class="dg-small" x="156" y="255" text-anchor="middle">7 layers in 128s</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 268V282" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="286" width="264" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="286" width="264" height="60"/>
 <rect class="dg-tile dg-public dg-tint-public" x="120" y="286" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-lock" x="128" y="294" width="24" height="24"/>
 <text class="dg-item" x="140" y="341" text-anchor="middle">public root</text>
 </g>
@@ -333,11 +333,11 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="293" viewBox="0 0 280 293" role="img" aria-labelledby="story-verify-1-figure-title story-verify-1-figure-desc">
 <title id="story-verify-1-figure-title">From the signature to the forest’s key</title><desc id="story-verify-1-figure-desc">The verifier hashes the message to get the leaf and the digest. The revealed values and their paths give the roots of the small trees, whose hash is the forest’s key.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
 <rect class="dg-tile" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="62" y="16" width="24" height="24"/>
 <text class="dg-item" x="74" y="63" text-anchor="middle">message</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
 <rect class="dg-tile dg-public dg-tint-public" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="194" y="16" width="24" height="24"/>
 <text class="dg-item" x="206" y="63" text-anchor="middle">values</text>
 <text class="dg-small" x="206" y="78" text-anchor="middle">with paths</text>
@@ -353,7 +353,7 @@
 <text class="dg-step dg-step-label" x="156" y="190" text-anchor="middle">hash the roots together</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 209V223" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="227" width="264" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="227" width="264" height="60"/>
 <rect class="dg-tile dg-hash dg-tint-hash" x="120" y="227" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-hash" x="128" y="235" width="24" height="24"/>
 <text class="dg-item" x="140" y="282" text-anchor="middle">forest key</text>
 </g>
@@ -373,7 +373,7 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="272" viewBox="0 0 280 272" role="img" aria-labelledby="story-verify-2-figure-title story-verify-2-figure-desc">
 <title id="story-verify-2-figure-title">Climbing to the public root</title><desc id="story-verify-2-figure-desc">In each layer, the chains are finished to give a one-time key, and the path gives the tree’s root. After the top layer the result is compared with the public root.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="60"/>
 <rect class="dg-tile dg-hash dg-tint-hash" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-hash" x="128" y="16" width="24" height="24"/>
 <text class="dg-item" x="140" y="63" text-anchor="middle">forest key</text>
 </g>
@@ -626,11 +626,11 @@
 <text class="dg-title dg-column dg-secret-text" x="74" y="26" text-anchor="middle">Signer</text>
 <rect class="dg-lane" x="142" y="8" width="128" height="281" rx="8"/>
 <text class="dg-title dg-column dg-public-text" x="206" y="26" text-anchor="middle">Anyone</text>
-<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="66" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="44" width="66" height="60"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="21" y="44" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-seed" x="29" y="52" width="24" height="24"/>
 <text class="dg-item" x="41" y="99" text-anchor="middle">SK.seed</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="74" y="44" width="66" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="74" y="44" width="66" height="60"/>
 <rect class="dg-tile dg-secret dg-tint-secret" x="87" y="44" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-key" x="95" y="52" width="24" height="24"/>
 <text class="dg-item" x="107" y="99" text-anchor="middle">SK.prf</text>
 </g>
@@ -666,7 +666,7 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="352" viewBox="0 0 280 352" role="img" aria-labelledby="sign-figure-title sign-figure-desc">
 <title id="sign-figure-title">The three parts of a signature</title><desc id="sign-figure-desc">The message is hashed with a randomizer R. The few-time key at the chosen leaf signs the digest. The tower signs that few-time key. The signature is these three parts.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="60"/>
 <rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="128" y="16" width="24" height="24"/>
 <text class="dg-item" x="140" y="63" text-anchor="middle">message</text>
 </g>
@@ -689,7 +689,7 @@
 <text class="dg-small" x="156" y="255" text-anchor="middle">part 3: d layers</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 268V282" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="286" width="264" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="286" width="264" height="60"/>
 <rect class="dg-tile dg-public dg-tint-public" x="120" y="286" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="128" y="294" width="24" height="24"/>
 <text class="dg-item" x="140" y="341" text-anchor="middle">signature</text>
 </g>
@@ -712,11 +712,11 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="326" viewBox="0 0 280 326" role="img" aria-labelledby="verify-figure-title verify-figure-desc">
 <title id="verify-figure-title">Verification step by step</title><desc id="verify-figure-desc">The verifier hashes the message, recomputes the few-time key from the signature, climbs the layers, and compares the result with the public root.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="60"/>
 <rect class="dg-tile" x="54" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="62" y="16" width="24" height="24"/>
 <text class="dg-item" x="74" y="63" text-anchor="middle">message</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="60"/>
 <rect class="dg-tile dg-public dg-tint-public" x="186" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="194" y="16" width="24" height="24"/>
 <text class="dg-item" x="206" y="63" text-anchor="middle">signature</text>
 </g>
@@ -1142,7 +1142,7 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="312" viewBox="0 0 280 312" role="img" aria-labelledby="forgery-figure-title forgery-figure-desc">
 <title id="forgery-figure-title">The two ways to forge</title><desc id="forgery-figure-desc">A forger that is accepted either found a digest that asks only for revealed values, or broke a hash on the way to the root. With a random function, both are only guessing.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="75"/>
 <rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-person" x="128" y="16" width="24" height="24"/>
 <text class="dg-item" x="140" y="63" text-anchor="middle">a forger</text>
 <text class="dg-small" x="140" y="78" text-anchor="middle">sees signatures</text>
@@ -1153,12 +1153,12 @@
 <text class="dg-step dg-step-label" x="156" y="128" text-anchor="middle">its signature is accepted</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 147V161" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="165" width="132" height="75"/>
 <rect class="dg-tile dg-public dg-tint-public" x="54" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-grid" x="62" y="173" width="24" height="24"/>
 <text class="dg-item" x="74" y="220" text-anchor="middle">lucky digest</text>
 <text class="dg-small" x="74" y="235" text-anchor="middle">all revealed</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="165" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="165" width="132" height="75"/>
 <rect class="dg-tile dg-hash dg-tint-hash" x="186" y="165" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-hash" x="194" y="173" width="24" height="24"/>
 <text class="dg-item" x="206" y="220" text-anchor="middle">broken hash</text>
 <text class="dg-small" x="206" y="235" text-anchor="middle">in the tower</text>
@@ -1189,7 +1189,7 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="297" viewBox="0 0 280 297" role="img" aria-labelledby="hash-function-figure-title hash-function-figure-desc">
 <title id="hash-function-figure-title">Easy one way, assumed hard the other</title><desc id="hash-function-figure-desc">Hashing an input is easy. Going back from a hash to an input is assumed to be infeasible.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="264" height="60"/>
 <rect class="dg-tile" x="120" y="8" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-document" x="128" y="16" width="24" height="24"/>
 <text class="dg-item" x="140" y="63" text-anchor="middle">input</text>
 </g>
@@ -1197,7 +1197,7 @@
 <use class="dg-icon" href="#i-hash" x="22" y="96" width="24" height="24"/>
 <text class="dg-step dg-step-label" x="156" y="113" text-anchor="middle">↓ easy: hash it</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="8" y="150" width="264" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="150" width="264" height="75"/>
 <rect class="dg-tile dg-public dg-tint-public" x="120" y="150" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="128" y="158" width="24" height="24"/>
 <text class="dg-item" x="140" y="205" text-anchor="middle">hash value</text>
 <text class="dg-small" x="140" y="220" text-anchor="middle">16, 24 or 32 bytes</text>

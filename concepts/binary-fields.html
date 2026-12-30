@@ -128,12 +128,12 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="411" viewBox="0 0 280 411" role="img" aria-labelledby="multiply-figure-title multiply-figure-desc">
 <title id="multiply-figure-title">Multiplying two bytes: a product, then a remainder</title><desc id="multiply-figure-desc">The bytes 0x57, the polynomial x⁶ + x⁴ + x² + x + 1, and 0x83, the polynomial x⁷ + x + 1, are multiplied by shifting and XOR, a carry-less product. The result, 0x2b79, has terms up to x¹³ and does not fit in a byte. It is folded down with x⁸ = x⁴ + x³ + x + 1 until eight bits are left: the byte 0xc1.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="132" height="75"/>
 <rect class="dg-tile" x="54" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="74" y="34" text-anchor="middle">57</text>
 <text class="dg-item" x="74" y="63" text-anchor="middle">first byte</text>
 <text class="dg-small" x="74" y="78" text-anchor="middle">x⁶+x⁴+x²+x+1</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="132" height="75"/>
 <rect class="dg-tile" x="186" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="206" y="34" text-anchor="middle">83</text>
 <text class="dg-item" x="206" y="63" text-anchor="middle">second byte</text>
 <text class="dg-small" x="206" y="78" text-anchor="middle">x⁷+x+1</text>
@@ -145,7 +145,7 @@
 <text class="dg-small" x="156" y="138" text-anchor="middle">a carry-less product</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 151V165" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="264" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="169" width="264" height="75"/>
 <rect class="dg-tile" x="120" y="169" width="40" height="40" rx="8"/><use class="dg-icon" href="#i-bits" x="128" y="177" width="24" height="24"/>
 <text class="dg-item" x="140" y="224" text-anchor="middle">0x2b79</text>
 <text class="dg-small" x="140" y="239" text-anchor="middle">terms up to x¹³</text>
@@ -157,7 +157,7 @@
 <text class="dg-small" x="156" y="299" text-anchor="middle">x⁸ = x⁴ + x³ + x + 1</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 312V326" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="330" width="264" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="330" width="264" height="75"/>
 <rect class="dg-tile" x="120" y="330" width="40" height="40" rx="8"/><text class="dg-glyph" x="140" y="356" text-anchor="middle">c1</text>
 <text class="dg-item" x="140" y="385" text-anchor="middle">the product</text>
 <text class="dg-small" x="140" y="400" text-anchor="middle">eight bits again</text>
@@ -189,19 +189,19 @@
             <div class="figure-scroll">
 <svg class="diagram dg-scene" width="280" height="235" viewBox="0 0 280 235" role="img" aria-labelledby="moduli-figure-title moduli-figure-desc">
 <title id="moduli-figure-title">An irreducible modulus makes a field</title><desc id="moduli-figure-desc">Four field sizes: 8 bits, the field of AES, and 128, 192 and 256 bits, the larger fields FAEST and SDitH work in. For each, the modulus cannot be split into two smaller polynomials: it is irreducible. Then every nonzero value has an inverse.</desc>
-<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="66" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="8" width="66" height="60"/>
 <rect class="dg-tile" x="21" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="41" y="34" text-anchor="middle">8</text>
 <text class="dg-item" x="41" y="63" text-anchor="middle">bits</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="74" y="8" width="66" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="74" y="8" width="66" height="60"/>
 <rect class="dg-tile" x="87" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="107" y="34" text-anchor="middle">128</text>
 <text class="dg-item" x="107" y="63" text-anchor="middle">bits</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="66" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="140" y="8" width="66" height="60"/>
 <rect class="dg-tile" x="153" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="173" y="34" text-anchor="middle">192</text>
 <text class="dg-item" x="173" y="63" text-anchor="middle">bits</text>
 </g>
-<g class="dg-node"><rect class="dg-slot" x="206" y="8" width="66" height="58"/>
+<g class="dg-node"><rect class="dg-slot" x="206" y="8" width="66" height="60"/>
 <rect class="dg-tile" x="219" y="8" width="40" height="40" rx="8"/><text class="dg-glyph" x="239" y="34" text-anchor="middle">256</text>
 <text class="dg-item" x="239" y="63" text-anchor="middle">bits</text>
 </g>
@@ -212,7 +212,7 @@
 <text class="dg-small" x="156" y="123" text-anchor="middle">it cannot be split</text>
 </g>
 <path class="dg-arrow dg-flow" d="M140 136V150" marker-end="url(#dg-head-s)"/>
-<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="264" height="73"/>
+<g class="dg-node"><rect class="dg-slot" x="8" y="154" width="264" height="75"/>
 <rect class="dg-tile" x="120" y="154" width="40" height="40" rx="8"/><text class="dg-glyph" x="140" y="180" text-anchor="middle">a⁻¹</text>
 <text class="dg-item" x="140" y="209" text-anchor="middle">every nonzero value</text>
 <text class="dg-small" x="140" y="224" text-anchor="middle">has an inverse</text>
